@@ -1,2 +1,3 @@
 *.out
 dlog_*.txt
+seen_ids.json

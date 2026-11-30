@@ -57,8 +57,19 @@ const ID_RE = /click-point\/?\?eventId=([A-Za-z0-9_]+)/g;
 async function shortToId(u) {
   try { const r = await fetch(u, { redirect: 'manual' }); const loc = r.headers.get('location') || ''; const m = loc.match(/click-point\/?\?eventId=([A-Za-z0-9_]+)/); return m ? m[1] : null; } catch { return null; }
 }
+// eventId 안의 날짜(261130 또는 20261130)를 꺼낸다. 없으면 null.
+function idDate(id) {
+  const m8 = id.match(/(?:^|_)(20\d{6})(?=\d{0,2}(?:_|$))/); if (m8) return m8[1];
+  const m6 = id.match(/(?:^|_)(2\d{5})(?=_|$)/); return m6 ? '20' + m6[1] : null;
+}
+const todayKey = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+// 이미 끝난 링크(적립 완료·1회만·기간 아님)는 seen_ids.json 에 남겨 다음 날 다시 열지 않는다.
+const SEEN_FILE = new URL('./seen_ids.json', import.meta.url);
+const loadSeen = () => { try { return JSON.parse(fs.readFileSync(SEEN_FILE, 'utf8')); } catch { return {}; } };
+const saveSeen = (s) => { const cut = Date.now() - 14*864e5; for (const k of Object.keys(s)) if (s[k] < cut) delete s[k]; fs.writeFileSync(SEEN_FILE, JSON.stringify(s) + '\n'); };
 async function extraIds(ctx, out, have, perSite = 6) {
-  const found = new Set();
+  const found = new Set(); const today = todayKey(); let old = 0;
+  const keep = (id) => { const d = idDate(id); if (d && d < today) { old++; return false; } return true; };
   for (const [tag, list, postRe] of EXTRA) {
     const p = await ctx.newPage(); let n = 0;
     try {
@@ -69,13 +80,14 @@ async function extraIds(ctx, out, have, perSite = 6) {
       for (const h of posts.slice(0, perSite)) {
         await p.goto(h, { waitUntil: 'domcontentloaded', timeout: 30000 }); await p.waitForTimeout(2500);
         const blob = await p.evaluate(() => document.body.innerText + '\n' + [...document.querySelectorAll('a')].map(a => a.href).join('\n'));
-        for (const m of blob.matchAll(ID_RE)) if (!/xxx/i.test(m[1]) && !have.has(m[1]) && !found.has(m[1])) { found.add(m[1]); n++; }
-        for (const s of new Set(blob.match(/https?:\/\/naver\.me\/[A-Za-z0-9]+/g) || [])) { const id = await shortToId(s); if (id && !have.has(id) && !found.has(id)) { found.add(id); n++; } }
+        for (const m of blob.matchAll(ID_RE)) if (!/xxx/i.test(m[1]) && !have.has(m[1]) && !found.has(m[1]) && keep(m[1])) { found.add(m[1]); n++; }
+        for (const s of new Set(blob.match(/https?:\/\/naver\.me\/[A-Za-z0-9]+/g) || [])) { const id = await shortToId(s); if (id && !have.has(id) && !found.has(id) && keep(id)) { found.add(id); n++; } }
       }
       out.push('extra ' + tag + ' posts ' + Math.min(posts.length, perSite) + ' | new ids ' + n);
     } catch (e) { out.push('extra ' + tag + ' ERR ' + String(e.message || e).slice(0, 60)); }
     await p.close().catch(() => {});
   }
+  out.push('extra old-dated ids skipped ' + old);
   return [...found];
 }
 export default async (ctx) => {
@@ -83,7 +95,10 @@ export default async (ctx) => {
   if (out[0].includes('로그인') || out[0].includes(' / 네이버')) return out;
   const IDS = await todayIds(ctx, out);
   IDS.push(...await extraIds(ctx, out, new Set(IDS)));
-  for (const id of IDS) { const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(()=>{})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); out.push(id + ' :: ' + await claim(pg)); } catch (e) { out.push(id + ' ERR'); } await pg.close().catch(()=>{}); }
+  const seen = loadSeen(); const todo = IDS.filter((id) => !seen[id]);
+  out.push('links ' + todo.length + ' (seen before ' + (IDS.length - todo.length) + ')');
+  for (const id of todo) { const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(()=>{})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); const r = await claim(pg); out.push(id + ' :: ' + r); if (r.startsWith('btn')) seen[id] = Date.now(); } catch (e) { out.push(id + ' ERR'); } await pg.close().catch(()=>{}); }
+  saveSeen(seen);
   out.push('after links ' + await bal(ctx));
   await clickAll(ctx, 'https://mycar.naver.com/?from=push1', /클릭.*\?원|\?원.*클릭/, out, 'mycar', 6);
   await clickAll(ctx, 'https://insurance.pay.naver.com/?inflow=point_category', /\?원/, out, 'ins', 3);
