@@ -5,7 +5,7 @@ export default async (ctx) => {
   for (const id of ids) {
     try {
       await p.goto(`https://www.eventhouse.kr/site/fgo.php?fnum=${id}&go=2&ban=1&flogin_no=1`, { waitUntil: 'domcontentloaded', timeout: 30000 }); await p.waitForTimeout(2500);
-      const g = p.getByText('비회원이용').first(); if (await g.count()) { await g.click().catch(() => {}); await p.waitForTimeout(4500); }
+      const g = p.getByText(/비회원 ?이용/).first(); if (await g.count()) { await g.click().catch(() => {}); await p.waitForTimeout(4500); }
       const url = p.url();
       const txt = (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
       const links = await p.evaluate(() => [...new Set([...document.querySelectorAll('a')].map(a => a.href).filter(h => /forms\.gle|docs\.google|naver\.me|form\.naver|smore|moaform|survey|tally|typeform|surveymonkey|forms\.office|bit\.ly|vo\.la|han\.gl/.test(h)))].slice(0, 5));
