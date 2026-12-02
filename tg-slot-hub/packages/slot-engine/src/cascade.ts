@@ -2,6 +2,7 @@ import { evaluateClusters } from './cluster.js'
 import { evaluateAnywhere } from './anywhere.js'
 import type { GameMath } from './schema.js'
 import type { CascadeOutcome, CascadeStep, GridPosition, SymbolId, WinLine } from './types.js'
+import { applyTurnStep } from './cascadeTurn.js'
 
 /**
  * 연쇄 1단계를 그리드에 입힌다. `grid[row][reel]`. 입력은 건드리지 않는다.
@@ -10,6 +11,8 @@ import type { CascadeOutcome, CascadeStep, GridPosition, SymbolId, WinLine } fro
  * 엔진·API 재전송·렌더러가 모두 이 함수로 다음 판을 만든다. 그래서 어긋난 단계는 조용히 넘기지 않고 던진다.
  */
 export function applyCascadeStep(grid: readonly (readonly SymbolId[])[], step: CascadeStep): SymbolId[][] {
+  // 회전 연쇄 단계만(`cascade.turn` 팩). 두 키가 없는 기존 단계는 아래 경로가 한 글자도 다르지 않게 돈다.
+  if (step.turn !== undefined || step.wildDrop !== undefined) return applyTurnStep(grid, step)
   const rows = grid.length
   const reels = grid[0]?.length ?? 0
   const gone: boolean[][] = Array.from({ length: reels }, () => new Array<boolean>(rows).fill(false))

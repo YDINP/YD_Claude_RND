@@ -19,6 +19,8 @@ const LIVE_PACKS = [
   'royal-diamond-777',
   'sheriff-sixgun',
   'shiba-shrine',
+  // 회전 연쇄 팩 — 회전·열쇠 투하·배수 이월(프리스핀)이 공용 연쇄를 고칠 때 조용히 바뀌는 것을 잡는다.
+  'turning-toy-box',
 ] as const
 const PAID_ROUNDS = 2_000
 const HASHES_URL = new URL('./__golden__/hashes.json', import.meta.url)

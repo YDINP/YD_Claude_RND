@@ -189,3 +189,28 @@ export {
   type GardenSeedEntry,
   type GrowBoardConfig,
 } from './gardenSchema.js'
+export {
+  applyTurnStep,
+  rotateGrid,
+  rotatePosition,
+  turnedHolesPerReel,
+  wildDropCandidates,
+} from './cascadeTurn.js'
+export { runWaysCascades, type WaysCascadeOptions, type WaysCascadeOutcome } from './waysCascade.js'
+export {
+  CascadeTurnConfigSchema,
+  TurnBoxSchema,
+  checkTurnBox,
+  turnBoxRetriggerBound,
+  type CascadeTurnConfig,
+  type TurnBoxConfig,
+} from './turnBoxSchema.js'
+export {
+  initialTurnBoxCarry,
+  resolveTurnBoxSpin,
+  spinTurnBox,
+  turnBoxMultiplier,
+  turnBoxReelStrips,
+  turnBoxSpinMath,
+  turnBoxSpinsFor,
+} from './turnBox.js'

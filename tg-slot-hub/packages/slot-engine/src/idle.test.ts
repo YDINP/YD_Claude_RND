@@ -50,6 +50,13 @@ describe('pickIdleStops: 첫 방문 대기 화면', () => {
     })
   }
 
+  it('avoid로 준 심볼도 대기 창에서 뺀다(장난감 상자 프리스핀 복원: 분홍 하트 없음)', () => {
+    const math = load('turning-toy-box')
+    const stops = pickIdleStops(math, ['block_pink'])
+    expect(buildGrid(math, stops).flat()).not.toContain('block_pink')
+    expect(pickIdleStops(math, [])).toEqual(pickIdleStops(math))
+  })
+
   it('결정적이다(같은 math면 같은 답)', () => {
     const math = load('classic-777')
     expect(pickIdleStops(math)).toEqual(pickIdleStops(math))

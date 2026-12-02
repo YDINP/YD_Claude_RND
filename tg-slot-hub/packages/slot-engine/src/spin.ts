@@ -12,6 +12,7 @@ import { evaluateWays, getBetPerWay } from './ways.js'
 import { MAX_FREE_SPINS_PER_ROUND } from './limits.js'
 import { resolveFrostSpin, spinFrost } from './frost.js'
 import { VOID_CELL } from './shape.js'
+import { resolveTurnBoxSpin, spinTurnBox } from './turnBox.js'
 import type {
   Bet,
   FeatureTrigger,
@@ -92,6 +93,8 @@ export function spinUnchecked(
 ): SpinResult {
   // 얼려 두기 프리스핀 팩만. 프리스핀 판은 `frostRespin.freeStrips`로 멈추므로 정지 추첨부터 따로 간다.
   if (math.frostRespin !== undefined) return spinFrost(math, totalBet, rng, state)
+  // 배수 유지 프리스핀 팩만. 프리스핀 판은 `turnBox.freeStrips`로 멈추므로 정지 추첨부터 따로 간다.
+  if (math.turnBox !== undefined) return spinTurnBox(math, totalBet, rng, state)
   const betUnit = getBetUnit(math, totalBet)
   // RNG 소비 순서는 계약이다. 릴 정지를 전부 뽑은 **뒤에** 뮤테이션이 뽑는다.
   const stops: number[] = []
@@ -131,6 +134,8 @@ export function resolveSpin(
   if (math.stageRoulette !== undefined) {
     return resolveRouletteSpin(math, grid, stops, totalBet, betUnit, gridBefore, mutations, rng, state === undefined)
   }
+  // 회전 연쇄 + 배수 유지 프리스핀 팩만. `grid`는 맞는 스트립(프리스핀이면 freeStrips)으로 만든 판이어야 한다.
+  if (math.turnBox !== undefined) return resolveTurnBoxSpin(math, grid, stops, totalBet, state, rng)
   if (math.cascade !== undefined) {
     return resolveCascadeSpin(math, grid, stops, totalBet, state, gridBefore, mutations, rng)
   }
