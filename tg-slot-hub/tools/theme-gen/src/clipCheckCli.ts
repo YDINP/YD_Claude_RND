@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { logError } from './log.js'
 import { findWorkspaceRoot } from './paths.js'
+import { checkStillTransition, formatStillTransitionReport, readWebpSize } from './stillTransitionCheck.js'
 import { checkTransitionClip, formatTransitionClipReport } from './transitionClipCheck.js'
 
 const USAGE = `사용법: pnpm --filter @tgslot/theme-gen check:clips [파일 또는 폴더...]
@@ -69,8 +70,11 @@ function main(): void {
   for (const target of targets) {
     const label = relative(root, target).replace(/\\/g, '/')
     try {
-      const report = checkTransitionClip(readFileSync(target))
-      console.log(formatTransitionClipReport(label, report))
+      const buffer = readFileSync(target)
+      // 정지 그림 전환(그림으로 만든 전환)은 영상 계약 대신 9:16·크기·용량만 본다.
+      const still = readWebpSize(buffer)
+      const report = still && !still.animated ? checkStillTransition(buffer) : checkTransitionClip(buffer)
+      console.log('frameCount' in report ? formatTransitionClipReport(label, report) : formatStillTransitionReport(label, report))
       for (const problem of report.problems) console.log(`    ${problem}`)
       if (report.problems.length > 0) failed += 1
     } catch (error) {
