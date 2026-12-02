@@ -1,0 +1,44 @@
+{
+  "id": "turning-toy-box",
+  "name": {
+    "en": "Turning Toy Box",
+    "ko": "돌아가는 장난감 상자"
+  },
+  "shortName": {
+    "en": "Toy Box",
+    "ko": "장난감 상자"
+  },
+  "featureIntro": {
+    "en": "In free spins, the multiplier you build by turning the box stays for the next spin.",
+    "ko": "프리스핀에서는 상자를 돌려 오른 배수가 다음 스핀에도 그대로 남아요."
+  },
+  "version": "0.0.0",
+  "thumbnail": "/games/turning-toy-box/thumb.webp",
+  "status": "live",
+  "reels": 5,
+  "rows": 5,
+  "lines": 3125,
+  "payModel": "ways",
+  "betLevels": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2500
+  ],
+  "rtpTarget": 0.945,
+  "rtpTotalTarget": 0.96,
+  "jackpotContribution": 0.015,
+  "auditSpins": 80000000,
+  "volatility": "high",
+  "features": [
+    "ways",
+    "cascade",
+    "turningBox",
+    "freeSpins",
+    "scatter",
+    "wild"
+  ],
+  "sort": 17
+}

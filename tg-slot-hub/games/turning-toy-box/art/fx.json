@@ -1,0 +1,60 @@
+{
+  "fx": {
+    "default": {
+      "win": [
+        {
+          "type": "pulse",
+          "scale": 1.1,
+          "durationMs": 500
+        }
+      ]
+    },
+    "key": {
+      "win": [
+        {
+          "type": "burst",
+          "particles": 16,
+          "durationMs": 900
+        },
+        {
+          "type": "glow",
+          "color": "#ffd76a",
+          "durationMs": 900
+        }
+      ]
+    },
+    "star": {
+      "win": [
+        {
+          "type": "glow",
+          "color": "#ffd76a",
+          "durationMs": 900
+        },
+        {
+          "type": "bounce",
+          "durationMs": 450,
+          "repeat": 1
+        },
+        {
+          "type": "burst",
+          "particles": 12,
+          "durationMs": 900
+        }
+      ]
+    },
+    "robot": {
+      "win": [
+        {
+          "type": "pulse",
+          "scale": 1.14,
+          "durationMs": 600
+        },
+        {
+          "type": "glow",
+          "color": "#7cc8ff",
+          "durationMs": 600
+        }
+      ]
+    }
+  }
+}

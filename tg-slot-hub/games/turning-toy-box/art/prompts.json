@@ -1,0 +1,197 @@
+{
+  "game": "turning-toy-box",
+  "concept": "Soft painted-wood and felt toy 3D: matte painted wood grain and fuzzy felt, NOT glossy. 5x5 square reel in a 1024x1536 portrait toy-shelf frame with a square window. Symbols told apart by silhouette: robot, bear, locomotive, spinning top, duck, cube, cylinder, triangle prism, arch, half-moon, plus, heart, star sticker, wind-up key.",
+  "stylePrefix": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — ",
+  "negative": "photorealistic photography, glossy plastic reflections, diagonal light streak across the image, blurry, watermark, signature, text, letters, numbers, random glyphs, busy cluttered background, baked-in drop shadow, cropped edges, multiple duplicate objects, people, hands, faces on vehicles, interlocking brick studs, brand logos, licensed characters, cheap clip-art look",
+  "assets": [
+    {
+      "id": "key",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a big chunky brass wind-up key with a cream ribbon tied on its looped handle, warm matte brass, the largest and most ornate symbol, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/key.webp",
+      "outSize": 512
+    },
+    {
+      "id": "star",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a puffy five-pointed star sticker with a thin gold foil rim and one corner slightly peeling up, butter yellow, the only star-shaped symbol, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/star.webp",
+      "outSize": 512
+    },
+    {
+      "id": "robot",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a boxy tin wind-up toy robot with a round dial on its chest, sky blue and cream paint, tiny antenna, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/robot.webp",
+      "outSize": 512
+    },
+    {
+      "id": "bear",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a cream felt teddy bear sitting, sky blue ribbon at the neck, round button eyes, generic design, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/bear.webp",
+      "outSize": 512
+    },
+    {
+      "id": "train",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a single red painted wooden toy locomotive with a chimney and round wheels, no face, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/train.webp",
+      "outSize": 512
+    },
+    {
+      "id": "top",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a striped wooden spinning top, lilac and cream stripes, short handle on top, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/top.webp",
+      "outSize": 512
+    },
+    {
+      "id": "duck",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a butter yellow rubber duck with a cream belly and orange beak, soft matte rubber, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/duck.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_red",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain red painted wooden cube block, no studs, rounded edges, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_red.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_blue",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain sky blue painted wooden cylinder block standing upright, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_blue.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_yellow",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain deep yellow painted wooden triangular prism block, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_yellow.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_teal",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain teal painted wooden arch block (bluish teal, not green), centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_teal.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_purple",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain lilac purple painted wooden half-moon block, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_purple.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_orange",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain orange painted wooden plus-sign shaped block, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_orange.webp",
+      "outSize": 512
+    },
+    {
+      "id": "block_pink",
+      "kind": "symbol",
+      "prompt": "Soft painted-wood and felt toy 3D mobile game icon render, matte painted wood grain and soft fuzzy felt textures, rounded chunky shapes, bold simple silhouette that reads at 64px, 3/4 top-down camera angle, warm soft top-left key light, cream (#fff4e0) and warm wood (#c98a4b) color story with pastel red (#ff7b7b), sky blue (#7cc8ff), butter yellow (#ffd76a), teal (#5fd3c0) and lilac (#b79cff) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile slot game asset quality — a plain pastel pink painted wooden heart-shaped block, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/block_pink.webp",
+      "outSize": 512
+    },
+    {
+      "id": "frame",
+      "kind": "frame",
+      "prompt": "Soft painted-wood toy 3D render (matte painted wood, not glossy, same quality as chunky wooden toy icons) of a child's bedroom wooden toy shelf frame, warm soft top-left light, cream (#fff4e0), warm wood (#c98a4b), dark wood (#5a3a22) with small pastel red, sky blue and butter yellow accents, no diagonal light streaks. EXACT LAYOUT (canvas 1024 wide x 1536 tall): the green window is a PERFECT SQUARE about 984 px by 984 px (so it is as tall as it is wide, 64% of the canvas height), the top shelf-board strip is only 14% of the canvas height (about 215 px) and the bottom base board only 14% of the canvas height (about 215 px), with a thin 0.5% plain margin between. Spans: the reel window is a SQUARE opening spanning x 2% to 98% and y 18% to 82% of the canvas (96% of the width by 64% of the height), filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered only by a hairline 0.5% wooden rim just outside the green. Reel window interior must be pure flat #00FF00, nothing painted inside - no white, no glass, no reflection, no grid lines, no symbols. TOP: y 0% to 18% holds a LOW flat painted shelf board marquee strip (no tall arch, nothing taller than 18% of the canvas) with small toy decorations (a tiny block or a tiny star sticker) only at both far ends, and a calm EMPTY centre (the middle 75%) with no text and no emblem. BOTTOM: y 82% to 100% holds a flat painted shelf base board, its middle plain and empty, with a soft ambient shadow, no text. SIDES: the left and right rails are extremely slim wooden strips, each at most 1.5% of the canvas width, no big pillars. Symmetrical, centered, no characters. CRITICAL PROPORTION: the green window must be as wide as the canvas allows (96%) and must NOT shrink into a small inner rectangle surrounded by thick wood; all decorative bulk lives only in the thin top and bottom bands.",
+      "size": "1024x1536",
+      "transparent": true,
+      "out": "theme/frame.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "bg",
+      "kind": "bg",
+      "prompt": "Front-on atmospheric scene (not 3/4 top-down), full-bleed portrait background artwork with no isolated chroma background - a cozy child's bedroom in soft daylight, cream wallpaper with faint pastel pattern, a window with sheer curtains, a rug and a few blurry toys on the floor. Low saturation, mid-to-low contrast with a gentle radial vignette darkening the corners so reels and UI read clearly in front of it, soft toy-like matte rendering, no characters, no readable text, no diagonal light streaks, nothing that resembles the playable symbols.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "bgFreeSpins",
+      "kind": "bg",
+      "prompt": "Front-on atmospheric scene (not 3/4 top-down), full-bleed portrait background artwork with no isolated chroma background - the same child's bedroom in the evening, warm desk lamp glow, starry night outside the window, soft shadows, cream wallpaper, a rug and a few blurry toys on the floor. Mid-to-low contrast with a gentle radial vignette darkening the corners so reels and UI read clearly in front of it, soft toy-like matte rendering, no characters, no readable text, no diagonal light streaks.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg-freespins.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "thumb",
+      "kind": "thumb",
+      "prompt": "Front-on hero composition (not 3/4 top-down), full-bleed landscape artwork with no isolated chroma background - a wooden toy box tilting a quarter turn on a shelf while chunky painted toy blocks and a cream felt teddy bear tumble inside it, a brass wind-up key glowing above, soft painted-wood and felt toy 3D style, warm cozy bedroom light, eye-catching and readable even as a small lobby list thumbnail, no text, no letters, no diagonal light streaks, no clutter.",
+      "size": "1536x1024",
+      "transparent": false,
+      "out": "thumb.webp",
+      "outSize": 640
+    },
+    {
+      "id": "fs-enter",
+      "kind": "thumb",
+      "prompt": "Full-bleed vertical illustration that fills the entire canvas edge to edge, not an icon, no isolated object. Soft painted-wood toy 3D render, matte painted wood grain and soft felt textures, not glossy, not photorealistic, premium mobile game art. A tightly packed wall of chunky painted wooden toy blocks (cubes, cylinders, triangles, arches, half-moons, plus-shapes) in pastel red, sky blue, butter yellow, teal and lilac fills the whole frame with no gaps, corner to corner. The entire wall is caught mid-turn, tilted about twenty degrees clockwise as if the box is rotating, with a few blocks tumbling down from the top edge and a sense of motion in their tilt. A big brass wind-up key with a cream ribbon is half embedded in the center of the wall. Cream #fff4e0, warm wood #c98a4b, pastel red #ff7b7b, sky blue #7cc8ff, butter yellow #ffd76a, teal #5fd3c0 and lilac #b79cff, warm evening lamp light from the top left. No diagonal light streaks across the image. No text, no letters, no numbers, no logos, no watermark, no people, no faces, no hands, no animals, no teddy bears. Important content stays inside the central 84% of the width.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/fs-enter.webp",
+      "outSize": 1024
+    },
+    {
+      "id": "fs-exit",
+      "kind": "thumb",
+      "prompt": "Full-bleed vertical illustration that fills the entire canvas edge to edge, not an icon, no isolated object. Soft painted-wood toy 3D render, matte painted wood grain and soft felt textures, not glossy, not photorealistic, premium mobile game art. A wall of chunky painted wooden toy blocks in pastel red, sky blue, butter yellow, teal and lilac fills the whole frame, and near its center a big brass wind-up key is spinning loose as it unwinds; in that instant the wall starts collapsing downward, blocks tumbling and sliding toward the bottom of the frame and piling up there, while only a thin band along the very top edge shows a soft cream daytime wallpaper. The frame stays almost entirely covered by blocks. Cream #fff4e0, warm wood #c98a4b, pastel red #ff7b7b, sky blue #7cc8ff, butter yellow #ffd76a, teal #5fd3c0 and lilac #b79cff, soft daylight from the top left. No diagonal light streaks across the image. No text, no letters, no numbers, no logos, no watermark, no people, no faces, no hands, no animals, no teddy bears. Important content stays inside the central 84% of the width.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/fs-exit.webp",
+      "outSize": 1024
+    },
+    {
+      "id": "title",
+      "kind": "thumb",
+      "prompt": "Wide game title logo banner, transparent background, centered in a horizontal band, nothing above or below it. The Korean title text \"돌아가는 장난감 상자\" written exactly, with two word spaces, in chunky rounded 3D letters made of matte painted wood, cream and butter yellow fill with a dark wood (#5a3a22) outline; the last two words \"장난감 상자\" larger than \"돌아가는\". The letters sit on a thin painted wooden shelf-board banner, a small puffy star sticker at the left end and a small brass wind-up key at the right end. Soft painted-wood toy 3D style, warm top-left light, no diagonal light streaks, no extra letters, no English, no other text.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1200
+    }
+  ]
+}
