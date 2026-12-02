@@ -42,6 +42,8 @@ export function toSharedWinLine(win: EngineWinLine): WinLine {
     ...(win.ladder === undefined ? {} : { ladder: win.ladder }),
     // 자라는 정원만. 씨앗 배율이 붙은 클러스터에만 키가 있다.
     ...(win.seed === undefined ? {} : { seed: win.seed }),
+    // 카드 판(poker-tea-house)만. 당첨 줄 번호 0..11.
+    ...(win.cardLine === undefined ? {} : { cardLine: win.cardLine }),
   }
 }
 
@@ -229,6 +231,21 @@ export function toSharedFeature(feature: EngineFeatureTrigger): FeatureTrigger {
       multiplier: feature.multiplier,
       baseWin: feature.baseWin,
       boostedWin: feature.boostedWin,
+    }
+  }
+  if (feature.type === 'cardDeal') {
+    // 카드 판 딜 한 번. 카드는 응답 grid에 있고 여기는 엔진 판정(족보·조커·금테·단계). 키 순서 고정(jsonb 왕복 뒤에도 같은 바이트).
+    return {
+      type: 'cardDeal',
+      stage: feature.stage,
+      lowRank: feature.lowRank,
+      deckSize: feature.deckSize,
+      multiplier: feature.multiplier,
+      dealIndex: feature.dealIndex,
+      gold: feature.gold.map(([reel, row]) => [reel, row] as [number, number]),
+      hands: [...feature.hands],
+      jokerAs: [...feature.jokerAs],
+      dealWin: feature.dealWin,
     }
   }
   if (feature.type === 'garden') return toSharedGarden(feature)

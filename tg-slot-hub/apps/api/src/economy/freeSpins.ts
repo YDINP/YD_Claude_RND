@@ -1,5 +1,6 @@
-import type { FeatureTrigger, FreeSpinsState, RoundCarry as SharedRoundCarry } from '@tgslot/shared'
-import type { GardenCarry, GardenSeed, RoundCarry, RoundState } from '@tgslot/slot-engine'
+import type { DealCarry, FeatureTrigger, FreeSpinsState, RoundCarry as SharedRoundCarry } from '@tgslot/shared'
+import { summarizeDealRound } from '@tgslot/slot-engine'
+import type { CardDealTrigger, GardenCarry, GardenSeed, RoundCarry, RoundState } from '@tgslot/slot-engine'
 
 /** 씨앗 목록 값 복사. 키 순서 고정(jsonb 왕복 뒤에도 응답 바이트가 같다). */
 function copySeeds(seeds: readonly GardenSeed[]): GardenSeed[] {
@@ -69,6 +70,19 @@ export function toSharedCarry(carry: RoundCarry): SharedRoundCarry {
             paid: carry.frost.paid,
             bestCount: carry.frost.bestCount,
             bonusTotal: carry.frost.bonusTotal,
+          },
+        }
+      : {}),
+    // 카드 판 프리 딜(poker-tea-house)만. 빠뜨리면 딜 사이 단계(얇아진 덱)가 처음으로 돌아간다. 키 순서 고정.
+    ...(carry.deal
+      ? {
+          deal: {
+            dealt: carry.deal.dealt,
+            paid: carry.deal.paid,
+            bestDeal: carry.deal.bestDeal,
+            bestDealIndex: carry.deal.bestDealIndex,
+            bestHand: carry.deal.bestHand,
+            paidLines: carry.deal.paidLines,
           },
         }
       : {}),
@@ -152,6 +166,7 @@ export function freeSpinsSummary(
   bestSpin?: number
   garden?: { maxSize: number; bestSeed: number; bestSpinWin: number; topUp: number }
   frost?: { bestCount: number; auroraLevel: number; bonusTotal: number }
+  deal?: DealSummary
 } | undefined {
   if (!input.ended || !input.isFreeSpin || !previous) return undefined
   const base = { total: previous.accumulatedWin + input.win, spins: previous.total }
@@ -195,6 +210,14 @@ export function freeSpinsSummary(
       },
     }
   }
+  const deal = previous.carry?.deal
+  if (deal) {
+    // 마지막 딜은 nextState가 없어 carry가 사라졌다. 이전 carry에 이 딜(cardDeal 피처)을 더해 맞춘다(엔진 함수).
+    const last = (input.features ?? []).find(
+      (feature): feature is Extract<FeatureTrigger, { type: 'cardDeal' }> => feature.type === 'cardDeal'
+    )
+    return { ...base, deal: summarizeDealRound(deal, last as CardDealTrigger | undefined) }
+  }
   const orders = previous.carry?.orders
   if (!orders) return base
   // 마지막 스핀은 nextState가 없어 carry가 이미 사라졌다. 이전 carry에 이 스핀의 완료를 더해 맞춘다.
@@ -206,6 +229,14 @@ export function freeSpinsSummary(
     ordersCompleted: orders.completed + last.length,
     orderPrizeTotal: orders.prizeTotal + last.reduce((sum, feature) => sum + feature.prize, 0),
   }
+}
+
+/** 카드 판 프리 딜 라운드 요약(결과 화면). */
+export interface DealSummary {
+  bestDeal: number
+  bestDealIndex: number | null
+  bestHand: DealCarry['bestHand']
+  paidLines: number
 }
 
 /** 프리스핀이 남아 있고 만료되지 않은 세션인지. */

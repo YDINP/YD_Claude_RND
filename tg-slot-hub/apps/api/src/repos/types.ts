@@ -13,6 +13,7 @@ import type {
 import type { TelegramUser } from '../auth/initData.js'
 import type { BonusClaims, BonusGrant, BonusKind } from '../economy/bonus.js'
 import type { MissionProgress } from '../economy/missions.js'
+import type { DealSummary } from '../economy/freeSpins.js'
 
 export interface AppUser {
   id: string
@@ -78,6 +79,8 @@ export interface FreeSpinsSummaryRecord {
   garden?: { maxSize: number; bestSeed: number; bestSpinWin: number; topUp: number }
   /** 얼려 두기 프리스핀만. */
   frost?: { bestCount: number; auroraLevel: number; bonusTotal: number }
+  /** 카드 판 프리 딜만. 최고 딜 코인 · 그 딜 번호 · 가장 좋은 상 족보 · 상 난 줄 수 */
+  deal?: DealSummary
 }
 
 /** 저장된 스핀 1회. `grid`는 math.json + stops로 재구성하므로 저장하지 않는다. */

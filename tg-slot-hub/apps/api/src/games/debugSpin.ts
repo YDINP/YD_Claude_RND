@@ -1,7 +1,7 @@
 import { createRoundSeed } from '../spin/provablyFair.js'
 import { spinWithState } from './engineSpin.js'
-import { VOID_CELL, isFeatureBuyTriggered } from '@tgslot/slot-engine'
-import type { FrostChainTrigger, GameMath, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
+import { VOID_CELL, handStrength, isFeatureBuyTriggered, revealHints } from '@tgslot/slot-engine'
+import type { CardDealTrigger, FrostChainTrigger, GameMath, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
 import type { SpinDebugPreset } from '@tgslot/shared'
 
 /** 요청에 `maxTries`가 없을 때 쓰는 기본값. `SpinDebugRequestSchema`의 기본값과 같다. */
@@ -80,6 +80,39 @@ export function isFrostPreset(preset: SpinDebugPreset): boolean {
   )
 }
 
+/** `dealBig`: 딜 지급이 총 베팅의 이 배수 이상. */
+export const DEAL_BIG_MULTIPLIER = 20
+
+/**
+ * 카드 판 프리셋 탐색 상한. 프리 딜 진입(약 1/175)·포카드 줄·쪼기는 공용 상한으로 충분하지만
+ * 라운드 중 리트리거(금테 3장, 약 1/175)·큰 딜(얇은 덱에서도 드묾)은 넉넉히 둔다. 운영 주의는 위와 같다.
+ */
+export const DEAL_MAX_TRIES = 50_000
+
+/** 이 프리셋은 카드 판(`cardDeal`) 팩에서만 만족될 수 있다. */
+export function isCardDealPreset(preset: SpinDebugPreset): boolean {
+  return (
+    preset === 'dealRound' ||
+    preset === 'dealTease' ||
+    preset === 'dealSqueeze' ||
+    preset === 'dealQuads' ||
+    preset === 'dealJoker' ||
+    preset === 'dealRetrigger' ||
+    preset === 'dealBig'
+  )
+}
+
+/** 라운드(프리 딜) 중에만 나올 수 있는 카드 판 프리셋. */
+export function isCardDealRoundOnlyPreset(preset: SpinDebugPreset): boolean {
+  return preset === 'dealRetrigger' || preset === 'dealBig'
+}
+
+/** 스핀 결과의 카드 판 딜 피처. 없으면 undefined. */
+function dealOf(result: SpinResult): CardDealTrigger | undefined {
+  for (const feature of result.features) if (feature.type === 'cardDeal') return feature
+  return undefined
+}
+
 /** 스핀 결과의 얼림 피처. 없으면 undefined. */
 function frostOf(result: SpinResult): FrostChainTrigger | undefined {
   for (const feature of result.features) if (feature.type === 'frostChain') return feature
@@ -125,7 +158,8 @@ export function matchesDebugPreset(
   math?: GameMath
 ): boolean {
   // 정원 팩은 매 스핀 `garden` 피처를 싣는다. 성장·개화·햇살이 없는 정원 피처는 «평범한 스핀»으로 친다.
-  const hasFeature = result.features.some((feature) => !isPlainGarden(feature))
+  // 카드 판은 매 딜 `cardDeal` 피처를 싣는다. 그것만 있으면 역시 «평범한 딜»이다.
+  const hasFeature = result.features.some((feature) => !isPlainGarden(feature) && feature.type !== 'cardDeal')
   switch (preset) {
     case 'win':
       return result.totalWin > 0 && !hasFeature
@@ -237,6 +271,26 @@ export function matchesDebugPreset(
       for (const row of result.grid) row.forEach((cell, reel) => { if (reel > 0 && reel < last && cell === scatter) inner += 1 })
       return inner === trigger - 1
     }
+    case 'dealRound':
+      return !isFreeSpin && result.features.some((feature) => feature.type === 'freeSpins' && !feature.retrigger)
+    case 'dealTease':
+      // 금테가 정확히 2장(진입 문턱 − 1) → 남은 카드가 느려지는 스캐터 감속을 화면으로 확인한다.
+      return !isFreeSpin && dealOf(result)?.gold.length === (math?.cardDeal?.freeDeals.trigger ?? 3) - 1
+    case 'dealSqueeze': {
+      const deal = dealOf(result)
+      const tease = math?.cardDeal?.tease
+      return !isFreeSpin && deal !== undefined && tease !== undefined && revealHints(result.grid, { lowRank: deal.lowRank }, tease).squeeze
+    }
+    case 'dealQuads':
+      return !isFreeSpin && (dealOf(result)?.hands.some((hand) => handStrength(hand) >= handStrength('quads')) ?? false)
+    case 'dealJoker': {
+      const deal = dealOf(result)
+      return !isFreeSpin && deal !== undefined && deal.jokerAs.some((card, line) => card !== null && handStrength(deal.hands[line] ?? 'high') >= handStrength('trips'))
+    }
+    case 'dealRetrigger':
+      return isFreeSpin && dealOf(result) !== undefined && result.features.some((feature) => feature.type === 'freeSpins' && feature.retrigger)
+    case 'dealBig':
+      return isFreeSpin && (dealOf(result)?.dealWin ?? 0) >= DEAL_BIG_MULTIPLIER * totalBet
     default: {
       const exhaustive: never = preset
       throw new Error(`[debugSpin] unknown preset: ${String(exhaustive)}`)
@@ -321,6 +375,8 @@ export function findDebugSeed(params: DebugSeedSearchParams): DebugSeedSearchRes
   const isFreeSpin = state !== undefined
   // 햇살·최저 보장은 프리스핀에서만 나온다. 유료 스핀에서 탐색해 봐야 CPU만 쓴다.
   if (!isFreeSpin && isGardenRoundOnlyPreset(preset)) return null
+  // 카드 판: 프리 딜 추가·큰 딜은 라운드 중에만, 나머지는 라운드 밖에서만 나온다.
+  if (isCardDealPreset(preset) && isFreeSpin !== isCardDealRoundOnlyPreset(preset)) return null
   const rare = preset === 'gardenGrow8' || preset === 'gardenBig' || preset === 'gardenSun'
   const maxTries =
     preset === 'coinRespinFull'
@@ -329,7 +385,9 @@ export function findDebugSeed(params: DebugSeedSearchParams): DebugSeedSearchRes
         ? Math.max(params.maxTries, FORGE_MAX_TRIES)
         : rare
           ? Math.max(params.maxTries, GARDEN_RARE_MAX_TRIES)
-          : params.maxTries
+          : isCardDealPreset(preset)
+            ? Math.max(params.maxTries, DEAL_MAX_TRIES)
+            : params.maxTries
 
   for (let tries = 1; tries <= maxTries; tries += 1) {
     const seed = createRoundSeed()
