@@ -14,7 +14,7 @@
  * 이 팝업이 더하는 것은 프리스핀 문맥뿐이다: 진입의 스캐터 심볼·카운트업·배수 배지,
  * 종료의 "프리스핀 8회" 요약 한 줄.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Modal } from '../Modal'
 import { useT } from '../../i18n'
 import { useSettingsStore } from '../../store/settings'
@@ -57,6 +57,10 @@ interface RoundPopupViewProps {
   totalBet?: number
   /** 얼려 두기 프리스핀 라운드 결과. 종료 팝업에만 그린다. */
   frost?: FrostSummaryData
+  /** 첫 진입 때 한 줄 규칙. 진입 팝업에서 카운트·배지가 다 나온 뒤(settled)에만 보인다. */
+  introLine?: string
+  /** `introLine`이 실제로 화면에 나온 순간 한 번 불린다(«봤음» 기록용). */
+  onIntroShown?: () => void
 }
 
 export function RoundPopupView({
@@ -69,6 +73,8 @@ export function RoundPopupView({
   orderText,
   totalBet,
   frost,
+  introLine,
+  onIntroShown,
 }: RoundPopupViewProps): ReactNode {
   const t = useT()
   // 스토어의 reducedMotion은 초기값 자체가 OS의 prefers-reduced-motion을 반영한다(store/settings.ts) —
@@ -123,6 +129,14 @@ export function RoundPopupView({
     )
   }, [roll.phase, entry, multiplier, target, t])
 
+  // 마운트 때 한 번 정해 둔다 — «봤음» 기록으로 prop이 사라져도 이 팝업이 떠 있는 동안은 문장이 남는다.
+  const introLineRef = useRef(introLine)
+  const introVisible = entry && introLineRef.current !== undefined && roll.phase === 'settled'
+  useEffect(() => {
+    if (introVisible) onIntroShown?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 나타나는 순간 한 번만.
+  }, [introVisible])
+
   /** 탭 한 번의 뜻: 굴러가는 중이면 "끝까지 감기", 다 굴렀으면 "닫기". */
   const handleTap = (): void => {
     if (roll.phase === 'rolling') {
@@ -155,7 +169,8 @@ export function RoundPopupView({
     `hub-tier--${tier}`,
     reducedMotion ? 'hub-round-popup--still' : '',
     // 얼림 라운드 결과는 글줄이 많아 내려오는 눈송이가 글자를 덮었다 — 카드를 파티클 위로 올린다.
-    !entry && frost !== undefined ? 'hub-round-popup--over-fx' : '',
+    // 종료 팝업은 전부 글자가 파티클 위에 온다(샤워·눈송이가 금액·요약을 덮지 않게).
+    !entry ? 'hub-round-popup--over-fx' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -164,7 +179,7 @@ export function RoundPopupView({
     <Modal onClose={handleTap} titleId={TITLE_ID}>
       {/* 배경 연출은 카드의 형제여야 한다(z-index/컨테이닝 블록 — WinCelebration.css 참고).
           진입에는 코인 샤워 대신 심볼 주위의 반짝임을 쓴다. */}
-      <WinCelebrationFx tier={tier} reducedMotion={reducedMotion} shower={!entry && !noWin && band !== 'under'} skin={skin} />
+      <WinCelebrationFx tier={tier} reducedMotion={reducedMotion} shower={!entry && !noWin && band !== 'under'} skin={skin} showerBehind={!entry} />
 
       {/* 카드 전체가 하나의 탭 영역이다 — 탭/클릭은 물론 키보드(Enter/Space)로도 같은 뜻이다.
           Modal이 열릴 때 카드 안 첫 포커스 가능 요소로 포커스를 옮기므로 이게 그 대상이 된다. */}
@@ -226,6 +241,8 @@ export function RoundPopupView({
             </span>
           )}
 
+          {introVisible && <span className="hub-round-popup__intro">{introLineRef.current}</span>}
+
           {/* 화로·정원·얼림 요약은 자기 «베팅의 ×N» 줄을 이미 보인다 — 같은 줄을 두 번 쓰지 않는다. */}
           {!entry && showMultiple && !(popup.kind === 'freeSpinsExit' && (popup.forge !== undefined || popup.garden !== undefined)) && frost === undefined && (
             <span className="hub-round-popup__multiple">{t('winBandMultiple', { x: multipleText })}</span>
@@ -236,7 +253,7 @@ export function RoundPopupView({
           {popup.kind === 'freeSpinsExit' && popup.forge !== undefined && !noWin && (
             <span className="hub-round-popup__forge">
               <span className="hub-round-popup__forge-row hub-round-popup__forge-row--lead">
-                {t('forgeExitBetMultiple', { n: popup.forge.betMultiple.toLocaleString('en-US') })}
+                {t('forgeExitBetMultiple', { n: floorMultipleLabel(popup.forge.betMultiple) })}
               </span>
               <span className="hub-round-popup__forge-row">
                 {t('forgeExitHeat', { heat: Math.max(1, popup.forge.heat) })} · {t('forgeExitFulls', { n: popup.forge.fulls })}
@@ -281,7 +298,7 @@ export function RoundPopupView({
             <span className="hub-round-popup__orders">
               {popup.garden.betMultiple > 0 && (
                 <span className="hub-round-popup__orders-row hub-round-popup__orders-row--sum">
-                  {t('gardenRoundMultiple', { n: popup.garden.betMultiple.toLocaleString('en-US') })}
+                  {t('gardenRoundMultiple', { n: floorMultipleLabel(popup.garden.betMultiple) })}
                 </span>
               )}
               <span className="hub-round-popup__orders-row">

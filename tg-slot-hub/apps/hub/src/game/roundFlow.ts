@@ -272,7 +272,8 @@ export function withForgePopup(
   const { popup } = ceremony
   const summary = result.freeSpinsSummary
   if (popup.kind !== 'freeSpinsExit' || summary === undefined || summary.forgeHeat === undefined) return ceremony
-  const betMultiple = result.totalBet > 0 ? Math.round(summary.total / result.totalBet) : 0
+  // 라운드 합계 패널과 같은 값(종료 팝업 총액 ÷ 베팅)을 싣고, 표시는 둘 다 `floorMultipleLabel`(0.1 단위 내림)로 한다.
+  const betMultiple = result.totalBet > 0 ? popup.totalWin / result.totalBet : 0
   return {
     ...ceremony,
     popup: {
@@ -294,7 +295,7 @@ export function withGardenPopup(
   const garden = result.freeSpinsSummary?.garden
   const { popup } = ceremony
   if (garden === undefined || popup.kind !== 'freeSpinsExit') return ceremony
-  const betMultiple = bet > 0 ? Math.round((popup.totalWin / bet) * 10) / 10 : 0
+  const betMultiple = bet > 0 ? popup.totalWin / bet : 0
   return { ...ceremony, popup: { ...popup, garden: { ...garden, betMultiple } } }
 }
 

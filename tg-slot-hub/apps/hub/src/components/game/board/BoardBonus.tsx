@@ -39,6 +39,7 @@ import { createFxPool, punch, shake, type FxPool } from './boardFx'
 import { boardSfx } from './boardSfx'
 import { floorMultipleLabel, winBandFor } from '../winTiers'
 import { playRollupEnd } from '../../../lib/audio'
+import { FeatureIntroBanner } from '../FeatureIntroBanner'
 import type { BoardLayout } from './yutLayout'
 import './BoardBonus.css'
 
@@ -85,6 +86,10 @@ export interface BoardBonusProps {
   /** 말 이동·칸 효과 소리 등을 켜고 끄는 게 아니라 «모션 축소»만 반영한다(표시 전용). */
   tokenSymbol?: string
   towerSymbol?: string
+  /** 첫 진입 규칙 한 줄. 진입 배너 아래 둘째 줄로 3.5초 보인다(복원 진입에는 보이지 않는다). */
+  introLine?: string
+  /** `introLine`이 화면에 나온 순간 한 번 불린다. */
+  onIntroShown?: () => void
 }
 
 const ASPECT_TOKEN = { symbol: 'lantern_girl', tower: 'bonus' } as const
@@ -131,6 +136,8 @@ export function BoardBonus(props: BoardBonusProps): ReactNode {
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [hint, setHint] = useState(false)
   const effectKey = useRef(0)
+  /** 마운트 때 한 번 정해 둔다 — «봤음»이 기록돼 prop이 사라져도 이번 진입 동안은 그대로 보인다. */
+  const introLineRef = useRef(props.introLine)
 
   const shown = flow?.shown ?? initialShown
   const phase = flow?.phase ?? 'intro'
@@ -396,7 +403,7 @@ export function BoardBonus(props: BoardBonusProps): ReactNode {
   }
   runRef.current = execute
 
-  // 시작: `started`가 되면 상태 기계를 만들고 첫 효과를 실행한다(진입 커튼이 걷히기 시작할 때).
+  // 시작: `started`가 되면 상태 기계를 만들고 첫 효과를 실행한다(진입 커튼이 다 걷힌 뒤).
   useEffect(() => {
     if (!props.started || flowRef.current !== null) return
     const created = createBoardFlow({
@@ -608,6 +615,13 @@ export function BoardBonus(props: BoardBonusProps): ReactNode {
             <div key={banner.key} className={`board-banner board-banner--${banner.tone}`} role="status">
               {banner.text}
             </div>
+          )}
+          {fresh && introLineRef.current !== undefined && props.started && (
+            <FeatureIntroBanner
+              className="board-intro-line"
+              text={introLineRef.current}
+              {...(props.onIntroShown === undefined ? {} : { onShown: props.onIntroShown })}
+            />
           )}
           {hint && (
             <div className="board-hint" role="note">

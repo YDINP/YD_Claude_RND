@@ -175,6 +175,11 @@ interface WinCelebrationFxProps {
   fountain?: boolean
   /** 게임 스킨(`theme.json`의 `celebration`). 없으면 허브 기본 연출. */
   skin?: ResolvedCelebrationSkin
+  /**
+   * 샤워를 카드 **뒤**로 보낸다(종료 팝업). 모달 카드 안 글자 위로 파티클이 지나가지 않고,
+   * 카드 밖에서만 보인다. 크롬에서 카드 z-index를 올려도 고정 샤워가 글자를 덮어서 층을 바꾼다.
+   */
+  showerBehind?: boolean
 }
 
 /**
@@ -189,6 +194,7 @@ export function WinCelebrationFx({
   shower = true,
   fountain = false,
   skin = DEFAULT_CELEBRATION_SKIN,
+  showerBehind = false,
 }: WinCelebrationFxProps): ReactNode {
   if (reducedMotion) return null
 
@@ -200,7 +206,10 @@ export function WinCelebrationFx({
     `hub-win-fx--rays-${skin.rayStyle}`,
     `hub-win-fx--waves-${skin.waveStyle}`,
     `hub-win-fx--motion-${skin.particles.motion}`,
-  ].join(' ')
+    showerBehind ? 'hub-win-fx--shower-behind' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div className={className} style={celebrationStyle(skin, tier)} aria-hidden="true">

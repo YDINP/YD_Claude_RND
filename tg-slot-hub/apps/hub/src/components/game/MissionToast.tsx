@@ -66,6 +66,10 @@ export function MissionToast({ idle, autoSpinning, held = false }: MissionToastP
   const autoRef = useRef(autoSpinning)
   autoRef.current = autoSpinning
 
+  // 게임 화면을 떠나면 남은 알림을 걷는다 — 지난 게임 알림이 다음 게임 진입 화면(타이틀 그림 위)에 뜨지 않게.
+  // 받지 않은 미션은 미션 탭에 그대로 남는다.
+  useEffect(() => () => useHubStore.setState({ missionNotices: [] }), [])
+
   // 알림이 새로 앞자리에 오면 그때의 오토 여부로 표시 시간을 정한다.
   const noticeId = notice?.id
   useEffect(() => {

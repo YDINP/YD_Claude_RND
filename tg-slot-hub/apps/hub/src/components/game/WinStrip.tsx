@@ -79,6 +79,8 @@ interface GambleActions {
   /** 제안이 만료됐으면(로컬 시계 기준) "더블"은 숨기고 "받기"만 남긴다 — 새 판을 걸 수는 없어도
    * 서버가 아직 회수 처리 중일 수 있으니 눌러서 화면을 바로 맞출 수 있게는 해 둔다. */
   hideDouble?: boolean
+  /** 버튼 줄 아래 한 줄 안내(예: «그냥 스핀하면 자동으로 받아요»). */
+  hint?: string
 }
 
 interface WinStripProps {
@@ -196,6 +198,7 @@ export function WinStrip({
           </button>
         )}
       </div>
+      {gambleActions.hint !== undefined && <p className="hub-win-strip__gamble-hint">{gambleActions.hint}</p>}
     </div>
   )
 

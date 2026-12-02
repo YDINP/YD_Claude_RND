@@ -46,6 +46,9 @@ import { useSettingsStore, type SpinSpeed } from '../../store/settings'
 import { groupLabel, groupMembers, symbolLabel, winLineLabel } from '../../game/labels'
 import { useDialog } from '../../hooks/useDialog'
 import { useBoardBonus } from '../../hooks/useBoardBonus'
+import { useHeaderTitle } from '../../lib/headerTitle'
+import { featureIntroText, hasSeenFeatureIntro, recordFeatureIntroSeen } from '../../lib/featureIntro'
+import { FeatureIntroBanner } from './FeatureIntroBanner'
 import { detectDebugFlag, writeStoredDebugFlag } from '../../lib/debugFlag'
 import { presetsFor } from '../../lib/debugPreset'
 import { completedOrders, ladderIndexOf, orderCardText, type CompletedOrder } from '../../game/orders'
@@ -84,6 +87,14 @@ import {
 } from '../../lib/audio'
 import { Modal } from '../Modal'
 import { activePopup, isRoundFlowBusy } from '../../game/roundFlow'
+import {
+  buildRoundTotal,
+  freeSpinsRoundKind,
+  roundTotalLabelKey,
+  roundTotalLineOf,
+  roundTotalOf,
+  type RoundTotal,
+} from '../../game/roundTotal'
 import { RoundPopupView } from './RoundPopup'
 import { WinCelebrationOverlay } from './WinCelebrationOverlay'
 import { floorMultipleLabel, type CelebrationTier, type WinBand } from './winTiers'
@@ -100,6 +111,7 @@ import { ClusterHelp, OrderRoundHelp } from './ClusterHelp'
 import { ForgeRail } from './ForgeRail'
 import { ForgeHelp } from './ForgeHelp'
 import { useForgeRail } from '../../hooks/useForgeRail'
+import { useCelebrationPrewarm } from '../../hooks/useCelebrationPrewarm'
 import { dominantRemoved } from '../../game/forge'
 import { CoinRespinLayer } from './CoinRespinLayer'
 import { CoinRespinHelp } from './CoinRespinHelp'
@@ -256,7 +268,7 @@ type LineLabelSource =
   | { kind: 'order'; order: CompletedOrder; key: number }
   /** 무대 룰렛이 끝난 뒤 «무대 룰렛 +N» 한 줄. */
   | { kind: 'roulette'; total: number; key: number }
-  /** 말판 보너스가 끝나 정산된 뒤 «말판 +N» 한 줄. 이때 WinStrip은 단계 라벨 대신 «말판 합계»다. */
+  /** 말판 보너스가 끝나 정산된 뒤 «말판 +N» 한 줄. 이때 WinStrip은 단계 라벨 대신 «이번 판 합계»(라인 + 초롱 + 말판)다. */
   | { kind: 'board'; total: number; key: number }
   /** 얼림이 끝나 얼음 보너스가 정산된 뒤 «얼음 보너스 +N» 한 줄. */
   | { kind: 'frost'; bonus: number; key: number }
@@ -440,6 +452,18 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   const localeRef = useRef(locale)
   localeRef.current = locale
   const gameSummary = useGamesStore((s) => s.games.find((g) => g.id === gameId))
+
+  // 첫 피처 진입 규칙 한 줄(T2): 사용자·게임별 1회. «봤음»은 화면에 나온 순간 기록하고, 같은 화면 세션에서는 다시 띄우지 않는다.
+  const introUserId = useSessionStore((s) => s.user?.id)
+  const introText = featureIntroText(gameSummary, locale)
+  const introSeenRef = useRef<boolean | null>(null)
+  if (introSeenRef.current === null && introUserId !== undefined) introSeenRef.current = hasSeenFeatureIntro(introUserId, gameId)
+  const introLine = introText !== undefined && introSeenRef.current === false ? introText : undefined
+  const handleIntroShown = (): void => {
+    introSeenRef.current = true
+    if (introUserId !== undefined) recordFeatureIntroSeen(introUserId, gameId)
+  }
+  const [respinIntro, setRespinIntro] = useState<string | null>(null)
 
   const jackpotPool = useHubStore((s) => s.jackpot?.pool ?? 0)
   const hubLevelInfo = useHubStore((s) => s.levelInfo)
@@ -687,6 +711,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     gameId,
     theme,
     themeSettled: theme !== null || rendererError,
+    ...(introLine === undefined ? {} : { introLine, onIntroShown: handleIntroShown }),
     onWinStrip: (value, ms, boardWin) => {
       if (boardWin !== undefined) {
         lineLabelKeyRef.current += 1
@@ -747,8 +772,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     },
     [],
   )
-  // 얼림 팩: 라운드 결과 팝업이 뜨면 당첨 띠를 마지막 판이 아니라 라운드 합계로 바꾼다(다음 스핀 때 지운다).
-  const [frostRoundTotal, setFrostRoundTotal] = useState<number | null>(null)
+  // 피처 라운드 결과 팝업이 뜨면 당첨 띠를 마지막 판이 아니라 라운드 합계로 바꾼다(다음 스핀 때 지운다).
+  const [roundTotal, setRoundTotal] = useState<RoundTotal | null>(null)
   /** 마지막으로 살펴본 freeSpins의 "활성 여부(null이 아님)" — 이 값과 달라지는 순간이 모드 경계다. */
   const freeSpinsActiveRef = useRef(freeSpins !== null)
   /** 모드 경계를 넘은 새 값 — 커튼이 다 걷힐 때까지 여기 담아두고 표시는 아직 미룬다. */
@@ -799,6 +824,27 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       immediate: true,
     })
   }, [rendererInstance])
+  // 무대 룰렛 정보 줄이 캔버스 위쪽을 덮는 동안 판 위 제목 그림을 숨긴다(글자끼리 겹침 방지).
+  // 무대 위 레벨업 카드가 떠 있는 동안(약 3초)도 숨긴다 — 카드 둘레로 제목 글자가 삐져나와 보인다.
+  const rouletteOpen = roulette !== null
+  const [levelUpStageCard, setLevelUpStageCard] = useState(false)
+  useEffect(() => {
+    rendererInstance?.setTitleLogoHidden?.(rouletteOpen || levelUpStageCard)
+  }, [rendererInstance, rouletteOpen, levelUpStageCard])
+  // (polish laneB) 개발 빌드 + ?debug=1에서만: memory-smoke(apps/hub/scripts)가 읽는 렌더러 진단 손잡이.
+  useEffect(() => {
+    const r = rendererInstance as unknown as {
+      diagnostics?: () => object
+      getCellRect?: (reel: number, row: number) => unknown
+    } | null
+    if (!import.meta.env.DEV || !debugEnabled || !r?.diagnostics) return
+    const w = window as unknown as { __tgslotDiag?: () => unknown }
+    w.__tgslotDiag = () => ({ ...r.diagnostics?.(), cell00: r.getCellRect?.(0, 0) })
+    // 내려간 렌더러를 붙잡지 않도록 언마운트·렌더러 교체 때 손잡이를 뗀다.
+    return () => {
+      delete w.__tgslotDiag
+    }
+  }, [debugEnabled, rendererInstance])
 
   // 렌더러가 준비되거나(마운트) 속도가 바뀌면 그대로 반영한다 — 돌고 있는 스핀은 건드리지 않고
   // 다음 스핀부터 적용된다(렌더러 계약). 설정에서 고른 값이든 스페이스 길게 누르기의 임시
@@ -1241,6 +1287,24 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     void resumeRouletteAction()
   }, [rendererInstance, math, phase, resumeRouletteAction])
 
+  /** 무대 기준 릴 창 윗변(px). 레벨업 카드가 릴 윗줄을 가리지 않을 자리를 고를 때 쓴다. 렌더러가 없으면 null. */
+  const measureReelWindowTop = (): number | null => {
+    try {
+      // 마름모 판처럼 릴마다 윗변이 다르면 가장 높은 릴의 첫 칸이 «창 윗변»이다.
+      let top: number | null = null
+      for (let reel = 0; reel < (math?.reels ?? 1); reel += 1) {
+        const cell = slotRendererRef.current?.getCellRect(reel, 0)
+        if (cell && (top === null || cell.y < top)) top = cell.y
+      }
+      const canvas = containerRef.current?.querySelector('canvas')
+      const stage = containerRef.current?.parentElement
+      if (top === null || !canvas || !stage) return null
+      return canvas.getBoundingClientRect().top - stage.getBoundingClientRect().top + top
+    } catch {
+      return null
+    }
+  }
+
   // 화로 줄 높이: 판의 첫 칸 위에 붙인다. 창 크기가 바뀌면 다시 잰다.
   useEffect(() => {
     const container = containerRef.current
@@ -1307,22 +1371,43 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     [gameId],
   )
 
-  // 얼림 팩 라운드 결과 팝업: 띠의 금액·문구를 라운드 합계로 맞춘다(«얼음 보너스 +N»은 마지막 판 값이라 낡았다).
-  const frostExitTotal = math?.frostRespin !== undefined && roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
+  // 피처 라운드 결과 팝업: 띠의 라벨·금액·아래 줄을 같은 라운드 합계로 맞춘다(마지막 판 값은 낡았다).
+  const roundExitTotal = roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
   useEffect(() => {
-    if (frostExitTotal === null) return
+    if (roundExitTotal === null) return
     if (winRafRef.current !== null) cancelAnimationFrame(winRafRef.current)
     winRafRef.current = null
     setLineLabelSource(null)
-    setWinRollupValue(frostExitTotal)
-    setFrostRoundTotal(frostExitTotal)
-  }, [frostExitTotal])
+    setWinRollupValue(roundExitTotal)
+    setRoundTotal(
+      roundTotalOf(roundPopup, {
+        kind: freeSpinsRoundKind(math),
+        ...(lastResult?.freeSpinsSummary ? { spins: lastResult.freeSpinsSummary.spins } : {}),
+        ...(lastResult?.totalBet ? { totalBet: lastResult.totalBet } : {}),
+      }),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 팝업이 뜨는 순간(종료 금액) 한 번만.
+  }, [roundExitTotal])
+  // 코인 리스핀 첫 진입: 동굴에 들어가는 순간 규칙 한 줄 배너.
+  const respinEntered = respinPhase === 'cave' && respinActive
+  useEffect(() => {
+    if (respinEntered && introLine !== undefined) setRespinIntro(introLine)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 동굴에 들어가는 순간 한 번만.
+  }, [respinEntered])
+  // 코인 리스핀: 동굴을 나오면 정산 합계를 라운드 합계로 남긴다.
+  const respinExited = respinPhase === 'done' && !respinActive
+  useEffect(() => {
+    if (!respinExited) return
+    const collected = useCoinRespinStore.getState().view.collected
+    setRoundTotal(buildRoundTotal('coinRespin', collected, undefined, lastResult?.totalBet))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 동굴을 나가는 순간 한 번만.
+  }, [respinExited])
 
   // 새 스핀이 시작되면 이전 당첨 롤업/WinStrip 라인 문구를 지운다.
   useEffect(() => {
     if (phase !== 'spinning') return
     playSpinStart()
-    setFrostRoundTotal(null)
+    setRoundTotal(null)
     useFrostStore.getState().newSpin()
     useCoinRespinStore.getState().reset()
     resetRespinSfx()
@@ -1567,6 +1652,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     () => resolveCelebrationSkin(theme?.celebration, theme === null ? {} : { symbols: theme.symbols }),
     [theme],
   )
+  useCelebrationPrewarm({ key: theme === null ? null : gameId, idle: phase === 'idle', skin: celebrationSkin, reducedMotion })
   // ways 게임(payModel === 'ways')은 페이라인이 없다 — "라인당 베팅" 대신 "웨이당 베팅"을
   // 보여주고, 나누는 단위도 paylines.length가 아니라 ways.betDivisor(관례상 25)다.
   const isWays = math?.payModel === 'ways'
@@ -1656,6 +1742,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   }
 
   const title = gameSummary ? (locale === 'ko' && gameSummary.name.ko ? gameSummary.name.ko : gameSummary.name.en) : gameId
+  // 헤더 제목 한 줄(T9): 전체 이름 16/15/14px → 짧은 이름 16~12px → 12px 말줄임.
+  const titleRef = useRef<HTMLSpanElement | null>(null)
+  const headerTitle = useHeaderTitle(titleRef, title, gameSummary?.shortName?.[locale === 'ko' ? 'ko' : 'en'])
 
   // WinStrip 표시값 — 우선순위: (1) 더블업 세션이 있으면 걸려 있는 금액 + 받기/더블 버튼(사용자가
   // 누르거나 만료될 때까지 고정 — 더 이상 승리 배너에 가려 깜빡이지 않는다, 애초에 배너 자체가
@@ -1680,6 +1769,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     respinActive && (respinPhase === 'cave' || respinPhase === 'spinning' || respinPhase === 'wrapping')
   const winStripAmount = showGambleActions
     ? gambleSession.pendingWin
+    : roundTotal !== null
+      ? roundTotal.amount
     : respinOnBoard
       ? respinBoardTotal
       : freeSpins && winRollupValue === 0
@@ -1701,8 +1792,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     ? t('stageRouletteTotal')
     : boardStripSettled
     ? t('boardRoundTotal')
-    : frostRoundTotal !== null
-    ? t('auroraRoundTotalLabel')
+    : roundTotal !== null
+    ? t(roundTotalLabelKey(roundTotal))
     : showGambleActions
     ? t('gamblePendingWinLabel')
     : respinOnBoard
@@ -1737,7 +1828,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   // 남으면 낡은 정보다(검수 R5). 커튼이 걷힐 때까지 줄은 남기되 남은 횟수는 0으로 맞춘다.
   const counterState =
     displayedFreeSpins && freeSpins === null ? { ...displayedFreeSpins, left: 0 } : displayedFreeSpins
-  const freeSpinsCounter = counterState
+  const freeSpinsCounter = roundTotal !== null
+    ? null
+    : counterState
     ? isOrderRound
       ? t('orderRoundCounter', { left: counterState.left, total: counterState.total })
       : counterState.multiplier > 1
@@ -1830,6 +1923,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 : undefined,
       }
     : progressLineLabel
+  // 라운드 합계가 켜져 있으면 아래 줄도 같은 총액을 말한다(«프리스핀 8회 · 베팅의 15.8배»).
+  const stripLineLabel: WinStripLineLabel | null =
+    roundTotal !== null ? { key: 900001, text: roundTotalLineOf(roundTotal, t) } : lineLabel
 
   // 얼려 두기 프리스핀 라운드 결과(종료 팝업 안). 서버가 라운드 끝 판에 실어 준 요약 + 베팅 대비 배수.
   const frostSummary: FrostSummaryData | undefined =
@@ -2229,8 +2325,13 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         </button>
         {/* onClick은 숨은 디버그 제스처(5번 빠르게 탭)다 — 평소 사용자에게는 아무 표시도 안 하고,
             시각적으로도 버튼처럼 보이지 않게 그대로 둔다(디버그 패널 참고). */}
-        <span className="hub-game-screen__title" onClick={handleTitleTap}>
-          {title}
+        <span
+          ref={titleRef}
+          className="hub-game-screen__title"
+          style={{ fontSize: `${headerTitle.fontPx}px`, ...(headerTitle.ellipsis ? { textOverflow: 'ellipsis' } : {}) }}
+          onClick={handleTitleTap}
+        >
+          {headerTitle.text}
         </span>
         <span className="hub-game-screen__jackpot-pill" aria-label={t('jackpot')}>
           <span aria-hidden="true">🎰</span>
@@ -2390,7 +2491,14 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           autoSpinning={autoSpinning}
           levelInfo={hubLevelInfo}
           reducedMotion={reducedMotion}
+          getWindowTop={measureReelWindowTop}
+          onStageCardChange={setLevelUpStageCard}
         />
+
+        {/* 코인 리스핀 첫 진입 규칙 배너 — 동굴로 들어가는 순간부터 3.5초(탭하면 닫힘). */}
+        {respinIntro !== null && (
+          <FeatureIntroBanner text={respinIntro} onShown={handleIntroShown} />
+        )}
 
         {/* 무대 룰렛 — 릴 캔버스 위 DOM 오버레이(캔버스 리사이즈 0). 결과는 서버 응답(roulette.feature)이 정한다. */}
         {roulette !== null && math?.stageRoulette !== undefined && (
@@ -2406,6 +2514,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
             autoSpin={autoSpin !== null}
             onProgress={handleRouletteProgress}
             onFinished={finishRouletteAction}
+            {...(introLine === undefined ? {} : { introLine, onIntroShown: handleIntroShown })}
           />
         )}
 
@@ -2442,10 +2551,10 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           몫이다(handleSkipWinsAndAdvance). 더블업 세션이 있으면 받기/더블 버튼을 보여준다 —
           한 번 뜨면 사용자가 누르거나 만료될 때까지 고정이다(더 이상 승리 배너에 가려 깜빡이지 않는다). */}
       <WinStrip
-        band={showGambleActions || respinOnBoard || respinCollecting || rouletteStripActive || boardStripSettled ? undefined : winBandInfo?.band}
+        band={roundTotal !== null || showGambleActions || respinOnBoard || respinCollecting || rouletteStripActive || boardStripSettled ? undefined : winBandInfo?.band}
         label={winStripLabel}
         amount={winStripAmount}
-        lineLabel={lineLabel}
+        lineLabel={stripLineLabel}
         freeSpinsCounter={freeSpinsCounter}
         gambleActions={
           showGambleActions
@@ -2457,6 +2566,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 disabled: gambleCollecting || gambleFlip.flipping,
                 // 만료됐으면(로컬 시계 기준) "더블"부터 숨긴다 — "받기"는 서버 동기화가 끝날 때까지 남겨둔다.
                 hideDouble: gambleExpired,
+                hint: t('gambleAutoCollectHint'),
               }
             : undefined
         }
@@ -2479,6 +2589,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           {...(lastResult?.freeSpinsSummary ? { freeSpinsPlayed: lastResult.freeSpinsSummary.spins } : {})}
           {...(scatterImageUrl === undefined ? {} : { scatterImageUrl })}
           {...(frostSummary === undefined ? {} : { frost: frostSummary })}
+          {...(introLine === undefined ? {} : { introLine, onIntroShown: handleIntroShown })}
         />
       )}
 
@@ -3165,7 +3276,11 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                             })}
                           </p>
                           {math.scatter.freeSpins.multiplier > 1 && (
-                            <p>{t('freeSpinsMultiplierRule', { multiplier: math.scatter.freeSpins.multiplier })}</p>
+                            <p>
+                              {t(math.payModel === 'ways' ? 'freeSpinsMultiplierRuleWays' : 'freeSpinsMultiplierRule', {
+                                multiplier: math.scatter.freeSpins.multiplier,
+                              })}
+                            </p>
                           )}
                           <p>{t('freeSpinsNoBetRule')}</p>
                           {math.scatter.freeSpins.retrigger && (

@@ -64,7 +64,7 @@ describe('useBoardBonus', () => {
     unmount()
   })
 
-  it('진짜 판: 커튼이 덮이면 캔버스를 멈추고 말판을 올리고, 걷히기 시작하면 진입 연출이 시작된다', () => {
+  it('진짜 판: 커튼이 덮이면 캔버스를 멈추고 말판을 올리고, 커튼이 다 걷힌 뒤 진입 연출이 시작된다', () => {
     const renderer = makeRenderer()
     useGameStore.getState().setRenderer(renderer)
     const onWinStrip = vi.fn()
@@ -86,11 +86,15 @@ describe('useBoardBonus', () => {
     expect(onWinStrip).toHaveBeenCalledWith(65, 0)
     expect(phaseOf(container)).toBe('intro')
 
-    // 걷히기 시작하면 진입 연출 → 던지기 차례
+    // 걷히기 시작: 배경음만 돌아온다. 말판은 아직 시작 전(배너·규칙 한 줄이 커튼에 가리지 않게).
     act(() => vi.advanceTimersByTime(60))
     expect(bgmModeTransition).toHaveBeenCalledWith('freeSpins', 'end')
+    expect(phaseOf(container)).toBe('intro')
+    expect(container.querySelector('.board-banner')).toBeNull()
     act(() => vi.advanceTimersByTime(3000))
     expect(container.querySelector('.board-curtain')).toBeNull()
+    // 다 걷힌 뒤 진입 연출 → 던지기 차례
+    act(() => vi.advanceTimersByTime(3000))
     expect(phaseOf(container)).toBe('ready')
   })
 
@@ -109,6 +113,7 @@ describe('useBoardBonus', () => {
     // act 하나 안에서는 렌더가 몰려서 걷힘 뒤의 타이머가 안 걸린다 — 단계별로 흘린다.
     act(() => vi.advanceTimersByTime(330))
     act(() => vi.advanceTimersByTime(60))
+    act(() => vi.advanceTimersByTime(3000))
     act(() => vi.advanceTimersByTime(3000))
     expect(phaseOf(container)).toBe('ready')
 

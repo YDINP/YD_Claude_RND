@@ -77,7 +77,7 @@
   height: 100%;
   border-radius: 5px;
   background: linear-gradient(90deg, #4fa66a, #8fd7a6);
-  transition: width 240ms ease-out;
+  transition: width 160ms ease-out;
 }
 
 .hub-garden-meter__bud {
@@ -89,7 +89,7 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffd6e4, #f6a6c1 60%, #e07aa0);
   border: 1px solid #fbf7ee;
-  transition: left 240ms ease-out, transform 200ms ease-out;
+  transition: left 160ms ease-out, transform 200ms ease-out;
 }
 
 .hub-garden-meter[data-near='true'] .hub-garden-meter__bud {

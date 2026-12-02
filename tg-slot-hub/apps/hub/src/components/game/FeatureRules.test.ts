@@ -19,6 +19,12 @@ describe('도움말 특수 기능 규칙 카드(실제 팩)', () => {
     expect(payRuleLines(pack('classic-777'), ko)).toEqual([ko('ruleLinesLeftToRight'), ko('ruleHighestPerLine')])
   })
 
+  it('웨이즈 게임은 payRules에 «이웃한 릴» 문장을 넣지 않는다(웨이즈 설명이 말한다)', () => {
+    for (const id of ['shiba-shrine', 'astral-clocktower', 'idol-stage-live']) {
+      expect(payRuleLines(pack(id), ko)).toEqual([])
+    }
+  })
+
   it('royal-diamond-777: 물음표 타일은 와일드·스캐터로 바뀌지 않는다', () => {
     const lines = allLines('royal-diamond-777')
     expect(lines).toContain(ko('mysteryTitle'))
@@ -44,5 +50,9 @@ describe('도움말 특수 기능 규칙 카드(실제 팩)', () => {
     expect(upgrade).toHaveLength(1)
     expect(upgrade[0]?.lines.length).toBeGreaterThan(1)
     expect(allLines('astral-clocktower')).toContain(ko('ruleWildReels', { reels: '2·3' }))
+  })
+
+  it('idol-stage-live: 와일드 릴 줄은 룰렛 도움말 카드가 말하므로 규칙 카드에 다시 넣지 않는다', () => {
+    expect(allLines('idol-stage-live').some((l) => l.startsWith(ko('ruleWildReels', { reels: '' }).slice(0, 4)))).toBe(false)
   })
 })

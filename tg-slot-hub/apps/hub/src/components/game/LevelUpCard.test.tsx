@@ -63,14 +63,32 @@ describe('LevelUpCard', () => {
     expect(card).toHaveTextContent('레벨 업!')
     expect(card).toHaveTextContent('Lv.1 → Lv.2')
     expect(card).toHaveTextContent('+300')
-    expect(card).toHaveTextContent('다음 레벨 보상 +300')
-    expect(card).toHaveTextContent('Lv.5에 최대 베팅 200')
+    // 한 줄 카드 — 다음 보상·해금 줄은 없다.
+    expect(card).not.toHaveTextContent('다음 레벨 보상')
     expect(playUiSound).toHaveBeenCalledWith('up')
   })
 
-  it('서버 레벨 정보가 아직 새 레벨이 아니면 다음 보상 줄을 숨긴다', () => {
-    render(<LevelUpCard {...props({ levelInfo: { ...info, level: 1 } })} />)
-    expect(screen.getByTestId('levelup-card')).not.toHaveTextContent('다음 레벨 보상')
+  it('릴 창 위가 비어 있으면 창 바로 위, 아니면 상단바 모드로 뜬다', () => {
+    const { unmount } = render(<LevelUpCard {...props({ getWindowTop: () => 209 })} />)
+    const stageCard = screen.getByTestId('levelup-card')
+    expect(stageCard).toHaveClass('hub-levelup-card--stage')
+    expect(stageCard.style.top).toBe('145px')
+    unmount()
+    render(<LevelUpCard {...props({ roundId: 'r2', getWindowTop: () => 40 })} />)
+    expect(screen.getByTestId('levelup-card')).toHaveClass('hub-levelup-card--bar')
+  })
+
+  it('무대 위 카드가 떠 있는 동안만 알린다(타이틀 그림 숨김용), 상단바 모드는 알리지 않는다', () => {
+    const onStageCardChange = vi.fn()
+    render(<LevelUpCard {...props({ getWindowTop: () => 209, onStageCardChange })} />)
+    expect(onStageCardChange).toHaveBeenLastCalledWith(true)
+    act(() => {
+      vi.advanceTimersByTime(LEVEL_UP_CARD_MS)
+    })
+    expect(onStageCardChange).toHaveBeenLastCalledWith(false)
+    const onBar = vi.fn()
+    render(<LevelUpCard {...props({ roundId: 'r3', getWindowTop: () => 40, onStageCardChange: onBar })} />)
+    expect(onBar).not.toHaveBeenCalledWith(true)
   })
 
   it('3초 뒤 자동으로 닫힌다', () => {

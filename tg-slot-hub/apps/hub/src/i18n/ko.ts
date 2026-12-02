@@ -79,8 +79,8 @@ const ko: Record<TranslationKey, string> = {
   paytableTitle: '배당표',
   paylinesTitle: '페이라인',
   betPerLine: '라인당 베팅: {amount}',
-  wildSubstitutesAll: '와일드는 모든 심볼을 대체합니다',
-  wildClusterNote: '와일드는 맞닿은 어느 클러스터에든 합류하고, 여러 클러스터에 동시에 속할 수 있습니다. 와일드만으로 이어진 묶음은 당첨되지 않습니다.',
+  wildSubstitutesAll: '와일드는 모든 그림을 대신해요',
+  wildClusterNote: '와일드는 맞닿은 어느 묶음에든 들어가고, 여러 묶음에 함께 들어갈 수 있어요. 와일드만으로 이어진 묶음은 당첨되지 않아요.',
   singlePayFootnote: '1개는 1번 릴에 있을 때만 인정돼요',
   // settings
   settings: '설정',
@@ -160,7 +160,7 @@ const ko: Record<TranslationKey, string> = {
   winBandUnder: '베팅보다 적음',
   winBandGood: '좋은 당첨 ×{x}',
   winBandGreat: '멋진 당첨 ×{x}',
-  winBandMultiple: '베팅의 ×{x}',
+  winBandMultiple: '베팅의 {x}배',
   // win strip (round 3b)
   winStripLabel: '당첨',
   freeSpinsTotalLabel: '프리스핀 누적',
@@ -184,7 +184,7 @@ const ko: Record<TranslationKey, string> = {
   orderExitCount: '카드 {n}장 완료',
   orderExitMore: '그 밖에 {n}장',
   orderExitPrizeSum: '상품 {amount}',
-  orderExitRoundTotal: '라운드 총합 {amount}',
+  orderExitRoundTotal: '라운드 합계 {amount}',
   tabCluster: '클러스터',
   clusterHelpRule: '같은 사탕 {min}개 이상이 상하좌우로 붙으면 함께 터져요. 새 사탕이 떨어지고 또 터질 수 있어요.',
   clusterHelpExampleHit: '터져요',
@@ -211,7 +211,7 @@ const ko: Record<TranslationKey, string> = {
   tabFeatures: '특수 기능',
   tabFairness: '공정성',
   featuresWildTitle: '와일드',
-  wildSubstitutesSome: '와일드는 {symbols}를 대체합니다',
+  wildSubstitutesSome: '와일드는 {symbols} 대신 맞아요',
   featuresScatterTitle: '스캐터',
   scatterPayOfTotalBet: '총 베팅의 ×{n}',
   freeSpinsTriggerRule: '스캐터 {count}개 이상이면 프리스핀 발동',
@@ -220,7 +220,7 @@ const ko: Record<TranslationKey, string> = {
   fairnessNoRoundYet: '스핀을 한 번 하면 그 라운드의 공정성 증명을 볼 수 있어요.',
   // ways games (Wave 1)
   tabWays: '웨이즈',
-  waysExplainer: '{base} 웨이즈 — 인접한 릴에 심볼이 이어지면 릴 안 위치와 상관없이 당첨돼요.',
+  waysExplainer: '{base}가지 웨이 — 1번 릴부터 이웃한 릴에 같은 그림이 이어지면 당첨이에요. 릴 안 위치는 상관없어요.',
   waysBothWaysNote: '왼쪽→오른쪽, 오른쪽→왼쪽 양방향으로 지급돼요.',
   betPerWay: '웨이당 베팅: {amount}',
   // gamble / double-up (Wave 1)
@@ -368,7 +368,7 @@ const ko: Record<TranslationKey, string> = {
   boardDebugBig: '말판 100배+',
   // ---- 말판 보너스 화면·도움말(hanbok-night-market) ----
   boardTitle: '말판 보너스',
-  boardRoundTotal: '말판 합계',
+  boardRoundTotal: '이번 판 합계',
   boardWinAdd: '말판 +{amount}',
   boardAria: '말판 보너스 화면',
   boardChances: '기회',
@@ -563,7 +563,7 @@ const ko: Record<TranslationKey, string> = {
   forgeHelpFreeMore: '프리스핀 중 스캐터 {trigger}개면 {spins}회가 더해져요(한 라운드 최대 {max}회).',
   forgeHelpCap: '한 번의 스핀과 한 번의 프리스핀 라운드 최대 당첨은 베팅의 {cap}배예요.',
   forgeHelpRtp: '이론 환수율 {rtp}%(잭팟 별도).',
-  forgeExitBetMultiple: '베팅의 ×{n}',
+  forgeExitBetMultiple: '베팅의 {n}배',
   forgeExitHeat: '최종 화로 ×{heat}',
   forgeExitFulls: '화로 가득 {n}회',
   forgeExitBest: '최고 한 판 {amount}',
@@ -588,7 +588,7 @@ const ko: Record<TranslationKey, string> = {
   gardenWinSeed: '씨앗 ×{n}',
   gardenWinGrow: '정원 {size}×{size}',
   gardenWinSun: '햇살 — 씨앗이 자랐어요',
-  gardenRoundMultiple: '베팅의 ×{n}',
+  gardenRoundMultiple: '베팅의 {n}배',
   gardenRoundMax: '최대 정원 {size}×{size}',
   gardenRoundBestSeed: '가장 큰 씨앗 ×{n}',
   gardenRoundBestSpin: '최고 한 판 {amount}',
@@ -719,6 +719,18 @@ const ko: Record<TranslationKey, string> = {
   featureBuyRejectedRetry: "구매하지 못했어요. 코인은 빠지지 않았어요. 잠시 뒤 다시 해 보세요.",
   featureBuyHelpTitle: "피처 구매",
   featureBuyHelpRule: "베팅의 {price}배를 내면 바로 보너스로 들어가요. {start} 판의 결과는 그런 판들 가운데서 무작위로 정해지고, 평균 환수율은 평소 스핀과 같아요(약 {rtp}%).",
+  // ── 공통 개선(polish) ──
+  roundTotalLabel: '라운드 합계',
+  roundTotalNameFreeSpins: '프리스핀',
+  roundTotalNameOrder: '라운드 스핀',
+  roundTotalNameGarden: '정원 프리스핀',
+  roundTotalNameFrost: '프리스핀',
+  roundTotalNameCoinRespin: '코인 리스핀',
+  roundTotalSpins: '{feature} {n}회',
+  roundTotalEnded: '{feature} 끝',
+  roundTotalBetMultiple: '베팅의 {x}배',
+  freeSpinsMultiplierRuleWays: '×{multiplier} 배수는 웨이 당첨과 스캐터 당첨 모두에 붙어요',
+  gambleAutoCollectHint: '그냥 스핀하면 자동으로 받아요',
 }
 
 export default ko

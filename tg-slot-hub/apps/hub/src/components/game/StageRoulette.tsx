@@ -45,6 +45,7 @@ import {
   type PlannedStep,
   type RouletteSpeed,
 } from '../../lib/rouletteShow'
+import { FeatureIntroBanner } from './FeatureIntroBanner'
 import './StageRoulette.css'
 
 /** 불빛 토큰 풀 크기(기획: 최대 6개). */
@@ -82,6 +83,10 @@ interface StageRouletteProps {
   onProgress: (total: number, rollMs: number) => void
   /** 요약 카드가 닫혔다 — 퇴장 클립을 시작해도 된다. */
   onFinished: () => void
+  /** 첫 진입 규칙 한 줄. 룰렛이 뜨자마자 바퀴 위에 3.5초 보인다. */
+  introLine?: string
+  /** `introLine`이 화면에 나온 순간 한 번 불린다. */
+  onIntroShown?: () => void
 }
 
 interface Ui {
@@ -117,6 +122,8 @@ const POP_START_TOWARD_CENTER = 0.5
 export const StageRoulette = forwardRef<StageRouletteHandle, StageRouletteProps>(function StageRoulette(props, ref) {
   const { session, math, locale, symbols } = props
   const t = useT()
+  /** 마운트 때 한 번 정해 둔다 — «봤음» 기록으로 prop이 사라져도 이번 진입 동안은 보인다. */
+  const introLineRef = useRef(props.introLine)
   // 호스트는 한 번만 만든다 — 언어가 바뀌어도 최신 번역을 쓰도록 ref로 읽는다.
   const tRef = useRef(t)
   tRef.current = t
@@ -767,6 +774,12 @@ export const StageRoulette = forwardRef<StageRouletteHandle, StageRouletteProps>
       style={{ ['--rise-ms' as string]: `${timings().riseMs}ms` }}
       onClick={(event) => event.stopPropagation()}
     >
+      {introLineRef.current !== undefined && !session.resumed && (
+        <FeatureIntroBanner
+          text={introLineRef.current}
+          {...(props.onIntroShown === undefined ? {} : { onShown: props.onIntroShown })}
+        />
+      )}
       <div className="hub-roulette__info">
         <div className="hub-roulette__title" data-testid="roulette-title">
           <span>{t('stageRouletteTitle')}</span>

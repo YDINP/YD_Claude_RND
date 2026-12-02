@@ -35,6 +35,30 @@ describe('RoundPopupView', () => {
     expect(screen.queryByText('×1')).not.toBeInTheDocument()
   })
 
+  it('shows the first-entry rule line only after the count-up settles, and reports it once', async () => {
+    const onIntroShown = vi.fn()
+    render(<RoundPopupView popup={ENTRY} onDismiss={() => {}} introLine="Every win pays double." onIntroShown={onIntroShown} />)
+    expect(screen.queryByText('Every win pays double.')).not.toBeInTheDocument()
+    expect(await screen.findByText('Every win pays double.', undefined, { timeout: 3000 })).toBeInTheDocument()
+    // 알림은 글이 보인 뒤의 effect에서 온다 — 부하가 큰 전체 실행에서 한 틱 늦을 수 있다.
+    await waitFor(() => expect(onIntroShown).toHaveBeenCalledTimes(1))
+  })
+
+  it('never shows the rule line on an exit popup', () => {
+    render(<RoundPopupView popup={EXIT} onDismiss={() => {}} introLine="Every win pays double." />)
+    expect(screen.queryByText('Every win pays double.')).not.toBeInTheDocument()
+  })
+
+  it('puts every exit popup above the particles (over-fx), never the entry popup', () => {
+    const { container, unmount } = render(<RoundPopupView popup={EXIT} onDismiss={() => {}} />)
+    expect(container.ownerDocument.querySelector('.hub-round-popup--exit')).toHaveClass('hub-round-popup--over-fx')
+    // 샤워는 카드 뒤 층(z -1)으로 — 카드 z-index만으로는 크롬에서 글자를 덮었다.
+    expect(container.ownerDocument.querySelector('.hub-win-fx')).toHaveClass('hub-win-fx--shower-behind')
+    unmount()
+    render(<RoundPopupView popup={ENTRY} onDismiss={() => {}} />)
+    expect(document.querySelector('.hub-round-popup--entry')).not.toHaveClass('hub-round-popup--over-fx')
+  })
+
   it('pops the ×N badge in only after the count-up, and only when the multiplier is above 1', async () => {
     render(<RoundPopupView popup={{ ...ENTRY, multiplier: 2 }} onDismiss={() => {}} />)
 

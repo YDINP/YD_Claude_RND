@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* 390폭에서 잭팟·도움말·설정·코인이 폭을 먹어 제목이 «클래식…»으로 잘렸다 — 간격을 줄이고 제목은 두 줄까지 허용한다. */
+  /* 390폭에서 잭팟·도움말·설정·코인이 폭을 먹는다 — 간격을 줄이고 제목은 한 줄에 맞춰 글자 크기를 고른다. */
   gap: 4px;
   height: 52px;
   padding: 0 10px;
@@ -31,6 +31,7 @@
 
 .hub-game-screen__back,
 .hub-game-screen__icon-btn {
+  position: relative;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -46,6 +47,24 @@
 .hub-game-screen__icon-btn {
   border: 1px solid var(--hub-border);
   font-weight: 800;
+}
+
+/* 보이는 원은 32px 그대로, 터치 영역만 44×44px(공통 개선 T10). 도움말·설정 사이는 4px 더 벌려 터치 영역 겹침을 4px 이하로. */
+.hub-game-screen__back::before,
+.hub-game-screen__icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* 절대 위치 기준은 패딩 박스라 테두리 1px만큼 안쪽에서 잰다 — 테두리 있는 아이콘은 7px 내밀어야 44px가 된다. */
+.hub-game-screen__icon-btn::before {
+  inset: -7px;
+}
+
+.hub-game-screen__icon-btn--settings {
+  /* 원 사이 10px(간격 4 + 6) − 양쪽 7px 내밈 = 겹침 4px. */
+  margin-left: 6px;
 }
 
 .hub-game-screen__icon-btn:disabled {
@@ -66,13 +85,10 @@
   font-weight: 700;
   line-height: 1.15;
   color: var(--hub-text);
+  /* 한 줄 고정 — 글자 크기·이름은 헤더 제목 고르기(lib/headerTitle.ts)가 정한다. */
+  white-space: nowrap;
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 .hub-game-screen__wallet-pill,
@@ -353,11 +369,20 @@
   bottom: 100%;
   z-index: 5;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   padding: var(--hub-space-sm) var(--hub-space-lg);
   background: rgba(11, 18, 32, 0.92);
   border-top: 1px solid var(--hub-border);
   box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.hub-win-strip__gamble-hint {
+  margin: 0;
+  font-size: var(--hub-font-small);
+  color: var(--hub-text-sub);
+  text-align: center;
 }
 
 .hub-win-strip__gamble-actions {
@@ -1037,8 +1062,8 @@
 }
 
 .hub-features__rules {
-  margin: var(--hub-space-xs) 0 0;
-  padding-left: 1.1em;
+  margin: var(--hub-space-xs) 0 12px;
+  padding-left: 1.2em;
   display: grid;
   gap: 4px;
   font-size: var(--hub-font-small);

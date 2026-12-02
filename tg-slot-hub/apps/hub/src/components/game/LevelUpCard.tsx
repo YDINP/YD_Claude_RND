@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Level } from '@tgslot/shared'
 import { useT } from '../../i18n'
 import { playUiSound } from '../../lib/audio'
+import { levelUpPlacement, type LevelUpPlacement } from './levelUpPlacement'
 import './LevelUpCard.css'
 
 export const LEVEL_UP_CARD_MS = 3000
@@ -23,17 +24,21 @@ export interface LevelUpCardProps {
   /** 빅윈 오버레이·세리머니 팝업·더블업 등 가려선 안 되는 연출이 떠 있는지 */
   blocked: boolean
   autoSpinning: boolean
-  /** 서버의 최신 레벨 상태(다음 보상·다음 해금용). 새 레벨과 같을 때만 쓴다. */
+  /** 서버의 최신 레벨 상태. 한 줄 카드로 줄이며 «다음 보상·해금» 줄은 뺐다(레벨 화면에 있다). */
   levelInfo: Level | null
   /** 예전 보상 굴림용. 지금은 카드 팝 모션만 CSS가 줄인다(보상은 처음부터 최종 값). */
   reducedMotion?: boolean
+  /** 무대 기준 릴 창 윗변(px)을 지금 잰다. 카드가 뜨는 순간 한 번 부르고, 모르면 null(상단바 모드). */
+  getWindowTop?: () => number | null
+  /** 무대 위 카드가 떠 있는지 알린다(판 위 타이틀 그림을 그동안 숨기는 데 쓴다). */
+  onStageCardChange?: (shown: boolean) => void
 }
 
 type LevelUpInfo = { from: number; to: number; bonus: number }
-type Shown = { roundId: string; mode: 'card' | 'toast'; levelUp: LevelUpInfo }
+type Shown = { roundId: string; mode: 'card' | 'toast'; levelUp: LevelUpInfo; placement?: LevelUpPlacement }
 
 export function LevelUpCard(props: LevelUpCardProps): ReactNode {
-  const { levelUp, roundId, idle, blocked, autoSpinning, levelInfo } = props
+  const { levelUp, roundId, idle, blocked, autoSpinning, getWindowTop, onStageCardChange } = props
   const t = useT()
   const [shown, setShown] = useState<Shown | null>(null)
   const handledRef = useRef<string | null>(null)
@@ -57,14 +62,26 @@ export function LevelUpCard(props: LevelUpCardProps): ReactNode {
     }
     if (idle && !blocked) {
       handledRef.current = pending.roundId
-      setShown({ roundId: pending.roundId, mode: 'card', levelUp: pending.levelUp })
+      setShown({
+        roundId: pending.roundId,
+        mode: 'card',
+        levelUp: pending.levelUp,
+        placement: levelUpPlacement({ windowTop: getWindowTop?.() ?? null }),
+      })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getWindowTop은 뜨는 순간에만 읽는다.
   }, [pending, autoSpinning, idle, blocked])
 
   // 새 스핀이 시작되면(idle 아님) 카드는 즉시 닫는다.
   useEffect(() => {
     if (shown?.mode === 'card' && !idle) setShown(null)
   }, [idle, shown])
+
+  const stageCard = shown?.mode === 'card' && shown.placement?.mode === 'stage'
+  useEffect(() => {
+    onStageCardChange?.(stageCard)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 알림 대상은 바뀌어도 다시 알리지 않는다.
+  }, [stageCard])
 
   useEffect(() => {
     if (!shown) return
@@ -85,10 +102,11 @@ export function LevelUpCard(props: LevelUpCardProps): ReactNode {
     )
   }
 
-  const info = levelInfo && levelInfo.level === shownLevelUp.to ? levelInfo : null
+  const placement = shown.placement ?? { mode: 'bar' as const }
   return (
     <div
-      className="hub-levelup-card"
+      className={`hub-levelup-card hub-levelup-card--${placement.mode}`}
+      style={placement.mode === 'stage' ? { top: placement.top } : undefined}
       role="status"
       data-testid="levelup-card"
       onClick={(e) => {
@@ -96,17 +114,11 @@ export function LevelUpCard(props: LevelUpCardProps): ReactNode {
         setShown(null)
       }}
     >
-      <div className="hub-levelup-card__title">{t('levelUpCardTitle')}</div>
-      <div className="hub-levelup-card__levels">{t('levelUpCardFromTo', { from: shownLevelUp.from, to: shownLevelUp.to })}</div>
+      <div className="hub-levelup-card__main">
+        <span className="hub-levelup-card__title">{t('levelUpCardTitle')}</span>
+        <span className="hub-levelup-card__levels">{t('levelUpCardFromTo', { from: shownLevelUp.from, to: shownLevelUp.to })}</span>
+      </div>
       {shownLevelUp.bonus > 0 && <div className="hub-levelup-card__bonus">🪙 +{fmt(shownLevelUp.bonus)}</div>}
-      {info?.nextLevelBonus !== undefined && (
-        <div className="hub-levelup-card__next">{t('levelUpCardNextBonus', { amount: fmt(info.nextLevelBonus) })}</div>
-      )}
-      {info?.nextUnlock && (
-        <div className="hub-levelup-card__next">
-          {t('levelUpCardNextUnlock', { level: info.nextUnlock.level, maxBet: fmt(info.nextUnlock.maxBet) })}
-        </div>
-      )}
     </div>
   )
 }

@@ -1255,3 +1255,8 @@
   color: var(--board-ivory);
   opacity: 0.85;
 }
+
+/* 첫 진입 규칙 한 줄(공통 개선 T2): 진입 배너(44%) 아래 둘째 줄. */
+.hub-feature-intro.board-intro-line {
+  top: calc(44% + 34px);
+}

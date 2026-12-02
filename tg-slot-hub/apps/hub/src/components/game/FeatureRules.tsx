@@ -38,7 +38,7 @@ function wildReels(math: GameMath): number[] | null {
 /** 페이라인/웨이즈 탭 위에 붙는 지급 방식 규칙(왼쪽부터, 한 줄 한 배당). 클러스터는 ClusterHelp가 맡는다. */
 export function payRuleLines(math: GameMath, t: Translate): string[] {
   if (math.payModel === 'lines') return [t('ruleLinesLeftToRight'), t('ruleHighestPerLine')]
-  if (math.payModel === 'ways' && math.ways?.bothWays !== true) return [t('ruleWaysAdjacent')]
+  // 웨이즈 게임은 «이웃한 릴» 규칙을 웨이즈 탭 설명(waysExplainer)이 이미 말한다 — 같은 뜻을 두 번 쓰지 않는다.
   return []
 }
 
@@ -50,7 +50,8 @@ export function featureRuleSections(math: GameMath, locale: Locale, t: Translate
   if (math.scatter) special.add(math.scatter.symbol)
 
   const basics: string[] = []
-  const onlyReels = wildReels(math)
+  // 무대 룰렛 게임은 룰렛 도움말의 와일드 카드가 같은 말(«릴 2~5에만»)을 이미 한다 — 두 번 쓰지 않는다.
+  const onlyReels = math.stageRoulette ? null : wildReels(math)
   if (onlyReels !== null) basics.push(t('ruleWildReels', { reels: reelList(onlyReels) }))
   for (const groupId of Object.keys(math.groups ?? {})) {
     if (math.paytable[groupId] === undefined) continue

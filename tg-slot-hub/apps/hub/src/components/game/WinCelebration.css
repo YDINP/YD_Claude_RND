@@ -184,6 +184,11 @@
  * 빅윈 오버레이는 금액이 화면 한가운데 온다. 샤워(코인·꽃잎·심볼)가 그 위를 지나가며 숫자를 가렸다
  * (검수 F12, 390 «560»이 꽃잎에 가림) — 가운데 띠에서는 파티클이 옅어져 숫자 **뒤로** 지나가 보이게 한다.
  */
+/* 종료 팝업: 샤워를 카드 뒤로(카드 밖에서만 보임). 카드 z-index만으로는 크롬에서 고정 샤워가 글자를 덮었다(T7). */
+.hub-win-fx--shower-behind .hub-win-fx__shower {
+  z-index: -1;
+}
+
 .hub-win-overlay .hub-win-fx__shower {
   -webkit-mask-image: radial-gradient(48% 9% at 50% 50%, transparent 62%, #000 100%);
   mask-image: radial-gradient(48% 9% at 50% 50%, transparent 62%, #000 100%);

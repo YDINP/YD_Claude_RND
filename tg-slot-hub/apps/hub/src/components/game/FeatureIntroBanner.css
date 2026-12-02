@@ -1,0 +1,42 @@
+/* 첫 피처 진입 규칙 배너(공통 개선 T2): 폭 min(340px, 100% − 32px), 윗 여백 8px, 금색 테두리 카드. */
+.hub-feature-intro {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 40;
+  width: min(340px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--hub-gold-light, #f4d98a);
+  border-radius: 12px;
+  background: rgba(24, 18, 40, 0.92);
+  color: var(--hub-gold-light, #f4d98a);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  word-break: keep-all;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation:
+    hub-feature-intro-in 200ms ease-out backwards,
+    hub-feature-intro-out 200ms ease-in calc(var(--hub-intro-ms, 3500ms) - 200ms) forwards;
+}
+
+@keyframes hub-feature-intro-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hub-feature-intro-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-feature-intro {
+    animation: none;
+  }
+}

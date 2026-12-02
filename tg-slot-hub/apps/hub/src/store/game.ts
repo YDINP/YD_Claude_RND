@@ -38,6 +38,7 @@ import { boardFeatureOf, saveBoardSnapshot } from '../game/boardPlayback'
 import {
   ROUND_FLOW_IDLE,
   ROUND_POPUP_AUTO_CLOSE_MS,
+  activePopup,
   canStartSpin,
   ceremonyFor,
   roundFlowReducer,
@@ -175,6 +176,42 @@ function withHeldCoins<T extends { coins: number }>(wallet: T, held: number): T 
   return held > 0 ? { ...wallet, coins: Math.max(0, wallet.coins - held) } : wallet
 }
 
+/** 표시 잔액 = 서버 값 − 덜어 둔 몫. (`withHeldCoins`의 숫자판 — 손실 한도·구매 검사는 서버 값을 쓰고 이것을 쓰지 않는다.) */
+export function heldWalletCoins(serverCoins: number, held: number): number {
+  return held > 0 ? Math.max(0, serverCoins - held) : serverCoins
+}
+
+/**
+ * 라운드 덜어 두기: 프리스핀류 라운드 안의 판(`isFreeSpin`) 당첨은 종료 팝업을 닫을 때까지 상단 잔액에 올리지 않는다
+ * (팝업이 굴러가기 전에 잔액이 최종 값이면 결과가 미리 새어 나간다). 라운드 밖의 판이면 0으로 돌아간다.
+ */
+export function roundHoldAfter(prevHeld: number, result: Pick<SpinResponse, 'isFreeSpin' | 'totalWin'>): number {
+  return result.isFreeSpin ? prevHeld + result.totalWin : 0
+}
+
+/**
+ * 라운드 도중 `/me` 갱신 등으로 상단 잔액이 이미 서버 값이 됐다면(덜어 둔 몫이 보였다) 다음 판에서 그 몫을 다시 빼지 않는다
+ * — 빼면 잔액이 한 번 내려갔다 오른다. 순수 함수: 다음 판 계산의 출발점(이전 덜어 둔 몫)을 돌려준다.
+ */
+export function roundHoldBase(prevHeld: number, shownCoins: number | null, serverCoinsAtHold: number): number {
+  if (prevHeld === 0 || shownCoins === null) return prevHeld
+  return shownCoins >= serverCoinsAtHold ? 0 : prevHeld
+}
+
+/** 지금 덜어 둔 라운드 몫과, 그때 서버가 알려 준 코인(되돌릴 때 «이미 서버 값이면 건드리지 않는» 가드용). */
+let roundHeld = 0
+let roundHeldServerCoins = 0
+
+/** 덜어 둔 라운드 몫을 지갑 표시에 돌려놓는다. 이미 서버 값이면(`/me` 갱신 등) 그대로 둔다. 멱등. */
+function releaseRoundHold(): void {
+  if (roundHeld === 0) return
+  const held = roundHeld
+  roundHeld = 0
+  const current = useSessionStore.getState().wallet
+  if (current === null || current.coins >= roundHeldServerCoins) return
+  useSessionStore.setState({ wallet: { ...current, coins: Math.min(roundHeldServerCoins, current.coins + held) } })
+}
+
 /**
  * 무대 룰렛 오버레이가 «요약 카드를 닫았다»고 알릴 때까지 멈춰 서 있는 판을 깨우는 손잡이. 룰렛이 떠 있는 동안만 있다.
  * 룰렛 한 판의 서술은 spin() 하나에 선형으로 남고(릴 → 강조 → 클립 → 룰렛 → 클립 → 정산), 여기서는 오버레이의 끝 신호를
@@ -243,6 +280,8 @@ export interface SpinToOptionsLike {
   garden?: Extract<FeatureTrigger, { type: 'garden' }>
   /** 얼림 팩: 프리스핀 판이면 정지 위치가 `freeStrips` 기준이다. 렌더러가 릴 스트립을 갈아 끼운다. */
   frost?: { freeSpin: boolean }
+  /** (polish laneB) 연쇄·정원 단계의 강조·낙하 빠르기 배수. `cascadePaceFor`가 고른다. 표시 전용. */
+  cascadePace?: number
 }
 
 export interface SpinRenderer {
@@ -314,6 +353,8 @@ export interface SpinRenderer {
   setSpinSpeed?(speed: 'normal' | 'quick' | 'turbo'): void
   /** 그리기 루프를 멈추거나 다시 돌린다. 말판 화면이 캔버스를 통째로 덮는 동안 GPU를 쉬게 한다. */
   setPaused?(paused: boolean): void
+  /** 판 위 제목 그림을 잠깐 숨긴다(무대 룰렛 정보 줄이 덮는 동안). 배치·판 크기는 그대로다. */
+  setTitleLogoHidden?(hidden: boolean): void
 }
 
 /** FreeSpinsState(허브/서버 형태)를 렌더러의 setMode가 받는 최소 형태로 줄인다. GameScreen도 재사용한다. */
@@ -403,7 +444,34 @@ export function buildSpinToOptions(
     options.garden = garden
     options.gridBefore = result.grid
   }
+  const pace = cascadePaceFor(result)
+  if (pace !== undefined) options.cascadePace = pace
   return options
+}
+
+/** 베팅 미만 연쇄 판의 강조·낙하 빠르기(딜레이 절반). */
+export const CASCADE_PACE_UNDER_BET = 0.5
+/** 베팅 미만인데 연쇄가 두 단 이상인 판(통합 QA 2차: 자연 플레이에서 3.6~4.9초) — 렌더러 하한(0.4)까지. */
+export const CASCADE_PACE_UNDER_BET_MULTI = 0.4
+/** 연쇄 프리스핀 판의 빠르기(보통과 터보의 중간쯤: 강조 900→630ms). */
+export const CASCADE_PACE_FREE_SPIN = 0.7
+
+/**
+ * 연쇄·정원 단계 리듬(표시 전용, 결과·단계 목록은 서버 그대로). 연쇄 단계가 없는 판은 `undefined`(옵션을 넣지 않는다).
+ * - 베팅 미만(0 < totalWin < totalBet) → 0.5, 연쇄 두 단 이상이면 0.4: 작은 판을 4초 넘게 보여 주지 않는다.
+ * - 프리스핀 판 → 0.7. 둘 다면 작은 값.
+ */
+export function cascadePaceFor(
+  result: Pick<SpinResponse, 'totalWin' | 'totalBet' | 'isFreeSpin' | 'cascades' | 'features'>,
+): number | undefined {
+  if (!hasCascadeSteps(result) && !hasGardenSteps(result)) return undefined
+  let pace: number | undefined
+  if (result.isFreeSpin) pace = CASCADE_PACE_FREE_SPIN
+  if (result.totalWin > 0 && result.totalWin < result.totalBet) {
+    const under = (result.cascades?.length ?? 0) >= 2 ? CASCADE_PACE_UNDER_BET_MULTI : CASCADE_PACE_UNDER_BET
+    pace = Math.min(pace ?? 1, under)
+  }
+  return pace
 }
 
 /** 이번 응답이 자라는 정원 단계를 담고 있는가. 정원은 연쇄처럼 중간 판을 재생하므로 승리 연출도 «연쇄 모드»(A단계만)다. */
@@ -988,6 +1056,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // 여기서부터는 이번 스핀이 실제로 시작된다 — 이전 스핀에서 남은 건너뛰기 손잡이/요청은 무효화한다.
     currentSpinHandle = null
     skipRequested = false
+    // 안전망: 라운드 밖의 새 스핀이면 덜어 둔 라운드 몫이 남아 있을 수 없다(종료 팝업 없이 끝난 경우).
+    if (freeSpins === null) releaseRoundHold()
 
     // 새 스핀을 시작하면 지난 룰렛의 «이어 보기» 캐시는 쓸모없다.
     clearRouletteCache()
@@ -1164,8 +1234,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // 얼림 판은 얼음 보너스 몫도 재생이 끝날 때까지 덜어 둔다(얼기도 전에 지갑에 오르면 결과가 새어 나간다).
     const frostChain = findFrostChain(result.features)
     const canPlayFrost = renderer?.playFrost !== undefined && math !== null && frostChain !== undefined
+    // 코인 리스핀 지급분은 동굴을 나올 때까지 덜어 둔다(동굴 안 빅윈 연출 중에 잔액이 먼저 오르지 않게).
+    const respinFeature = result.features.find((feature) => feature.type === 'coinRespin')
+    const respinHoldCoins = renderer?.endRespin !== undefined && respinFeature?.type === 'coinRespin' ? respinFeature.win : 0
     const boardHoldCoins =
-      board !== undefined && boardPlayerReady ? board.win : frostHoldCoins(result.features, canPlayFrost)
+      board !== undefined && boardPlayerReady
+        ? board.win
+        : respinHoldCoins > 0
+          ? respinHoldCoins
+          : frostHoldCoins(result.features, canPlayFrost)
     let boardHeld = 0
 
     // 더블업 세션 — gambleOffer가 있으면 이번 스핀 당첨을 걸 수 있는 새 세션이다. 값은 지금
@@ -1205,9 +1282,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
       // 지갑·허브는 게임 화면을 벗어난 뒤에도 반영한다 — 이미 확정된 서버 권위 값이라
       // 유실되면 로비 잔액이 스핀 전 값으로 남는다. 다만 말판 판은 말판 몫을 «재생이 끝날 때까지» 덜어 두고
       // 보여 준다(결과 누설 방지) — 화면을 벗어났으면 곧장 서버 값 그대로다.
-      const holdNow = get().gameId === gameId ? boardHoldCoins : 0
+      const onScreen = get().gameId === gameId
+      // 프리스핀류 라운드 안의 판은 판 전체 당첨을 종료 팝업이 닫힐 때까지 덜어 둔다(말판·얼림 몫도 그 안에 들어 있다).
+      const shownCoins = useSessionStore.getState().wallet?.coins ?? null
+      const roundHoldNow = onScreen ? roundHoldAfter(roundHoldBase(roundHeld, shownCoins, roundHeldServerCoins), result) : 0
+      roundHeld = roundHoldNow
+      roundHeldServerCoins = result.wallet.coins
+      const holdNow = onScreen && !result.isFreeSpin ? boardHoldCoins : 0
       boardHeld = holdNow
-      useSessionStore.setState({ wallet: withHeldCoins(result.wallet, holdNow) })
+      useSessionStore.setState({ wallet: withHeldCoins(result.wallet, holdNow + roundHoldNow) })
       useHubStore.getState().setJackpotPool(result.jackpot)
       // 피처 구매 판은 비용이 곧 이 판에 건 돈이다(세션 손익·XP 모두 서버와 같은 기준).
       const stake = result.featureBuy?.cost ?? result.totalBet
@@ -1366,6 +1449,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         set({ phase: 'showingWin' })
         await renderer.endRespin()
         if (get().gameId !== gameId) return
+        releaseBoardHold()
       }
 
       // wins가 없어도 features(예: 스캐터 3개로 프리스핀 진입, 배당은 0)만 있을 수 있으므로
@@ -1551,7 +1635,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   dismissRoundPopup() {
+    const closing = activePopup(get().roundFlow)
     applyRoundFlow({ type: 'popupDismissed' }, get, set)
+    // 종료 팝업을 닫는 순간 상단 잔액이 최종 값으로 오른다.
+    if (closing?.kind === 'freeSpinsExit') releaseRoundHold()
   },
 
   dismissWinCelebration() {
@@ -1834,6 +1921,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     releaseAllCurtainWaiters()
     currentSpinHandle = null
     skipRequested = false
+    // 덜어 둔 라운드 몫은 화면을 나가는 즉시 서버 값으로 돌려놓는다(로비 잔액 = 서버 값).
+    releaseRoundHold()
     // 진행 중이던 승리 연출 순환을 걷어낸다 — 안 그러면 다음에 이 게임에 다시 들어왔을 때(또는
     // 렌더러가 재사용되는 경우) 이전 라운드의 라인 하이라이트가 화면에 남아있을 수 있다.
     get().renderer?.clearWins?.()

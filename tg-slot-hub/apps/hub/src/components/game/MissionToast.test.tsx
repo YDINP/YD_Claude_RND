@@ -77,6 +77,14 @@ describe('MissionToast', () => {
     expect(screen.getByTestId('mission-toast')).toBeInTheDocument()
   })
 
+  it('게임 화면을 떠나면(언마운트) 남은 알림을 걷고, 미션 목록에는 남는다', () => {
+    const { unmount } = render(<MissionToast idle={false} autoSpinning={false} held />)
+    expect(useHubStore.getState().missionNotices).toHaveLength(1)
+    unmount()
+    expect(useHubStore.getState().missionNotices).toHaveLength(0)
+    expect(useHubStore.getState().missions?.missions[0]?.completed).toBe(true)
+  })
+
   it('6초 뒤 사라지고 미션 목록에는 남는다', () => {
     render(<MissionToast idle autoSpinning={false} />)
     expect(screen.getByTestId('mission-toast')).toHaveTextContent('Mission done · Mission a')

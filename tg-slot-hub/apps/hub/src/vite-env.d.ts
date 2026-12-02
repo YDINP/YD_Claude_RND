@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_VERSION?: string
   /** 'true'면 서버 없이 같은 탭 안에서 API를 돌리는 브라우저 체험판 빌드 (`--mode demo`) */
   readonly VITE_BROWSER_DEMO?: string
+  /** 'true'면 큰 당첨 오버레이 사전 준비(R2)를 켠다. 기본 꺼 둠 — 실기기 측정 전까지 */
+  readonly VITE_CELEBRATION_PREWARM?: string
 }
 
 interface ImportMeta {

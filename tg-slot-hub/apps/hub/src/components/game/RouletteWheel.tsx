@@ -79,6 +79,27 @@ function flipClass(value: number): string {
   return /[69]/.test(String(value)) ? ' hub-roulette__value--flip' : ''
 }
 
+/** 포인터(12시)에 걸린 칸 글자 배율. */
+export const POINTER_LABEL_SCALE = 1.2
+
+/**
+ * 칸 글자를 **언제나 수평으로** 세우는 변환. 글자 묶음은 고리(돌아가는 그룹) 안에 있으므로 고리 각도만큼 거꾸로 돌린다.
+ * `scale`은 글자 기준점(칸 중앙)을 중심으로 키운다.
+ */
+export function uprightLabelTransform(x: number, y: number, ringDeg: number, scale = 1): string {
+  const rotate = `rotate(${(-ringDeg).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`
+  if (scale === 1) return rotate
+  return `${rotate} translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`
+}
+
+/** 고리가 `ringDeg`만큼 돌았을 때 12시 포인터 아래에 있는 칸 번호. 칸 i의 중앙은 (i + 0.5) × 칸 각 + 고리 각이다. */
+export function pointerSegmentIndex(ringDeg: number, count: number): number {
+  if (count <= 0) return -1
+  const sweep = 360 / count
+  const at = (((-ringDeg) % 360) + 360) % 360
+  return Math.floor(at / sweep) % count
+}
+
 export function ringNameKey(id: string, index: number): TranslationKey {
   return RING_NAME_KEYS[id] ?? (['stageRouletteRingOuter', 'stageRouletteRingMiddle', 'stageRouletteRingInner'] as const)[Math.min(index, 2)] as TranslationKey
 }
@@ -88,17 +109,19 @@ interface SegmentViewProps {
   encoreSpent: boolean
   lightstickSrc: string | undefined
   labels: { stepUp: string; encore: string; grand: string }
+  /** 처음 그릴 때의 고리 각도. 그 뒤로는 고리가 돌 때 `setAngle`이 글자 변환만 직접 바꾼다. */
+  baseDeg: number
 }
 
-function SegmentLabel({ segment, encoreSpent, lightstickSrc, labels }: SegmentViewProps): ReactNode {
-  // 글자는 접선 방향이라 12시에서 읽기 편하다. 칸 중앙 각도만큼 돌려 반지름 위에 놓는다.
+function SegmentLabel({ segment, encoreSpent, lightstickSrc, labels, baseDeg }: SegmentViewProps): ReactNode {
+  // 글자는 고리가 어느 각도에 있든 수평이다(아래쪽 칸이 거꾸로 서지 않는다). 기준점은 칸 중앙.
   const at = segment.labelAt
   const common = { textAnchor: 'middle' as const, dominantBaseline: 'central' as const }
-  const transform = `rotate(${segment.midDeg} ${at.x.toFixed(2)} ${at.y.toFixed(2)})`
+  const transform = uprightLabelTransform(at.x, at.y, baseDeg)
   switch (segment.kind) {
     case 'coin':
       return (
-        <g transform={transform} className="hub-roulette__label">
+        <g transform={transform} data-ax={at.x} data-ay={at.y} className="hub-roulette__label">
           {segment.lit && (
             <>
               {lightstickSrc ? (
@@ -122,7 +145,7 @@ function SegmentLabel({ segment, encoreSpent, lightstickSrc, labels }: SegmentVi
       )
     case 'stepUp':
       return (
-        <g transform={transform} className="hub-roulette__label">
+        <g transform={transform} data-ax={at.x} data-ay={at.y} className="hub-roulette__label">
           <path
             d={`M${at.x} ${at.y - 8.2}L${at.x + 5.2} ${at.y - 1.2}H${at.x - 5.2}Z`}
             className="hub-roulette__arrow"
@@ -134,7 +157,7 @@ function SegmentLabel({ segment, encoreSpent, lightstickSrc, labels }: SegmentVi
       )
     case 'encore':
       return (
-        <g transform={transform} className={encoreSpent ? 'hub-roulette__label hub-roulette__label--spent' : 'hub-roulette__label'}>
+        <g transform={transform} data-ax={at.x} data-ay={at.y} className={encoreSpent ? 'hub-roulette__label hub-roulette__label--spent' : 'hub-roulette__label'}>
           <text x={at.x} y={at.y - 4.6} fontSize={FONT_SMALL} className="hub-roulette__small hub-roulette__encore-word" {...common}>
             {labels.encore}
           </text>
@@ -145,7 +168,7 @@ function SegmentLabel({ segment, encoreSpent, lightstickSrc, labels }: SegmentVi
       )
     default:
       return (
-        <g transform={transform} className="hub-roulette__label">
+        <g transform={transform} data-ax={at.x} data-ay={at.y} className="hub-roulette__label">
           <text x={at.x} y={at.y - 5} fontSize={FONT_SMALL} className="hub-roulette__small hub-roulette__grand-word" {...common}>
             ★ {labels.grand}
           </text>
@@ -168,6 +191,7 @@ interface RingViewProps {
   name: string
   setRef: (el: SVGGElement | null) => void
   glow: boolean
+  baseDeg: number
 }
 
 /** 고리 하나. 불·활성·앙코르 소진이 바뀔 때만 다시 그린다(회전은 이 안을 건드리지 않는다). */
@@ -182,6 +206,7 @@ const RingView = memo(function RingView({
   name,
   setRef,
   glow,
+  baseDeg,
 }: RingViewProps): ReactNode {
   const segments = useMemo(() => ringSegments(config, band, lit), [config, band, lit])
   const bulbCount = band.count * 2
@@ -199,7 +224,7 @@ const RingView = memo(function RingView({
             }`}
           >
             <path d={segment.path} />
-            <SegmentLabel segment={segment} encoreSpent={encoreSpent} lightstickSrc={lightstickSrc} labels={labels} />
+            <SegmentLabel segment={segment} encoreSpent={encoreSpent} lightstickSrc={lightstickSrc} labels={labels} baseDeg={baseDeg} />
           </g>
         ))}
         {Array.from({ length: bulbCount }, (_, i) => {
@@ -230,6 +255,32 @@ export const RouletteWheel = forwardRef<RouletteWheelHandle, RouletteWheelProps>
   const pointerRef = useRef<SVGGElement | null>(null)
   const ringEls = useRef<(SVGGElement | null)[]>([])
   const angles = useRef<number[]>(config.rings.map((_, i) => initialAngles[i] ?? 0))
+  /** 처음 각도(글자 변환의 초기값). 리액트가 다시 그려도 같은 값이라 손으로 바꾼 변환을 덮지 않는다. */
+  const baseAngles = useRef<number[]>(angles.current.slice())
+  const activeRingRef = useRef(activeRing)
+  activeRingRef.current = activeRing
+  /** 고리마다 글자 묶음과 기준점. 고리가 다시 그려지면(불·활성 변경) 비우고 다시 찾는다. */
+  const labelCache = useRef<({ el: SVGGElement; x: number; y: number; seg: number }[] | null)[]>([])
+  const applyLabelAngles = (ring: number): void => {
+    const ringEl = ringEls.current[ring]
+    if (!ringEl) return
+    let list = labelCache.current[ring] ?? null
+    if (list === null) {
+      list = [...ringEl.querySelectorAll<SVGGElement>('.hub-roulette__label')].map((el) => ({
+        el,
+        x: Number(el.getAttribute('data-ax') ?? 0),
+        y: Number(el.getAttribute('data-ay') ?? 0),
+        seg: Number(el.closest('[data-seg]')?.getAttribute('data-seg') ?? -1),
+      }))
+      labelCache.current[ring] = list
+    }
+    const deg = angles.current[ring] ?? 0
+    const count = config.rings[ring]?.segments.length ?? 0
+    const under = ring === activeRingRef.current ? pointerSegmentIndex(deg, count) : -1
+    for (const label of list) {
+      label.el.setAttribute('transform', uprightLabelTransform(label.x, label.y, deg, label.seg === under ? POINTER_LABEL_SCALE : 1))
+    }
+  }
   const { bands, hub } = useMemo(() => ringBands(config.rings.map((r) => r.segments.length)), [config])
   const labels = useMemo(
     () => ({ stepUp: t('stageRouletteLabelStepUp'), encore: t('stageRouletteLabelEncore'), grand: t('stageRouletteLabelGrand') }),
@@ -245,12 +296,21 @@ export const RouletteWheel = forwardRef<RouletteWheelHandle, RouletteWheelProps>
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 초기값 한 번.
   }, [])
 
+  // 고리가 다시 그려지면(불·활성·앙코르 소진) 글자 묶음을 다시 찾고 지금 각도로 세운다.
+  useLayoutEffect(() => {
+    labelCache.current = []
+    config.rings.forEach((_, i) => applyLabelAngles(i))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 다시 그린 뒤 한 번.
+  }, [config, lit, activeRing, encoreSpent, labels, lightstickSrc])
+
   useImperativeHandle(
     ref,
     () => ({
       setAngle(ring, deg) {
         angles.current[ring] = deg
         ringEls.current[ring]?.setAttribute('transform', `rotate(${deg.toFixed(3)})`)
+        // 그 고리의 글자만 거꾸로 돌려 수평을 지킨다(고리당 8~12개).
+        applyLabelAngles(ring)
       },
       angleOf(ring) {
         return angles.current[ring] ?? 0
@@ -333,6 +393,7 @@ export const RouletteWheel = forwardRef<RouletteWheelHandle, RouletteWheelProps>
           labels={labels}
           name={t(ringNameKey(config.rings[band.ring]?.id ?? '', band.ring))}
           glow={grandGlow && band.ring === bands.length - 1}
+          baseDeg={baseAngles.current[band.ring] ?? 0}
           setRef={(el) => {
             ringEls.current[band.ring] = el
           }}
@@ -392,7 +453,7 @@ export function RouletteBoardPreview({ config, lightstickSrc }: RouletteBoardPre
           {ringSegments(config, band, []).map((segment) => (
             <g key={segment.index} className={`hub-roulette__seg hub-roulette__seg--${segment.kind}`}>
               <path d={segment.path} />
-              <SegmentLabel segment={segment} encoreSpent={false} lightstickSrc={lightstickSrc} labels={labels} />
+              <SegmentLabel segment={segment} encoreSpent={false} lightstickSrc={lightstickSrc} labels={labels} baseDeg={0} />
             </g>
           ))}
         </g>

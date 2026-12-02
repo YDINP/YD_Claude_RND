@@ -229,3 +229,33 @@
 .hub-round-popup--over-fx {
   z-index: 2;
 }
+
+/* 첫 진입 규칙 한 줄(공통 개선 T2): 카운트·배지가 다 나온 뒤 배지 아래·힌트 위에 200ms 페이드 인. */
+.hub-round-popup__intro {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 280px;
+  overflow: hidden;
+  margin-top: var(--hub-space-sm);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  text-align: center;
+  color: var(--hub-gold-light, #f4d98a);
+  animation: hub-round-popup-intro-in 200ms ease-out backwards;
+}
+
+.hub-round-popup--still .hub-round-popup__intro {
+  animation: none;
+}
+
+@keyframes hub-round-popup-intro-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

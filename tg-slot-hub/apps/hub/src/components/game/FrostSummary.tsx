@@ -28,7 +28,8 @@ export interface FrostSummaryData {
 /** «베팅의 ×38.2». 100배 이상은 소수 없이, 그 아래는 소수 첫째 자리까지. */
 export function formatBetMultiple(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return '0'
-  return value >= 100 ? String(Math.round(value)) : String(Math.round(value * 10) / 10)
+  // 패널 아래 줄(«베팅의 x배»)과 같은 내림이어야 한 라운드를 두 숫자로 말하지 않는다.
+  return value >= 100 ? String(Math.round(value)) : String(Math.floor(value * 10 + 1e-9) / 10)
 }
 
 export function FrostSummary({ data }: { data: FrostSummaryData }): ReactNode {

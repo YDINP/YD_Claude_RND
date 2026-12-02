@@ -148,3 +148,31 @@ describe('서버 이월 상태에서 복원', () => {
     expect(gardenBoundsOfStage(99).size).toBe(8)
   })
 })
+
+describe('막대·문구 불변식 (공통 개선 A16)', () => {
+  it('fill = 1 − toNext/span — 기본 게임과 프리스핀 문턱 모두, 문턱 사이 어느 칸에서나', () => {
+    for (const round of [false, true]) {
+      const thresholds = gardenThresholds(math, round)
+      for (let stage = 0; stage < 4; stage += 1) {
+        const target = thresholds[stage] as number
+        const start = stage === 0 ? 0 : (thresholds[stage - 1] as number)
+        const span = target - start
+        for (let popped = start; popped <= target; popped += 1) {
+          const meter = gardenMeterOf(view({ size: 4 + stage, popped, thresholds, round }))
+          expect(meter.toNext).toBe(target - popped)
+          expect(meter.fill).toBeCloseTo(1 - meter.toNext / span, 10)
+        }
+      }
+    }
+  })
+
+  it('프리스핀 라운드는 최소 시작 크기(5×5)·직전 문턱 칸수에서 시작해 막대 0%에서 출발한다', () => {
+    const carry = { stage: 1, popped: gardenThresholds(math, true)[0] as number, seeds: [], retriggers: 0, suns: 0, roundWin: 0, freeWin: 0, maxStage: 1, bestTier: -1, bestSpinWin: 0 }
+    const fs = { gameId: 'greenhouse-garden', left: 10, total: 10, multiplier: 1, totalBet: 100, accumulatedWin: 0, carry: { garden: carry } } as unknown as FreeSpinsState
+    const roundView = gardenViewFromCarry(math, fs)
+    expect(roundView).not.toBeNull()
+    const meter = gardenMeterOf(roundView as GardenView)
+    expect(meter.fill).toBe(0)
+    expect(meter.size).toBe(5)
+  })
+})

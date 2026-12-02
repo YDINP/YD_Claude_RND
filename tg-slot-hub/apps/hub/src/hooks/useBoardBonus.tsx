@@ -35,6 +35,9 @@ interface UseBoardBonusArgs {
   /** 말판 진입·종료 때 WinStrip 금액을 올린다(올리기만 한다 — 내려가지 않는다). */
   /** 마지막 인자는 말판 정산(끝남) 때만 온다: 말판 몫 코인. */
   onWinStrip: (value: number, ms: number, boardWin?: number) => void
+  /** 첫 진입 규칙 한 줄(공통 개선 T2). 있으면 말판 진입 배너 아래 둘째 줄로 3.5초 보인다. */
+  introLine?: string
+  onIntroShown?: () => void
 }
 
 export interface BoardBonusController {
@@ -46,7 +49,7 @@ export interface BoardBonusController {
 
 type Stage = 'idle' | 'entering' | 'playing' | 'exiting'
 
-export function useBoardBonus({ gameId, theme, themeSettled, onWinStrip }: UseBoardBonusArgs): BoardBonusController {
+export function useBoardBonus({ gameId, theme, themeSettled, onWinStrip, introLine, onIntroShown }: UseBoardBonusArgs): BoardBonusController {
   const math = useGameStore((s) => s.math)
   const boardPlay = useGameStore((s) => s.boardPlay)
   const renderer = useGameStore((s) => s.renderer)
@@ -169,11 +172,13 @@ export function useBoardBonus({ gameId, theme, themeSettled, onWinStrip }: UseBo
   }, [])
 
   const handleEnterReveal = useCallback(() => {
-    setStarted(true)
     bgmModeTransition('freeSpins', 'end')
   }, [])
 
+  // 말판 시작(«기회 N번» 배너·규칙 한 줄·등불 켜기)은 커튼이 다 걷힌 뒤에 한다 — 걷히는 중에 시작하면
+  // 배너와 규칙 한 줄의 앞부분이 커튼에 가려 거의 안 보인다(통합 QA 2차).
   const handleEnterDone = useCallback(() => {
+    setStarted(true)
     setStage('playing')
   }, [])
 
@@ -249,6 +254,8 @@ export function useBoardBonus({ gameId, theme, themeSettled, onWinStrip }: UseBo
             started={started || resumed}
             onProgress={handleProgress}
             onExit={handleExit}
+            {...(introLine === undefined ? {} : { introLine })}
+            {...(onIntroShown === undefined ? {} : { onIntroShown })}
           />
         )}
         {stage === 'entering' && (

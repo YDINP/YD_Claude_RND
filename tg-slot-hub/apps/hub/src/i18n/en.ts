@@ -371,7 +371,7 @@ const en = {
   boardDebugBig: 'Board 100x+',
   // ---- board bonus screen & help (hanbok-night-market) ----
   boardTitle: 'Board Bonus',
-  boardRoundTotal: 'Board total',
+  boardRoundTotal: 'Spin total',
   boardWinAdd: 'Board +{amount}',
   boardAria: 'Board bonus screen',
   boardChances: 'Chances',
@@ -722,6 +722,18 @@ const en = {
   featureBuyRejectedRetry: "The purchase didn't go through and no coins were taken. Try again in a moment.",
   featureBuyHelpTitle: "Buy Bonus",
   featureBuyHelpRule: "Pay {price}x your bet to go straight into the bonus. {start} The spin is picked at random from all such spins, and the average return is the same as normal spins (about {rtp}%).",
+  // ── 공통 개선(polish) ──
+  roundTotalLabel: 'Round total',
+  roundTotalNameFreeSpins: 'Free spins',
+  roundTotalNameOrder: 'Round spins',
+  roundTotalNameGarden: 'Garden free spins',
+  roundTotalNameFrost: 'Free spins',
+  roundTotalNameCoinRespin: 'Coin respin',
+  roundTotalSpins: '{feature} ×{n}',
+  roundTotalEnded: '{feature} ended',
+  roundTotalBetMultiple: '{x}× bet',
+  freeSpinsMultiplierRuleWays: 'The ×{multiplier} multiplier applies to both ways and Scatter wins',
+  gambleAutoCollectHint: 'Spin again to collect automatically',
 } as const
 
 export default en

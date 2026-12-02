@@ -75,8 +75,9 @@ export function GardenHud({ math, view, symbols, hideGoal = false }: GardenHudPr
           {meter.size}×{meter.size}
         </span>
         <span className="hub-garden-meter__stem" aria-hidden="true">
-          <span className="hub-garden-meter__fill" style={{ width: `${Math.round(meter.fill * 100)}%` }} />
-          <span className="hub-garden-meter__bud" style={{ left: `${Math.round(meter.fill * 100)}%` }} />
+          {/* key=크기: 판이 자라 막대가 새 칸 수로 다시 시작할 때는 100%에서 되감기지 않고 바로 새 값으로 선다(문구와 같은 프레임). */}
+          <span key={`fill-${meter.size}`} className="hub-garden-meter__fill" style={{ width: `${Math.round(meter.fill * 100)}%` }} />
+          <span key={`bud-${meter.size}`} className="hub-garden-meter__bud" style={{ left: `${Math.round(meter.fill * 100)}%` }} />
         </span>
         <span className="hub-garden-meter__label">{label}</span>
       </div>
