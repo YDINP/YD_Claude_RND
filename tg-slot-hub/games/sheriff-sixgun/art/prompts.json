@@ -43,7 +43,7 @@
     {
       "id": "revolver",
       "kind": "symbol",
-      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a glossy stylized 3D toy revolver with a dark gunmetal barrel and a carved wood grip, a brass cylinder catching a bright highlight, angled slightly in 3/4 perspective to show its silhouette clearly, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
+      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a glossy stylized 3D toy revolver with a bright polished nickel-silver barrel and a vivid turquoise-blue grip with white inlay, a brass cylinder catching a bright highlight, angled slightly in 3/4 perspective to show its silhouette clearly, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
       "size": "1024x1024",
       "transparent": true,
       "out": "theme/symbols/revolver.webp",
@@ -61,7 +61,7 @@
     {
       "id": "horseshoe",
       "kind": "symbol",
-      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a glossy stylized 3D toy iron horseshoe with a brushed dark-metal finish and small nail holes, a warm brass shine along its curved highlight edge, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
+      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a glossy stylized 3D toy iron horseshoe in bright polished silver steel with small nail holes and inset turquoise-blue stones, a cool silver shine along its curved highlight edge, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
       "size": "1024x1024",
       "transparent": true,
       "out": "theme/symbols/horseshoe.webp",
@@ -88,7 +88,7 @@
     {
       "id": "boot",
       "kind": "symbol",
-      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a stylized 3D toy cowboy boot in worn brown leather with hand-stitched detailing and a brass spur at the heel, a warm sunset-orange highlight along the leather's curve, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
+      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality — a stylized 3D toy cowboy boot in rich deep indigo-blue leather with bright yellow hand-stitched detailing and a brass spur at the heel, a warm sunset-orange highlight along the leather's curve, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background.",
       "size": "1024x1024",
       "transparent": true,
       "out": "theme/symbols/boot.webp",

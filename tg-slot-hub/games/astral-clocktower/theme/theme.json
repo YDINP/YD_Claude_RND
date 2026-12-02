@@ -17,10 +17,10 @@
   "backgroundFreeSpins": "bg-freespins.webp",
   "frameLayout": {
     "window": {
-      "x": 0.0583,
-      "y": 0.1802,
-      "w": 0.8833,
-      "h": 0.742
+      "x": 0.0556640625,
+      "y": 0.17122395833333334,
+      "w": 0.884765625,
+      "h": 0.7213541666666666
     }
   },
   "reelBackdrop": {
