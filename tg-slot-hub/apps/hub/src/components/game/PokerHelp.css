@@ -1,0 +1,194 @@
+/* 카드 판 도움말 — 미니 카드(실제 판과 같은 4색·무늬), 줄 그림, 단계 표. 390px에서 가로 스크롤 없이 들어간다. */
+
+.hub-poker-help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hub-space-sm, 8px);
+}
+
+.hub-mini-card {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 24px;
+  height: 32px;
+  padding: 2px 1px 3px;
+  border-radius: 4px;
+  background: #fbf5e8;
+  border: 1px solid #cdbf9f;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+
+.hub-mini-card__rank {
+  font: 800 12px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: -0.04em;
+}
+
+.hub-mini-card__suit {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.hub-mini-card--joker {
+  justify-content: center;
+  background: #f6e3b4;
+}
+
+.hub-mini-card__star {
+  color: #c8323c;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hub-mini-card[data-gold='true'] {
+  border: 2px solid #d9a441;
+  box-shadow: 0 0 0 1px #8a5a17, 0 0 8px rgb(224 166 75 / 0.7);
+}
+
+.hub-poker-help__cards {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.hub-poker-help__hands {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-poker-help__hand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: var(--hub-card-bg, rgb(255 255 255 / 0.04));
+}
+
+.hub-poker-help__hand-name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hub-poker-help__hand-pay {
+  min-width: 3.2em;
+  text-align: right;
+  color: var(--hub-accent, #e0a64b);
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-poker-help__hand--none {
+  opacity: 0.7;
+}
+
+.hub-poker-help__hand--none .hub-poker-help__hand-pay {
+  color: inherit;
+  font-size: 0.9em;
+}
+
+.hub-poker-help__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.1em;
+  line-height: 1.45;
+}
+
+.hub-poker-help__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hub-poker-help__line-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hub-poker-help__line-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hub-poker-help__glyphs {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.hub-poker-help__glyph {
+  color: var(--hub-accent, #e0a64b);
+  padding: 2px;
+  border-radius: 4px;
+  background: rgb(31 74 58 / 0.55);
+}
+
+.hub-poker-help__scatter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-poker-help__stages {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.hub-poker-help__stages th,
+.hub-poker-help__stages td {
+  padding: 4px 4px;
+  border-bottom: 1px solid var(--hub-border, rgb(255 255 255 / 0.1));
+  text-align: left;
+  vertical-align: middle;
+}
+
+.hub-poker-help__stages td:last-child,
+.hub-poker-help__stages th:last-child {
+  text-align: right;
+}
+
+.hub-poker-help__stages tr[data-big='true'] td:last-child b {
+  color: #ff8a7a;
+}
+
+.hub-poker-help__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.hub-poker-help__chip {
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #8d8473;
+  color: #fbf5e8;
+  font-weight: 700;
+  font-size: 0.9em;
+  text-decoration: line-through;
+}
+
+/* 프리 딜 결과(종료 팝업 안) */
+.hub-deal-summary__big {
+  display: block;
+  margin: 2px 0 4px;
+  color: #ffe39a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-align: center;
+}

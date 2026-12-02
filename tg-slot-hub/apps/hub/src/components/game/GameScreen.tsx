@@ -56,6 +56,7 @@ import {
   playCascadePop,
   playFeature,
   playForgeRetrigger,
+  playTeahouseRetrigger,
   playLadderUp,
   playOrderComplete,
   playOrderDeal,
@@ -135,6 +136,14 @@ import {
 import { playGardenEventSound } from '../../lib/gardenSfx'
 import { playRouletteCue } from '../../lib/rouletteCues'
 import { FeatureBuy, FEATURE_BUY_WHAT_KEY } from './FeatureBuy'
+import { TeaHouseLayer } from './TeaHouseLayer'
+import { PokerHelp, PokerHelpTabs, type PokerHelpPage } from './PokerHelp'
+import { LineGlyph } from './LineGlyph'
+import type { DealSummaryData } from './DealSummary'
+import { cardLabel, cardLineLabel, fitLineFontPx, handLabel } from './teahouseText'
+import { cardDealMatches, cardDealOf, dealMultiplierAt, formatPay, freeDealNumber } from '../../lib/dealDirector'
+import { playTeahouseCue } from '../../lib/teahouseCues'
+import { isDealEvent, useTeaHouseStore } from '../../store/teahouse'
 import { featureBuyBlockReason, featureBuyCost, featureBuyTriggerCount } from '../../lib/featureBuy'
 import './GameScreen.css'
 
@@ -260,6 +269,8 @@ type LineLabelSource =
   | { kind: 'board'; total: number; key: number }
   /** 얼림이 끝나 얼음 보너스가 정산된 뒤 «얼음 보너스 +N» 한 줄. */
   | { kind: 'frost'; bonus: number; key: number }
+  /** 카드 판 당첨 줄 하나(«세로 3줄 · 풀하우스 · 500»). `hand`는 족보, `cardLine`은 줄 번호 0..11. */
+  | { kind: 'hand'; hand: string; cardLine: number; win: number; key: number }
 
 /**
  * 이긴 칸에 **실제로 놓여 있던** 심볼 id들 — 좌표를 이번 판 그리드에 짚어 읽는다.
@@ -834,7 +845,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   )
   // 코인 리스핀 팩은 피처 탭을 «코인 리스핀» 탭이 대신한다(와일드 설명은 배당표 쪽에 있다). 탭이 네 개를 넘지 않게 한다.
   const hasRespinPage = Boolean(math?.coinRespin)
-  const hasFeaturesPage = Boolean((math?.wild || math?.scatter || ruleSections.length > 0) && !math?.coinRespin)
+  const hasFeaturesPage = Boolean((math?.wild || math?.scatter || ruleSections.length > 0 || math?.cardDeal) && !math?.coinRespin)
   // 가운데부터 지급하는 마름모 판은 «왼쪽부터 이웃한 릴» 규칙 문구가 틀리다 — 전용 도움말(DiamondBoardHelp)이 대신한다.
   const payRules = math && !math.frostRespin ? payRuleLines(math, t) : []
   // 저장돼 있던 탭이 피처인데 이 게임엔 와일드/스캐터가 없으면 배당표로 되돌린다 — 있지도 않은
@@ -916,6 +927,14 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
 
   function handleRendererEvent(event: RendererEvent): void {
     forge.handleEvent(event)
+    // 카드 판: 모드 전환이 끝나면(판이 뒷면으로 돌아온 뒤) 지난 딜의 족보 띠 점등을 지운다.
+    if (event.type === 'modeTransition' && event.phase === 'end') useTeaHouseStore.getState().reset()
+    // 카드 판: 족보 띠·받침 안내 표시용 진행과 기대 소리. 결과는 이미 응답에 있다.
+    if (isDealEvent(event)) {
+      useTeaHouseStore.getState().apply(event)
+      playTeahouseCue(event)
+      return
+    }
     if (isGardenEvent(event)) {
       handleGardenEvent(event)
       return
@@ -1077,6 +1096,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       // 재발동만 여기서 다룬다 — 최초 진입은 세리머니 팝업(store.roundFlow)의 몫이다.
       const feature = event.feature
       if (forge.enabled && feature.type === 'freeSpins' && feature.retrigger) playForgeRetrigger()
+      else if (math?.cardDeal && feature.type === 'freeSpins' && feature.retrigger) playTeahouseRetrigger()
       else playFeature()
       if (feature.type === 'freeSpins' && feature.retrigger) showFreeSpinsRetrigger(feature.spins)
       return
@@ -1087,6 +1107,12 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     // 이 이벤트들은 phase가 'idle'로 돌아간 뒤에도 계속 들어올 수 있다 — 의도된 동작이다.
     if ((event.type === 'winLine' || event.type === 'winCycle') && Date.now() < orderHoldUntilRef.current) {
       if (event.type === 'winCycle') winCycleRef.current = event.cycle
+      return
+    }
+
+    if (event.type === 'winLine' && event.payKind === 'hand') {
+      lineLabelKeyRef.current += 1
+      setLineLabelSource({ kind: 'hand', hand: event.symbol, cardLine: event.cardLine ?? -1, win: event.win, key: lineLabelKeyRef.current })
       return
     }
 
@@ -1102,7 +1128,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         // 그룹 승리에서 «실제로 이긴 심볼»을 그리드에 짚기 위한 좌표. 렌더러가 안 실어 주면
         // (좌표가 빈 지급) undefined 그대로 두고, 그때는 이름 문구로 폴백한다.
         positions: event.positions,
-        payKind: event.payKind,
+        payKind: event.payKind === 'hand' ? undefined : event.payKind,
         cascade: event.cascade,
         ladder: event.ladder,
         key: lineLabelKeyRef.current,
@@ -1116,6 +1142,13 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       // 판정할 수 있도록 사이클 번호를 먼저 적어 둔다.
       winCycleRef.current = event.cycle
       lineLabelKeyRef.current += 1
+      // 카드 판: 상 난 줄이 하나뿐이면(베팅 미만 트리플 한 줄이 흔하다) «합계» 대신 그 줄 문구를 바로 보인다.
+      const cardResult = useGameStore.getState().lastResult
+      const onlyHand = cardResult?.wins.length === 1 ? cardResult.wins[0] : undefined
+      if (useGameStore.getState().math?.cardDeal !== undefined && onlyHand?.payKind === 'hand') {
+        setLineLabelSource({ kind: 'hand', hand: onlyHand.symbol, cardLine: onlyHand.cardLine ?? -1, win: onlyHand.win, key: lineLabelKeyRef.current })
+        return
+      }
       // 라인 승리 없이 스캐터·피처만 이긴 판(예: 초롱 3개 → 말판)은 라인 합계가 0이다 — «합계 0»을 띄우지 않는다.
       setLineLabelSource(
         event.totalWin > 0 ? { kind: 'cycle', totalWin: event.totalWin, key: lineLabelKeyRef.current } : null,
@@ -1307,8 +1340,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     [gameId],
   )
 
-  // 얼림 팩 라운드 결과 팝업: 띠의 금액·문구를 라운드 합계로 맞춘다(«얼음 보너스 +N»은 마지막 판 값이라 낡았다).
-  const frostExitTotal = math?.frostRespin !== undefined && roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
+  // 얼림·카드 판 라운드 결과 팝업: 띠의 금액·문구를 라운드 합계로 맞춘다(«얼음 보너스 +N»·마지막 딜 족보는 마지막 판 값이라 낡았다).
+  const frostExitTotal =
+    (math?.frostRespin !== undefined || math?.cardDeal !== undefined) && roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
   useEffect(() => {
     if (frostExitTotal === null) return
     if (winRafRef.current !== null) cancelAnimationFrame(winRafRef.current)
@@ -1512,6 +1546,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     () => () => {
       useCoinRespinStore.getState().reset()
       resetRespinSfx()
+      useTeaHouseStore.getState().reset()
     },
     [gameId],
   )
@@ -1702,7 +1737,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     : boardStripSettled
     ? t('boardRoundTotal')
     : frostRoundTotal !== null
-    ? t('auroraRoundTotalLabel')
+    ? t(math?.cardDeal ? 'teahouseRoundTotalLabel' : 'auroraRoundTotalLabel')
     : showGambleActions
     ? t('gamblePendingWinLabel')
     : respinOnBoard
@@ -1714,7 +1749,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       : chainStep !== null && winRollupValue > 0
         ? t('chainLabel', { n: chainStep })
         : freeSpins && winRollupValue === 0
-          ? t(isOrderRound ? 'orderRoundTotalLabel' : 'freeSpinsTotalLabel')
+          ? t(math?.cardDeal ? 'teahouseFreeDealTotal' : isOrderRound ? 'orderRoundTotalLabel' : 'freeSpinsTotalLabel')
           : winBandInfo?.band === 'under'
             ? t('winBandUnder')
             : winBandInfo?.band === 'good' && winBandInfo.x !== ''
@@ -1738,7 +1773,12 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   const counterState =
     displayedFreeSpins && freeSpins === null ? { ...displayedFreeSpins, left: 0 } : displayedFreeSpins
   const freeSpinsCounter = counterState
-    ? isOrderRound
+    ? math?.cardDeal
+      ? t('teahouseFreeDealCounter', {
+          n: freeDealNumber(counterState.left, counterState.total, phase === 'spinning'),
+          total: counterState.total,
+        })
+      : isOrderRound
       ? t('orderRoundCounter', { left: counterState.left, total: counterState.total })
       : counterState.multiplier > 1
       ? t('freeSpinsCounterWithMultiplier', {
@@ -1762,10 +1802,36 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     !respinActive
       ? pickProgressLine({ missions: hubMissions?.missions, gameId, levelInfo: hubLevelInfo })
       : null
-  const progressLineText = progressLine ? formatProgressLine(progressLine, locale) : null
+  // 카드 판은 «스핀» 말을 쓰지 않는다 — 전체 스핀 미션만 «N번 카드 받기»로 바꿔 적는다(서버 미션 정의는 그대로).
+  const progressLineText = progressLine
+    ? math?.cardDeal && progressLine.kind === 'mission' && progressLine.mission.id === 'spin_50'
+      ? t('progressLineMission', {
+          name: t('teahouseMissionSpinName', { n: progressLine.mission.target }),
+          progress: Math.min(progressLine.mission.progress, progressLine.mission.target).toLocaleString('en-US'),
+          target: progressLine.mission.target.toLocaleString('en-US'),
+        })
+      : formatProgressLine(progressLine, locale)
+    : null
   const progressLineLabel: WinStripLineLabel | null = progressLineText
     ? { key: progressLineText.length, text: progressLineText }
     : null
+
+  /** 카드 판 당첨 줄 한 줄: «세로 3줄 · 풀하우스 (조커 = ♠K) · +500», 프리 딜이면 배당 × 딜 배수를 끼운다. */
+  function handLineText(source: Extract<LineLabelSource, { kind: 'hand' }>): string {
+    const deal = lastResult ? cardDealOf(lastResult.features) : undefined
+    const joker = deal?.jokerAs[source.cardLine] ?? null
+    const parts = [
+      ...(source.cardLine >= 0 ? [cardLineLabel(t, source.cardLine)] : []),
+      joker ? `${handLabel(t, source.hand)} ${t('teahouseJokerAs', { card: cardLabel(t, joker) })}` : handLabel(t, source.hand),
+    ]
+    const pays = math?.cardDeal?.pays as Record<string, number> | undefined
+    const pay = pays?.[source.hand]
+    if (deal !== undefined && deal.multiplier > 1 && pay !== undefined) {
+      parts.push(t('teahouseDealTimes', { pay: formatPay(pay), m: deal.multiplier }))
+    }
+    parts.push(`+${source.win.toLocaleString('en-US')}`)
+    return parts.join(' · ')
+  }
 
   // WinStrip 아래 라인 문구 — 항상 최신 t()/locale/math로 지금 계산한다(handleRendererEvent는
   // 원천 데이터만 담아 두고, 문구 자체는 여기서 만든다 — 렌더러 생성 시점에 캡처된 콜백 안에서
@@ -1800,6 +1866,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 ].join(' · ')
               : lineLabelSource.kind === 'frost'
                 ? t('auroraIceBonusLine', { amount: lineLabelSource.bonus.toLocaleString('en-US') })
+              : lineLabelSource.kind === 'hand'
+                ? handLineText(lineLabelSource)
               : lineLabelSource.kind === 'roulette'
                 ? t('stageRouletteWinAdd', { amount: lineLabelSource.total.toLocaleString('en-US') })
               : lineLabelSource.kind === 'board'
@@ -1820,6 +1888,12 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         // 좌표로 짚어 «칸에 실제로 있던 것»을 보여준다 — 와일드는 와일드로, 섞인 BAR는 그
         // BAR들로. 짚을 수 없거나 이미지가 없으면 buildWinLineIcons가 undefined를 돌려주고
         // WinStrip이 자동으로 text로 폴백한다.
+        ...(lineLabelSource.kind === 'hand'
+          ? {
+              fitFontPx: fitLineFontPx(handLineText(lineLabelSource)),
+              ...(lineLabelSource.cardLine >= 0 ? { glyph: <LineGlyph line={lineLabelSource.cardLine} size={15} /> } : {}),
+            }
+          : {}),
         icons:
           lineLabelSource.kind === 'line' && math
             ? buildWinLineIcons(math, theme, locale, lineLabelSource, lastResult?.grid)
@@ -1830,6 +1904,20 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 : undefined,
       }
     : progressLineLabel
+
+  // 카드 판 프리 딜 라운드 결과(종료 팝업 안). 서버 요약(`freeSpinsSummary.deal`) + 베팅 대비 배수.
+  const dealSummary: DealSummaryData | undefined =
+    math?.cardDeal !== undefined && lastResult?.freeSpinsSummary?.deal !== undefined && roundPopup?.kind === 'freeSpinsExit'
+      ? {
+          bestHand: lastResult.freeSpinsSummary.deal.bestHand,
+          bestDeal: lastResult.freeSpinsSummary.deal.bestDeal,
+          bestDealIndex: lastResult.freeSpinsSummary.deal.bestDealIndex,
+          bestDealMultiplier: dealMultiplierAt(math.cardDeal, lastResult.freeSpinsSummary.deal.bestDealIndex),
+          paidLines: lastResult.freeSpinsSummary.deal.paidLines,
+          totalBet: lastResult.totalBet,
+          ...(lastResult.totalBet > 0 ? { multipleOfBet: roundPopup.totalWin / lastResult.totalBet } : {}),
+        }
+      : undefined
 
   // 얼려 두기 프리스핀 라운드 결과(종료 팝업 안). 서버가 라운드 끝 판에 실어 준 요약 + 베팅 대비 배수.
   const frostSummary: FrostSummaryData | undefined =
@@ -2178,8 +2266,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       // null을 그대로 넘기면 기본 스핀을 프리스핀으로 착각해 터지고, 말판도 열리지 않아 금액이 어긋난다.
       const stateBefore = seedInfo.stateBefore ?? undefined
       const replay = replaySpin(math, { totalBet: lastResult.totalBet }, rng, stateBefore)
-      const stopsMatch =
-        stopsEqual(replay.stops, seedInfo.stops) && stopsEqual(seedInfo.stops, lastResult.stops)
+      const stopsMatch = math.cardDeal
+        ? cardDealMatches(replay, lastResult)
+        : stopsEqual(replay.stops, seedInfo.stops) && stopsEqual(seedInfo.stops, lastResult.stops)
       // 프리스핀·주문 라운드의 스핀은 시작 상태(배수·카드)가 있어야 같은 금액이 나온다. 서버가 `stateBefore`를
       // 주지 않는 라운드는 비교하지 않는다.
       const winMatch =
@@ -2312,6 +2401,20 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         onClick={handleStageTap}
       >
         <div ref={containerRef} className="hub-game-screen__canvas" />
+        {math?.cardDeal && (
+          <TeaHouseLayer
+            config={math.cardDeal}
+            containerRef={containerRef}
+            renderer={rendererInstance ? slotRendererRef.current : null}
+            titleLogo={theme?.titleLogo}
+            inFreeDeals={displayedFreeSpins !== null}
+            carry={(freeSpins ?? displayedFreeSpins)?.carry?.deal}
+            board={lastResult?.isFreeSpin === true ? (cardDealOf(lastResult.features) ?? null) : null}
+            dealing={phase === 'spinning'}
+            hidden={curtainUp}
+            bonusDeals={freeSpinsRetrigger?.spins ?? null}
+          />
+        )}
         {forge.enabled && math?.forgeRail && (
           <div className="hub-forge-rail-slot" style={{ '--forge-rail-y': `${railTop ?? 0}px` } as CSSProperties} onClick={(e) => e.stopPropagation()}>
             <ForgeRail
@@ -2350,7 +2453,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           {freeSpinsRetrigger && (
             <div className="hub-game-screen__win-banner hub-game-screen__win-banner--freespins">
               <span className="hub-game-screen__win-tier-label">
-                {t('freeSpinsRetrigger', { spins: freeSpinsRetrigger.spins })}
+                {t(math?.cardDeal ? 'teahouseRetrigger' : 'freeSpinsRetrigger', math?.cardDeal ? { n: freeSpinsRetrigger.spins } : { spins: freeSpinsRetrigger.spins })}
               </span>
             </div>
           )}
@@ -2479,6 +2582,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           {...(lastResult?.freeSpinsSummary ? { freeSpinsPlayed: lastResult.freeSpinsSummary.spins } : {})}
           {...(scatterImageUrl === undefined ? {} : { scatterImageUrl })}
           {...(frostSummary === undefined ? {} : { frost: frostSummary })}
+          {...(dealSummary === undefined ? {} : { deal: dealSummary })}
+          cardDeals={math?.cardDeal !== undefined}
         />
       )}
 
@@ -2581,6 +2686,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               price={featureBuyConfig.price}
               trigger={featureBuyConfig.trigger}
               triggerCount={featureBuyTriggerCount(math, featureBuyConfig.trigger)}
+              whatKey={math.cardDeal ? 'teahouseFeatureBuyWhat' : undefined}
               bet={currentBet}
               cost={featureBuyPrice}
               balance={wallet?.coins ?? 0}
@@ -2648,8 +2754,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               : phase === 'spinning'
                 ? t('stop')
                 : freeSpins
-                  ? t(isOrderRound ? 'orderRoundSpinButton' : 'freeSpinButton', { n: freeSpins.left })
-                  : t('spin')}
+                  ? t(math?.cardDeal ? 'teahouseFreeDealButton' : isOrderRound ? 'orderRoundSpinButton' : 'freeSpinButton', { n: freeSpins.left })
+                  : t(math?.cardDeal ? 'teahouseDealButton' : 'spin')}
           </button>
 
           {/* 오토스핀 진입 — 회수(10/25/50/100)를 고르는 작은 중앙 모달을 연다. 프리스핀 중에는
@@ -2844,6 +2950,10 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           >
             <h2 className="hub-sheet__title">{t('help')}</h2>
             <div className="hub-help-tabs" role="tablist">
+              {math.cardDeal ? (
+                <PokerHelpTabs page={helpPage} onSelect={setHelpPage} />
+              ) : (
+              <>
               <button
                 type="button"
                 role="tab"
@@ -2902,6 +3012,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                   {math.frostRespin ? t('auroraTabFreeze') : t(math.stageRoulette ? 'stageRouletteTitle' : 'tabFeatures')}
                 </button>
               )}
+              </>
+              )}
               <button
                 type="button"
                 role="tab"
@@ -2911,11 +3023,14 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 }
                 onClick={() => setHelpPage('fairness')}
               >
-                {t('tabFairness')}
+                {math.cardDeal ? t('teahouseHelpTabEtc') : t('tabFairness')}
               </button>
             </div>
 
             <div className="hub-sheet__scroll" ref={helpScrollRef}>
+              {math.cardDeal && helpPage !== 'respin' && <PokerHelp page={helpPage as PokerHelpPage} math={math} />}
+              {!math.cardDeal && (
+              <>
               {helpPage === 'paytable' && (
                 <>
                   <p className="hub-paytable__bet-per-line">
@@ -3183,6 +3298,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 </>
               )}
 
+              </>
+              )}
               {helpPage === 'fairness' && (
                 <div className="hub-features__section">
                   {math.stageRoulette && <p className="hub-sheet__message">{t('stageRouletteHelpFairnessNote')}</p>}
@@ -3222,7 +3339,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                                 : 'hub-sheet__verify-status hub-sheet__verify-status--fail'
                             }
                           >
-                            {verifyResult.stopsMatch ? '✓' : '✗'} {t('fairVerifyStops')}:{' '}
+                            {verifyResult.stopsMatch ? '✓' : '✗'} {t(math?.cardDeal ? 'teahouseFairVerifyCards' : 'fairVerifyStops')}:{' '}
                             {verifyResult.stopsMatch ? t('fairVerifyOk') : t('fairVerifyFail')}
                           </p>
                           {verifyResult.respinMatch !== null && (
@@ -3258,7 +3375,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                       )}
                     </>
                   ) : (
-                    <p className="hub-sheet__message">{t('fairnessNoRoundYet')}</p>
+                    <p className="hub-sheet__message">{t(math?.cardDeal ? 'teahouseFairnessNoRoundYet' : 'fairnessNoRoundYet')}</p>
                   )}
                 </div>
               )}

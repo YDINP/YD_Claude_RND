@@ -18,9 +18,11 @@ interface GameCardProps {
  * 요약에 `payModel`/`minCluster`가 실려 오면 그 값이 우선이다. 단위는 로케일 사전을 따른다(ko «20라인»).
  */
 export function specLabel(
-  game: GameSummary & { payModel?: 'lines' | 'ways' | 'cluster' | 'anywhere'; minCluster?: number },
+  game: GameSummary & { payModel?: 'lines' | 'ways' | 'cluster' | 'anywhere' | 'cardLines'; minCluster?: number },
   locale: Locale = 'en',
 ): string {
+  // 카드 판은 릴·라인이 아니라 «12줄 포커 족보»다.
+  if (game.payModel === 'cardLines') return t(locale, 'teahouseCardTagline')
   // 자라는 정원은 판이 4×4에서 8×8까지 자란다 — 물리 격자 «8×8»을 사양으로 내세우지 않는다.
   if (game.growBoard === true) return t(locale, 'gardenCardTagline')
   const grid = game.reelHeights !== undefined ? game.reelHeights.join('·') : `${game.reels}×${game.rows}`

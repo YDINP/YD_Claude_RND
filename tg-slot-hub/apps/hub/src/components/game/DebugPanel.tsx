@@ -64,6 +64,13 @@ const PRESET_LABEL_KEY: Record<DebugPreset, TranslationKey> = {
   frostFull: 'auroraDebugFull',
   frostBig: 'auroraDebugBig',
   frostTease: 'auroraDebugTease',
+  dealRound: 'teahouseDebugRound',
+  dealTease: 'teahouseDebugTease',
+  dealSqueeze: 'teahouseDebugSqueeze',
+  dealQuads: 'teahouseDebugQuads',
+  dealJoker: 'teahouseDebugJoker',
+  dealRetrigger: 'teahouseDebugRetrigger',
+  dealBig: 'teahouseDebugBig',
 }
 
 interface DebugPanelProps {
@@ -239,6 +246,11 @@ export function DebugPanel({
           {diagnostics.frost && (
             <p className="hub-debug-panel__state-line">
               {`frost: caps ${diagnostics.frost.caps} · pooled ${diagnostics.frost.pooled} · tweens ${diagnostics.frost.tweens} · shards ${diagnostics.frost.shardSets}`}
+            </p>
+          )}
+          {diagnostics.cards && (
+            <p className="hub-debug-panel__state-line" data-testid="debug-cards">
+              {`cards: tex ${diagnostics.cards.size}/${diagnostics.cards.max} · live ${diagnostics.cards.live} · held ${diagnostics.cards.held} · evicted ${diagnostics.cards.evicted} · gold ${diagnostics.cards.gold}+${diagnostics.cards.goldPooled} (made ${diagnostics.cards.goldCreated}) · ticking ${diagnostics.cards.ticking} · squeeze ${diagnostics.cards.squeeze}`}
             </p>
           )}
         </section>

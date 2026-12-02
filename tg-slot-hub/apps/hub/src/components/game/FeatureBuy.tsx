@@ -37,6 +37,8 @@ export interface FeatureBuyProps {
   trigger: FeatureBuyTrigger
   /** 구매 판에 떨어지는 스캐터(코인 리스핀은 코인) 최소 개수 */
   triggerCount: number | null
+  /** «무엇으로 시작하는지» 문구 키를 바꿀 때(카드 판 «스캐터 3장이 깔린 판»). 없으면 `FEATURE_BUY_WHAT_KEY[trigger]`. */
+  whatKey?: TranslationKey | undefined
   bet: number
   cost: number
   balance: number
@@ -46,7 +48,7 @@ export interface FeatureBuyProps {
 
 const fmt = (n: number): string => n.toLocaleString('en-US')
 
-export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, block, onBuy }: FeatureBuyProps): ReactNode {
+export function FeatureBuy({ price, trigger, triggerCount, whatKey, bet, cost, balance, block, onBuy }: FeatureBuyProps): ReactNode {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<FeatureBuyBlock | null>(null)
@@ -101,7 +103,7 @@ export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, b
           <h2 id={TITLE_ID} className="hub-sheet__title">
             {t('featureBuy')}
           </h2>
-          <p className="hub-feature-buy__what">{t(FEATURE_BUY_WHAT_KEY[trigger], { n: triggerCount ?? '' })}</p>
+          <p className="hub-feature-buy__what">{t(whatKey ?? FEATURE_BUY_WHAT_KEY[trigger], { n: triggerCount ?? '' })}</p>
           <dl className="hub-feature-buy__rows">
             <div className="hub-feature-buy__row hub-feature-buy__row--cost">
               <dt>{t('featureBuyCostLabel')}</dt>

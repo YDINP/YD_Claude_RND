@@ -67,6 +67,13 @@ export interface WinStripLineLabel {
     /** 아이콘 뒤에 이어 붙는 나머지 문구(예: "4 ways · 348" 또는 "20"). */
     suffix: string
   }
+  /** 문구 앞에 붙는 작은 그림(카드 판 줄 그림 등). 문구(`text`)는 그대로 다 보인다. */
+  glyph?: ReactNode
+  /**
+   * 있으면 한 줄로 고정하고 이 글자 크기(px)로 줄인다 — 긴 문구가 두 줄로 넘어가 WinStrip 높이(→ 캔버스)가
+   * 흔들리지 않게 한다. 없으면 기본 13px.
+   */
+  fitFontPx?: number
 }
 
 interface GambleActions {
@@ -163,7 +170,12 @@ export function WinStrip({
             {lineLabel.icons.suffix && <span> · {lineLabel.icons.suffix}</span>}
           </span>
         ) : (
-          <span key={lineLabel.key} className="hub-win-strip__line-label">
+          <span
+            key={lineLabel.key}
+            className="hub-win-strip__line-label"
+            style={lineLabel.fitFontPx === undefined ? undefined : { fontSize: lineLabel.fitFontPx, whiteSpace: 'nowrap' }}
+          >
+            {lineLabel.glyph}
             {lineLabel.text}
           </span>
         ))}

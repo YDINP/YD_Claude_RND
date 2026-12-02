@@ -379,7 +379,7 @@ const bassPartials =
   (k, t, m, v, _d, out) =>
     partials(k, t, mtof(m), v, out, list, 0.008)
 
-const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost'>, Kit> = {
+const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'teahouse'>, Kit> = {
   bell: {
     gain: 1.07,
     mix: {
@@ -1308,7 +1308,58 @@ const FROST_KIT: Kit = {
   },
 }
 
-const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT }
+// ── poker-tea-house (teahouse) ────────────────────────────
+
+/** 업라이트 피아노: 배음 6개가 제각기 사그라들고(높은 배음일수록 빨리) 해머 잡음이 «톡» 앞선다. */
+const TEA_PIANO: readonly Partial3[] = [[1, 1, 0.75], [2, 0.5, 0.45], [3, 0.32, 0.28], [4, 0.2, 0.18], [5.01, 0.12, 0.11], [6.02, 0.07, 0.07]]
+const TEA_BASS: PluckSpec = { bright: 0.3, decay: 0.989, pick: 0.28, seconds: 1.2 }
+const TEA_HAMMER: NoiseSpec = { type: 'bandpass', freq: 2000, q: 0.8, attack: 0.001, tau: 0.012 }
+
+function teaPiano(k: Tools, t: number, midi: number, vel: number, _dur: number, out: AudioNode): void {
+  partials(k, t, mtof(midi), vel * 0.8, out, TEA_PIANO, 0.002)
+  hiss(k, t, vel * 0.35, out, TEA_HAMMER)
+}
+
+/** 뜯는 콘트라베이스: 줄 뜯기 + 손가락 «쿵». */
+function uprightBass(k: Tools, t: number, midi: number, vel: number, dur: number, out: AudioNode): void {
+  pluck(k, t, midi, vel * 1.1, dur, out, TEA_BASS)
+  drum(k, t, 150, 70, vel * 0.4, out, 0.03)
+}
+
+const TEA_RAIN: NoiseSpec = { type: 'bandpass', freq: 4200, q: 0.35, attack: 0.3, tau: 0.5 }
+const TEA_BRUSH: NoiseSpec = { type: 'bandpass', freq: 3400, q: 0.5, attack: 0.05, tau: 0.09 }
+
+/** 비 오는 오후의 피아노 트리오. 빗소리 층(잡음)과 드문 물방울 클릭이 깔린다. */
+const TEAHOUSE_KIT: Kit = {
+  gain: 1.4,
+  mix: {
+    pad: [0.04, 0.4],
+    keys: [0.24, 0.25],
+    arp: [0.22, 0.28],
+    lead: [0.34, 0.3],
+    counter: [0.18, 0.35],
+    bass: [0.34, 0.03],
+    snare: [0.2, 0.2],
+    hat: [0.1, 0.15],
+    shaker: [0.2, 0.3],
+    tick: [0.09, 0.35],
+  },
+  padCutoff: [500, 1500],
+  voices: {
+    pad: (k, t, m, v, d, out) => pad(k, t, mtof(m), v, d, out, { types: ['sine', 'triangle'], detune: 6, attack: 1.4, release: 1.8 }),
+    keys: (k, t, m, v, d, out) => teaPiano(k, t, m, v, d, out),
+    arp: (k, t, m, v, d, out) => teaPiano(k, t, m, v, d, out),
+    lead: (k, t, m, v, d, out) => teaPiano(k, t, m, v * 1.1, d, out),
+    counter: (k, t, m, v, d, out) => teaPiano(k, t, m, v, d, out),
+    bass: (k, t, m, v, d, out) => uprightBass(k, t, m, v, d, out),
+    snare: (k, t, _m, v, _d, out) => hiss(k, t, v, out, TEA_BRUSH),
+    hat: (k, t, _m, v, _d, out) => hiss(k, t, v, out, { type: 'highpass', freq: 7400, q: 0.8, attack: 0.001, tau: 0.07 }),
+    shaker: (k, t, _m, v, _d, out) => hiss(k, t, v, out, TEA_RAIN),
+    tick: (k, t, _m, v, _d, out) => drum(k, t, 2400, 1300, v, out, 0.008),
+  },
+}
+
+const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT, teahouse: TEAHOUSE_KIT }
 
 // ── 조립 ──────────────────────────────────────────────────
 
