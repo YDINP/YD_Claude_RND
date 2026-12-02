@@ -1,0 +1,34 @@
+{
+  "id": "marble-arcade",
+  "reels": 5,
+  "rows": 1,
+  "symbols": [
+    { "id": "marble", "name": { "en": "Marble", "ko": "구슬" } },
+    { "id": "star", "name": { "en": "Scatter", "ko": "스캐터" }, "scatter": true }
+  ],
+  "strips": [["marble"], ["marble"], ["marble"], ["marble"], ["marble"]],
+  "payModel": "pegBoard",
+  "pegBoard": {
+    "rows": 10,
+    "marbles": 3,
+    "values": [16, 2, 1, 0, 0, 0, 0, 0, 1, 2, 16],
+    "goldenPins": { "counts": { "1": 45, "2": 38, "3": 13, "5": 4 }, "cap": 8 },
+    "star": { "symbol": "star", "chancePer10000": 447, "trigger": 2 },
+    "falls": {
+      "drops": 6,
+      "marbles": 5,
+      "lightPerDrop": 3,
+      "carryEntryPins": true,
+      "cap": 16,
+      "values": [16, 2, 1, 0.1, 0.1, 0.1, 0.1, 0.1, 1, 2, 16],
+      "retrigger": 2,
+      "maxDrops": 12
+    }
+  },
+  "round": { "maxWinCap": 5000 },
+  "paytable": {},
+  "featureBuy": { "price": 55, "trigger": "freeSpins" },
+  "betLevels": [10, 20, 30, 50, 100, 200, 500, 1000],
+  "rtpTarget": 0.945,
+  "volatility": "high"
+}

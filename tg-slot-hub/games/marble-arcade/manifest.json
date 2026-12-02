@@ -1,0 +1,30 @@
+{
+  "id": "marble-arcade",
+  "name": {
+    "en": "Marble Arcade",
+    "ko": "구슬 오락실"
+  },
+  "shortName": {
+    "en": "Marble Arcade",
+    "ko": "구슬 오락실"
+  },
+  "featureIntro": {
+    "en": "Two Scatters in one drop start Marble Falls: 6 drops of 5 marbles, and lit golden pins stay on until the end.",
+    "ko": "스캐터 2개가 한 판에 나오면 구슬 폭포! 구슬 5개씩 6판, 켜진 황금 핀은 끝날 때까지 남아요."
+  },
+  "version": "0.0.0",
+  "thumbnail": "/games/marble-arcade/thumb.webp",
+  "status": "live",
+  "reels": 5,
+  "rows": 1,
+  "lines": 0,
+  "payModel": "pegBoard",
+  "betLevels": [10, 20, 30, 50, 100, 200, 500, 1000],
+  "rtpTarget": 0.945,
+  "rtpTotalTarget": 0.96,
+  "jackpotContribution": 0.015,
+  "auditSpins": 40000000,
+  "volatility": "high",
+  "features": ["pegBoard", "marbleFalls", "scatter", "featureBuy"],
+  "sort": 15
+}

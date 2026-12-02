@@ -1,0 +1,116 @@
+{
+  "game": "marble-arcade",
+  "concept": "Retro 1980s neighborhood arcade medal pin-board cabinet, chunky toy-like 3D: chrome, thick glass, painted wood, neon tubes. Marble (blue-cream swirl) vs Scatter star marble (pink with golden star). Pins, bin cups, multiplier tags and numbers are drawn in code.",
+  "stylePrefix": "Chunky toy-like 3D mobile game render of a retro 1980s neighborhood arcade, polished chrome, thick clear glass, glossy painted wood and soft glowing neon tubes, rounded friendly shapes, bold simple silhouette that reads at 64px, soft top-left key light with neon pink (#ff4fa3) and neon sky blue (#36d6ff) rim light, deep indigo (#140f3a) color story with medal yellow (#ffd84a) and cream (#fff6c9) accents, no green tones on the object, no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game asset quality",
+  "negative": "photorealistic photography, diagonal light streak across the image, glare stripe, blurry, watermark, signature, text, letters, numbers, random glyphs, logos, casino chips, playing cards, slot reels, gradient multiplier bar, flat vector plinko triangle, busy cluttered background, baked-in drop shadow, cropped edges, duplicate objects, people, hands",
+  "assets": [
+    {
+      "id": "marble",
+      "kind": "symbol",
+      "prompt": "a single glossy glass marble with a swirl of sky-blue and cream inside, chrome-like reflection, perfectly round, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/marble.webp",
+      "outSize": 512
+    },
+    {
+      "id": "star",
+      "kind": "symbol",
+      "prompt": "a single glossy opaque-looking pink candy-glass marble, solid hot pink inside with a soft glow, a bold glowing golden five-point star floating at its center as the ONLY thing inside, nothing else inside the marble (no scene, no room, no cabinets, no reflections of objects), clean simple smooth reflection highlight on the top-left, perfectly round, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/symbols/star.webp",
+      "outSize": 512
+    },
+    {
+      "id": "marbleGold",
+      "kind": "thumb",
+      "prompt": "ONLY one object: a single shiny solid gold sphere (a gold marble ball) with a soft warm glow and one clean white highlight, nothing else in the image, no building, no cabinet, no scene, no pedestal, no props, perfectly round, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/props/marbleGold.webp",
+      "outSize": 256
+    },
+    {
+      "id": "launcher",
+      "kind": "thumb",
+      "prompt": "a small brass and chrome ball launcher funnel, wide at the top and narrowing to a short spout at the bottom, with a neon pink ring light around the rim, front view, wider than tall, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/props/launcher.webp",
+      "outSize": 256
+    },
+    {
+      "id": "medal",
+      "kind": "thumb",
+      "prompt": "a single round arcade medal token, gold with an embossed five-point star in the middle and a beaded rim, front view, no letters, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill).",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/props/medal.webp",
+      "outSize": 128
+    },
+    {
+      "id": "frame",
+      "kind": "frame",
+      "prompt": "Front-on elevation view, full-bleed PORTRAIT 2:3 artwork of a retro arcade pin-board cabinet front: thin polished chrome trim, a slim neon tube border in pink and sky blue, a low flat empty dark indigo marquee strip across the top (no tall arch, no ornament, no text), and a short coin-slot pedestal at the bottom (only a short low base). EXACT LAYOUT: the playfield window is a very large rectangle that almost touches the left and right canvas edges, spanning x 1% to 99% and y 13% to 86% of the canvas. The window interior is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient, NO ornament inside it, bordered by only a hairline chrome rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside - no glass reflection, no pins, no marbles. Side rails are hairline-thin (under 1% of the width each). Symmetrical, no characters, no text. CRITICAL PROPORTION: the green window must NOT shrink into a small inner rectangle surrounded by thick cabinet; all decorative bulk lives only in the thin top marquee strip and the short bottom pedestal. No diagonal light streaks.",
+      "size": "1024x1536",
+      "transparent": true,
+      "out": "theme/frame.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "bg",
+      "kind": "bg",
+      "prompt": "Front-on atmospheric scene, full-bleed portrait background: inside a cozy retro neighborhood arcade at night, rows of out-of-focus arcade cabinets on both sides with glowing neon shapes (stars, hearts, lightning bolts) but no letters, deep indigo ambience, soft pink and sky blue bokeh lights, a plain dim open floor area in the middle left calm for the game board. Mid-to-low contrast with a gentle radial vignette darkening the corners so the board and UI read clearly in front of it, calm uncluttered composition, no characters, no readable text, no diagonal light streaks, nothing that resembles marbles.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "bgFreeSpins",
+      "kind": "bg",
+      "prompt": "Front-on atmospheric scene, full-bleed portrait background: the same cozy retro neighborhood arcade at night as a calm dim indigo room, now glowing with warm golden neon light, rows of out-of-focus generic arcade cabinets on both sides (blank glowing screens, no characters on them), soft golden bokeh orbs floating in the air, neon shapes on the back wall limited to simple stars and hearts only (no creatures, no aliens, no pixel characters, no video game characters, no jukebox), a plain dim floor with no checkerboard pattern, calm open middle area. Mid-to-low contrast with a gentle radial vignette darkening the corners, no characters, no readable text, no diagonal light streaks.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg-freespins.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "thumb",
+      "kind": "thumb",
+      "prompt": "ONLY this subject: a retro arcade pin-board cabinet seen from the front, a triangle of shiny chrome pins inside a glass window, a few golden pins glowing, one glossy pink marble with a golden star inside falling through the pins, a row of small neon cups at the bottom, neon pink and sky blue tube trim, deep indigo arcade background, centered composition, eye-catching and readable as a small lobby thumbnail, no people, no shoes, no text, no letters, no numbers, no diagonal light streaks, no clutter.",
+      "size": "1536x1024",
+      "transparent": false,
+      "out": "thumb.webp",
+      "outSize": 640
+    },
+    {
+      "id": "titleLogo",
+      "kind": "thumb",
+      "prompt": "a bold retro arcade neon sign logo reading exactly \"구슬 오락실\" in chunky rounded Korean letters (six syllables: 구, 슬, space, 오, 락, 실), pink neon tube outline with sky blue inner glow and cream core, a small golden marble as decoration at each end, wide horizontal banner composition filling the width, centered, isolated on a flat solid #00FF00 chroma-key green background (the sign itself must contain no green-screen colour spill), no creatures, no pixel aliens, no video game characters.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/titleLogo.webp",
+      "outSize": 1536
+    },
+    {
+      "id": "enter",
+      "kind": "thumb",
+      "prompt": "close-up of a retro arcade pin-board cabinet at the moment a gold coin drops into the coin slot, the whole pin board lighting up in warm gold, dozens of golden marbles pouring from the top like a waterfall, neon pink and sky blue tubes glowing, bright golden light in the center and deep indigo shadows at the edges, vertical full-screen portrait composition, no text, no letters, no diagonal light streaks, no creatures, no pixel aliens, no video game characters.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/enter.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "exit",
+      "kind": "thumb",
+      "prompt": "a retro arcade at closing time, the metal shutter half lowered, neon lights dimming to soft pink, a few golden marbles and medals scattered on the floor glinting, calm and satisfied mood, deep indigo, vertical full-screen portrait composition, no text, no letters, no diagonal light streaks, no creatures, no pixel aliens, no video game characters.",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/exit.webp",
+      "outSize": 1080
+    }
+  ]
+}
