@@ -1,0 +1,494 @@
+{
+  "id": "poker-tea-house",
+  "reels": 5,
+  "rows": 5,
+  "symbols": [
+    {
+      "id": "2S",
+      "name": {
+        "en": "2 of Spades",
+        "ko": "스페이드 2"
+      }
+    },
+    {
+      "id": "2H",
+      "name": {
+        "en": "2 of Hearts",
+        "ko": "하트 2"
+      }
+    },
+    {
+      "id": "2D",
+      "name": {
+        "en": "2 of Diamonds",
+        "ko": "다이아몬드 2"
+      }
+    },
+    {
+      "id": "2C",
+      "name": {
+        "en": "2 of Clubs",
+        "ko": "클로버 2"
+      }
+    },
+    {
+      "id": "3S",
+      "name": {
+        "en": "3 of Spades",
+        "ko": "스페이드 3"
+      }
+    },
+    {
+      "id": "3H",
+      "name": {
+        "en": "3 of Hearts",
+        "ko": "하트 3"
+      }
+    },
+    {
+      "id": "3D",
+      "name": {
+        "en": "3 of Diamonds",
+        "ko": "다이아몬드 3"
+      }
+    },
+    {
+      "id": "3C",
+      "name": {
+        "en": "3 of Clubs",
+        "ko": "클로버 3"
+      }
+    },
+    {
+      "id": "4S",
+      "name": {
+        "en": "4 of Spades",
+        "ko": "스페이드 4"
+      }
+    },
+    {
+      "id": "4H",
+      "name": {
+        "en": "4 of Hearts",
+        "ko": "하트 4"
+      }
+    },
+    {
+      "id": "4D",
+      "name": {
+        "en": "4 of Diamonds",
+        "ko": "다이아몬드 4"
+      }
+    },
+    {
+      "id": "4C",
+      "name": {
+        "en": "4 of Clubs",
+        "ko": "클로버 4"
+      }
+    },
+    {
+      "id": "5S",
+      "name": {
+        "en": "5 of Spades",
+        "ko": "스페이드 5"
+      }
+    },
+    {
+      "id": "5H",
+      "name": {
+        "en": "5 of Hearts",
+        "ko": "하트 5"
+      }
+    },
+    {
+      "id": "5D",
+      "name": {
+        "en": "5 of Diamonds",
+        "ko": "다이아몬드 5"
+      }
+    },
+    {
+      "id": "5C",
+      "name": {
+        "en": "5 of Clubs",
+        "ko": "클로버 5"
+      }
+    },
+    {
+      "id": "6S",
+      "name": {
+        "en": "6 of Spades",
+        "ko": "스페이드 6"
+      }
+    },
+    {
+      "id": "6H",
+      "name": {
+        "en": "6 of Hearts",
+        "ko": "하트 6"
+      }
+    },
+    {
+      "id": "6D",
+      "name": {
+        "en": "6 of Diamonds",
+        "ko": "다이아몬드 6"
+      }
+    },
+    {
+      "id": "6C",
+      "name": {
+        "en": "6 of Clubs",
+        "ko": "클로버 6"
+      }
+    },
+    {
+      "id": "7S",
+      "name": {
+        "en": "7 of Spades",
+        "ko": "스페이드 7"
+      }
+    },
+    {
+      "id": "7H",
+      "name": {
+        "en": "7 of Hearts",
+        "ko": "하트 7"
+      }
+    },
+    {
+      "id": "7D",
+      "name": {
+        "en": "7 of Diamonds",
+        "ko": "다이아몬드 7"
+      }
+    },
+    {
+      "id": "7C",
+      "name": {
+        "en": "7 of Clubs",
+        "ko": "클로버 7"
+      }
+    },
+    {
+      "id": "8S",
+      "name": {
+        "en": "8 of Spades",
+        "ko": "스페이드 8"
+      }
+    },
+    {
+      "id": "8H",
+      "name": {
+        "en": "8 of Hearts",
+        "ko": "하트 8"
+      }
+    },
+    {
+      "id": "8D",
+      "name": {
+        "en": "8 of Diamonds",
+        "ko": "다이아몬드 8"
+      }
+    },
+    {
+      "id": "8C",
+      "name": {
+        "en": "8 of Clubs",
+        "ko": "클로버 8"
+      }
+    },
+    {
+      "id": "9S",
+      "name": {
+        "en": "9 of Spades",
+        "ko": "스페이드 9"
+      }
+    },
+    {
+      "id": "9H",
+      "name": {
+        "en": "9 of Hearts",
+        "ko": "하트 9"
+      }
+    },
+    {
+      "id": "9D",
+      "name": {
+        "en": "9 of Diamonds",
+        "ko": "다이아몬드 9"
+      }
+    },
+    {
+      "id": "9C",
+      "name": {
+        "en": "9 of Clubs",
+        "ko": "클로버 9"
+      }
+    },
+    {
+      "id": "TS",
+      "name": {
+        "en": "10 of Spades",
+        "ko": "스페이드 10"
+      }
+    },
+    {
+      "id": "TH",
+      "name": {
+        "en": "10 of Hearts",
+        "ko": "하트 10"
+      }
+    },
+    {
+      "id": "TD",
+      "name": {
+        "en": "10 of Diamonds",
+        "ko": "다이아몬드 10"
+      }
+    },
+    {
+      "id": "TC",
+      "name": {
+        "en": "10 of Clubs",
+        "ko": "클로버 10"
+      }
+    },
+    {
+      "id": "JS",
+      "name": {
+        "en": "Jack of Spades",
+        "ko": "스페이드 잭"
+      }
+    },
+    {
+      "id": "JH",
+      "name": {
+        "en": "Jack of Hearts",
+        "ko": "하트 잭"
+      }
+    },
+    {
+      "id": "JD",
+      "name": {
+        "en": "Jack of Diamonds",
+        "ko": "다이아몬드 잭"
+      }
+    },
+    {
+      "id": "JC",
+      "name": {
+        "en": "Jack of Clubs",
+        "ko": "클로버 잭"
+      }
+    },
+    {
+      "id": "QS",
+      "name": {
+        "en": "Queen of Spades",
+        "ko": "스페이드 퀸"
+      }
+    },
+    {
+      "id": "QH",
+      "name": {
+        "en": "Queen of Hearts",
+        "ko": "하트 퀸"
+      }
+    },
+    {
+      "id": "QD",
+      "name": {
+        "en": "Queen of Diamonds",
+        "ko": "다이아몬드 퀸"
+      }
+    },
+    {
+      "id": "QC",
+      "name": {
+        "en": "Queen of Clubs",
+        "ko": "클로버 퀸"
+      }
+    },
+    {
+      "id": "KS",
+      "name": {
+        "en": "King of Spades",
+        "ko": "스페이드 킹"
+      }
+    },
+    {
+      "id": "KH",
+      "name": {
+        "en": "King of Hearts",
+        "ko": "하트 킹"
+      }
+    },
+    {
+      "id": "KD",
+      "name": {
+        "en": "King of Diamonds",
+        "ko": "다이아몬드 킹"
+      }
+    },
+    {
+      "id": "KC",
+      "name": {
+        "en": "King of Clubs",
+        "ko": "클로버 킹"
+      }
+    },
+    {
+      "id": "AS",
+      "name": {
+        "en": "Ace of Spades",
+        "ko": "스페이드 에이스"
+      }
+    },
+    {
+      "id": "AH",
+      "name": {
+        "en": "Ace of Hearts",
+        "ko": "하트 에이스"
+      }
+    },
+    {
+      "id": "AD",
+      "name": {
+        "en": "Ace of Diamonds",
+        "ko": "다이아몬드 에이스"
+      }
+    },
+    {
+      "id": "AC",
+      "name": {
+        "en": "Ace of Clubs",
+        "ko": "클로버 에이스"
+      }
+    },
+    {
+      "id": "JOKER",
+      "name": {
+        "en": "Joker",
+        "ko": "조커"
+      }
+    },
+    {
+      "id": "BACK",
+      "name": {
+        "en": "Card Back",
+        "ko": "카드 뒷면"
+      }
+    }
+  ],
+  "strips": [
+    [
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK"
+    ],
+    [
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK"
+    ],
+    [
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK"
+    ],
+    [
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK"
+    ],
+    [
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK",
+      "BACK"
+    ]
+  ],
+  "payModel": "cardLines",
+  "paytable": {},
+  "cardDeal": {
+    "joker": "JOKER",
+    "back": "BACK",
+    "pays": {
+      "five": 150,
+      "royal": 80,
+      "straightFlush": 30,
+      "quads": 8,
+      "fullHouse": 2.5,
+      "flush": 2,
+      "straight": 1,
+      "trips": 0.5
+    },
+    "gold": {
+      "hits": 1469,
+      "per": 100000
+    },
+    "freeDeals": {
+      "trigger": 3,
+      "count": 6,
+      "retrigger": 2,
+      "maxTotal": 12,
+      "stages": [
+        {
+          "lowRank": 3,
+          "multiplier": 1
+        },
+        {
+          "lowRank": 4,
+          "multiplier": 2
+        },
+        {
+          "lowRank": 5,
+          "multiplier": 3
+        },
+        {
+          "lowRank": 6,
+          "multiplier": 4
+        },
+        {
+          "lowRank": 7,
+          "multiplier": 6
+        },
+        {
+          "lowRank": 8,
+          "multiplier": 7
+        }
+      ]
+    },
+    "tease": {
+      "minRank": "straight",
+      "minChance": 0.15,
+      "minOuts": 2
+    }
+  },
+  "round": {
+    "maxWinCap": 2500
+  },
+  "featureBuy": { "price": 55.2, "trigger": "freeSpins" },
+  "betLevels": [
+    20,
+    40,
+    100,
+    200,
+    400,
+    1000,
+    2000
+  ],
+  "rtpTarget": 0.945,
+  "volatility": "high"
+}

@@ -1,0 +1,122 @@
+{
+  "frame": "frame.webp",
+  "frameLayout": {
+    "window": {
+      "x": 0.0166015625,
+      "y": 0.18294270833333334,
+      "w": 0.966796875,
+      "h": 0.63671875
+    }
+  },
+  "version": "1.0.0",
+  "palette": {
+    "frame": "#6b4428",
+    "reelBg": "#1f4a3a",
+    "winLine": [
+      "#e0a64b",
+      "#f3e6cc",
+      "#c8323c",
+      "#2f7a4a",
+      "#7fb7d6"
+    ],
+    "text": "#f3e6cc"
+  },
+  "background": "bg.webp",
+  "backgroundFreeSpins": "bg-freespins.webp",
+  "symbols": {},
+  "props": {
+    "face-j": "props/face-j.webp",
+    "face-q": "props/face-q.webp",
+    "face-k": "props/face-k.webp",
+    "joker": "props/joker.webp",
+    "card-back": "props/card-back.webp"
+  },
+  "reveal": {
+    "mode": "flip",
+    "back": "BACK"
+  },
+  "cardFaces": {
+    "faces": {
+      "J": "face-j",
+      "Q": "face-q",
+      "K": "face-k"
+    },
+    "joker": "joker",
+    "back": "card-back",
+    "suitColors": {
+      "S": "#1d2a3a",
+      "H": "#c8323c",
+      "D": "#d9822b",
+      "C": "#2f7a4a"
+    },
+    "paper": "#fbf5e8"
+  },
+  "reelBackdrop": {
+    "color": "#1f4a3a",
+    "alpha": 0.55,
+    "radius": 0.04
+  },
+  "transitions": {
+    "freeSpinsEnter": {
+      "src": "transitions/fs-enter.webp",
+      "opaqueMs": 0,
+      "durationMs": 1800
+    },
+    "freeSpinsExit": {
+      "src": "transitions/fs-exit.webp",
+      "opaqueMs": 0,
+      "durationMs": 1400
+    }
+  },
+  "titleLogo": "title-logo.webp",
+  "sound": {
+    "preset": "teahouse"
+  },
+  "celebration": {
+    "palette": {
+      "core": "#fff4dc",
+      "edge": "#e0a64b",
+      "glow": "#1f4a3a99"
+    },
+    "particles": {
+      "shapes": [
+        "confetti",
+        "petal",
+        "spark"
+      ],
+      "colors": [
+        "#f3e6cc",
+        "#e0a64b",
+        "#c8323c",
+        "#2f7a4a",
+        "#1d2a3a"
+      ],
+      "motion": "flip",
+      "size": 1.15
+    },
+    "rays": {
+      "style": "halo"
+    },
+    "waves": {
+      "style": "double"
+    },
+    "title": {
+      "font": "serif",
+      "weight": 800,
+      "stroke": 2,
+      "strokeColor": "#1a2233cc",
+      "tracking": 0.02
+    },
+    "tiers": {
+      "storm": {
+        "edge": "#c8323c"
+      },
+      "cataclysm": {
+        "core": "#ffffff",
+        "edge": "#f6c75a",
+        "glow": "#e0a64ba0",
+        "density": 1.4
+      }
+    }
+  }
+}

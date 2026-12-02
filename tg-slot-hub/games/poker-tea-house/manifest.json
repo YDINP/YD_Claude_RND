@@ -1,0 +1,42 @@
+{
+  "id": "poker-tea-house",
+  "name": {
+    "en": "Poker Tea House",
+    "ko": "포커 카드 찻집"
+  },
+  "shortName": {
+    "en": "Tea House",
+    "ko": "카드 찻집"
+  },
+  "featureIntro": {
+    "ko": "스캐터 3장으로 프리 딜 6번! 딜마다 낮은 숫자가 빠져 덱이 얇아지고 배수가 ×7까지 올라가요.",
+    "en": "3 Scatters give 6 Free Deals! Each deal drops the lowest number, so the deck gets thinner and the multiplier climbs to ×7."
+  },
+  "version": "0.0.0",
+  "thumbnail": "/games/poker-tea-house/thumb.webp",
+  "status": "live",
+  "reels": 5,
+  "rows": 5,
+  "lines": 12,
+  "payModel": "cardLines",
+  "betLevels": [
+    20,
+    40,
+    100,
+    200,
+    400,
+    1000,
+    2000
+  ],
+  "rtpTarget": 0.945,
+  "rtpTotalTarget": 0.96,
+  "jackpotContribution": 0.015,
+  "auditSpins": 50000000,
+  "volatility": "high",
+  "features": [
+    "cardLines",
+    "freeDeals",
+    "scatter"
+  ],
+  "sort": 17
+}
