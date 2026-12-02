@@ -59,6 +59,7 @@ import {
   playCascadePop,
   playFeature,
   playForgeRetrigger,
+  playArcadeFallsFanfare,
   playLadderUp,
   playOrderComplete,
   playOrderDeal,
@@ -148,6 +149,9 @@ import { playGardenEventSound } from '../../lib/gardenSfx'
 import { playRouletteCue } from '../../lib/rouletteCues'
 import { FeatureBuy, FEATURE_BUY_WHAT_KEY } from './FeatureBuy'
 import { featureBuyBlockReason, featureBuyCost, featureBuyTriggerCount } from '../../lib/featureBuy'
+import { MarblePathList, PegBoardHelp } from './marble/PegBoardHelp'
+import { isBreakEvenDrop, isMarbleEvent } from '../../lib/marbleDirector'
+import { playMarbleEventSound, resetArcadeSfx } from '../../lib/arcadeSfx'
 import './GameScreen.css'
 
 /** 하단 컨트롤의 스핀 속도 세그먼트가 보여주는 순서(느린 → 빠른). */
@@ -823,6 +827,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       freeSpins: toRendererFreeSpinsMode(useGameStore.getState().freeSpins),
       immediate: true,
     })
+    // 구슬 폭포 복원: 켜진 황금 핀은 서버 carry 값 그대로다(판 사이에 구슬은 남지 않는다).
+    const marbleCarry = useGameStore.getState().freeSpins?.carry?.marble
+    if (marbleCarry !== undefined) rendererInstance?.setPegBoardView?.({ lit: marbleCarry.lit })
   }, [rendererInstance])
   // 무대 룰렛 정보 줄이 캔버스 위쪽을 덮는 동안 판 위 제목 그림을 숨긴다(글자끼리 겹침 방지).
   // 무대 위 레벨업 카드가 떠 있는 동안(약 3초)도 숨긴다 — 카드 둘레로 제목 글자가 삐져나와 보인다.
@@ -880,7 +887,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   )
   // 코인 리스핀 팩은 피처 탭을 «코인 리스핀» 탭이 대신한다(와일드 설명은 배당표 쪽에 있다). 탭이 네 개를 넘지 않게 한다.
   const hasRespinPage = Boolean(math?.coinRespin)
-  const hasFeaturesPage = Boolean((math?.wild || math?.scatter || ruleSections.length > 0) && !math?.coinRespin)
+  const hasFeaturesPage = Boolean((math?.wild || math?.scatter || ruleSections.length > 0) && !math?.coinRespin && !math?.pegBoard)
   // 가운데부터 지급하는 마름모 판은 «왼쪽부터 이웃한 릴» 규칙 문구가 틀리다 — 전용 도움말(DiamondBoardHelp)이 대신한다.
   const payRules = math && !math.frostRespin ? payRuleLines(math, t) : []
   // 저장돼 있던 탭이 피처인데 이 게임엔 와일드/스캐터가 없으면 배당표로 되돌린다 — 있지도 않은
@@ -890,6 +897,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     if (!math) return
     if (helpPage === 'features' && !hasFeaturesPage) setHelpPage('paytable')
     if (helpPage === 'respin' && !hasRespinPage) setHelpPage('paytable')
+    // 핀 판 도움말은 «판·지급»과 «공정성» 두 장뿐이다.
+    if (math.pegBoard && helpPage === 'paylines') setHelpPage('paytable')
   }, [math, helpPage, hasFeaturesPage, hasRespinPage])
 
   /** 프리스핀 재발동 — 짧은 토스트만 띄운다(같은 모드라 커튼이 없다 — 전체화면 인트로는 최초 진입 때만). */
@@ -962,6 +971,11 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
 
   function handleRendererEvent(event: RendererEvent): void {
     forge.handleEvent(event)
+    // 핀 판: 황금 핀·발사·닿음·착지·스캐터 지연은 소리만 낸다(화면은 렌더러가 그렸다).
+    if (isMarbleEvent(event)) {
+      playMarbleEventSound(event, useSettingsStore.getState().spinSpeed)
+      return
+    }
     if (isGardenEvent(event)) {
       handleGardenEvent(event)
       return
@@ -1123,6 +1137,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       // 재발동만 여기서 다룬다 — 최초 진입은 세리머니 팝업(store.roundFlow)의 몫이다.
       const feature = event.feature
       if (forge.enabled && feature.type === 'freeSpins' && feature.retrigger) playForgeRetrigger()
+      else if (feature.type === 'freeSpins' && feature.retrigger && useGameStore.getState().math?.pegBoard !== undefined) playArcadeFallsFanfare()
       else playFeature()
       if (feature.type === 'freeSpins' && feature.retrigger) showFreeSpinsRetrigger(feature.spins)
       return
@@ -1161,6 +1176,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       // winTotal이 바로 뒤이어(같은 렌더 스텝 안에서 동기적으로) 오므로, 그 핸들러가 "첫 바퀴인지"
       // 판정할 수 있도록 사이클 번호를 먼저 적어 둔다.
       winCycleRef.current = event.cycle
+      // 핀 판: 구슬별 결과는 칸 위 «N배» 칩이 이미 보인다 — WinStrip 금액과 같은 «합계 N» 줄을 겹쳐 쓰지 않는다.
+      if (useGameStore.getState().math?.pegBoard !== undefined) return
       lineLabelKeyRef.current += 1
       // 라인 승리 없이 스캐터·피처만 이긴 판(예: 초롱 3개 → 말판)은 라인 합계가 0이다 — «합계 0»을 띄우지 않는다.
       setLineLabelSource(
@@ -1198,6 +1215,19 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     // 버그가 된다).
     if (winCycleRef.current > 0) {
       winSkipRef.current = false
+      setWinRollupValue(target)
+      return
+    }
+
+    // 핀 판 본전 판(유료 판 합이 정확히 베팅 1배): 칩과 숫자만 — 당첨 단계 소리·롤업 없이 곧장 보인다.
+    const pegResult = useGameStore.getState().lastResult
+    if (
+      useGameStore.getState().math?.pegBoard !== undefined &&
+      pegResult !== null &&
+      isBreakEvenDrop(event.totalWin, pegResult.totalBet, !pegResult.isFreeSpin)
+    ) {
+      winSkipRef.current = false
+      setWinBandInfo(null)
       setWinRollupValue(target)
       return
     }
@@ -1528,6 +1558,13 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           reducedMotion: useSettingsStore.getState().reducedMotion,
           formatCoin: (amount) => formatCoinAmount(amount, localeRef.current),
           onEvent: handleRendererEvent,
+          // 핀 판(구슬 오락실)이 캔버스에 직접 그리는 짧은 문구. 다른 팩은 읽지 않는다.
+          pegLabels: {
+            gold5: t('marbleNoticeGold5'),
+            topPin: t('marbleNoticeTopPin'),
+            scatter2: t('marbleNoticeScatter2'),
+            multiple: t('marbleMultiple'),
+          },
           cascadeHoldMs: (index, skipped) => forge.cascadeHoldMs(index, skipped),
         })
         await renderer.ready
@@ -1597,6 +1634,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     () => () => {
       useCoinRespinStore.getState().reset()
       resetRespinSfx()
+      resetArcadeSfx()
     },
     [gameId],
   )
@@ -1645,7 +1683,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   const currentBet = freeSpins ? freeSpins.totalBet : (betLevels[betIndex] ?? 0)
   // 프리스핀 진입 팝업이 떨어뜨릴 트리거 심볼. 스캐터가 없는 게임이거나 테마가 아직 안 왔으면
   // undefined이고, 팝업은 심볼 없이 그린다(널 오브젝트).
-  const scatterSymbolId = math?.scatter?.symbol
+  // 핀 판은 스캐터가 «별 구슬»(math.pegBoard.star)이다 — 릴 스캐터 설정이 없다.
+  const scatterSymbolId = math?.scatter?.symbol ?? math?.pegBoard?.star.symbol
   const scatterImageUrl = scatterSymbolId === undefined ? undefined : theme?.symbols[scatterSymbolId]
   // 빅윈 스킨 — 오버레이·프리스핀 종료 팝업이 같은 값을 입는다(렌더러 캔버스 버스트도 같은 함수로 푼다).
   const celebrationSkin = useMemo(
@@ -1662,6 +1701,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   const isAnywhere = math?.payModel === 'anywhere'
   const isCascade = math?.cascade !== undefined
   const isOrderRound = math?.orderRound !== undefined
+  // 핀 판(구슬 오락실): 릴이 없다. 버튼 «떨어뜨리기», 진행 줄 «구슬 폭포 n/m», 도움말은 판 그림.
+  const isPegBoard = math?.pegBoard !== undefined
   const betPerLine = math
     ? isWays
       ? currentBet / (math.ways?.betDivisor ?? 25)
@@ -1805,7 +1846,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       : chainStep !== null && winRollupValue > 0
         ? t('chainLabel', { n: chainStep })
         : freeSpins && winRollupValue === 0
-          ? t(isOrderRound ? 'orderRoundTotalLabel' : 'freeSpinsTotalLabel')
+          ? t(isPegBoard ? 'marbleFallsTotalLabel' : isOrderRound ? 'orderRoundTotalLabel' : 'freeSpinsTotalLabel')
           : winBandInfo?.band === 'under'
             ? t('winBandUnder')
             : winBandInfo?.band === 'good' && winBandInfo.x !== ''
@@ -1831,7 +1872,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   const freeSpinsCounter = roundTotal !== null
     ? null
     : counterState
-    ? isOrderRound
+    ? isPegBoard
+      ? t('marbleFallsCounter', { left: counterState.left, total: counterState.total })
+      : isOrderRound
       ? t('orderRoundCounter', { left: counterState.left, total: counterState.total })
       : counterState.multiplier > 1
       ? t('freeSpinsCounterWithMultiplier', {
@@ -1937,6 +1980,11 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           ladder: math.frostRespin.aurora.ladder,
           ...(lastResult.totalBet > 0 ? { multipleOfBet: roundPopup.totalWin / lastResult.totalBet } : {}),
         }
+      : undefined
+
+  const marbleSummary =
+    isPegBoard && lastResult?.freeSpinsSummary?.marble !== undefined && roundPopup?.kind === 'freeSpinsExit'
+      ? { ...lastResult.freeSpinsSummary.marble, ...(lastResult.totalBet > 0 ? { totalBet: lastResult.totalBet } : {}) }
       : undefined
 
   const handleSpin = (): void => {
@@ -2586,10 +2634,12 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           skin={celebrationSkin}
           orderText={(order) => orderCardText(order, math, locale, t, true)}
           {...(lastResult?.totalBet ? { totalBet: lastResult.totalBet } : {})}
-          {...(lastResult?.freeSpinsSummary ? { freeSpinsPlayed: lastResult.freeSpinsSummary.spins } : {})}
+          {...(lastResult?.freeSpinsSummary && !isPegBoard ? { freeSpinsPlayed: lastResult.freeSpinsSummary.spins } : {})}
           {...(scatterImageUrl === undefined ? {} : { scatterImageUrl })}
           {...(frostSummary === undefined ? {} : { frost: frostSummary })}
           {...(introLine === undefined ? {} : { introLine, onIntroShown: handleIntroShown })}
+          {...(marbleSummary === undefined ? {} : { marble: marbleSummary })}
+          {...(isPegBoard ? { pegBoard: true } : {})}
         />
       )}
 
@@ -2696,6 +2746,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               cost={featureBuyPrice}
               balance={wallet?.coins ?? 0}
               block={featureBuyBlock}
+              {...(isPegBoard ? { whatKey: 'featureBuyWhatMarbleFalls' as const } : {})}
               onBuy={() => {
                 haptic('medium')
                 void buyFeatureAction()
@@ -2725,7 +2776,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               disabled={isBusy || betLevels.length === 0 || betLocked}
               aria-label={t('bet')}
             >
-              <span className="hub-game-screen__bet-label">{t('bet')}</span>
+              <span className="hub-game-screen__bet-label">
+                {math?.pegBoard ? `${t('marbleBetMarbles', { n: math.pegBoard.marbles })} · ${t('bet')}` : t('bet')}
+              </span>
               <span className="hub-game-screen__bet-value">{currentBet}</span>
             </button>
             <button
@@ -2759,8 +2812,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               : phase === 'spinning'
                 ? t('stop')
                 : freeSpins
-                  ? t(isOrderRound ? 'orderRoundSpinButton' : 'freeSpinButton', { n: freeSpins.left })
-                  : t('spin')}
+                  ? t(isPegBoard ? 'marbleFallsButton' : isOrderRound ? 'orderRoundSpinButton' : 'freeSpinButton', { n: freeSpins.left })
+                  : t(isPegBoard ? 'marbleDropButton' : 'spin')}
           </button>
 
           {/* 오토스핀 진입 — 회수(10/25/50/100)를 고르는 작은 중앙 모달을 연다. 프리스핀 중에는
@@ -2923,7 +2976,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                       <span className="hub-bet-picker__amount">{level}</span>
                       <span className="hub-bet-picker__per-line">
                         {locked ? '🔒 ' : ''}
-                        {isCluster || isAnywhere ? '' : t(isWays ? 'betPerWay' : 'betPerLine', { amount: lineBet.toLocaleString('en-US') })}
+                        {isCluster || isAnywhere || isPegBoard ? '' : t(isWays ? 'betPerWay' : 'betPerLine', { amount: lineBet.toLocaleString('en-US') })}
                       </span>
                     </button>
                   </li>
@@ -2964,8 +3017,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 }
                 onClick={() => setHelpPage('paytable')}
               >
-                {t('paytableTitle')}
+                {math.pegBoard ? t('marbleHelpTab') : t('paytableTitle')}
               </button>
+              {!math.pegBoard && (
               <button
                 type="button"
                 role="tab"
@@ -2987,6 +3041,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                           ? t(math.stageRoulette ? 'stageRouletteTabWays' : 'tabWays')
                           : t('paylinesTitle')}
               </button>
+              )}
               {hasRespinPage && (
                 <button
                   type="button"
@@ -3027,7 +3082,8 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
             </div>
 
             <div className="hub-sheet__scroll" ref={helpScrollRef}>
-              {helpPage === 'paytable' && (
+              {helpPage === 'paytable' && math.pegBoard && <PegBoardHelp math={math} symbols={theme?.symbols} />}
+              {helpPage === 'paytable' && !math.pegBoard && (
                 <>
                   <p className="hub-paytable__bet-per-line">
                     {isCluster || isAnywhere
@@ -3309,6 +3365,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                         <dt>{t('provablyFairNonce')}</dt>
                         <dd className="hub-sheet__mono">{lastResult.nonce}</dd>
                       </dl>
+                      {math.pegBoard && <MarblePathList result={lastResult} rows={math.pegBoard.rows} />}
                       <button
                         type="button"
                         className="hub-sheet__reveal"

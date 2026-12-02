@@ -1,3 +1,4 @@
+import type { MarbleDropFeature } from '@tgslot/shared'
 import type { CascadeStep, CoinCell, GameMath, GardenBounds, GardenSeed, GardenTrigger, GridPosition, MutationEvent, SymbolId, TreasureTier, WinLine } from '@tgslot/slot-engine'
 import type { RespinInput } from './respin.js'
 import type { FrostPlayInput } from './frost.js'
@@ -12,7 +13,7 @@ import type { SpinSpeed } from './timing.js'
 
 /** 테마가 선택적으로 선언할 수 있는 효과음 키. 파일이 없으면 키를 빼면 된다. */
 export type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
-export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'royal'
+export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'royal' | 'arcade'
 
 /** 프레임 아트의 배치 정보. 값은 프레임 이미지 크기에 대한 분수다. */
 export interface FrameLayout {
@@ -356,6 +357,46 @@ export type RendererEvent =
       palace: boolean
       quiet: boolean
     }
+  // ---- 핀 판(marble-arcade) — 판 결과는 서버가 정했고 아래는 재생 시각표일 뿐이다 ----
+  /** 황금 핀 하나가 켜졌다(`index`는 0부터, 이번 판 새로 켜는 수 `total`). 폭포 판이면 `falls`. */
+  | { type: 'pegLight'; peg: number; index: number; total: number; falls: boolean }
+  /** 구슬 하나가 발사구에서 나왔다. `star`면 스캐터(별 구슬). */
+  | { type: 'marbleLaunch'; marble: number; star: boolean; total: number }
+  /**
+   * 구슬이 줄 `row`의 핀에 닿았다. `gold`면 켜진 황금 핀이고 `multiplier`는 이 닿음까지의 구슬 배수다.
+   * `lead`는 앞서 떨어진 구슬이 모두 착지했는지(=지금 가장 앞선 구슬) — 핀 소리를 선두 구슬만 내는 데 쓴다.
+   */
+  | { type: 'marbleHit'; marble: number; row: number; gold: boolean; multiplier: number; lead: boolean }
+  /** 마지막 두 줄 슬로모션. 실제로 값 큰 칸(2배 이상)에 닿을 수 있는 자리에서만 온다. */
+  | { type: 'marbleSlow'; marble: number; phase: 'start' | 'end' }
+  /** 구슬이 칸에 들어갔다. `value`는 칸 값(총 베팅 배수), `win`은 이 구슬 지급 코인, `index`/`total`은 착지 순서. */
+  | {
+      type: 'marbleLand'
+      marble: number
+      bin: number
+      value: number
+      win: number
+      multiplier: number
+      star: boolean
+      index: number
+      total: number
+    }
+  /**
+   * 스캐터 지연(릴 감속의 대응판). 이미 나온 스캐터가 트리거 하나 전이고 남은 구슬이 있을 때 다음 발사가 늦어진다.
+   * `start`에 지연 길이, `end`에 그 구슬이 스캐터였는지(`hit`/`miss`). 결과는 바뀌지 않는다.
+   */
+  | { type: 'marbleTease'; phase: 'start' | 'end'; durationMs?: number; outcome?: 'hit' | 'miss' }
+
+/** 핀 판 한 판의 입력. 서버 응답의 `marbleDrop` 피처를 그대로 넘긴다(렌더러는 결과를 만들지 않는다). */
+export type PegDropInput = Pick<MarbleDropFeature, 'litBefore' | 'litNew' | 'marbles' | 'stars' | 'win' | 'falls'>
+
+/** 핀 판이 캔버스에 직접 그리는 짧은 문구. 허브가 번역해 넘긴다. `multiple`의 `{x}`는 구슬 배수 자리다. */
+export interface PegBoardLabels {
+  gold5: string
+  topPin: string
+  scatter2: string
+  multiple: string
+}
 
 export interface RendererOptions {
   /** 캔버스를 붙일 DOM 요소. 크기는 이 요소의 클라이언트 박스를 따른다. */
@@ -381,6 +422,8 @@ export interface RendererOptions {
    * 5글자 안팎으로 줄여야 390px에서 코인 폭의 80% 안에 든다. 없으면 천 단위 쉼표 표기다.
    */
   formatCoin?: (amount: number) => string
+  /** 핀 판(`math.pegBoard`) 문구. 없으면 영어 기본 문구를 쓴다. 다른 팩은 읽지 않는다. */
+  pegLabels?: Partial<PegBoardLabels>
   /**
    * `fit: 'window'`에서 프레임이 컨테이너 폭을 넘어도 되는 **상한**. 기본 0.
    *
@@ -445,6 +488,8 @@ export interface SpinToOptions {
    * 허브가 베팅 미만 판(0.5)·연쇄 프리스핀(0.7)에서 고른다. 결과·단계 목록은 서버 그대로이고 길이만 바뀐다.
    */
   cascadePace?: number
+  /** 핀 판 팩(`math.pegBoard`)만. 이번 판 `marbleDrop` 피처. 없으면 핀 판 코어는 곧장 끝난다. */
+  pegDrop?: PegDropInput
 }
 
 export interface ShowWinsOptions {
@@ -516,6 +561,14 @@ export interface CellRect {
   y: number
   w: number
   h: number
+}
+
+/** 핀 판 프레임 배치. `marquee`는 프레임 윗부분(창 위), `logo`는 타이틀 그림 자리(그림이 없으면 null). */
+export interface PegFrameRects {
+  frame: CellRect
+  window: CellRect
+  marquee: CellRect
+  logo: CellRect | null
 }
 
 export interface SlotRenderer {
@@ -604,4 +657,11 @@ export interface SlotRenderer {
    * `immediate`면 카메라를 트윈 없이 옮긴다. 정원 팩이 아니면 아무 일도 하지 않는다.
    */
   setGardenView?(view: { bounds: GardenBounds; seeds: readonly GardenSeed[] } | null, immediate?: boolean): void
+  /**
+   * 핀 판의 켜진 황금 핀을 맞춘다(새로고침 복원·폭포 종료). `null`이면 모두 끈다. 핀 판 팩이 아니면 아무 일도 없다.
+   * 폭포 판 모양(금빛 판)은 `setMode`가 맡는다 — 여기서는 핀 불빛만 바꾼다.
+   */
+  setPegBoardView?(view: { lit: readonly number[] } | null): void
+  /** 핀 판의 프레임·마퀴·창 사각형(캔버스 기준 CSS px). 공용 타이틀 배치용. 핀 판이 아니거나 준비 전이면 null. */
+  getFrameRect?(): PegFrameRects | null
 }

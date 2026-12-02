@@ -119,6 +119,21 @@
     "searchMs": 1.35,
     "mathHash": "c8677dfa19582021"
   },
+  "marble-arcade": {
+    "trigger": "freeSpins",
+    "price": 55,
+    "totalBet": 100,
+    "entries": 60000,
+    "continuations": 10,
+    "meanRoundWin": 51.9304,
+    "stdErr": 0.058,
+    "meanTries": 171.8,
+    "meanEntryWin": 0.655,
+    "buyRtp": 0.9442,
+    "rtpTarget": 0.945,
+    "searchMs": 0.82,
+    "mathHash": "bb9c2935b162a714"
+  },
   "royal-diamond-777": {
     "trigger": "freeSpins",
     "price": 17.7,

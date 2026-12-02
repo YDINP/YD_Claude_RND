@@ -1,7 +1,7 @@
 import { createRoundSeed } from '../spin/provablyFair.js'
 import { spinWithState } from './engineSpin.js'
-import { VOID_CELL, isFeatureBuyTriggered } from '@tgslot/slot-engine'
-import type { FrostChainTrigger, GameMath, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
+import { VOID_CELL, isFeatureBuyTriggered, maxGoldenCount } from '@tgslot/slot-engine'
+import type { FrostChainTrigger, GameMath, MarbleDropTrigger, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
 import type { SpinDebugPreset } from '@tgslot/shared'
 
 /** 요청에 `maxTries`가 없을 때 쓰는 기본값. `SpinDebugRequestSchema`의 기본값과 같다. */
@@ -86,6 +86,42 @@ function frostOf(result: SpinResult): FrostChainTrigger | undefined {
   return undefined
 }
 
+/** 이 프리셋은 핀 판(`pegBoard`)이 있는 팩에서만 만족될 수 있다. */
+export function isMarblePreset(preset: SpinDebugPreset): boolean {
+  return (
+    preset === 'marbleFalls' ||
+    preset === 'marbleGold5' ||
+    preset === 'marbleTopPin' ||
+    preset === 'marbleEdge' ||
+    preset === 'marbleRetrigger'
+  )
+}
+
+/** 폭포 중에만 나오는 핀 판 프리셋(리트리거). 유료 판이면 탐색 없이 실패한다. */
+export function isMarbleRoundOnlyPreset(preset: SpinDebugPreset): boolean {
+  return preset === 'marbleRetrigger'
+}
+
+/** 라운드 밖(유료 판)에서만 나오는 핀 판 프리셋. 폭포 중이면 탐색 없이 실패한다. */
+export function isMarblePaidOnlyPreset(preset: SpinDebugPreset): boolean {
+  return preset === 'marbleFalls' || preset === 'marbleGold5'
+}
+
+/** 스핀 결과의 핀 판 피처. 없으면 undefined. */
+function marbleOf(result: SpinResult): MarbleDropTrigger | undefined {
+  for (const feature of result.features) if (feature.type === 'marbleDrop') return feature
+  return undefined
+}
+
+/**
+ * 황금 핀·맨 위 핀·바깥 칸 프리셋이 고르는 «깨끗한» 판: 폭포 진입·리트리거가 함께 나오지 않는다.
+ * (섞이면 유료 판 프리셋이 뜻밖에 폭포를 열어, 다음 판이 라운드 안에서 돈다.)
+ */
+function marbleCleanDrop(result: SpinResult): MarbleDropTrigger | undefined {
+  if (result.features.some((feature) => feature.type === 'freeSpins')) return undefined
+  return marbleOf(result)
+}
+
 /** 이 프리셋은 무대 룰렛이 있는 팩에서만 만족될 수 있다. */
 export function isRoulettePreset(preset: SpinDebugPreset): boolean {
   return (
@@ -125,7 +161,8 @@ export function matchesDebugPreset(
   math?: GameMath
 ): boolean {
   // 정원 팩은 매 스핀 `garden` 피처를 싣는다. 성장·개화·햇살이 없는 정원 피처는 «평범한 스핀»으로 친다.
-  const hasFeature = result.features.some((feature) => !isPlainGarden(feature))
+  // 핀 판 팩도 매 판 `marbleDrop`을 싣는다. 그 자체는 «평범한 판»이다(진입·리트리거는 freeSpins로 따로 실린다).
+  const hasFeature = result.features.some((feature) => !isPlainGarden(feature) && feature.type !== 'marbleDrop')
   switch (preset) {
     case 'win':
       return result.totalWin > 0 && !hasFeature
@@ -237,6 +274,27 @@ export function matchesDebugPreset(
       for (const row of result.grid) row.forEach((cell, reel) => { if (reel > 0 && reel < last && cell === scatter) inner += 1 })
       return inner === trigger - 1
     }
+    case 'marbleFalls':
+      return !isFreeSpin && marbleOf(result) !== undefined && result.features.some((feature) => feature.type === 'freeSpins' && !feature.retrigger)
+    case 'marbleGold5': {
+      // 황금 핀 개수 표의 가장 큰 개수(marble-arcade 5개)가 켜진 유료 판.
+      const drop = marbleCleanDrop(result)
+      const most = math?.pegBoard === undefined ? 0 : maxGoldenCount(math.pegBoard)
+      return drop !== undefined && !drop.falls && most > 0 && drop.litNew.length === most
+    }
+    case 'marbleTopPin': {
+      // 맨 위 핀(0번)이 이 판에 새로 켜졌다 → 모든 구슬이 지나간다.
+      const drop = marbleCleanDrop(result)
+      return drop !== undefined && drop.litNew.includes(0)
+    }
+    case 'marbleEdge': {
+      // 구슬 하나가 바깥 칸(0 또는 rows)에 들었다.
+      const drop = marbleCleanDrop(result)
+      const rows = math?.pegBoard?.rows
+      return drop !== undefined && rows !== undefined && drop.marbles.some((marble) => marble.bin === 0 || marble.bin === rows)
+    }
+    case 'marbleRetrigger':
+      return isFreeSpin && marbleOf(result) !== undefined && result.features.some((feature) => feature.type === 'freeSpins' && feature.retrigger)
     default: {
       const exhaustive: never = preset
       throw new Error(`[debugSpin] unknown preset: ${String(exhaustive)}`)
@@ -321,6 +379,9 @@ export function findDebugSeed(params: DebugSeedSearchParams): DebugSeedSearchRes
   const isFreeSpin = state !== undefined
   // 햇살·최저 보장은 프리스핀에서만 나온다. 유료 스핀에서 탐색해 봐야 CPU만 쓴다.
   if (!isFreeSpin && isGardenRoundOnlyPreset(preset)) return null
+  // 핀 판: 리트리거는 폭포 중에만, 진입·황금 핀 5개는 유료 판에서만 나온다.
+  if (!isFreeSpin && isMarbleRoundOnlyPreset(preset)) return null
+  if (isFreeSpin && isMarblePaidOnlyPreset(preset)) return null
   const rare = preset === 'gardenGrow8' || preset === 'gardenBig' || preset === 'gardenSun'
   const maxTries =
     preset === 'coinRespinFull'

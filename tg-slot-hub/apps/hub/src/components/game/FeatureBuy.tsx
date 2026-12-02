@@ -42,11 +42,13 @@ export interface FeatureBuyProps {
   balance: number
   block: FeatureBuyBlock | null
   onBuy: () => void
+  /** 설명 문구 키를 게임 쪽에서 바꿀 때(핀 판: «구슬 폭포가 바로 열려요»). 없으면 트리거 기본 문구. */
+  whatKey?: TranslationKey
 }
 
 const fmt = (n: number): string => n.toLocaleString('en-US')
 
-export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, block, onBuy }: FeatureBuyProps): ReactNode {
+export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, block, onBuy, whatKey }: FeatureBuyProps): ReactNode {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<FeatureBuyBlock | null>(null)
@@ -101,7 +103,7 @@ export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, b
           <h2 id={TITLE_ID} className="hub-sheet__title">
             {t('featureBuy')}
           </h2>
-          <p className="hub-feature-buy__what">{t(FEATURE_BUY_WHAT_KEY[trigger], { n: triggerCount ?? '' })}</p>
+          <p className="hub-feature-buy__what">{t(whatKey ?? FEATURE_BUY_WHAT_KEY[trigger], { n: triggerCount ?? '' })}</p>
           <dl className="hub-feature-buy__rows">
             <div className="hub-feature-buy__row hub-feature-buy__row--cost">
               <dt>{t('featureBuyCostLabel')}</dt>

@@ -62,6 +62,13 @@ describe('roundTotalLineOf · 라벨', () => {
     expect(roundTotalLineOf(total, tk)).toBe('코인 리스핀 · 베팅의 44.0배')
   })
 
+  it('핀 판(구슬 폭포)은 자기 라벨과 «판» 단위를 쓴다', () => {
+    expect(freeSpinsRoundKind({ pegBoard: {} })).toBe('pegBoard')
+    const total = buildRoundTotal('pegBoard', 1920, 6, 40)
+    expect(roundTotalLabelKey(total)).toBe('marbleFallsRoundTotal')
+    expect(roundTotalLineOf(total, tk)).toBe('구슬 폭포 6판 · 베팅의 48.0배')
+  })
+
   it('베팅 미만이면 배수를 뺀다', () => {
     expect(roundTotalLineOf(buildRoundTotal('freeSpins', 30, 8, 40), tk)).toBe('프리스핀 8회')
   })

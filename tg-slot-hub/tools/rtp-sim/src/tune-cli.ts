@@ -4,6 +4,7 @@
  * 말판 팩(`boardBonus`)은 라인·스캐터 해석식 + 말판 DP로 정확 RTP를 먼저 내고, 표본으로 적중률·σ를 잰다.
  * 무대 룰렛 팩(`stageRoulette`)은 진입률·룰렛 평균·15× 미만 비율을 낸다(룰렛 판 값은 `--roulette-scale`).
  * 얼려 두기 프리스핀 팩(`frostRespin`)은 진입률·피처 평균·얼림 등급·칸 분포·오로라를 낸다(얼음 보너스표는 `--bonus-scale`).
+ * 핀 판 팩(`pegBoard`)은 기본 몫 정확식·적중률·진입률·폭포 평균·판 수·켜진 핀을 손잡이 순서대로 낸다(`--peg '{json}'`로 pegBoard 일부를 덮어쓴다).
  *
  * ```
  * pnpm --filter @tgslot/rtp-sim run tune candy-cluster-pop --spins 1000000 --shards 4 \
@@ -22,6 +23,8 @@ import { buildGardenReport } from './audit/gardenStats.js'
 import type { GardenReport } from './audit/gardenStats.js'
 import { buildFrostReport } from './audit/frostStats.js'
 import type { FrostReport } from './audit/frostStats.js'
+import { buildPegBoardReport } from './audit/pegBoardStats.js'
+import type { PegBoardReport } from './audit/pegBoardStats.js'
 import type { SampleState } from './audit/index.js'
 import { runShardedSample } from './audit/shards.js'
 import { readJson, resolveMathPath } from './paths.js'
@@ -42,6 +45,8 @@ export interface TuneOptions {
   rouletteScale: number
   /** 얼음 보너스표 선형 배율(0.02 눈금 반올림). 얼려 두기 팩만. 없으면 1. */
   bonusScale?: number
+  /** pegBoard 일부를 덮어쓸 JSON(핀 판 팩만). `goldenPins.counts`는 통째로 바뀌고 나머지는 키 단위로 합친다. */
+  peg?: string
   write: boolean
   json: boolean
 }
@@ -60,6 +65,7 @@ const USAGE = `사용법: pnpm --filter @tgslot/rtp-sim run tune <게임폴더|m
   --board-scale <k>  말판 코인·큰 상·최소 지급 선형 배율 (정수 반올림, maxWin은 DP 최대로 다시 맞춤)
   --roulette-scale <x> 무대 룰렛 판 값 선형 배율 (정수로 반올림)
   --bonus-scale <x>  얼음 보너스표 선형 배율 (0.02 눈금으로 반올림, 얼려 두기 팩)
+  --peg <json>       pegBoard 일부 덮어쓰기 (핀 판 팩). 예: '{"goldenPins":{"counts":{"1":44,"2":39,"3":13,"5":4}},"falls":{"drops":6}}'
   --write            바꾼 수학을 math.json에 쓴다
   --json             요약을 JSON으로 낸다
   -h, --help         도움말`
@@ -124,6 +130,9 @@ export function parseTuneArgs(argv: string[]): TuneOptions {
         options.bonusScale = Number(takeValue())
         if (!(options.bonusScale > 0)) throw new Error('배율은 양수여야 한다')
         break
+      case '--peg':
+        options.peg = takeValue()
+        break
       case '--write':
         options.write = true
         break
@@ -158,7 +167,7 @@ export function parseTuneArgs(argv: string[]): TuneOptions {
  */
 export function applyTuning(
   raw: Record<string, unknown>,
-  knobs: { densities?: DensityTable; stripSeed?: string; payScale?: number; prizeScale?: number; boardScale?: number; rouletteScale?: number; bonusScale?: number },
+  knobs: { densities?: DensityTable; stripSeed?: string; payScale?: number; prizeScale?: number; boardScale?: number; rouletteScale?: number; bonusScale?: number; peg?: Record<string, unknown> },
 ): { raw: Record<string, unknown>; math: GameMath } {
   const base = parseGameMath(raw)
   const next: Record<string, unknown> = { ...raw }
@@ -182,7 +191,22 @@ export function applyTuning(
       bonus: { high: scale(bonus.high), mid: scale(bonus.mid), low: scale(bonus.low) },
     }
   }
+  if (knobs.peg !== undefined && raw['pegBoard'] !== undefined) {
+    // 핀 판 손잡이(기획서 §5-3): 개수 표·스캐터 확률·폭포 판 수/구슬 수/켜는 수 등. 객체는 키 단위로 합친다.
+    next['pegBoard'] = mergePeg(raw['pegBoard'] as Record<string, unknown>, knobs.peg)
+  }
   return { raw: next, math: parseGameMath(next) }
+}
+
+/** pegBoard 덮어쓰기. 하위 객체는 키 단위로 합치되 `counts`(개수 표)는 통째로 바꾼다. */
+export function mergePeg(base: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...base }
+  for (const [key, value] of Object.entries(patch)) {
+    const current = out[key]
+    const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+    out[key] = key !== 'counts' && isObject(value) && isObject(current) ? mergePeg(current, value) : value
+  }
+  return out
 }
 
 type BoardConfig = NonNullable<GameMath['boardBonus']>
@@ -250,6 +274,8 @@ export interface TuneSummary {
   garden?: GardenReport
   /** 얼려 두기 프리스핀 팩만. */
   frost?: FrostReport
+  /** 핀 판 팩만. */
+  pegBoard?: PegBoardReport
 }
 
 export function summarize(math: GameMath, state: SampleState): TuneSummary {
@@ -258,8 +284,9 @@ export function summarize(math: GameMath, state: SampleState): TuneSummary {
   const roulette = state.roulette ?? null
   const garden = state.garden ?? null
   const frost = state.frost ?? null
-  if (cascade === null && coinRespin === null && roulette === null && garden === null && frost === null) {
-    throw new Error('연쇄·코인 리스핀·무대 룰렛·정원·얼림 팩이 아니다. tune은 cascade·coinRespin·stageRoulette·growBoard·frostRespin 설정이 있는 팩 전용이다')
+  const pegBoard = state.pegBoard ?? null
+  if (cascade === null && coinRespin === null && roulette === null && garden === null && frost === null && pegBoard === null) {
+    throw new Error('연쇄·코인 리스핀·무대 룰렛·정원·얼림·핀 판 팩이 아니다. tune은 cascade·coinRespin·stageRoulette·growBoard·frostRespin·pegBoard 설정이 있는 팩 전용이다')
   }
   const n = state.spins
   const rtp = state.multiplierSum / n
@@ -281,7 +308,26 @@ export function summarize(math: GameMath, state: SampleState): TuneSummary {
     ...(state.forge == null ? {} : { forge: buildForgeReport(state.forge, state.totalBet) }),
     ...(garden === null ? {} : { garden: buildGardenReport(math, garden, state.totalBet) }),
     ...(frost === null ? {} : { frost: buildFrostReport(math, frost, state.totalBet) }),
+    ...(pegBoard === null ? {} : { pegBoard: buildPegBoardReport(math, pegBoard, state.totalBet) }),
   }
+}
+
+/** 핀 판 팩 요약. 손잡이 순서(기획서 §5-3): 값 칸 위치 → 기본 칸 값 → 스캐터 → 폭포 모양 → 폭포 판 수·켜는 수 → 개수 표. */
+function formatPegBoard(math: GameMath, summary: TuneSummary, r: PegBoardReport): string {
+  const e = r.exact
+  const b = r.breakdown
+  const odds = (rate: number): string => (rate > 0 ? (1 / rate).toFixed(1) : '-')
+  const falls = math.pegBoard?.falls
+  return [
+    `${math.id}  ${summary.spins.toLocaleString('en-US')} 유료 판`,
+    `RTP ${p(summary.rtp, 3)} (목표 ${p(math.rtpTarget)}) = 기본 ${p(b.base, 3)} (정확 ${p(e.base, 3)}) + 구슬 폭포 ${p(b.falls, 3)}  → 정확 기본 + 표본 폭포 ${p(e.base + r.meanFeatureMultiplier * e.entryChance, 3)}`,
+    `[1] 적중률 정확 ${p(e.hitRate, 3)} / 표본 ${p(summary.hitRate, 3)}  [2] 베팅 미만 당첨 ${p(r.paidBelowBetShare)}  본전 판 ${p(r.breakEvenRate)}  구슬 E[칸 값] ${e.marbleValue.toFixed(6)}`,
+    `[3] 진입 정확 1/${odds(e.entryChance)} / 표본 1/${odds(r.entryRate)} (${r.rounds})  스캐터 ${p(r.starRate, 3)}`,
+    `[4] 폭포 구슬 ${falls?.marbles ?? '-'} · 상한 ×${falls?.cap ?? '-'} · 이월 ${falls?.carryEntryPins === true ? '예' : '아니오'}  상한 도달 구슬 ${p(r.topMarbleRate)}  중앙값 ${r.medianFeatureMultiplier}x대 p90 ${r.featureP90}x p99 ${r.featureP99}x  10배 미만 ${p(r.featureUnder10)} 100배+ ${p(r.featureOver100)}`,
+    `[5] 폭포 ${falls?.drops ?? '-'}판 · 판당 ${falls?.lightPerDrop ?? '-'}개  평균 ${r.meanFeatureMultiplier.toFixed(2)}x  판 수 ${r.dropsPerRound.toFixed(2)} (최장 ${r.longestRound})  켜진 핀 끝 ${r.litEndMean.toFixed(1)} (최대 ${r.litMax})  판별 ${r.dropMeans.slice(0, 6).map((row) => row.mean.toFixed(1)).join('·')}`,
+    `[6] 개수 표 ${e.byCount.map((row) => `${row.count}:${(row.weight * 100).toFixed(0)}`).join(' ')}  E[배수] ${e.meanMultiplier.toFixed(4)}`,
+    `winCapped ${r.cappedSpins}  최대 ${summary.maxWinMultiplier.toFixed(1)}x  σ ${summary.sigma.toFixed(3)}  n* ${summary.nStar.toLocaleString('en-US')} (올림 ${summary.nStarRounded.toLocaleString('en-US')})`,
+  ].join('\n')
 }
 
 function formatGardenSummary(math: GameMath, summary: TuneSummary, g: GardenReport): string {
@@ -360,6 +406,7 @@ export function formatSummary(math: GameMath, summary: TuneSummary): string {
   if (summary.roulette !== undefined) return formatRouletteSummary(math, summary, summary.roulette)
   if (summary.garden !== undefined) return formatGardenSummary(math, summary, summary.garden)
   if (summary.frost !== undefined) return formatFrost(math, summary, summary.frost)
+  if (summary.pegBoard !== undefined) return formatPegBoard(math, summary, summary.pegBoard)
   const c = summary.cascade
   if (c === null) throw new Error('요약할 연쇄 통계가 없다')
   const b = c.breakdown
@@ -445,8 +492,10 @@ async function main(): Promise<void> {
     boardScale: options.boardScale,
     rouletteScale: options.rouletteScale,
     ...(options.bonusScale === undefined ? {} : { bonusScale: options.bonusScale }),
+    ...(options.peg === undefined ? {} : { peg: JSON.parse(options.peg) as Record<string, unknown> }),
   })
-  const short = tuned.math.strips.filter((strip) => strip.length < MIN_STRIP_LENGTH).length
+  // 핀 판 팩의 스트립은 자리표시(구슬 한 칸)라 길이 경고를 내지 않는다.
+  const short = tuned.math.pegBoard !== undefined ? 0 : tuned.math.strips.filter((strip) => strip.length < MIN_STRIP_LENGTH).length
   if (short > 0) process.stderr.write(`[tune] 경고: 길이 ${MIN_STRIP_LENGTH} 미만 스트립 ${short}개\n`)
 
   const state = await runShardedSample(tuned.math, options.bet, options.spins, options.seed, options.shards, {

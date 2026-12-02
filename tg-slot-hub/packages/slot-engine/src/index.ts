@@ -189,3 +189,30 @@ export {
   type GardenSeedEntry,
   type GrowBoardConfig,
 } from './gardenSchema.js'
+export {
+  pathBin,
+  pathCount,
+  pathDirections,
+  pathPegs,
+  pathPositions,
+  pegCount,
+  pegIndex,
+  pegRowOf,
+} from './pegPath.js'
+export {
+  MARBLE_STAR_SCALE,
+  PegBoardSchema,
+  checkPegBoard,
+  marbleTriggerChance,
+  maxGoldenCount,
+  type PegBoardConfig,
+} from './pegBoardSchema.js'
+export {
+  dropMarbles,
+  drawGoldenCount,
+  evaluateMarblePath,
+  initialMarbleCarry,
+  lightPegs,
+  spinPegBoard,
+  verifyMarbleDrop,
+} from './pegBoard.js'

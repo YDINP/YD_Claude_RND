@@ -231,6 +231,25 @@ export function toSharedFeature(feature: EngineFeatureTrigger): FeatureTrigger {
       boostedWin: feature.boostedWin,
     }
   }
+  if (feature.type === 'marbleDrop') {
+    // 핀 판 한 판(황금 핀·구슬 경로·배수·지급). 엔진이 정했고 허브는 재생만 한다. 키 순서 고정(jsonb 왕복 뒤에도 같은 바이트).
+    return {
+      type: 'marbleDrop',
+      litBefore: [...feature.litBefore],
+      litNew: [...feature.litNew],
+      marbles: feature.marbles.map((marble) => ({
+        star: marble.star,
+        path: marble.path,
+        bin: marble.bin,
+        goldRows: [...marble.goldRows],
+        multiplier: marble.multiplier,
+        win: marble.win,
+      })),
+      stars: feature.stars,
+      win: feature.win,
+      falls: feature.falls,
+    }
+  }
   if (feature.type === 'garden') return toSharedGarden(feature)
   if (feature.type === 'gardenTopUp') return { type: 'gardenTopUp', amount: feature.amount }
   const exhaustive: never = feature

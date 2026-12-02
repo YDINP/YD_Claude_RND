@@ -23,6 +23,8 @@ export function specLabel(
 ): string {
   // 자라는 정원은 판이 4×4에서 8×8까지 자란다 — 물리 격자 «8×8»을 사양으로 내세우지 않는다.
   if (game.growBoard === true) return t(locale, 'gardenCardTagline')
+  // 핀 판(릴 없음): «5×1»은 자리표시 격자라 뜻이 없다 — 판의 진짜 사양(구슬 폭포·황금 핀)을 적는다.
+  if (game.pegBoard === true) return t(locale, 'marbleCardTagline')
   const grid = game.reelHeights !== undefined ? game.reelHeights.join('·') : `${game.reels}×${game.rows}`
   const model = game.payModel ?? (game.lines === 0 ? 'cluster' : game.lines >= 100 ? 'ways' : 'lines')
   if (model === 'anywhere') return `${grid} · ${t(locale, 'specAnywhere', { n: game.minCluster ?? 8 })}`

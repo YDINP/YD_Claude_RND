@@ -1,5 +1,6 @@
 import type {
   CellRect,
+  PegFrameRects,
   PaylineStyle,
   RendererFit,
   RendererOptions,
@@ -42,4 +43,8 @@ export interface RendererCore {
   diagnostics(): RendererDiagnostics
   getCellRect(reel: number, row: number): CellRect
   setGardenView(view: { bounds: GardenBounds; seeds: readonly GardenSeed[] } | null, immediate?: boolean): void
+  /** 핀 판 코어만. 켜진 황금 핀 복원. */
+  setPegBoardView?(view: { lit: readonly number[] } | null): void
+  /** 핀 판 코어만. 프레임·마퀴·창 사각형. */
+  getFrameRect?(): PegFrameRects
 }

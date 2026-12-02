@@ -13,6 +13,7 @@ import { createDeepseaAudio, type TreasureSize } from './audioDeepsea'
 import { createForgeAudio } from './audioForge'
 import { createGardenAudio, type BloomTier } from './audioGarden'
 import { createFrostAudio, type FrostBonusTier } from './audioFrost'
+import { createArcadeAudio, type ArcadeLandTier } from './audioArcade'
 
 type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
 
@@ -874,6 +875,9 @@ const garden = createGardenAudio({ tone, noise, live, duck: (seconds) => duckBgm
 
 /** aurora-ice-palace: 얼음 균열·비정수 배음 결정. 레시피와 얼림 전용 소리는 `audioFrost.ts`에 있다. */
 const frost = createFrostAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds), noiseLoop })
+
+/** marble-arcade: 8비트 펄스 블립·동전·스프링·메달. 레시피와 핀 판 전용 소리는 `audioArcade.ts`에 있다. */
+const arcade = createArcadeAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds) })
 // ── 한복 야시장 (hanbok-night-market) ─────────────────────
 // 평조 오음(G A B D E) 한 옥타브 반. 가야금(명주실 줄)·해금(활)·대금(숨)·장구·꽹과리·징으로 만든다.
 // shrine 의 고토는 미야코부시 음계의 날카로운 뜯는 현이었다 — 여기는 장조 오음의 부드러운 현이고,
@@ -1745,6 +1749,7 @@ const RECIPES: Record<AudioPreset, Recipe> = {
   deepsea: deepsea.recipe,
   garden: garden.recipe,
   frost: frost.recipe,
+  arcade: arcade.recipe,
   hanbok: HANBOK_RECIPE,
   idol: IDOL_RECIPE,
   forge: forge.recipe,
@@ -2225,6 +2230,39 @@ export function playFrostPalace(): void {
 export function playFrostThaw(): void {
   const c = live()
   if (c) frost.cues.thaw(c)
+}
+
+// ── 핀 판 (marble-arcade) ──────────────────────────────────
+// 음색은 `audioArcade.ts`의 arcade 프리셋이다. 이 소리들은 핀 판 게임에서만 불린다. 언제 어느 소리를 낼지는 `arcadeSfx.ts`.
+
+export function playArcadePinTick(row: number): void {
+  const c = live()
+  if (c) arcade.cues.pinTick(c, row)
+}
+
+export function playArcadeGoldPin(row: number, multiplier: number): void {
+  const c = live()
+  if (c) arcade.cues.goldPin(c, row, multiplier)
+}
+
+export function playArcadeLaunch(star: boolean): void {
+  const c = live()
+  if (c) arcade.cues.launch(c, star)
+}
+
+export function playArcadePegLight(index: number, falls: boolean): void {
+  const c = live()
+  if (c) arcade.cues.pegLight(c, index, falls)
+}
+
+export function playArcadeLand(tier: ArcadeLandTier): void {
+  const c = live()
+  if (c) arcade.cues.land(c, tier)
+}
+
+export function playArcadeFallsFanfare(): void {
+  const c = live()
+  if (c) arcade.cues.fallsFanfare(c)
 }
 
 // ── 무대 룰렛 (idol-stage-live) ────────────────────────────

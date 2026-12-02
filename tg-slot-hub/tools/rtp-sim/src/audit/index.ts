@@ -62,6 +62,10 @@ export { GARDEN_GATES, GardenAccumulator, buildGardenReport, gardenGates, garden
 export type { GardenAccumulatorData, GardenReport } from './gardenStats.js'
 export { FrostAccumulator, buildFrostReport, frostGates, frostSections } from './frostStats.js'
 export type { FrostAccumulatorData, FrostReport } from './frostStats.js'
+export { PegBoardAccumulator, buildPegBoardReport, pegBoardGates, pegBoardSections } from './pegBoardStats.js'
+export type { PegBoardAccumulatorData, PegBoardReport } from './pegBoardStats.js'
+export { pegBoardExact } from '../pegBoardExact.js'
+export type { PegBoardExact } from '../pegBoardExact.js'
 export { centerWaysAnalytic } from '../centerWaysAnalytic.js'
 export type { CenterWaysAnalytic } from '../centerWaysAnalytic.js'
 export {

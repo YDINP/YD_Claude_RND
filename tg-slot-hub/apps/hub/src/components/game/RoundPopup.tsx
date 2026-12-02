@@ -17,6 +17,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Modal } from '../Modal'
 import { useT } from '../../i18n'
+import { MarbleSummary, type MarbleSummaryData } from './marble/MarbleSummary'
 import { useSettingsStore } from '../../store/settings'
 import type { RoundPopup } from '../../game/roundFlow'
 import { playCountUp, playRollupEnd, stopCountUp } from '../../lib/audio'
@@ -61,6 +62,10 @@ interface RoundPopupViewProps {
   introLine?: string
   /** `introLine`이 실제로 화면에 나온 순간 한 번 불린다(«봤음» 기록용). */
   onIntroShown?: () => void
+  /** 구슬 폭포 라운드 결과. 종료 팝업에만 그린다. */
+  marble?: MarbleSummaryData
+  /** 핀 판 팩: 진입 팝업 제목·단위를 «구슬 폭포! N판»으로 쓴다. */
+  pegBoard?: boolean
 }
 
 export function RoundPopupView({
@@ -75,6 +80,8 @@ export function RoundPopupView({
   frost,
   introLine,
   onIntroShown,
+  marble,
+  pegBoard = false,
 }: RoundPopupViewProps): ReactNode {
   const t = useT()
   // 스토어의 reducedMotion은 초기값 자체가 OS의 prefers-reduced-motion을 반영한다(store/settings.ts) —
@@ -155,7 +162,9 @@ export function RoundPopupView({
   const showMultiple = band !== 'none'
   const multipleText = showMultiple && totalBet !== undefined ? floorMultipleLabel(target / totalBet) : ''
   const playedText =
-    freeSpinsPlayed !== undefined && freeSpinsPlayed > 0
+    marble !== undefined
+      ? t('marbleFallsComplete')
+      : freeSpinsPlayed !== undefined && freeSpinsPlayed > 0
       ? t(popup.kind === 'freeSpinsExit' && popup.orders !== undefined ? 'orderRoundPopupSpins' : 'freeSpinsPopupSpins', {
           spins: freeSpinsPlayed,
         })
@@ -222,12 +231,14 @@ export function RoundPopupView({
           skin={skin}
           plainTitle={
             entry
-              ? t(popup.kind === 'freeSpinsEntry' && popup.order ? 'orderRoundPopupTitle' : 'freeSpinsPopupTitle')
+              ? pegBoard
+                ? t('marbleFallsPopupTitle')
+                : t(popup.kind === 'freeSpinsEntry' && popup.order ? 'orderRoundPopupTitle' : 'freeSpinsPopupTitle')
               : noWin
                 ? t('freeSpinsComplete')
                 : t('winTierPlain')
           }
-          unit={entry ? t('freeSpinsPopupCountUnit') : undefined}
+          unit={entry ? t(pegBoard ? 'marbleFallsPopupUnit' : 'freeSpinsPopupCountUnit') : undefined}
           titleId={TITLE_ID}
           reducedMotion={reducedMotion}
         >
@@ -319,6 +330,7 @@ export function RoundPopupView({
           )}
 
           {!entry && frost !== undefined && <FrostSummary data={frost} />}
+          {!entry && marble !== undefined && <MarbleSummary data={marble} />}
 
           {/* 탭의 뜻이 단계마다 다르니 힌트도 그대로 따라간다 — 굴러가는 중에 "닫혀요"라고
               써 두면 탭했는데 안 닫히는 화면이 된다. */}

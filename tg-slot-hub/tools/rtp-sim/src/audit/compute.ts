@@ -7,6 +7,7 @@ import { rouletteGates } from './rouletteStats.js'
 import { forgeGates } from './forgeStats.js'
 import { gardenGates } from './gardenStats.js'
 import { frostGates } from './frostStats.js'
+import { pegBoardGates } from './pegBoardStats.js'
 import { Z95 } from './stats.js'
 import { readGroups } from './groups.js'
 import { jackpotAccounting, readManifestExtras } from './jackpot.js'
@@ -369,6 +370,7 @@ export function buildGates(input: GateInput): GateRow[] {
   if (distribution.forge !== undefined) gates.push(...forgeGates(distribution.forge))
   if (distribution.garden !== undefined) gates.push(...gardenGates(distribution.garden))
   if (distribution.frost !== undefined) gates.push(...frostGates(distribution.frost))
+  if (distribution.pegBoard !== undefined) gates.push(...pegBoardGates(distribution.pegBoard))
 
   if (jackpot !== null) {
     gates.push({

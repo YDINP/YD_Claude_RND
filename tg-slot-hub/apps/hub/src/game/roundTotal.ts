@@ -7,7 +7,7 @@ import type { TranslationKey } from '../i18n/en'
 import type { RoundPopup } from './roundFlow'
 import { floorMultipleLabel } from '../components/game/winTiers'
 
-export type RoundTotalKind = 'freeSpins' | 'order' | 'forge' | 'garden' | 'frost' | 'coinRespin'
+export type RoundTotalKind = 'freeSpins' | 'order' | 'forge' | 'garden' | 'frost' | 'coinRespin' | 'pegBoard'
 
 export interface RoundTotal {
   kind: RoundTotalKind
@@ -26,7 +26,9 @@ export function freeSpinsRoundKind(math: {
   forgeRail?: unknown
   growBoard?: unknown
   frostRespin?: unknown
+  pegBoard?: unknown
 } | null | undefined): RoundTotalKind {
+  if (math?.pegBoard !== undefined) return 'pegBoard'
   if (math?.frostRespin !== undefined) return 'frost'
   if (math?.orderRound !== undefined) return 'order'
   if (math?.forgeRail !== undefined) return 'forge'
@@ -54,6 +56,7 @@ export function buildRoundTotal(kind: RoundTotalKind, amount: number, spins?: nu
 }
 
 export function roundTotalLabelKey(total: RoundTotal): TranslationKey {
+  if (total.kind === 'pegBoard') return 'marbleFallsRoundTotal'
   return total.kind === 'coinRespin' ? 'coinRespinTotalLabel' : 'roundTotalLabel'
 }
 
@@ -64,6 +67,7 @@ const NAME_KEY: Record<RoundTotalKind, TranslationKey> = {
   garden: 'roundTotalNameGarden',
   frost: 'roundTotalNameFrost',
   coinRespin: 'roundTotalNameCoinRespin',
+  pegBoard: 'roundTotalNameMarbleFalls',
 }
 
 /** 패널 아래 줄: «{피처} n회 · 베팅의 x배». 베팅 미만이면 배수를 뺀다. */
@@ -71,7 +75,7 @@ export function roundTotalLineOf(total: RoundTotal, t: Translate): string {
   const feature = t(NAME_KEY[total.kind])
   const head =
     total.spins !== undefined
-      ? t('roundTotalSpins', { feature, n: total.spins })
+      ? t(total.kind === 'pegBoard' ? 'roundTotalDrops' : 'roundTotalSpins', { feature, n: total.spins })
       : total.kind === 'coinRespin'
         ? feature
         : t('roundTotalEnded', { feature })

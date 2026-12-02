@@ -1,0 +1,102 @@
+{
+  "symbols": {
+    "marble": "symbols/marble.webp",
+    "star": "symbols/star.webp"
+  },
+  "version": "1.0.0",
+  "palette": {
+    "frame": "#36d6ff",
+    "reelBg": "#140f3a",
+    "winLine": [
+      "#ffd84a",
+      "#ff4fa3",
+      "#36d6ff",
+      "#fff6c9",
+      "#b9c2d0"
+    ],
+    "text": "#fff6c9"
+  },
+  "props": {
+    "launcher": "props/launcher.webp",
+    "marbleGold": "props/marbleGold.webp",
+    "medal": "props/medal.webp"
+  },
+  "celebration": {
+    "palette": {
+      "core": "#fff6c9",
+      "edge": "#ff4fa3",
+      "glow": "#36d6ff80"
+    },
+    "particles": {
+      "shapes": [
+        "badge",
+        "coin",
+        "spark",
+        "confetti"
+      ],
+      "symbols": [
+        "star"
+      ],
+      "colors": [
+        "#ffd84a",
+        "#ff4fa3",
+        "#36d6ff",
+        "#fff6c9"
+      ],
+      "motion": "flip",
+      "size": 1
+    },
+    "rays": {
+      "style": "none"
+    },
+    "waves": {
+      "style": "dashed"
+    },
+    "title": {
+      "font": "slab",
+      "weight": 850,
+      "stroke": 3,
+      "strokeColor": "#140f3acc",
+      "tracking": 0.04
+    },
+    "tiers": {
+      "storm": {
+        "edge": "#36d6ff",
+        "glow": "#ff4fa380"
+      },
+      "cataclysm": {
+        "core": "#ffffff",
+        "edge": "#ffd84a",
+        "glow": "#ff4fa39e",
+        "density": 1.4
+      }
+    }
+  },
+  "sound": {
+    "preset": "arcade"
+  },
+  "frame": "frame.webp",
+  "frameLayout": {
+    "window": {
+      "x": 0.0017,
+      "y": 0.1235,
+      "w": 0.9983,
+      "h": 0.7451
+    }
+  },
+  "background": "bg.webp",
+  "backgroundFreeSpins": "bg-freespins.webp",
+  "titleLogo": "titleLogo.webp",
+  "transitions": {
+    "freeSpinsEnter": {
+      "src": "transitions/enter.webp",
+      "durationMs": 1800,
+      "still": true
+    },
+    "freeSpinsExit": {
+      "src": "transitions/exit.webp",
+      "durationMs": 1800,
+      "still": true
+    }
+  }
+}

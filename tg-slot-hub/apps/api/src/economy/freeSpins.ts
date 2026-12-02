@@ -72,6 +72,10 @@ export function toSharedCarry(carry: RoundCarry): SharedRoundCarry {
           },
         }
       : {}),
+    // 구슬 폭포(marble-arcade)만. 빠뜨리면 판 사이 켜진 황금 핀이 사라진다. 키 순서 고정.
+    ...(carry.marble
+      ? { marble: { lit: [...carry.marble.lit], paid: carry.marble.paid, bestMarble: carry.marble.bestMarble } }
+      : {}),
   }
 }
 
@@ -152,6 +156,7 @@ export function freeSpinsSummary(
   bestSpin?: number
   garden?: { maxSize: number; bestSeed: number; bestSpinWin: number; topUp: number }
   frost?: { bestCount: number; auroraLevel: number; bonusTotal: number }
+  marble?: { litCount: number; bestMarble: number; drops: number }
 } | undefined {
   if (!input.ended || !input.isFreeSpin || !previous) return undefined
   const base = { total: previous.accumulatedWin + input.win, spins: previous.total }
@@ -192,6 +197,21 @@ export function freeSpinsSummary(
         bestCount: Math.max(frost.bestCount, chain?.count ?? 0),
         auroraLevel: chain?.auroraAfter ?? frost.level,
         bonusTotal: frost.bonusTotal + (chain?.bonus ?? 0),
+      },
+    }
+  }
+  const marble = previous.carry?.marble
+  if (marble) {
+    // 마지막 판은 nextState가 없어 carry가 사라졌다. 이전 carry에 이 판의 핀·구슬을 더해 맞춘다.
+    const drop = (input.features ?? []).find(
+      (feature): feature is Extract<FeatureTrigger, { type: 'marbleDrop' }> => feature.type === 'marbleDrop'
+    )
+    return {
+      ...base,
+      marble: {
+        litCount: drop ? drop.litBefore.length + drop.litNew.length : marble.lit.length,
+        bestMarble: Math.max(marble.bestMarble, ...(drop?.marbles.map((run) => run.win) ?? [])),
+        drops: previous.total,
       },
     }
   }

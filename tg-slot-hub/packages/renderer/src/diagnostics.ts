@@ -50,6 +50,19 @@ export interface RendererDiagnostics {
   garden?: { covers: number; badges: number; glows: number; liveTweens: number; seeds: number }
   /** 프레임 위 제목 그림. 테마에 그림이 있을 때만 있다. 자리가 모자라 숨겼으면 `shown: false`. */
   titleLogo?: { shown: boolean; width: number; height: number }
+  /**
+   * 핀 판 장면(marble-arcade)의 지금 상태. 핀 판 팩만 있다. 판이 끝나면 `liveTweens`는 0으로 돌아오고,
+   * 판을 여러 번 돌려도 `marblesCreated`·`textsCreated`는 늘지 않아야 한다(풀 재사용).
+   */
+  pegBoard?: {
+    marblesLive: number
+    marblesCreated: number
+    textsLive: number
+    textsCreated: number
+    medalsLive: number
+    liveTweens: number
+    lit: number
+  }
   respin?: {
     /** 지금 캐시에 든 코인 얼굴 장수. */
     coinFaces: number

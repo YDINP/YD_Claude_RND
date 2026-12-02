@@ -204,3 +204,60 @@ export function formatTransitionClipReport(label: string, report: TransitionClip
     `최대 프레임 ${maxFrameDurationMs}ms, 정지 ${(holdRatio * 100).toFixed(1)}%`
   )
 }
+
+// ── 정지 그림 전환 ────────────────────────────────────────
+// 영상 없이 Codex로 그린 정지 장면을 전환으로 쓰는 팩(marble-arcade 등)용. 애니메이션 WebP 계약(360x640·3초·loop=1·정지 비율)은
+// 움직이는 클립의 결함을 잡는 검사라 정지 그림에는 맞지 않는다 — 여기서는 크기와 세로 비율만 본다.
+
+/** 정지 그림 전환의 가로:세로 비율(9:16)과 허용 오차. */
+export const STILL_TRANSITION_ASPECT = 9 / 16
+export const STILL_TRANSITION_ASPECT_TOLERANCE = 0.01
+/** 정지 그림 전환의 최소 폭(px). 이보다 작으면 전체 화면에서 뭉개진다. */
+export const STILL_TRANSITION_MIN_WIDTH = 540
+
+export interface StillTransitionReport {
+  width: number
+  height: number
+  /** 사람이 읽는 실패 사유. 비어 있으면 통과다. */
+  problems: string[]
+}
+
+/** 정지 WebP(VP8X·VP8·VP8L)의 캔버스 크기. WebP가 아니면 `NotAnimatedWebpError`. */
+export function parseStillWebpSize(buffer: Buffer): { width: number; height: number } {
+  if (buffer.length < FIRST_CHUNK_OFFSET + CHUNK_HEADER_BYTES) throw new NotAnimatedWebpError('파일이 너무 짧아 RIFF 헤더가 없다')
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') {
+    throw new NotAnimatedWebpError('RIFF/WEBP 헤더가 아니다')
+  }
+  const id = buffer.toString('ascii', FIRST_CHUNK_OFFSET, FIRST_CHUNK_OFFSET + 4)
+  const payload = FIRST_CHUNK_OFFSET + CHUNK_HEADER_BYTES
+  if (id === 'VP8X' && buffer.length >= payload + VP8X_HEIGHT_OFFSET + 3) {
+    return {
+      width: buffer.readUIntLE(payload + VP8X_WIDTH_OFFSET, 3) + 1,
+      height: buffer.readUIntLE(payload + VP8X_HEIGHT_OFFSET, 3) + 1,
+    }
+  }
+  if (id === 'VP8 ' && buffer.length >= payload + 10) {
+    return { width: buffer.readUInt16LE(payload + 6) & 0x3fff, height: buffer.readUInt16LE(payload + 8) & 0x3fff }
+  }
+  if (id === 'VP8L' && buffer.length >= payload + 5) {
+    const bits = buffer.readUInt32LE(payload + 1)
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+  }
+  throw new NotAnimatedWebpError(`첫 청크 ${id}에서 크기를 읽을 수 없다`)
+}
+
+/** 정지 그림 전환 계약: 세로 9:16, 폭 540px 이상. */
+export function checkStillTransition(buffer: Buffer): StillTransitionReport {
+  const { width, height } = parseStillWebpSize(buffer)
+  const problems: string[] = []
+  if (Math.abs(width / height - STILL_TRANSITION_ASPECT) > STILL_TRANSITION_ASPECT_TOLERANCE) {
+    problems.push(`비율이 ${width}x${height}다. 세로 9:16이어야 한다`)
+  }
+  if (width < STILL_TRANSITION_MIN_WIDTH) problems.push(`폭이 ${width}px다. ${STILL_TRANSITION_MIN_WIDTH}px 이상이어야 한다`)
+  return { width, height, problems }
+}
+
+export function formatStillTransitionReport(label: string, report: StillTransitionReport): string {
+  const status = report.problems.length === 0 ? 'OK  ' : 'FAIL'
+  return `${status} ${label} — 정지 그림 ${report.width}x${report.height}`
+}
