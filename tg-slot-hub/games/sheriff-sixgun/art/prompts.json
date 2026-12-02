@@ -97,8 +97,8 @@
     {
       "id": "frame",
       "kind": "frame",
-      "prompt": "Wide front-on elevation view (not 3/4 top-down), full-bleed square artwork with no isolated chroma background around the frame itself — a wide-window square saloon-sign cabinet frame on a weathered dark wood body with brass rivets, built around one large centered window rather than wide ornate pillars, so the reels can fill almost the entire phone screen. A compact marquee spans y 0%-15%: a dark wood plank plate with a carved rope-lettering border, engraved wordmark 'SHERIFF'S SIX-GUN' in bold western slab-serif caps burned into the wood, no other text. The reel window is one large wide rectangle occupying x 1%-99% and y 19%-79% of the canvas (about 98% of the canvas width and 60% of its height, a wide rectangle about 1.65 times wider than tall), filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel and NO gradient inside it, bordered by only a hairline 0.5% brass rim running just outside the green (this window will later be replaced with the live reel canvas). Two slim weathered-wood side rails at most 1% of the canvas width each. The bottom y 87%-100% is a plain weighted dark wood base molding shaped like a horseshoe, with soft ambient shadow, no legend strip, no payline icons, no additional text. Overall symmetrical, centered, no characters. The window must be tall enough that a 5-reel by 3-row grid of square symbols fills it edge to edge: its width-to-height ratio must be close to 1.7:1, NOT wider than 2:1. The frame's overall canvas is square. Put all decorative bulk in the thin marquee above and the thin base below, never at the sides.",
-      "size": "1024x1024",
+      "prompt": "Stylized 3D toy-like icon render, 3/4 top-down camera angle, warm dusty studio lighting with a low sunset rim light, desert ochre (#c9884a) and night-sky navy (#1b2437) color story with sage green (#7e9a72) and sunset orange (#e2683a) accents, worn leather, brushed brass rivets, and weathered wood grain materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality —, Front-on flat elevation view (not 3/4 top-down), full-bleed PORTRAIT canvas (4:5, 1024 wide by 1280 tall), a slot cabinet frame. EXACT LAYOUT: the reel window is a rectangle spanning x 1.5% to 98.5% and y 23% to 73% of the canvas, 97% of the width by 50% of the height, a window only 1.55 times WIDER than tall (a fairly TALL window, 993 px wide by 640 px tall on a 1024x1280 canvas), so a 5-column by 3-row grid of square symbols fills it edge to edge. It is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% brass rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. TOP band y 0% to 23%: a blank weathered wooden plank sign with brass rivets and a worn leather strap border; the plaque is completely BLANK with NO text, NO letters, NO numbers and NO logo, its centre calm and empty, and nothing in it rises taller than the band. Two very slim side rails run the height of the window, each at most 2.5% of the frame width, styled as narrow weathered-wood posts with a few brass rivets, not wide ornate pillars. BOTTOM band y 73% to 100%: a low dark wood base molding shaped like a horseshoe, low and plain, with soft ambient shadow, no legend strip, no payline icons, no buttons, no text anywhere. Overall symmetrical, centered, no characters, no diagonal light streaks, no lens flare. The window must reach almost to the left and right edges of the canvas; all decorative bulk goes in the top plaque and the low base, never at the sides.",
+      "size": "1024x1280",
       "transparent": true,
       "out": "theme/frame.webp",
       "outSize": 1080
@@ -174,6 +174,15 @@
       "transparent": true,
       "out": "theme/sheets/scatter-win.webp",
       "outSize": 768
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a weathered wooden plank sign with brass rivets and a worn leather strap border; letters burned in bold ochre-cream western slab style with a dark brown outline. The banner shows exactly one line of large bold Hangul text reading '보안관의 6연발' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

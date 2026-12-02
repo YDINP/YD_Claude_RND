@@ -29,5 +29,7 @@
     "scatter",
     "wild"
   ],
-  "sort": 10
+  "sort": 10,
+  "shortName": {"ko": "한복 야시장", "en": "Night Market"},
+  "featureIntro": {"ko": "윷을 던져 말을 옮겨요. 바구니에 모인 코인은 마지막에 배수만큼 곱해져요.", "en": "Throw the yut sticks to move. Your basket is multiplied at the end."}
 }

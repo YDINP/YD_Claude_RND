@@ -1,4 +1,18 @@
 {
+  "stageProp": {
+    "preset": "drift",
+    "shape": "dot",
+    "area": "belowFrame",
+    "colors": [
+      "#b98a52",
+      "#e8c99a"
+    ],
+    "count": 14,
+    "accent": {
+      "shape": "tumbleweed",
+      "count": 2
+    }
+  },
   "symbols": {
     "wild": "symbols/wild.webp",
     "scatter": "symbols/scatter.webp",
@@ -16,11 +30,12 @@
   "backgroundFreeSpins": "bg-freespins.webp",
   "frameLayout": {
     "window": {
-      "x": 0.0361328125,
-      "y": 0.2744140625,
-      "w": 0.927734375,
-      "h": 0.544921875
-    }
+      "x": 0.025,
+      "y": 0.2541,
+      "w": 0.9519,
+      "h": 0.4733
+    },
+    "verticalBleed": 0.3
   },
   "version": "1.0.0",
   "palette": {
@@ -227,10 +242,22 @@
       "tracking": 0.01
     },
     "labels": {
-      "surge": { "ko": "명중", "en": "BULLSEYE" },
-      "blast": { "ko": "백발백중", "en": "DEAD SHOT" },
-      "storm": { "ko": "현상금 사냥", "en": "BOUNTY HUNT" },
-      "cataclysm": { "ko": "전설의 총잡이", "en": "LEGENDARY GUNSLINGER" }
+      "surge": {
+        "ko": "명중",
+        "en": "BULLSEYE"
+      },
+      "blast": {
+        "ko": "백발백중",
+        "en": "DEAD SHOT"
+      },
+      "storm": {
+        "ko": "현상금 사냥",
+        "en": "BOUNTY HUNT"
+      },
+      "cataclysm": {
+        "ko": "전설의 총잡이",
+        "en": "LEGENDARY GUNSLINGER"
+      }
     },
     "tiers": {
       "surge": {
@@ -254,5 +281,6 @@
   },
   "sound": {
     "preset": "western"
-  }
+  },
+  "titleLogo": "title.webp"
 }

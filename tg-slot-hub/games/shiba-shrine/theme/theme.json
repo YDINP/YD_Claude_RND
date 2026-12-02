@@ -1,4 +1,14 @@
 {
+  "stageProp": {
+    "preset": "fall",
+    "shape": "petal",
+    "area": "full",
+    "colors": [
+      "#ffc4d6",
+      "#ffffff"
+    ],
+    "count": 22
+  },
   "symbols": {
     "wild": "symbols/wild.webp",
     "scatter": "symbols/scatter.webp",
@@ -16,11 +26,12 @@
   "backgroundFreeSpins": "bg-freespins.webp",
   "frameLayout": {
     "window": {
-      "x": 0.0603125,
-      "y": 0.25953125,
-      "w": 0.88328125,
-      "h": 0.504375
-    }
+      "x": 0.0519,
+      "y": 0.2763,
+      "w": 0.9009,
+      "h": 0.5015
+    },
+    "verticalBleed": 0.3
   },
   "version": "1.0.0",
   "palette": {
@@ -190,25 +201,64 @@
     }
   },
   "celebration": {
-    "palette": { "core": "#ffe3ea", "edge": "#e05a3c", "glow": "#f6c0cf80" },
+    "palette": {
+      "core": "#ffe3ea",
+      "edge": "#e05a3c",
+      "glow": "#f6c0cf80"
+    },
     "particles": {
-      "shapes": ["petal", "petal", "petal"],
-      "symbols": ["charm"],
-      "colors": ["#f6c0cf", "#ffdbe5", "#f59ab4"],
+      "shapes": [
+        "petal",
+        "petal",
+        "petal"
+      ],
+      "symbols": [
+        "charm"
+      ],
+      "colors": [
+        "#f6c0cf",
+        "#ffdbe5",
+        "#f59ab4"
+      ],
       "motion": "flutter",
       "size": 1.1
     },
-    "rays": { "style": "halo" },
-    "waves": { "style": "ring" },
-    "title": { "font": "rounded", "weight": 900, "stroke": 2, "strokeColor": "#6e1a2bcc", "tracking": 0 },
+    "rays": {
+      "style": "halo"
+    },
+    "waves": {
+      "style": "ring"
+    },
+    "title": {
+      "font": "rounded",
+      "weight": 900,
+      "stroke": 2,
+      "strokeColor": "#6e1a2bcc",
+      "tracking": 0
+    },
     "tiers": {
-      "surge": { "density": 1.3 },
-      "blast": { "density": 1.4 },
-      "storm": { "core": "#fff0c8", "edge": "#e05a3c", "glow": "#f4d98a80", "density": 1.5 },
-      "cataclysm": { "core": "#ffffff", "edge": "#e05a3c", "glow": "#f6c0cf9e", "density": 1.7 }
+      "surge": {
+        "density": 1.3
+      },
+      "blast": {
+        "density": 1.4
+      },
+      "storm": {
+        "core": "#fff0c8",
+        "edge": "#e05a3c",
+        "glow": "#f4d98a80",
+        "density": 1.5
+      },
+      "cataclysm": {
+        "core": "#ffffff",
+        "edge": "#e05a3c",
+        "glow": "#f6c0cf9e",
+        "density": 1.7
+      }
     }
   },
   "sound": {
     "preset": "shrine"
-  }
+  },
+  "titleLogo": "title.webp"
 }

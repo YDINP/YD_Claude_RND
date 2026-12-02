@@ -28,5 +28,7 @@
     "scatter",
     "wild"
   ],
-  "sort": 2
+  "sort": 2,
+  "shortName": {"ko": "로열 777", "en": "Royal 777"},
+  "featureIntro": {"ko": "프리스핀 동안 당첨이 2배예요. 물음표는 한꺼번에 같은 그림으로 바뀌어요.", "en": "Wins pay double in free spins. All ? tiles turn into the same symbol at once."}
 }

@@ -97,11 +97,11 @@
     {
       "id": "frame",
       "kind": "frame",
-      "size": "1024x1024",
+      "size": "1024x1280",
       "transparent": true,
       "out": "theme/frame.webp",
       "outSize": 1080,
-      "prompt": "Wide front-on elevation view (not 3/4 top-down), full-bleed square artwork with no isolated chroma background around the frame itself — a bright lagoon-cave cabinet frame carved like a rock arch crusted with pink coral and pearly shells, built around one large centered window rather than wide ornate pillars, so the reels can fill almost the entire phone screen. A compact marquee spans y 0%-17%: the top of the rock arch, with two thick kraken-violet (#7b5cff) tentacles with pale pink round suckers curling down symmetrically from the upper left and upper right corners and hugging the frame, a few small glowing pearls strung between them, no head, no face, no eyes, no text. The reel window occupies x 2%-98% and y 19%-81% (the dominant element of the frame), filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel and NO gradient inside it, bordered by only a hairline 0.5% gold-and-coral rim running just outside the green (this window will later be replaced with the live reel canvas). Reel window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. Two slim rails run the height of the window, each at most 1.5% of the frame width, styled as narrow coral-pink rock columns with a few tiny shells. The bottom y 83%-100% is a base of golden sand with a few small piles of gold coins and pearls and soft ambient shadow, no legend strip, no payline icons, no text. Overall symmetrical, centered, no characters. The reel window is clearly wider than tall (about 3:2 landscape proportion) so a 5-reel by 3-row grid fills it edge to edge; the frame's overall canvas is square. The window must reach almost to the left and right edges of the canvas so that on a phone the reels span nearly the full screen width; put all decorative bulk in the marquee above and the base below, never at the sides. No diagonal light streaks."
+      "prompt": "Bright stylized 3D mobile game icon render, chunky soft vinyl-toy shapes with a subtle wet sheen on the material only, underwater lagoon cave theme, 3/4 top-down camera angle, soft top light from above, vivid palette of lagoon teal (#2ec4d6), coral pink (#ff6f91), sunny gold (#ffc83d), kraken violet (#7b5cff) with deep navy (#10285a) accents, bold simple silhouette that reads at 64px, no diagonal light streaks, no lens flare, no watermark, no baked-in drop shadow, premium casual mobile slot game asset quality —, Front-on flat elevation view (not 3/4 top-down), full-bleed PORTRAIT canvas (4:5, 1024 wide by 1280 tall), a slot cabinet frame. EXACT LAYOUT: the reel window is a rectangle spanning x 0.5% to 99.5% and y 23% to 73% of the canvas, 99% of the width by 50% of the height, a window only 1.58 times WIDER than tall (a fairly TALL window, 1014 px wide by 640 px tall on a 1024x1280 canvas), so a 5-column by 3-row grid of square symbols fills it edge to edge. It is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% gold-and-coral rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. TOP band y 0% to 23%: a blank carved sea-rock plaque with a thin gold-and-coral rim and two small violet tentacle curls at its ends hugging the frame, no head, no face, no eyes; the plaque is completely BLANK with NO text, NO letters, NO numbers and NO logo, its centre calm and empty, and nothing in it rises taller than the band. Two very slim side rails run the height of the window, each at most 2.5% of the frame width, styled as narrow coral-pink rock columns with a few tiny shells, not wide ornate pillars. BOTTOM band y 73% to 100%: a low base of golden sand with a few small piles of gold coins and pearls, low and plain, with soft ambient shadow, no legend strip, no payline icons, no buttons, no text anywhere. Overall symmetrical, centered, no characters, no diagonal light streaks, no lens flare. The window must reach almost to the left and right edges of the canvas; all decorative bulk goes in the top plaque and the low base, never at the sides."
     },
     {
       "id": "bg",
@@ -219,6 +219,15 @@
       "transparent": true,
       "out": "theme/sheets/crown-win.webp",
       "outSize": 768
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a carved sea-rock plaque with a thin gold-and-coral rim and a small violet tentacle curl at each end; letters in bold polished gold with a dark teal outline. The banner shows exactly one line of large bold Hangul text reading '크라켄 보물 동굴' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

@@ -1,4 +1,15 @@
 {
+  "stageProp": {
+    "preset": "rise",
+    "shape": "ember",
+    "area": "belowFrame",
+    "colors": [
+      "#ff7a2e",
+      "#ffd36b"
+    ],
+    "count": 24,
+    "speed": 1.2
+  },
   "symbols": {
     "sword": "symbols/sword.webp",
     "hammer": "symbols/hammer.webp",
@@ -86,6 +97,21 @@
       "src": "transitions/fs-exit.webp",
       "opaqueMs": 0,
       "durationMs": 3000
+    }
+  },
+  "titleLogo": "title.webp",
+  "titleLogoLayout": {
+    "bottomGap": 0.22
+  },
+  "sheets": {
+    "sword": {
+      "win": "sheets/sword-win.json"
+    },
+    "hammer": {
+      "win": "sheets/hammer-win.json"
+    },
+    "anvil": {
+      "win": "sheets/anvil-win.json"
     }
   }
 }

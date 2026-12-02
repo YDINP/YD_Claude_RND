@@ -115,8 +115,8 @@
     {
       "id": "frame",
       "kind": "frame",
-      "prompt": "Front-on elevation view (not 3/4 top-down), full-bleed TALL PORTRAIT artwork on a 2:3 portrait canvas with no isolated chroma background around the frame itself — a brass lounge slot machine cabinet frame on a deep navy body, built around one very large centered window so the three reels fill the full width of a phone screen. A SLIM low marquee spans only y 0%-12% of the canvas: a dark navy plate with a nearly straight top edge (no tall arched crown, no tall scroll ornaments), minimal brass border, a row of small warm bulbs, engraved wordmark 'CLASSIC 777' in bold brass serif caps, no other text. The reel window occupies x 1%-99% and y 13%-86% — width about 98% of the canvas and height about 73%, it is by far the dominant element of the whole canvas — filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% brass rim running just outside the green (this window will later be replaced with the live reel canvas). Two extremely slim brass side rails run the height of the window, each at most 1% of the frame width, styled as narrow fluted brass bars each holding 2-3 tiny inset cyan gems — not wide ornate pillars. Below the window, y 87%-100%, is a SHORT low deep navy cabinet pedestal with brass trim and soft ambient shadow, no legend strip, no payline icons, no buttons, no additional text. Overall symmetrical, centered, no characters. CRITICAL PROPORTION: the reel window must reach almost to the left and right edges of the canvas (the frame body outside the window is thin on the left and right) and be at least as tall as it is wide — a 3-column by 3-row grid of square symbols must fill it edge to edge with no leftover space; put the decorative bulk in the slim marquee above and the short pedestal below, never at the sides.",
-      "size": "1024x1536",
+      "prompt": "Glossy 3D toy-like icon render, 3/4 top-down camera angle, soft studio lighting with a warm brass rim light, deep navy (#0b1220) and brass gold (#d8a94a) color story with cyan gem (#4fc3d9) accents, polished glass and brushed metal materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality —, Front-on flat elevation view (not 3/4 top-down), full-bleed PORTRAIT canvas (4:5, 1024 wide by 1280 tall), a slot cabinet frame. EXACT LAYOUT: the reel window is a rectangle spanning x 3% to 97% and y 11% to 91% of the canvas, 94% of the width by 80% of the height, EXACTLY square-proportioned (1.0:1, 962 px wide by 1024 px tall on a 1024x1280 canvas). It is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% brass rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. TOP band y 0% to 11%: a blank dark navy plate with a thin brass border and a row of small warm bulbs along its top edge, nearly straight top edge; the plaque is completely BLANK with NO text, NO letters, NO numbers and NO logo, its centre calm and empty, and nothing in it rises taller than the band. Two very slim side rails run the height of the window, each at most 2.5% of the frame width, styled as narrow fluted brass bars each holding 2 tiny inset cyan gems, not wide ornate pillars. BOTTOM band y 91% to 100%: a SHORT low deep navy cabinet pedestal with brass trim, low and plain, with soft ambient shadow, no legend strip, no payline icons, no buttons, no text anywhere. Overall symmetrical, centered, no characters, no diagonal light streaks, no lens flare. The window must reach almost to the left and right edges of the canvas; all decorative bulk goes in the top plaque and the low base, never at the sides.",
+      "size": "1024x1280",
       "transparent": true,
       "out": "theme/frame.webp",
       "outSize": 1080
@@ -138,6 +138,15 @@
       "transparent": false,
       "out": "thumb.webp",
       "outSize": 640
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a dark navy plate banner with a thin brushed-brass border and a row of tiny warm bulbs along its top edge; letters in bold polished brass with a dark navy outline. The banner shows exactly one line of large bold Hangul text reading '클래식 777' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

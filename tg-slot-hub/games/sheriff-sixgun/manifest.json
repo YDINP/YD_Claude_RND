@@ -29,5 +29,7 @@
     "scatter",
     "wild"
   ],
-  "sort": 3
+  "sort": 3,
+  "shortName": {"ko": "보안관", "en": "Sheriff"},
+  "featureIntro": {"ko": "2·3·4번 릴에 와일드가 나오면 릴 전체가 와일드가 되고, 당첨은 2배예요.", "en": "A wild on reel 2, 3 or 4 fills the whole reel, and wins pay double."}
 }

@@ -106,11 +106,11 @@
     {
       "id": "frame",
       "kind": "frame",
-      "size": "1024x1024",
+      "size": "1024x1280",
       "transparent": true,
       "out": "theme/frame.webp",
       "outSize": 1080,
-      "prompt": "Korean minhwa folk-painting style blended with soft toy-like 3D volume, hanji paper grain and fine dark ink outlines, flat obangsaek colors (red #d8433c, blue #2f6fb0, yellow #e8c34a, ivory #f2ece0) with gentle volumetric soft top-left lighting and a warm night-market lantern glow (#ffb765), no diagonal glare streaks, bold simple silhouette that reads at 64px, no watermark, no baked-in drop shadow, premium mobile slot game asset quality — Wide front-on elevation view (not 3/4 top-down), full-bleed square artwork with no isolated chroma background around the frame itself — a wide-window square Korean night-market stall frame in minhwa style with soft toy-like 3D volume, built around one large centered window rather than wide ornate pillars, so the reels can fill almost the entire phone screen. A compact marquee spans y 0%-17%: a curved grey giwa tile roof eave with ivory end caps, and under it a thin dancheong painted trim in red, blue, yellow and ivory, with two small round silk lanterns hanging from the eave near the top-left and top-right corners inside that strip, no signboard, no text. The reel window occupies x 2%-98% and y 19%-81% (the dominant element of the frame), filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel and NO gradient inside it, bordered by only a hairline 0.5% gold rim running just outside the green (this window will later be replaced with the live reel canvas). Two slim dancheong-painted wooden pillars run the height of the window, each at most 1.5% of the frame width, painted with thin red and blue bands for detail without bulk. The bottom y 83%-100% is a plain wooden stall counter base with an ivory cloth runner and soft ambient shadow, no legend strip, no payline icons, no text. Overall symmetrical, centered, no characters. The reel window is clearly wider than tall (about 3:2 landscape proportion) so a 5-reel by 3-row grid fills it edge to edge; the frame's overall canvas is square. The window must reach almost to the left and right edges of the canvas so that on a phone the reels span nearly the full screen width; put all decorative bulk in the marquee above and the base below, never at the sides. The reel window is pure #00FF00 and nothing is drawn inside it."
+      "prompt": "Korean minhwa folk-painting style blended with soft toy-like 3D volume, hanji paper grain and fine dark ink outlines, flat obangsaek colors (red #d8433c, blue #2f6fb0, yellow #e8c34a, ivory #f2ece0) with gentle volumetric soft top-left lighting and a warm night-market lantern glow (#ffb765), no diagonal glare streaks, bold simple silhouette that reads at 64px, no watermark, no baked-in drop shadow, premium mobile slot game asset quality —, Front-on flat elevation view (not 3/4 top-down), full-bleed PORTRAIT canvas (4:5, 1024 wide by 1280 tall), a slot cabinet frame. EXACT LAYOUT: the reel window is a rectangle spanning x 0.5% to 99.5% and y 21% to 75% of the canvas, 99% of the width by 54% of the height, a window only 1.47 times WIDER than tall (a fairly TALL window, 1014 px wide by 691 px tall on a 1024x1280 canvas), so a 5-column by 3-row grid of square symbols fills it edge to edge. It is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% gold rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. TOP band y 0% to 21%: a blank plain ivory hanji signboard under a curved grey giwa tile roof eave, thin dancheong painted trim in red, blue, yellow and ivory, two small round silk lanterns hanging near the left and right ends; the plaque is completely BLANK with NO text, NO letters, NO numbers and NO logo, its centre calm and empty, and nothing in it rises taller than the band. Two very slim side rails run the height of the window, each at most 2.5% of the frame width, styled as narrow dancheong-painted wooden pillars with thin red and blue bands, not wide ornate pillars. BOTTOM band y 75% to 100%: a low wooden stall counter base with an ivory cloth runner, low and plain, with soft ambient shadow, no legend strip, no payline icons, no buttons, no text anywhere. Overall symmetrical, centered, no characters, no diagonal light streaks, no lens flare. The window must reach almost to the left and right edges of the canvas; all decorative bulk goes in the top plaque and the low base, never at the sides."
     },
     {
       "id": "bg",
@@ -183,6 +183,15 @@
       "transparent": true,
       "out": "theme/sheets/lantern_girl-win.webp",
       "outSize": 768
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a hanji paper signboard with a thin dancheong painted trim in red, blue, yellow and ivory; letters in bold brush-calligraphy style deep ink-black on ivory paper. The banner shows exactly one line of large bold Hangul text reading '한복 야시장' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

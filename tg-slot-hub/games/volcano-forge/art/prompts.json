@@ -156,6 +156,60 @@
       "transparent": true,
       "out": "theme/props/bellows.webp",
       "outSize": 512
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a black iron plate banner with riveted edges and a few glowing lava cracks at its borders; letters in bold molten orange-gold with a dark iron outline. The banner shows exactly one line of large bold Hangul text reading '화산 대장간' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
+    },
+    {
+      "id": "sword-win",
+      "kind": "sheet",
+      "symbol": "sword",
+      "grid": {
+        "cols": 3,
+        "rows": 3
+      },
+      "fps": 12,
+      "prompt": "Bright casual mobile slot game icon, chunky stylized 3D render with soft clay-like shading, warm lava rim light from below and a soft key light from the top-left, palette of lava orange (#ff7a1a), ember yellow (#ffd23f), magma red (#e8432e), dark iron (#2b2f3a), steel grey (#8a94a6) and cream highlights (#fff3e0), bold simple silhouette that reads at 58px, no diagonal light streaks, no watermark, no baked-in drop shadow, premium mobile slot game asset quality — a short broad flame sword standing diagonally, blade glowing orange with flowing flame grain, chunky golden crossguard, the most ornate symbol, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill). No text, no letters, no numbers. Win-celebration animation timeline across the sequence: frames 1-3 the sword scales up slightly while an orange glow builds along the blade; frames 4-6 bright flames flare up along the whole blade and a few sparks and embers burst outward in all directions; frames 7-9 it settles back to its resting scale and the glow fades to match frame 1. No diagonal light streaks, no lens flare, no diagonal sweep.",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/sheets/sword-win.webp",
+      "outSize": 768
+    },
+    {
+      "id": "hammer-win",
+      "kind": "sheet",
+      "symbol": "hammer",
+      "grid": {
+        "cols": 3,
+        "rows": 3
+      },
+      "fps": 12,
+      "prompt": "Bright casual mobile slot game icon, chunky stylized 3D render with soft clay-like shading, warm lava rim light from below and a soft key light from the top-left, palette of lava orange (#ff7a1a), ember yellow (#ffd23f), magma red (#e8432e), dark iron (#2b2f3a), steel grey (#8a94a6) and cream highlights (#fff3e0), bold simple silhouette that reads at 58px, no diagonal light streaks, no watermark, no baked-in drop shadow, premium mobile slot game asset quality — a blacksmith hammer with a thick square iron head glowing red-hot at the face, short wooden handle wrapped in leather, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill). No text, no letters, no numbers. Win-celebration animation timeline across the sequence: frames 1-3 the hammer head heats from red toward bright yellow-orange and the object scales up slightly; frames 4-6 a ring of sparks and embers bursts outward from the glowing hammer face; frames 7-9 it settles back to its resting scale and the head cools to match frame 1. No diagonal light streaks, no lens flare, no diagonal sweep.",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/sheets/hammer-win.webp",
+      "outSize": 768
+    },
+    {
+      "id": "anvil-win",
+      "kind": "sheet",
+      "symbol": "anvil",
+      "grid": {
+        "cols": 3,
+        "rows": 3
+      },
+      "fps": 12,
+      "prompt": "Bright casual mobile slot game icon, chunky stylized 3D render with soft clay-like shading, warm lava rim light from below and a soft key light from the top-left, palette of lava orange (#ff7a1a), ember yellow (#ffd23f), magma red (#e8432e), dark iron (#2b2f3a), steel grey (#8a94a6) and cream highlights (#fff3e0), bold simple silhouette that reads at 58px, no diagonal light streaks, no watermark, no baked-in drop shadow, premium mobile slot game asset quality — a heavy dark iron anvil, the ONLY wide low silhouette, a small bright flame dancing on its flat top, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill). No text, no letters, no numbers. Win-celebration animation timeline across the sequence: frames 1-3 the small flame on the anvil top grows taller while the anvil scales up slightly; frames 4-6 a fountain of sparks and embers sprays upward and outward from the anvil face as if struck; frames 7-9 it settles back to its resting scale and the flame shrinks to match frame 1. No diagonal light streaks, no lens flare, no diagonal sweep.",
+      "size": "1024x1024",
+      "transparent": true,
+      "out": "theme/sheets/anvil-win.webp",
+      "outSize": 768
     }
   ]
 }

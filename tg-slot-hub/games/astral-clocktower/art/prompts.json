@@ -144,6 +144,15 @@
       "transparent": true,
       "out": "theme/sheets/wild-win.webp",
       "outSize": 768
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a stained-glass banner with heavy black lead lines and a thin brass clockwork frame, luminous deep-blue glass behind the letters; letters in bold glowing pale-gold with a black lead outline. The banner shows exactly one line of large bold Hangul text reading '별의 시계탑' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

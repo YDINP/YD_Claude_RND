@@ -1,4 +1,5 @@
 {
+  "stageProp": {"preset": "fall", "shape": "dot", "area": "aboveFrame", "colors": ["#ff6b6b", "#ffd34d", "#6bd66b"], "count": 14},
   "symbols": {
     "wild": "symbols/wild.webp",
     "scatter": "symbols/scatter.webp",
@@ -15,11 +16,12 @@
   "background": "bg.webp",
   "frameLayout": {
     "window": {
-      "x": 0.04422647527910686,
-      "y": 0.23561403508771928,
-      "w": 0.9131419457735247,
-      "h": 0.5399362041467305
-    }
+      "x": 0.025,
+      "y": 0.2511,
+      "w": 0.9611,
+      "h": 0.4859
+    },
+    "verticalBleed": 0.3
   },
   "palette": {
     "frame": "#d8a94a",
@@ -181,23 +183,58 @@
     }
   },
   "celebration": {
-    "palette": { "core": "#ffe14d", "edge": "#ff6b1a", "glow": "#ff9f1c80" },
+    "palette": {
+      "core": "#ffe14d",
+      "edge": "#ff6b1a",
+      "glow": "#ff9f1c80"
+    },
     "particles": {
-      "shapes": ["slice", "slice"],
-      "symbols": ["cherry"],
-      "colors": ["#ff4d5e", "#ffc21a", "#7ac943", "#ff8a1f"],
+      "shapes": [
+        "slice",
+        "slice"
+      ],
+      "symbols": [
+        "cherry"
+      ],
+      "colors": [
+        "#ff4d5e",
+        "#ffc21a",
+        "#7ac943",
+        "#ff8a1f"
+      ],
       "motion": "tumble",
       "size": 1.6
     },
-    "rays": { "style": "sunburst" },
-    "waves": { "style": "ring" },
-    "title": { "font": "rounded", "weight": 900, "stroke": 2, "strokeColor": "#7a1f00b3", "tracking": 0 },
+    "rays": {
+      "style": "sunburst"
+    },
+    "waves": {
+      "style": "ring"
+    },
+    "title": {
+      "font": "rounded",
+      "weight": 900,
+      "stroke": 2,
+      "strokeColor": "#7a1f00b3",
+      "tracking": 0
+    },
     "tiers": {
-      "storm": { "core": "#d4ff70", "edge": "#1fae4b", "glow": "#5fd35b80", "density": 1.2 },
-      "cataclysm": { "core": "#fff7b0", "edge": "#ff3d6e", "glow": "#ff3d6e80", "density": 1.4 }
+      "storm": {
+        "core": "#d4ff70",
+        "edge": "#1fae4b",
+        "glow": "#5fd35b80",
+        "density": 1.2
+      },
+      "cataclysm": {
+        "core": "#fff7b0",
+        "edge": "#ff3d6e",
+        "glow": "#ff3d6e80",
+        "density": 1.4
+      }
     }
   },
   "sound": {
     "preset": "fruit"
-  }
+  },
+  "titleLogo": "title.webp"
 }

@@ -1,4 +1,5 @@
 {
+  "stageProp": {"preset": "twinkle", "shape": "dot", "area": "full", "colors": ["#f4d98a", "#ffffff"], "count": 22},
   "symbols": {
     "wild": "symbols/wild.webp",
     "scatter": "symbols/scatter.webp",
@@ -211,10 +212,22 @@
       "tracking": 0.02
     },
     "labels": {
-      "surge": { "ko": "큰 당첨", "en": "BIG WIN" },
-      "blast": { "ko": "엄청난 당첨", "en": "HUGE WIN" },
-      "storm": { "ko": "전설 당첨", "en": "LEGENDARY WIN" },
-      "cataclysm": { "ko": "시계탑의 기적", "en": "CLOCKTOWER MIRACLE" }
+      "surge": {
+        "ko": "큰 당첨",
+        "en": "BIG WIN"
+      },
+      "blast": {
+        "ko": "엄청난 당첨",
+        "en": "HUGE WIN"
+      },
+      "storm": {
+        "ko": "전설 당첨",
+        "en": "LEGENDARY WIN"
+      },
+      "cataclysm": {
+        "ko": "시계탑의 기적",
+        "en": "CLOCKTOWER MIRACLE"
+      }
     },
     "tiers": {
       "surge": {
@@ -256,5 +269,11 @@
       "opaqueMs": 0,
       "durationMs": 2999
     }
+  },
+  "titleLogo": "title.webp",
+  "titleLogoLayout": {
+    "cy": 0.13,
+    "w": 0.8,
+    "bottomGap": 0
   }
 }

@@ -1,4 +1,15 @@
 {
+  "stageProp": {
+    "preset": "rise",
+    "shape": "dot",
+    "area": "full",
+    "colors": [
+      "#ffb347",
+      "#ffd88a"
+    ],
+    "count": 20,
+    "speed": 0.8
+  },
   "symbols": {
     "wild": "symbols/wild.webp",
     "bonus": "symbols/bonus.webp",
@@ -178,11 +189,12 @@
   "frame": "frame.webp",
   "frameLayout": {
     "window": {
-      "x": 0.0439453125,
-      "y": 0.2314453125,
-      "w": 0.916015625,
-      "h": 0.556640625
-    }
+      "x": 0.025,
+      "y": 0.257,
+      "w": 0.9556,
+      "h": 0.5052
+    },
+    "verticalBleed": 0.3
   },
   "background": "bg.webp",
   "backgroundFreeSpins": "bg-freespins.webp",
@@ -267,5 +279,6 @@
       "opaqueMs": 0,
       "durationMs": 3000
     }
-  }
+  },
+  "titleLogo": "title.webp"
 }

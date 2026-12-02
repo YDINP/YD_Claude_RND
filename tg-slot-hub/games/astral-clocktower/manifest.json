@@ -30,5 +30,7 @@
     "scatter",
     "wild"
   ],
-  "sort": 5
+  "sort": 5,
+  "shortName": {"ko": "별의 시계탑", "en": "Clocktower"},
+  "featureIntro": {"ko": "2·3번 릴의 와일드가 릴 전체로 퍼지고, 당첨은 2배예요.", "en": "Wilds on reels 2 and 3 spread over the whole reel, and wins pay double."}
 }

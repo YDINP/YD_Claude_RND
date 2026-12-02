@@ -1,4 +1,5 @@
 {
+  "stageProp": {"preset": "sweep", "shape": "cone", "area": "aboveFrame", "colors": ["#ff7ad9", "#7ad7ff"], "count": 6, "accent": {"shape": "dot", "count": 4}},
   "symbols": {
     "lightstick": "symbols/lightstick.webp",
     "idol_pink": "symbols/idol_pink.webp",
@@ -228,5 +229,6 @@
       "opaqueMs": 0,
       "durationMs": 2999
     }
-  }
+  },
+  "titleLogo": "title.webp"
 }

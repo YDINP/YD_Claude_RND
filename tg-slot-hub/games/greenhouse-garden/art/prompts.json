@@ -204,6 +204,15 @@
       "out": "theme/sheets/scatter-win.webp",
       "outSize": 768,
       "prompt": "Soft stylized 3D botanical game art, porcelain-smooth matte petals and leaves with a gentle inner glow, thick clean cream sticker outline around the whole object, soft top-left window light, fresh greenhouse greens with pastel flower colors, leaf green #6cc08b, mint glass #cdeee0, cream iron #fbf7ee, petal pink #f6a6c1, lavender #b9a3e3, butter yellow #ffd66b, terracotta #d98a5f, not glossy, not glass-like, bold simple silhouette that reads at 45px, premium mobile slot game asset quality — a silver-mint watering can in side view with a long spout and three round water droplets falling from the spout, cream sticker outline, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill) Win-celebration animation timeline across the sequence: frames 1-3 the watering can tilts forward slowly and the three droplets grow; frames 4-6 the can is tilted most and a clear stream of many water droplets pours with sparkles; frames 7-9 the can tilts back upright and the droplets fade, ending close to frame 1 for a seamless loop. All nine frames must show the exact same object at the exact same position and size in every cell, drawn on a 3 by 3 grid of equal square cells with no cell borders, no labels and no numbers, each cell isolated on the same flat solid #00FF00 chroma-key green background, changes between cells limited to the described wing, water, glow, sparkle and pose motion, no diagonal light sweeps."
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a thin cream wrought-iron signboard with small green leaves and pastel flowers climbing its corners; letters in bold fresh green with a thick cream sticker outline. The banner shows exactly one line of large bold Hangul text reading '자라는 온실 정원' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

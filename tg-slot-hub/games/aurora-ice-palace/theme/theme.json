@@ -1,4 +1,5 @@
 {
+  "stageProp": {"preset": "fall", "shape": "flake", "area": "full", "colors": ["#ffffff", "#d8f3ff"], "count": 16},
   "symbols": {
     "bear": "symbols/bear.webp",
     "wild": "symbols/wild.webp",
@@ -183,5 +184,6 @@
       "opaqueMs": 0,
       "durationMs": 2999
     }
-  }
+  },
+  "titleLogo": "title.webp"
 }

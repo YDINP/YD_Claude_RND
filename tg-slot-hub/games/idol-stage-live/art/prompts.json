@@ -168,6 +168,15 @@
       "out": "theme/sheets/bonus-win.webp",
       "outSize": 768,
       "prompt": "a glowing pink-and-gold concert pass ticket tilted 15 degrees, a wide horizontal rectangle with small notched semicircles on both short sides, a star-shaped punch hole near the left end, a short gold lanyard loop at the top, pink (#ff5fa2) and gold (#ffd166) halves split by a dotted perforation line, completely blank face with no text, no numbers and no barcode, soft glow, centered composition with 10% padding, isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill), no text, no letters, no numbers, no hands. Win-celebration animation timeline across the sequence: frames 1-3 the ticket lifts a little and starts to flip over its horizontal axis, squashing vertically; frames 4-6 it has flipped and shows its back, an identical blank gold-and-pink face with a soft round gold glow and tiny sparkles; frames 7-9 it flips back and settles into the tilted resting pose, ending close to frame 1 for a seamless loop. The object keeps exactly the same design, proportions, colours and details as in frame 1 in every frame (only its pose, glow and sparkles change). All nine frames must show the exact same object at the exact same position and size in every cell, drawn on a 3 by 3 grid of equal square cells with no cell borders, no labels and no numbers, each cell isolated on the same flat solid #00FF00 chroma-key green background (no green on the object), changes between cells limited to the described motion, glow and sparkle."
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a dark plum stage sign banner with a slim silver edge and tiny spotlight lamps; letters in bold glowing neon pink with an electric-blue outline. The banner shows exactly one line of large bold Hangul text reading '아이돌 스테이지 라이브' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }

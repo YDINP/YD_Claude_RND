@@ -1,4 +1,5 @@
 {
+  "stageProp": {"preset": "rise", "shape": "bubble", "area": "full", "colors": ["#ffb3d9", "#b3e6ff"], "count": 20},
   "symbols": {
     "wild": "symbols/wild.webp",
     "scatter": "symbols/scatter.webp",
@@ -171,5 +172,6 @@
     "wild": {
       "win": "sheets/wild-win.json"
     }
-  }
+  },
+  "titleLogo": "title.webp"
 }

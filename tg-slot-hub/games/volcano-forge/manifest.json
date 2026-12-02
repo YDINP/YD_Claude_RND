@@ -31,5 +31,7 @@
     "scatter",
     "freespins"
   ],
-  "sort": 12
+  "sort": 12,
+  "shortName": {"ko": "화산 대장간", "en": "Volcano Forge"},
+  "featureIntro": {"ko": "프리스핀 동안은 화로 합계가 ×1로 돌아가지 않고 계속 쌓여요.", "en": "In free spins the forge total never resets to ×1 — it keeps building."}
 }

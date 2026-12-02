@@ -97,8 +97,8 @@
     {
       "id": "frame",
       "kind": "frame",
-      "prompt": "Wide front-on elevation view (not 3/4 top-down), full-bleed square artwork with no isolated chroma background around the frame itself — a wide-window square warm brass fiesta cabinet frame on a deep navy body with subtle green and orange enamel inlay accents, built around one large centered window rather than wide ornate pillars, so the reels can fill almost the entire phone screen. A compact marquee spans y 0%-17%: a dark navy plate with minimal brass-and-orange scrollwork border, engraved wordmark 'FRUIT FIESTA' in bold brass serif caps, no other text. The reel window occupies x 2%-98% and y 19%-81% (the dominant element of the frame, wide enough for five reel columns), filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel and NO gradient inside it, bordered by only a hairline 0.5% brass rim running just outside the green (this window will later be replaced with the live reel canvas). Two slim brass side rails run the height of the window, each at most 1.5% of the frame width, styled as narrow fluted brass bars with small green enamel leaf accents and 2-3 small inset gems for detail without bulk — not wide ornate pillars. The bottom y 83%-100% is a plain weighted brass base molding with soft ambient shadow, no legend strip, no payline icons, no additional text. Overall symmetrical, centered, no characters. The reel window is clearly wider than tall (about 3:2 landscape proportion) so a 5-reel by 3-row grid fills it edge to edge; the frame's overall canvas is square. The window must reach almost to the left and right edges of the canvas so that on a phone the reels span nearly the full screen width; put all decorative bulk in the marquee above and the base below, never at the sides.",
-      "size": "1024x1024",
+      "prompt": "Glossy 3D toy-like icon render, 3/4 top-down camera angle, soft studio lighting with a warm brass rim light, deep navy (#0b1220) and brass gold (#d8a94a) color story with cyan gem (#4fc3d9) accents, polished glass and brushed metal materials, crisp clean silhouette readable at small size, no watermark, no baked-in drop shadow, premium mobile casino game asset quality —, Front-on flat elevation view (not 3/4 top-down), full-bleed PORTRAIT canvas (4:5, 1024 wide by 1280 tall), a slot cabinet frame. EXACT LAYOUT: the reel window is a rectangle spanning x 1.5% to 98.5% and y 23% to 73% of the canvas, 97% of the width by 50% of the height, a window only 1.55 times WIDER than tall (a fairly TALL window, 993 px wide by 640 px tall on a 1024x1280 canvas), so a 5-column by 3-row grid of square symbols fills it edge to edge. It is filled edge-to-edge with a flat solid #00FF00 chroma-key rectangle with NO bevel, NO gradient and NO ornament inside it, bordered by only a hairline 0.5% brass rim just outside the green. Window interior must be pure flat #00FF00, nothing painted inside — no white, no glass, no reflection, no grid lines, no symbols. TOP band y 0% to 23%: a blank dark navy plate with minimal brass-and-orange scrollwork border and tiny green enamel leaves at its ends; the plaque is completely BLANK with NO text, NO letters, NO numbers and NO logo, its centre calm and empty, and nothing in it rises taller than the band. Two very slim side rails run the height of the window, each at most 2.5% of the frame width, styled as narrow fluted brass bars with small green enamel leaf accents, not wide ornate pillars. BOTTOM band y 73% to 100%: a low weighted brass base molding, low and plain, with soft ambient shadow, no legend strip, no payline icons, no buttons, no text anywhere. Overall symmetrical, centered, no characters, no diagonal light streaks, no lens flare. The window must reach almost to the left and right edges of the canvas; all decorative bulk goes in the top plaque and the low base, never at the sides.",
+      "size": "1024x1280",
       "transparent": true,
       "out": "theme/frame.webp",
       "outSize": 1080
@@ -174,6 +174,15 @@
       "transparent": true,
       "out": "theme/sheets/scatter-win.webp",
       "outSize": 768
+    },
+    {
+      "id": "title",
+      "kind": "logo",
+      "prompt": "Front-on flat elevation view (not 3/4 top-down), a wide horizontal game title banner logo, about 3.5 times wider than tall, centered with 6% padding, a flat low-profile banner with no tall crest or ornament rising above or hanging below its body (decorations only at the left and right ends): a dark navy plate banner with brass-and-orange scrollwork border; letters in bold glossy brass-gold with a dark navy outline, tiny orange and green enamel dots at the ends. The banner shows exactly one line of large bold Hangul text reading '프루트 피에스타' — every character spelled exactly as given, no extra or missing characters, evenly spaced, high contrast against the banner, clearly readable at small size. No other text, no English letters, no diagonal shine streak, no lens flare, no baked-in drop shadow, isolated on a flat solid #00FF00 chroma-key green background.",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title.webp",
+      "outSize": 1080
     }
   ]
 }
