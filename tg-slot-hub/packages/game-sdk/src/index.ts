@@ -71,6 +71,17 @@ export {
   type ThemePalette,
   type ThemeTransitions,
   type TransitionClip,
+  // ── 공통 개선(polish) laneB ──
+  STAGE_PROP_AREAS,
+  STAGE_PROP_PRESETS,
+  STAGE_PROP_SHAPES,
+  StagePropSchema,
+  TitleLogoLayoutSchema,
+  type StageProp,
+  type StagePropArea,
+  type StagePropPreset,
+  type StagePropShape,
+  type TitleLogoLayout,
 } from './theme.js'
 
 export {

@@ -82,3 +82,32 @@ describe('toGameSummary', () => {
     expect(summary.maxBet).toBe(100)
   })
 })
+
+describe('shortName · featureIntro (공통 개선 T9·T2)', () => {
+  it('둘 다 없어도 통과하고 요약에는 키가 없다', () => {
+    const manifest = parseGameManifest(VALID)
+    expect(manifest.shortName).toBeUndefined()
+    expect('shortName' in toGameSummary(manifest)).toBe(false)
+    expect('featureIntro' in toGameSummary(manifest)).toBe(false)
+  })
+
+  it('있으면 요약에 그대로 싣는다', () => {
+    const summary = toGameSummary(
+      parseGameManifest({
+        ...VALID,
+        shortName: { ko: '클래식 777', en: 'Classic 777' },
+        featureIntro: { ko: '한 줄이에요.', en: 'One line.' },
+      }),
+    )
+    expect(summary.shortName).toEqual({ ko: '클래식 777', en: 'Classic 777' })
+    expect(summary.featureIntro).toEqual({ ko: '한 줄이에요.', en: 'One line.' })
+  })
+
+  it('길이 상한: shortName ko 8자·en 14자, featureIntro ko 60자·en 130자', () => {
+    expect(GameManifestSchema.safeParse({ ...VALID, shortName: { ko: '가'.repeat(9), en: 'Ok' } }).success).toBe(false)
+    expect(GameManifestSchema.safeParse({ ...VALID, shortName: { ko: '가나다', en: 'x'.repeat(15) } }).success).toBe(false)
+    expect(GameManifestSchema.safeParse({ ...VALID, shortName: { ko: '가'.repeat(8), en: 'x'.repeat(14) } }).success).toBe(true)
+    expect(GameManifestSchema.safeParse({ ...VALID, featureIntro: { ko: '가'.repeat(61), en: 'ok' } }).success).toBe(false)
+    expect(GameManifestSchema.safeParse({ ...VALID, featureIntro: { ko: '가', en: 'x'.repeat(131) } }).success).toBe(false)
+  })
+})

@@ -36,6 +36,13 @@ export const GameManifestSchema = z.object({
   sort: z.number().int().default(0),
   /** 정식 감사 기본 스핀 수. 파일럿 σ로 구한 n*를 1천만 단위로 올린 값. */
   auditSpins: z.number().int().positive().optional(),
+  /** 헤더 한 줄용 짧은 이름. 전체 이름이 제목 칸에 안 들어갈 때만 쓴다. */
+  shortName: z.object({ ko: z.string().min(1).max(8), en: z.string().min(1).max(14) }).optional(),
+  /**
+   * 첫 피처 진입 때 한 번 보여 주는 규칙 한 줄. 영어는 같은 뜻이 한국어보다 길어 상한을 넉넉히 둔다
+   * (배너는 폭 340px에서 여러 줄로 감싼다). 신작 팀 문장(최장 122자)도 이 상한 안이다.
+   */
+  featureIntro: z.object({ ko: z.string().min(1).max(60), en: z.string().min(1).max(130) }).optional(),
 })
 
 export type GameManifest = z.infer<typeof GameManifestSchema>
@@ -69,5 +76,7 @@ export function toGameSummary(manifest: GameManifest): GameSummary {
     ...(manifest.payModel === 'anywhere' ? { payModel: 'anywhere' as const } : {}),
     ...(manifest.features.includes('growBoard') ? { growBoard: true } : {}),
     ...(manifest.reelHeights !== undefined ? { reelHeights: manifest.reelHeights } : {}),
+    ...(manifest.shortName !== undefined ? { shortName: manifest.shortName } : {}),
+    ...(manifest.featureIntro !== undefined ? { featureIntro: manifest.featureIntro } : {}),
   }
 }

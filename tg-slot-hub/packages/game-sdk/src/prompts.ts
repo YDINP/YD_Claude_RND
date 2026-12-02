@@ -8,15 +8,16 @@ import { z } from 'zod'
  * 절대경로 판정을 정규식으로 직접 한다.
  */
 
-export const ASSET_KINDS = ['symbol', 'frame', 'bg', 'thumb', 'sheet'] as const
+export const ASSET_KINDS = ['symbol', 'frame', 'bg', 'thumb', 'sheet', 'logo'] as const
 export type AssetKind = (typeof ASSET_KINDS)[number]
 
 /**
  * gpt-image-1이 지원하는 정사각/세로/가로 세 크기에 더해, sprite sheet 콘택트시트용 정사각
- * `1536x1536`을 허용한다. gpt-image-1(openai) 자체는 1536x1536을 지원하지 않으니 그 크기는
- * codex/comfy로만 쓸 것 — openai로 요청하면 API가 그 자리에서 거부한다.
+ * `1536x1536`과 5×3 세로 프레임(공통 개선 T3)용 `1024x1280`을 허용한다. gpt-image-1(openai) 자체는
+ * `1536x1536`·`1024x1280`을 지원하지 않으니 이 두 크기는 codex/comfy로만 쓸 것 — openai로 요청하면
+ * API가 그 자리에서 거부한다.
  */
-export const ASSET_SIZES = ['1024x1024', '1024x1536', '1536x1024', '1536x1536'] as const
+export const ASSET_SIZES = ['1024x1024', '1024x1536', '1536x1024', '1536x1536', '1024x1280'] as const
 export type AssetSize = (typeof ASSET_SIZES)[number]
 
 const SheetGridSchema = z.object({

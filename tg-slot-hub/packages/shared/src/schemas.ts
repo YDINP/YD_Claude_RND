@@ -87,6 +87,10 @@ export const GameSummarySchema = z.object({
   growBoard: z.boolean().optional(),
   /** 릴마다 높이가 다른 판(마름모 등)의 릴별 칸 수. 직사각 판은 없다 */
   reelHeights: z.array(z.number().int().min(1)).optional(),
+  /** 헤더 한 줄용 짧은 이름(선택) */
+  shortName: z.object({ ko: z.string(), en: z.string() }).optional(),
+  /** 첫 피처 진입 때 보여 줄 규칙 한 줄(선택) */
+  featureIntro: z.object({ ko: z.string(), en: z.string() }).optional(),
 })
 export type GameSummary = z.infer<typeof GameSummarySchema>
 

@@ -10,6 +10,7 @@ import {
   themeAssetRefs,
 } from './theme.js'
 import type { ThemeFile } from './theme.js'
+import { FrameLayoutSchema, StagePropSchema } from './theme.js'
 
 const palette = { frame: '#d8a94a', reelBg: '#0b1220', winLine: ['#f4d98a'], text: '#f2f4f8' }
 
@@ -75,7 +76,7 @@ describe('ThemeFileSchema', () => {
   it('sound.preset은 알려진 프리셋만 받고 없어도 된다', () => {
     const base = { version: '1.0.0', symbols: {}, palette }
     expect(ThemeFileSchema.parse(base).sound).toBeUndefined()
-    for (const preset of ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost']) {
+    for (const preset of ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost', 'royal']) {
       expect(ThemeFileSchema.parse({ ...base, sound: { preset } }).sound?.preset).toBe(preset)
     }
     expect(ThemeFileSchema.safeParse({ ...base, sound: { preset: 'disco' } }).success).toBe(false)
@@ -193,5 +194,74 @@ describe('CelebrationSkinSchema', () => {
     expect(ThemeFileSchema.safeParse({ ...base, celebration: { tiers: { storm: { density: 9 } } } }).success).toBe(false)
     expect(ThemeFileSchema.safeParse({ ...base, celebration: { tiers: { storm: { waves: 4 } } } }).success).toBe(false)
     expect(ThemeFileSchema.safeParse({ ...base, celebration: { labels: { blast: '   ' } } }).success).toBe(false)
+  })
+})
+
+// ── 공통 개선(polish) laneB ──
+describe('titleLogo · titleLogoLayout', () => {
+  it('선택이고, 있으면 그대로 실리며 assetRefs에 이미지로 잡힌다', () => {
+    const parsed = ThemeFileSchema.parse({ symbols: {}, palette, titleLogo: 'title.webp', titleLogoLayout: { cy: 0.12, w: 0.8, bottomGap: 0.13 } })
+    expect(parsed.titleLogo).toBe('title.webp')
+    expect(parsed.titleLogoLayout).toEqual({ cy: 0.12, w: 0.8, bottomGap: 0.13 })
+    expect(themeAssetRefs(parsed)).toEqual([{ field: 'titleLogo', path: 'title.webp', kind: 'image' }])
+  })
+
+  it('범위를 벗어난 배치 값은 거부한다', () => {
+    expect(ThemeFileSchema.safeParse({ symbols: {}, palette, titleLogoLayout: { w: 0.2 } }).success).toBe(false)
+    expect(ThemeFileSchema.safeParse({ symbols: {}, palette, titleLogoLayout: { cy: 1.2 } }).success).toBe(false)
+    expect(ThemeFileSchema.safeParse({ symbols: {}, palette, titleLogoLayout: { bottomGap: 0.5 } }).success).toBe(false)
+    expect(ThemeFileSchema.safeParse({ symbols: {}, palette, titleLogo: '' }).success).toBe(false)
+  })
+})
+
+describe('FrameLayoutSchema.verticalBleed', () => {
+  const window = { x: 0.06, y: 0.27, w: 0.88, h: 0.5 }
+  it('0~0.4만 받고 없어도 된다', () => {
+    expect(FrameLayoutSchema.parse({ window }).verticalBleed).toBeUndefined()
+    expect(FrameLayoutSchema.parse({ window, verticalBleed: 0.3 }).verticalBleed).toBe(0.3)
+    expect(FrameLayoutSchema.safeParse({ window, verticalBleed: 0.5 }).success).toBe(false)
+    expect(FrameLayoutSchema.safeParse({ window, verticalBleed: -0.1 }).success).toBe(false)
+  })
+})
+
+describe('TransitionClipSchema.still', () => {
+  it('정지 그림 표시는 선택이고 기존 클립은 그대로다', () => {
+    expect(TransitionClipSchema.parse({ src: 'a.webp' }).still).toBeUndefined()
+    expect(TransitionClipSchema.parse({ src: 'a.webp', still: true }).still).toBe(true)
+    expect(TransitionClipSchema.safeParse({ src: 'a.webp', still: 'yes' }).success).toBe(false)
+  })
+})
+
+describe('StagePropSchema', () => {
+  const base = { preset: 'fall', shape: 'petal', colors: ['#ffc4d6', '#ffffff'], count: 16 } as const
+
+  it('기본 형태와 선택 값을 받는다', () => {
+    expect(StagePropSchema.parse(base).area).toBeUndefined()
+    const full = StagePropSchema.parse({ ...base, area: 'aboveFrame', speed: 1.5 })
+    expect(full.speed).toBe(1.5)
+    const drift = StagePropSchema.parse({ preset: 'drift', shape: 'dot', area: 'belowFrame', colors: ['#b98a52'], count: 14, accent: { shape: 'tumbleweed', count: 2 } })
+    expect(drift.accent).toEqual({ shape: 'tumbleweed', count: 2 })
+  })
+
+  it('개수 4~24, 빠르기 0.5~2, 색 1~3개', () => {
+    expect(StagePropSchema.safeParse({ ...base, count: 3 }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, count: 25 }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, speed: 0.4 }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, speed: 2.5 }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, colors: [] }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, colors: ['#111111', '#222222', '#333333', '#444444'] }).success).toBe(false)
+  })
+
+  it('line은 points가 필요하고, frameTop은 bulbs 전용, accent는 count − 2 이하', () => {
+    expect(StagePropSchema.safeParse({ ...base, area: 'line' }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ ...base, area: 'line', points: [0.1, 0.9, 0.9, 0.9] }).success).toBe(true)
+    expect(StagePropSchema.safeParse({ ...base, area: 'frameTop' }).success).toBe(false)
+    expect(StagePropSchema.safeParse({ preset: 'bulbs', shape: 'bulb', area: 'frameTop', colors: ['#ffe7a3'], count: 12 }).success).toBe(true)
+    expect(StagePropSchema.safeParse({ ...base, count: 4, accent: { shape: 'dot', count: 3 } }).success).toBe(false)
+  })
+
+  it('theme.json의 stageProp 키로 실린다', () => {
+    expect(ThemeFileSchema.parse({ symbols: {}, palette, stageProp: base }).stageProp?.preset).toBe('fall')
+    expect(ThemeFileSchema.safeParse({ symbols: {}, palette, stageProp: { ...base, preset: 'explode' } }).success).toBe(false)
   })
 })

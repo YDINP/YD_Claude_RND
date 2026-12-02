@@ -33,7 +33,7 @@ export const SfxSchema = z.object({
 })
 
 /** 효과음 합성 프리셋. 허브 `audio.ts`의 레시피 표 키와 같아야 한다. */
-export const SOUND_PRESETS = ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost'] as const
+export const SOUND_PRESETS = ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost', 'royal'] as const
 export type SoundPreset = (typeof SOUND_PRESETS)[number]
 
 /** 게임별 소리 세트. 없으면 허브 기본(`bell`). `sfx` URL이 있으면 그 키만 파일이 대신한다. */
@@ -67,6 +67,11 @@ export const FrameLayoutSchema = z.object({
   window: FrameWindowSchema,
   /** 심볼 사이 간격(심볼 크기 대비). 없으면 렌더러 기본값. 6릴 팩이 좁힐 때 쓴다. */
   gapRatio: z.number().min(0).max(0.2).optional(),
+  /**
+   * 세로 프레임이 짧은 화면에서 위아래로 캔버스 밖에 나가도 되는 비율(프레임 높이 대비, 0~0.4).
+   * 높이 상한이 «프레임 전체»에서 «프레임 × (1 − 이 값)»으로 풀려 창이 덜 줄어든다. 없거나 0이면 지금과 같다.
+   */
+  verticalBleed: z.number().min(0).max(0.4).optional(),
 })
 export type FrameLayout = z.infer<typeof FrameLayoutSchema>
 
@@ -209,6 +214,12 @@ export const TransitionClipSchema = z.object({
    * 통째로 잃는다(실측: 3.0초 중 1.12초만 재생됐다).
    */
   durationMs: z.number().positive().optional(),
+  /**
+   * true면 `src`는 영상이 아니라 **정지 그림 1장**(9:16 webp, 글자 없음)이다.
+   * 렌더러가 코드로 살짝 움직인다(1.00→1.06 천천히 확대·가장자리 빛). `durationMs`가 없으면 1.8초,
+   * `opaqueMs`가 없으면 나타남(280ms)이 끝나는 시각이다. 모션 축소에서도 접지 않고 움직임만 뺀다.
+   */
+  still: z.boolean().optional(),
 })
 export type TransitionClip = z.infer<typeof TransitionClipSchema>
 
@@ -354,6 +365,64 @@ export const CelebrationSkinSchema = z.object({
 export type CelebrationSkin = z.infer<typeof CelebrationSkinSchema>
 
 /**
+ * 릴 프레임 위 게임 제목 그림의 배치. 전부 선택이고 빠진 값은 렌더러 기본값이다.
+ * 판(심볼) 크기는 바꾸지 않는다 — 이미 정해진 프레임 배치 위에 얹을 뿐이다.
+ */
+export const TitleLogoLayoutSchema = z.object({
+  /** 그림 중심의 세로 위치(프레임 이미지 높이 대비 분수). 없으면 프레임 윗변~창 윗변의 가운데. */
+  cy: FractionSchema.optional(),
+  /** 그림 폭(릴 창 폭 대비, 0.4~1.1). 없으면 0.9. */
+  w: z.number().min(0.4).max(1.1).optional(),
+  /** 릴 창 윗변 위로 비워 둘 높이(프레임 높이 대비, 0~0.3). 없으면 0.02. */
+  bottomGap: z.number().min(0).max(0.3).optional(),
+})
+export type TitleLogoLayout = z.infer<typeof TitleLogoLayoutSchema>
+
+/** 대기 화면 무대 소품의 움직임 종류. */
+export const STAGE_PROP_PRESETS = ['bulbs', 'fall', 'rise', 'drift', 'twinkle', 'sweep'] as const
+export type StagePropPreset = (typeof STAGE_PROP_PRESETS)[number]
+
+/** 무대 소품 모양. 전부 캔버스로 그린다(그림 파일 없음). `beam`은 세로 빛기둥이다. */
+export const STAGE_PROP_SHAPES = ['petal', 'flake', 'dot', 'bubble', 'ember', 'bulb', 'tumbleweed', 'cone', 'beam'] as const
+export type StagePropShape = (typeof STAGE_PROP_SHAPES)[number]
+
+/** 무대 소품이 노는 자리. `frameTop`은 `bulbs` 전용, `line`은 `points`로 직접 지정한다. */
+export const STAGE_PROP_AREAS = ['full', 'aboveFrame', 'belowFrame', 'frameTop', 'line'] as const
+export type StagePropArea = (typeof STAGE_PROP_AREAS)[number]
+
+/**
+ * 대기 화면 무대 소품 루프(전구 점멸·꽃잎·불티·회전초 등). 배경 위·프레임 아래 층에서 돌아 판 위로는 지나가지 않는다.
+ * `accent`는 같은 루프에 섞는 보조 모양이다(회전초 2개 + 먼지, 반짝임 + 세로 빛기둥 2개). 개수는 `count` 안에서 센다.
+ */
+export const StagePropSchema = z
+  .object({
+    preset: z.enum(STAGE_PROP_PRESETS),
+    shape: z.enum(STAGE_PROP_SHAPES),
+    area: z.enum(STAGE_PROP_AREAS).optional(),
+    /** `area: 'line'`일 때 선분 `[x1, y1, x2, y2]`(프레임 분수 좌표). */
+    points: z.tuple([FractionSchema, FractionSchema, FractionSchema, FractionSchema]).optional(),
+    colors: z.array(ColorSchema).min(1).max(3),
+    count: z.number().int().min(4).max(24),
+    /** 빠르기 배수(0.5~2). 없으면 1. */
+    speed: z.number().min(0.5).max(2).optional(),
+    accent: z
+      .object({ shape: z.enum(STAGE_PROP_SHAPES), count: z.number().int().min(1).max(4) })
+      .optional(),
+  })
+  .superRefine((prop, ctx) => {
+    if (prop.area === 'line' && prop.points === undefined) {
+      ctx.addIssue({ code: 'custom', message: "area 'line'은 points가 있어야 한다", path: ['points'] })
+    }
+    if (prop.area === 'frameTop' && prop.preset !== 'bulbs') {
+      ctx.addIssue({ code: 'custom', message: "area 'frameTop'은 preset 'bulbs' 전용이다", path: ['area'] })
+    }
+    if (prop.accent !== undefined && prop.accent.count > prop.count - 2) {
+      ctx.addIssue({ code: 'custom', message: 'accent.count는 count − 2 이하여야 한다', path: ['accent', 'count'] })
+    }
+  })
+export type StageProp = z.infer<typeof StagePropSchema>
+
+/**
  * `games/<id>/theme/theme.json`의 스키마. 경로는 theme.json 파일 기준 상대 경로다.
  * 파일이 없는 효과음은 키 자체를 넣지 않는다 (빈 문자열 금지).
  */
@@ -386,6 +455,12 @@ export const ThemeFileSchema = z.object({
   palette: ThemePaletteSchema,
   sfx: SfxSchema.optional(),
   sound: SoundSchema.optional(),
+  /** 릴 프레임 위에 얹는 게임 제목 그림(투명 배경 가로형, 약 3:1~4:1). 없으면 그리지 않는다. 로캘 공통. */
+  titleLogo: z.string().min(1).optional(),
+  /** 제목 그림 배치. 없으면 렌더러 기본값. */
+  titleLogoLayout: TitleLogoLayoutSchema.optional(),
+  /** 대기 화면 무대 소품 루프. 없으면 배경 반짝임만 돈다. */
+  stageProp: StagePropSchema.optional(),
 })
 export type ThemeFile = z.infer<typeof ThemeFileSchema>
 
@@ -447,6 +522,7 @@ export function themeAssetRefs(theme: ThemeFile): ThemeAssetRef[] {
   push('transitions.freeSpinsEnter', theme.transitions?.freeSpinsEnter?.src)
   push('transitions.freeSpinsExit', theme.transitions?.freeSpinsExit?.src)
   for (const key of SFX_KEYS) push(`sfx.${key}`, theme.sfx?.[key], 'audio')
+  push('titleLogo', theme.titleLogo)
 
   return refs
 }
