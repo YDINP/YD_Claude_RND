@@ -195,6 +195,20 @@ v4 때와 달리 지금은 `DEFAULT_OVERFLOW_X`·스테이지 구성이 바뀌�
 - 창이 세로로 약간 길어(91.6% × 75.1%) 심볼은 폭에 묶이고 높이가 남는다. 남는 여백은 배경이 채우며 브라우저 390/430/360 확인에서 어색하지 않았다.
 - 5릴 팩(fruit-fiesta, royal-diamond-777, sheriff-sixgun, shiba-shrine)은 v3/v4 그대로 정사각이다. 영향 없음.
 
+### v5 업데이트 (2026-12-02) — 세로 프레임 1080×1350 + 타이틀 그림
+
+공통 개선 T3·T11. 5×3 프레임을 정사각에서 세로로 바꾸고, 판 위쪽에 «글자 없는 명판»을 비워 게임 제목 그림(`theme.titleLogo`)을 얹는다.
+
+- 규격: `size: "1024x1280"`(생성기가 1080×1350으로 돌려줌), `outSize: 1080`. **창은 선언보다 작게 그려지므로 넉넉히 선언한다**(실측: 폭 -2~-5%, 높이 -10%).
+  - 5×3(royal·shiba·kraken·fruit·hanbok·sheriff): 선언 x 1.5–98.5%, y 23–73%(hanbok은 x 0.5–99.5, y 21–75). 결과 창은 x 2.5%·w 94~96%·h 47~51%.
+  - classic(3×3): 같은 캔버스, 선언 x 3–97%, y 11–91%. 결과 창 w .918 h .739(정사각 비율) → 위아래 빈 띠 없음.
+  - 위쪽 y 0–23%는 **글자 없는 명판**(`no text, blank plaque`), 받침은 낮게, 레일 2.5% 이하. 프롬프트 «no diagonal light streaks, no lens flare».
+- 창은 **알파 투명 영역으로 실측**해 `frameLayout.window`에 쓰고(`tools/theme-gen` `detectAlphaWindow`), `verticalBleed: 0.3`을 같이 둔다.
+- 셀 크기(`computeWindowFitLayout`, 390×583 / 430×659): royal 70.3 / 77.5, fruit 70.7 / 78.0, hanbok 70.7 / 78.0, sheriff 70.7 / 78.0, kraken 68.5 / 75.5, shiba 66.7 / 73.6, classic 114.6 / 126.3. (이전 5×3은 59~68 / 65~75.) 목표 70 / 77에 shiba·kraken이 못 미침 → 재시도 대기.
+- 타이틀 그림: asset `kind: "logo"`(`art/prompts.json`의 `title`, 1536×1024 생성 → 투명 트림 → 폭 1080 webp). 같은 재질의 배너 위에 manifest 한국어 제목을 그대로 그린다. 13종 모두 첫 시도에 철자가 맞았다(글자 합성 대체 경로 `title-compose`는 쓰지 않음).
+  - 영어 제목이 박힌 astral 프레임은 `titleLogoLayout { cy: .13, w: .8, bottomGap: 0 }`으로 영어 글자를 완전히 덮는다. volcano는 `bottomGap: .22`(멀티 HUD 위로 올림).
+- 교훈: «심볼 90px»은 390 폭 5릴에서 기하적으로 불가능(상한 70.6). 심볼 개수가 정해진 BAR 같은 그림은 프롬프트에 «exactly ONE plate»처럼 개수를 못 박는다(bar1이 세 줄로 나온 사례).
+
 ## 6. 생성 파이프라인
 
 ### 프로바이더

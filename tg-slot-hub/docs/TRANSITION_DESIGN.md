@@ -1674,3 +1674,42 @@ ffmpeg -ss 0.3 -t 3.0 -i aurora-exit.mp4  -an -vf "fps=16,scale=360:640:flags=la
 ```
 
 **눈 확인.** 개발 스택(API 8930 / 허브 5330, 저장소 밖 QA 복사본 + 실제 테마)에서 390×844 로 진입·종료를 찍었다. 진입: 라운드 팝업을 누르면 서리가 판을 덮고(오로라가 비침) → 완전히 덮임 → 페이드로 프리스핀 판. 종료: 얼음판 → 빛 → 금 → 조각이 날아감 → 오로라 하늘 → 기본 판. 두 전환 모두 막히거나 첫 프레임에 멈추지 않았고 콘솔 오류는 없었다. 텔레그램 iOS 확인은 여전히 못 했다(§5-2 경고).
+
+## 9. 정지 그림 전환 (`still: true`) — 공통 개선 T12 (2026-12-02)
+
+**왜.** 사용자 지시(2026-12-02): 새로 만드는 전환은 영상 생성(SeeDance 등) 없이 **그림으로만** 만든다. 진입·종료 장면은 Codex로 그린 9:16 정지 그림(글자 없음, webp) 한 장이고, 움직임은 코드가 준다. 기존 13종의 영상 클립은 그대로 둔다.
+
+**선언.** `theme.json`의 `transitions` 방향마다 `still: true`를 붙인다. `src`는 정지 그림 한 장이다. `durationMs`·`opaqueMs`는 선택이다.
+
+```json
+"transitions": {
+  "freeSpinsEnter": { "src": "transitions/enter.webp", "still": true },
+  "freeSpinsExit": { "src": "transitions/exit.webp", "still": true }
+}
+```
+
+**기본값(렌더러 상수, `constants.ts`).**
+
+| 항목 | 값 | 비고 |
+|---|---|---|
+| 전체 길이 `STILL_DEFAULT_MS` | 1800ms | `durationMs`가 없을 때. 전환이 이 길이만큼 걷기 구간을 늘린다 |
+| 덮는 시각 `STILL_FADE_IN_MS` | 280ms | `opaqueMs`가 없을 때. 그림이 0→1로 나타나는 동안 커튼이 아래에서 받친다. 교체(`swapAtMs`) 순간 그림 알파는 정확히 1 |
+| 확대 | 1.00 → `STILL_SCALE_TO` 1.06 | 전체 길이(전환 `totalMs`)에 걸쳐 sine.out. `<img>`의 `transform: scale()` |
+| 가장자리 빛 | 0 → `STILL_GLOW_MAX` 0.35(600ms) → 0(끝) | 그림 위 겹 `div`의 `box-shadow: inset 0 0 (짧은 변 8%) (짧은 변 2%) 흰색`, 불투명도 = 빛 × 그림 알파. 색은 흰색 고정 |
+| 끝 | 기존 `CLIP_FADE_MS`(420ms) 페이드 그대로 | |
+
+**순수 함수.** `transitionClip.ts`의 `stillMotionAt(tMs, durationMs, reducedMotion) → { scale, glowAlpha }`, `transition.ts`의 `stillAlphaAt(plan, tMs)`(덮기 구간 동안 sine 0→1, 그 뒤는 `clipAlphaAt`). `planTransitionClip`이 `still`이면 기본 `opaqueMs`·`durationMs`를 채우고 `still: true`를 싣는다. 재생은 기존 전환 ticker(커튼과 같은 시계)가 매 프레임 `setAlpha`·`setMotion`으로 옮긴다 — Web Animations API를 따로 쓰지 않는다.
+
+**모션 축소.** 정지 그림은 **접지 않는다**(`transitionClipSkipReason`이 `still`이면 `reducedMotion`을 이유로 접지 않는다). 크기 1.0·빛 0으로 나타남·사라짐만 하고, 길이는 축소 전환(덮기 60ms·배너 280ms) 그대로다. 미리 받기(Blob)도 축소에서 정지 그림만 한다.
+
+**영상 클립은 불변.** `still`이 없거나 false면 지금까지와 같다(처음부터 불투명, 끝에서만 페이드, 모션 축소면 접음). 테스트가 고정한다.
+
+**확인(laneB, 개발 스택 + `page.route`로 shiba theme.json에 `still: true` 전환 주입, 파일은 안 바꿈, 390×844).**
+
+| 경우 | 보인 길이 | 첫 알파 | 완전히 덮인 시각 | 최대 확대 | 최대 빛 |
+|---|---|---|---|---|---|
+| 진입 | 1791ms | 0.01 | 274ms | 1.06 | 0.35 |
+| 종료 | 1792ms | 0.01 | 270ms | 1.06 | 0.35 |
+| 진입 · 모션 축소 | 382ms | 0.11 | 49ms | 1.00 | 0 |
+
+신작 3종이 병합 뒤 이 옵션을 쓴다. 스크립트: `D:/park/tgslot-wt/_qa/polish-laneB/t12.mjs`(저장소 밖).

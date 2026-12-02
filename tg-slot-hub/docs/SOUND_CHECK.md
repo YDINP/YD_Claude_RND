@@ -1058,3 +1058,31 @@ z 는 의도 문구 중 높은 쪽. 짧은 원샷(<0.5 s)은 태거가 약하다
 
 - 스템·믹스: `D:/park/tgslot-wt/_qa/new-c-sound/wav/frost_<spin|reelstop|reelstops|winsmall|winbig|feature|mutation|riser|rollup>.wav`, 얼림 전용 `cue_frost_<frostcrack|frostland3|frostland19|frostlands|frostturn|frostgauge|bonuslow|bonusmid|bonushigh|aurora|palace|thaw>.wav`, BGM `bgm_frost_{base,free}.wav`, 믹스 `mix_frost_{mix,sfx,duck}.wav`
 - 하네스·분석: `.../new-c-sound/{setup.js,run.mjs,build.mjs,analyze.py,intent_frost.py,mixcheck.py}`
+
+---
+
+## 2026-12-02 공통 개선 (레인 D, T4)
+
+> 수치는 참고값이다. 최종 귀 판정은 사용자 몫이다.
+
+측정: OfflineAudioContext 하네스(`D:/park/tgslot-wt/_qa/polish-laneD/`, `run.mjs sfx` + `lufs.py` BS.1770 K 가중 적분·순간 400ms·샘플 피크 + earshot CLAP 코사인). 13종 프리셋을 같은 방식으로 렌더.
+
+| 항목 | 바꾼 것 | 전 | 후 | 목표 |
+|---|---|---|---|---|
+| royal 켜기 | `SOUND_PRESETS`·`SoundPreset`에 `royal`, royal `theme.json` sound.preset `royal` | bell과 같은 소리 | royal↔bell 코사인 기대감 0.623·롤업 0.859·큰 당첨 0.886(작은 당첨 0.932은 참고) | 기대감·롤업 < 0.90 달성 |
+| 스핀 적분 LUFS | western `loop.vol` 0.2→0.08·spinStart 0.2/0.4→0.08/0.16, hanbok 0.12→0.048·spinStart 0.08→0.032, garden 0.1→0.045·spinStart 0.3/0.16→0.135/0.072 | western −30.7(재측정 −28.0) · hanbok −29.5 · garden −31.5 | western −38.6 · hanbok −37.3 · garden −37.5 | −38 ± 1.5 달성 |
+| volcano 피처 발동 | `feature()` 풀무·불길·금관 ×2, 쇠 울림 ×2(피크 여유 있어 ×1.6 불필요) | −28.4 | −22.9 LUFS, 샘플 피크 −4.8 dBFS | −22.4 ± 1, 피크 ≤ −1 달성 |
+| aurora 작은/큰 당첨 | 작은: crack vol 0.55→0.35·ping ×0.63·glitter ×0.63, 큰: swell 0.09→0.11·crack vol 1→1.25 | 적분 작은 −18.8 > 큰 −23.1 | 최대 순간: 작은 −19.9, 큰 −16.2(+3.7 LU) · 적분 −22.5 / −21.9 | 큰 ≥ 작은 + 2 LU 달성 |
+
+참고: 위 «스핀» 값은 스핀 시작음+루프 1.5초를 합친 이벤트를 쟀다. western은 하네스 재측정 때 전 값이 −30.7이 아니라 −28.0으로 나와 두 값을 같이 적었다. 루프 음량만 줄여서는 적분이 변하지 않았고(spinStart가 지배) 시작음도 같은 배율로 줄였다.
+
+작은/큰 당첨 순간 LUFS(측정만, 고치지 않음):
+
+| 프리셋 | 작은 | 큰 | 차 |
+|---|---|---|---|
+| garden | −18.3 | −16.0 | +2.3 |
+| deepsea | −20.0 | −16.1 | +3.9 |
+| forge | −23.1 | −21.3 | +1.8 (2 LU 미만, 고치지 않음) |
+| hanbok(참고) | −17.7 | −16.4 | +1.3 |
+
+귀로 확인할 것: royal 소리가 은빛 아르데코 느낌으로 bell과 갈리는지, western·hanbok·garden 스핀 소리가 너무 작아져 존재감이 없지는 않은지, volcano 피처 발동이 거슬리게 크지 않은지, aurora 작은 당첨이 힘없이 들리지 않는지.
