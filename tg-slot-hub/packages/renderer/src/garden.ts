@@ -2,6 +2,7 @@ import type { GameMath, GardenBounds, GardenSeed, GardenStep, GardenSun, GridPos
 import type { Layout } from './layout.js'
 import { cellPitch, reelLeft, rowTop } from './layout.js'
 import type { SpinSpeed } from './timing.js'
+import { pacedDropMs, pacedHighlightMs } from './cascade.js'
 
 /**
  * 자라는 정원(growBoard) 연출의 순수 계획. 타이머·픽시 없이 순서·시각·카메라를 그대로 검증한다.
@@ -286,6 +287,8 @@ export interface GardenStepTimingInput {
   growIndex?: number
   /** 성장 직전 기대감 지연을 넣을 단계인가. */
   anticipate?: boolean
+  /** 강조·낙하 빠르기 배수(0.4~1). 연쇄와 같은 규칙(`pacedHighlightMs`·`pacedDropMs`). 없으면 1. */
+  pace?: number
 }
 
 export function gardenStepDurations(input: GardenStepTimingInput): GardenStepDurations {
@@ -294,9 +297,9 @@ export function gardenStepDurations(input: GardenStepTimingInput): GardenStepDur
   const bloomed = input.bloomOrdinal !== undefined && input.bloomOrdinal < GARDEN_BLOOM_EXTRA_LIMIT
   return finishDurations(
     {
-      highlightMs: input.hasPop ? Math.round(base.highlightMs * scale) : 0,
+      highlightMs: input.hasPop ? pacedHighlightMs(Math.round(base.highlightMs * scale), input.pace) : 0,
       popMs: input.hasPop ? Math.round(base.popMs * scale) : 0,
-      dropMs: input.hasPop ? Math.round(base.dropMs * scale) : 0,
+      dropMs: input.hasPop ? pacedDropMs(Math.round(base.dropMs * scale), input.pace) : 0,
       bloomMs: input.hasPop && bloomed ? GARDEN_BLOOM_MS[input.row] : 0,
       anticipationMs: input.growIndex !== undefined && input.anticipate === true ? GARDEN_ANTICIPATION_MS[input.row] : 0,
       growMs: input.growIndex === undefined ? 0 : gardenGrowDuration(input.growIndex, input.row),
@@ -439,6 +442,8 @@ export interface GardenPlanOptions {
   maxTier?: number
   /** 활성 범위 안의 스캐터 수가 이 값 이상 `trigger`개 미만이면 성장 직전에 기대감 지연을 넣는다. */
   scatter?: { symbol: SymbolId; trigger: number }
+  /** 강조·낙하 빠르기 배수(0.4~1). 없으면 1. */
+  pace?: number
 }
 
 function sameGrid(a: Grid, b: Grid): boolean {
@@ -529,6 +534,7 @@ export function buildGardenPlan(grid: Grid, input: GardenPlanInput, options: Gar
       ...(bloomOrdinal === undefined ? {} : { bloomOrdinal }),
       ...(growPlan === undefined ? {} : { growIndex: growPlan.growIndex }),
       ...(anticipate ? { anticipate: true } : {}),
+      ...(options.pace === undefined ? {} : { pace: options.pace }),
     })
 
     cumulativeWin += step.stepWin

@@ -47,6 +47,10 @@ export {
   type ThemeFile,
   type ThemeTransitions,
   type TransitionClip,
+  StagePropSchema,
+  TitleLogoLayoutSchema,
+  type StageProp,
+  type TitleLogoLayout,
 } from '@tgslot/game-sdk'
 
 /** `theme.json`의 심볼 커버리지를 검사할 때 쓰는 최소 형태. math.json이 그대로 들어맞는다. */
@@ -124,9 +128,11 @@ export function parseTheme(json: unknown, baseUrl: string, options: ParseThemeOp
   // 기본값(ART_DIRECTION §5)을 여기서 채워 넣어 렌더러가 분기하지 않게 한다.
   if (file.frameLayout !== undefined) {
     const gapRatio = (file.frameLayout as { gapRatio?: unknown }).gapRatio
+    const verticalBleed = file.frameLayout.verticalBleed
     theme.frameLayout = {
       window: { ...file.frameLayout.window },
       ...(typeof gapRatio === 'number' ? { gapRatio } : {}),
+      ...(verticalBleed !== undefined && verticalBleed > 0 ? { verticalBleed } : {}),
     }
   } else if (file.frame !== undefined) {
     theme.frameLayout = { window: { ...DEFAULT_FRAME_WINDOW } }
@@ -164,6 +170,9 @@ export function parseTheme(json: unknown, baseUrl: string, options: ParseThemeOp
   }
   if (Object.keys(sfx).length > 0) theme.sfx = sfx
   if (file.sound !== undefined) theme.sound = { preset: file.sound.preset }
+  if (file.titleLogo !== undefined) theme.titleLogo = resolveAssetUrl(baseUrl, file.titleLogo)
+  if (file.titleLogoLayout !== undefined) theme.titleLogoLayout = { ...file.titleLogoLayout }
+  if (file.stageProp !== undefined) theme.stageProp = file.stageProp
   return theme
 }
 

@@ -399,7 +399,7 @@ describe('정원 배선 — 렌더러 소스 계약', () => {
 
   it('프리스핀 배경은 정원 팩에서 프리스핀 동안만 쥔다', () => {
     const source = renderer()
-    expect(source).toContain('options.math.growBoard === undefined ? loadImageTexture(options.theme.backgroundFreeSpins)')
+    expect(source).toContain('options.math.growBoard === undefined ? loadImageTexture(options.theme.backgroundFreeSpins, lease)')
     expect(source).toContain("if (to === 'base') this.releaseFreeSpinsBackground()")
   })
 
@@ -410,5 +410,25 @@ describe('정원 배선 — 렌더러 소스 계약', () => {
     // 번호판·씨앗 얼굴·덮개 텍스처는 생성자에서만 만든다(스텝마다 만들지 않는다).
     const stepAt = source.indexOf('  playStep(')
     expect(source.slice(stepAt)).not.toContain('createCanvasTexture(')
+  })
+})
+
+
+// ── 공통 개선(polish) laneB · T5 ──
+describe('정원 pace', () => {
+  it('pace는 강조·낙하만 줄이고 팝·개화·성장은 그대로', () => {
+    const base = gardenStepDurations({ index: 0, row: 'normal', columns: 4, hasPop: true, growIndex: 0 })
+    const paced = gardenStepDurations({ index: 0, row: 'normal', columns: 4, hasPop: true, growIndex: 0, pace: 0.5 })
+    expect(paced.highlightMs).toBe(140)
+    expect(paced.dropMs).toBe(225)
+    expect(paced.popMs).toBe(base.popMs)
+    expect(paced.growMs).toBe(base.growMs)
+    expect(paced.totalMs).toBeLessThan(base.totalMs)
+  })
+
+  it('pace 1이나 없음은 지금과 같다', () => {
+    const a = gardenStepDurations({ index: 2, row: 'quick', columns: 6, hasPop: true })
+    const b = gardenStepDurations({ index: 2, row: 'quick', columns: 6, hasPop: true, pace: 1 })
+    expect(b).toEqual(a)
   })
 })

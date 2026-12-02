@@ -81,15 +81,42 @@ function durations(highlightMs: number, popMs: number, dropMs: number, reels: nu
   return { highlightMs, popMs, dropMs, staggerMs: dropStaggerMs(dropMs, reels), totalMs: highlightMs + popMs + dropMs }
 }
 
-/** 단계 `index`(0부터)의 길이. 3단계부터 ×0.78씩 줄고 하한은 그 행 기본의 0.27배다. */
-export function cascadeStepDurations(index: number, row: CascadeSpeedRow, reels: number): CascadeStepDurations {
+/** 연쇄 빠르기 배수의 범위. 1이면 지금 길이 그대로다. */
+export const CASCADE_PACE_MIN = 0.4
+/** pace를 줄여도 강조(히트 뒤 딜레이)는 이 값 아래로 내려가지 않는다(원래 더 짧은 행은 원래 값). */
+export const CASCADE_PACED_HIGHLIGHT_FLOOR_MS = 120
+
+function clampPace(pace: number | undefined): number {
+  if (pace === undefined || !Number.isFinite(pace)) return 1
+  return Math.min(1, Math.max(CASCADE_PACE_MIN, pace))
+}
+
+/** pace를 건 강조 길이. «히트 → 딜레이 → 팝» 순서는 그대로, 딜레이만 줄인다. */
+export function pacedHighlightMs(ms: number, pace?: number): number {
+  const p = clampPace(pace)
+  if (p === 1) return ms
+  return Math.max(Math.min(ms, CASCADE_PACED_HIGHLIGHT_FLOOR_MS), Math.round(ms * p))
+}
+
+/** pace를 건 낙하 길이. 낙하는 덜 줄인다(0.5 + 0.5 × pace) — 심볼이 떨어지는 것이 보여야 한다. */
+export function pacedDropMs(ms: number, pace?: number): number {
+  const p = clampPace(pace)
+  if (p === 1) return ms
+  return Math.round(ms * (0.5 + 0.5 * p))
+}
+
+/**
+ * 단계 `index`(0부터)의 길이. 3단계부터 ×0.85씩 줄고 하한은 그 행 기본의 0.4배다.
+ * `pace`(0.4~1, 기본 1)는 강조와 낙하만 줄인다. 팝은 손맛이라 그대로 둔다.
+ */
+export function cascadeStepDurations(index: number, row: CascadeSpeedRow, reels: number, pace?: number): CascadeStepDurations {
   const base = CASCADE_PHASE_MS[row]
   const decay = index < CASCADE_DECAY_FROM_INDEX ? 1 : CASCADE_DECAY ** (index - CASCADE_DECAY_FROM_INDEX + 1)
   const scale = Math.max(CASCADE_FLOOR_RATIO, decay)
   return durations(
-    Math.round(base.highlightMs * scale),
+    pacedHighlightMs(Math.round(base.highlightMs * scale), pace),
     Math.round(base.popMs * scale),
-    Math.round(base.dropMs * scale),
+    pacedDropMs(Math.round(base.dropMs * scale), pace),
     reels,
   )
 }
@@ -154,6 +181,8 @@ export interface CascadePlanOptions {
   speed?: SpinSpeed
   reducedMotion?: boolean
   finalGrid?: Grid
+  /** 강조·낙하 빠르기 배수(0.4~1). 없으면 1(지금 길이). 베팅 미만 판·연쇄 프리스핀에서 허브가 고른다. */
+  pace?: number
 }
 
 function sameGrid(a: Grid, b: Grid): boolean {
@@ -205,7 +234,7 @@ export function buildCascadePlan(
     const gridAfter = applyCascadeStepToGrid(current, step)
     const removed = step.removed.map(([reel, r]): GridPosition => [reel, r])
     cumulativeWin += step.stepWin
-    const stepDurations = cascadeStepDurations(index, row, reels)
+    const stepDurations = cascadeStepDurations(index, row, reels, options.pace)
     planned.push({
       index,
       step,

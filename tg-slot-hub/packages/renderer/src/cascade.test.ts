@@ -432,3 +432,51 @@ describe('실제 엔진 연쇄', () => {
     expect(seen).toBeGreaterThan(0)
   })
 })
+
+// ── 공통 개선(polish) laneB · T5 ──
+describe('연쇄 pace(베팅 미만·연쇄 프리스핀 리듬)', () => {
+  it('pace 1 또는 없음은 지금 길이와 정확히 같다', () => {
+    for (const row of ['normal', 'quick', 'turbo', 'reduced'] as const) {
+      for (let i = 0; i < 12; i += 1) {
+        expect(cascadeStepDurations(i, row, REELS, 1)).toEqual(cascadeStepDurations(i, row, REELS))
+      }
+    }
+  })
+
+  it('pace 0.5: 보통 강조는 절반(900→450), 팝은 그대로(300), 낙하는 0.75배(420→315)', () => {
+    const base = cascadeStepDurations(0, 'normal', REELS)
+    const paced = cascadeStepDurations(0, 'normal', REELS, 0.5)
+    expect(paced.highlightMs).toBe(450)
+    expect(paced.popMs).toBe(base.popMs)
+    expect(paced.dropMs).toBe(315)
+    expect(paced.totalMs).toBe(450 + 300 + 315)
+  })
+
+  it('빠름·터보에서도 같은 배율이지만 강조 하한 120ms', () => {
+    expect(cascadeStepDurations(0, 'turbo', REELS, 0.4).highlightMs).toBe(120)
+    expect(cascadeStepDurations(0, 'quick', REELS, 0.5).highlightMs).toBe(300)
+    // 원래 120ms보다 짧은 행(모션 축소)은 원래 값보다 늘리지 않는다.
+    expect(cascadeStepDurations(0, 'reduced', REELS, 0.5).highlightMs).toBe(100)
+  })
+
+  it('범위를 벗어난 pace는 0.4~1로 묶인다', () => {
+    expect(cascadeStepDurations(0, 'normal', REELS, 0.1)).toEqual(cascadeStepDurations(0, 'normal', REELS, 0.4))
+    expect(cascadeStepDurations(0, 'normal', REELS, 3)).toEqual(cascadeStepDurations(0, 'normal', REELS))
+  })
+
+  it('계획에 pace를 주면 단계 순서·판은 그대로이고 길이만 짧아진다', () => {
+    const { steps, finalGrid } = twelveCascades()
+    const normal = buildCascadePlan(START, steps, { finalGrid })
+    const paced = buildCascadePlan(START, steps, { finalGrid, pace: 0.5 })
+    expect(paced.steps.map((s) => s.gridAfter)).toEqual(normal.steps.map((s) => s.gridAfter))
+    expect(paced.finalGrid).toEqual(normal.finalGrid)
+    expect(paced.totalMs).toBeLessThan(normal.totalMs)
+    // 12연쇄 합 상한(13초)은 pace 1에서 그대로 지켜진다.
+    expect(normal.totalMs).toBeLessThanOrEqual(13000)
+    // 강조 → 팝 → 낙하 순서: 각 단계의 팝은 강조 뒤, 낙하는 팝 뒤다(길이 > 0).
+    for (const step of paced.steps) {
+      expect(step.durations.highlightMs).toBeGreaterThan(0)
+      expect(step.durations.popMs).toBeGreaterThan(0)
+    }
+  })
+})

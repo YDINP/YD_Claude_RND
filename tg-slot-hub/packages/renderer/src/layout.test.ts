@@ -776,6 +776,44 @@ describe('프레임은 좌우로 잘리지 않는다', () => {
   })
 })
 
+describe('computeWindowFitLayout — verticalBleed (세로형 5×3 프레임)', () => {
+  const tallFrame = { frameWidth: 1080, frameHeight: 1350, window: { x: 0.06, y: 0.27, w: 0.88, h: 0.5 }, reels: 5, rows: 3 }
+
+  it('0이나 키 없음은 지금 값과 정확히 같다', () => {
+    for (const [w, h] of [[360, 322], [390, 600], [430, 700]] as const) {
+      const base = computeWindowFitLayout({ ...tallFrame, containerWidth: w, containerHeight: h })
+      const zero = computeWindowFitLayout({ ...tallFrame, containerWidth: w, containerHeight: h, verticalBleed: 0 })
+      expect(zero).toEqual(base)
+    }
+  })
+
+  it('0.3이면 짧은 무대에서 창이 커지고, 창은 캔버스 안에 든다', () => {
+    const base = computeWindowFitLayout({ ...tallFrame, containerWidth: 360, containerHeight: 322 })
+    const bled = computeWindowFitLayout({ ...tallFrame, containerWidth: 360, containerHeight: 322, verticalBleed: 0.3 })
+    expect(bled.layout.symbolSize).toBeGreaterThan(base.layout.symbolSize)
+    expect(bled.window.y).toBeGreaterThanOrEqual(0)
+    expect(bled.window.y + bled.window.height).toBeLessThanOrEqual(322 + 1e-9)
+    expect(bled.frameFitsVertically).toBe(false)
+  })
+
+  it('프레임이 이미 세로로 들어가는 무대에서는 bleed가 아무것도 바꾸지 않는다', () => {
+    const base = computeWindowFitLayout({ ...tallFrame, containerWidth: 390, containerHeight: 700 })
+    const bled = computeWindowFitLayout({ ...tallFrame, containerWidth: 390, containerHeight: 700, verticalBleed: 0.3 })
+    expect(bled).toEqual(base)
+  })
+
+  it('큰 bleed라도 창 높이는 캔버스를 넘지 않는다', () => {
+    const bled = computeWindowFitLayout({
+      ...tallFrame,
+      window: { x: 0.02, y: 0.1, w: 0.96, h: 0.8 },
+      containerWidth: 400,
+      containerHeight: 200,
+      verticalBleed: 0.4,
+    })
+    expect(bled.window.height).toBeLessThanOrEqual(200 + 1e-9)
+  })
+})
+
 describe('cellRect', () => {
   const layout = computeLayout({ containerWidth: 430, reels: 6, rows: 5 })
 

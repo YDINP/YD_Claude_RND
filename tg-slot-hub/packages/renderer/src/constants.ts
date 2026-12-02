@@ -403,6 +403,20 @@ export const CURTAIN_RETIRE_MS = 160
  * 뒤가 미리 비친다.
  */
 export const CLIP_FADE_MS = 420
+/**
+ * 정지 그림 전환(`still: true`)의 기본값. 영상 대신 Codex로 그린 9:16 그림 한 장을 코드로 살짝 움직인다.
+ * - 전체 길이(`durationMs`가 없을 때) 1.8초, 덮는 시각(`opaqueMs`가 없을 때) = 나타남이 끝나는 280ms.
+ * - 크기 1.00 → 1.06(전체 길이에 걸쳐 sine.out), 가장자리 흰 빛 0 → 0.35(600ms) → 0(끝).
+ * 모션 축소면 크기 1.0·빛 0으로 나타남·사라짐만 한다(접지 않는다).
+ */
+export const STILL_DEFAULT_MS = 1800
+export const STILL_FADE_IN_MS = 280
+export const STILL_SCALE_TO = 1.06
+export const STILL_GLOW_MAX = 0.35
+export const STILL_GLOW_PEAK_MS = 600
+/** 가장자리 빛 두께: 그림 짧은 변 대비(흐림 반경 8%, 퍼짐 2%). */
+export const STILL_GLOW_BLUR_RATIO = 0.08
+export const STILL_GLOW_SPREAD_RATIO = 0.02
 
 /**
  * 재사용 풀 상한.

@@ -3,6 +3,7 @@ import {
   type TransitionClipLogger,
   type TransitionClipSink,
 } from '../transitionClip.js'
+import { STILL_GLOW_BLUR_RATIO, STILL_GLOW_SPREAD_RATIO } from '../constants.js'
 
 /**
  * Vite가 주입하는 개발 플래그.
@@ -55,6 +56,11 @@ export interface TransitionClipHandle {
   play(): void
   /** 커튼과 같은 불투명도로 맞춘다. */
   setAlpha(alpha: number): void
+  /**
+   * 정지 그림 전환의 움직임(크기 배율·가장자리 빛 불투명도). 영상 클립은 부르지 않는다.
+   * 빛 겹은 처음 빛이 필요할 때 한 번만 만든다.
+   */
+  setMotion(scale: number, glowAlpha: number): void
   /** 전환이 끝났다 — 화면에서 걷는다. 요소는 다음 전환을 위해 살려 둔다. */
   reset(): void
   /** 진단용 상태 한 덩어리. 개발 모드 로그에만 쓴다. */
@@ -111,6 +117,8 @@ export function createTransitionClip(
 
   let disposed = false
   let decoded = false
+  /** 정지 그림의 가장자리 빛 겹. 필요할 때 한 번만 만든다. */
+  let glow: HTMLDivElement | null = null
   /** Blob URL. 다 받은 뒤에만 생기고 해제할 때 반납한다. */
   let objectUrl: string | null = null
   const waiters = new Set<() => void>()
@@ -190,9 +198,35 @@ export function createTransitionClip(
       image.style.opacity = String(Math.min(1, Math.max(0, alpha)))
     },
 
+    setMotion(scale, glowAlpha) {
+      image.style.transform = scale === 1 ? '' : `scale(${scale.toFixed(4)})`
+      if (glowAlpha <= 0 && glow === null) return
+      if (glow === null) {
+        glow = document.createElement('div')
+        glow.setAttribute('aria-hidden', 'true')
+        Object.assign(glow.style, { position: 'absolute', inset: '0', zIndex: '2', pointerEvents: 'none' })
+        options.container.appendChild(glow)
+      }
+      if (glow.style.display !== 'block') {
+        const short = Math.max(1, Math.min(options.container.clientWidth, options.container.clientHeight))
+        const blur = Math.round(short * STILL_GLOW_BLUR_RATIO)
+        const spread = Math.round(short * STILL_GLOW_SPREAD_RATIO)
+        glow.style.boxShadow = `inset 0 0 ${blur}px ${spread}px rgba(255, 255, 255, 1)`
+        glow.style.display = 'block'
+      }
+      // 그림이 사라질 때 빛도 함께 사라지도록 그림 불투명도를 곱한다.
+      const imageAlpha = Number.parseFloat(image.style.opacity || '0')
+      glow.style.opacity = String(Math.min(1, Math.max(0, glowAlpha * imageAlpha)))
+    },
+
     reset() {
       image.style.display = 'none'
       image.style.opacity = '0'
+      image.style.transform = ''
+      if (glow !== null) {
+        glow.style.display = 'none'
+        glow.style.opacity = '0'
+      }
     },
 
     describe() {
@@ -211,6 +245,8 @@ export function createTransitionClip(
       waiters.clear()
       image.removeAttribute('src')
       image.remove()
+      glow?.remove()
+      glow = null
       if (objectUrl !== null) {
         URL.revokeObjectURL(objectUrl)
         objectUrl = null

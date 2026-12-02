@@ -292,6 +292,11 @@ export interface WindowFitInput {
   /** 프레임이 컨테이너 폭을 넘어도 되는 비율. 기본 `DEFAULT_OVERFLOW_X`(0 = 잘리지 않음). */
   overflowX?: number
   gapRatio?: number
+  /**
+   * 프레임이 위아래로 캔버스 밖에 나가도 되는 비율(프레임 높이 대비, 0~0.4). 기본 0 = 프레임 전체가 높이 상한.
+   * 세로형 프레임이 짧은 화면에서 창을 덜 줄이게 한다. 넘친 만큼은 마퀴·받침이 잘리고 창은 가운데에 남는다.
+   */
+  verticalBleed?: number
 }
 
 export interface WindowFitLayout {
@@ -342,7 +347,12 @@ export function computeWindowFitLayout(input: WindowFitInput): WindowFitLayout {
   const footprint = window.w + 2 * sideMargin
   const byWidth = (containerWidth * (1 + overflowX)) / (frameWidth * Math.max(footprint, window.w))
   // 높이를 못 재는 컨테이너(레이아웃 전)에서는 폭만으로 정한다.
-  const byHeight = containerHeight > 0 ? containerHeight / frameHeight : Number.POSITIVE_INFINITY
+  // `verticalBleed`만큼은 위아래로 넘쳐도 된다. 다만 창 자체는 언제나 캔버스 안에 든다(bleed 0이면 이 상한은 늘 느슨하다).
+  const bleed = Math.min(0.4, Math.max(0, input.verticalBleed ?? 0))
+  const byHeight =
+    containerHeight > 0
+      ? Math.min(containerHeight / (frameHeight * (1 - bleed)), containerHeight / (frameHeight * window.h))
+      : Number.POSITIVE_INFINITY
   const scale = Math.max(Number.MIN_VALUE, Math.min(byWindowWidth, byWidth, byHeight))
 
   const frameDisplayWidth = frameWidth * scale

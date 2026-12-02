@@ -20,6 +20,7 @@ import {
 } from './frost.js'
 import { VOID_SYMBOL } from './shapeLayout.js'
 import { loadGameMath } from './testSupport.js'
+import { FROST_STEP_OVERLAP, frostStepPhases } from './frost.js'
 
 const MATH: GameMath = loadGameMath('aurora-ice-palace')
 const THRESHOLDS = MATH.frostRespin?.thresholds ?? []
@@ -48,19 +49,25 @@ function collectChains(want: number): Sample[] {
 }
 
 describe('frost 시간표', () => {
-  it('17단계 합이 normal 약 6.4초(게이트 6.5초 이하)', () => {
+  it('17단계 합이 normal 약 3.6초(한 회 5~6초 목표, 공통 개선 T5)', () => {
     const total = frostStepDurations(FROST_TIMING.normal.stepMs, 17).reduce((a, b) => a + b, 0)
-    expect(total).toBeGreaterThan(6300)
-    expect(total).toBeLessThanOrEqual(6500)
+    expect(total).toBe(3644)
   })
 
-  it('1~4단계는 기본 길이, 5단계부터 0.85배씩, 하한 0.35배', () => {
-    expect(frostStepDurationMs(640, 0)).toBe(640)
-    expect(frostStepDurationMs(640, 3)).toBe(640)
-    expect(frostStepDurationMs(640, 4)).toBe(544)
-    expect(frostStepDurationMs(640, 5)).toBe(462)
-    expect(frostStepDurationMs(640, 16)).toBe(224)
-    expect(frostStepDurationMs(640, 10)).toBeGreaterThanOrEqual(224)
+  it('1~2단계는 기본 길이, 3단계부터 0.85배씩, 하한 0.35배', () => {
+    expect(FROST_TIMING.normal.stepMs).toBe(420)
+    expect(frostStepDurationMs(420, 0)).toBe(420)
+    expect(frostStepDurationMs(420, 1)).toBe(420)
+    expect(frostStepDurationMs(420, 2)).toBe(357)
+    expect(frostStepDurationMs(420, 3)).toBe(303)
+    expect(frostStepDurationMs(420, 16)).toBe(147)
+    expect(frostStepDurationMs(420, 10)).toBeGreaterThanOrEqual(147)
+  })
+
+  it('끝·오로라·녹음도 줄였다(보통 600·500·250ms)', () => {
+    expect(FROST_TIMING.normal.endMs).toBe(600)
+    expect(FROST_TIMING.normal.auroraMs).toBe(500)
+    expect(FROST_TIMING.normal.meltMs).toBe(250)
   })
 
   it('STOP 압축은 90~220ms', () => {
@@ -187,5 +194,49 @@ describe('buildFrostPlan — 엔진 실제 결과', () => {
     const free = frostSpinMath(MATH, true)
     expect(free.strips).toBe(MATH.frostRespin?.freeStrips)
     expect(frostSpinMath(MATH, false)).toBe(MATH)
+  })
+})
+
+// ── 공통 개선(polish) laneB · T5: 단계 겹치기 ──
+describe('frost 단계 겹치기', () => {
+  const samples = collectChains(20)
+  it('마지막이 아닌 단계는 «쩡» 전체의 60% 지점에서 다음 단계가 시작한다', () => {
+    const p = frostStepPhases(420, 3, false)
+    expect(p.rollMs).toBe(252)
+    expect(p.freezeMs).toBe(126)
+    expect(p.staggerMs).toBe(42)
+    expect(p.holdMs).toBe(0)
+    expect(p.advanceMs).toBe(252 + Math.round((126 + 2 * 42) * (1 - FROST_STEP_OVERLAP)))
+  })
+
+  it('마지막 단계는 «쩡»을 다 보고 숨 고르기까지 한다', () => {
+    const p = frostStepPhases(420, 3, true)
+    expect(p.advanceMs).toBe(252 + 126 + 2 * 42 + Math.round(420 * 0.08))
+  })
+
+  it('겹치기 0이면 «쩡» 전체를 기다린다(숨 고르기만 빠진다)', () => {
+    expect(frostStepPhases(420, 1, false, 0).advanceMs).toBe(252 + 126)
+  })
+
+  it('계획 totalMs는 겹친 단계 길이(advanceMs)의 합이고, 순서·판은 겹치기와 무관하다', () => {
+    const { chain, grid } = samples.find((s) => s.chain.steps.length >= 3) ?? (samples[0] as Sample)
+    const overlapped = buildFrostPlan({ chain, grid, thresholds: THRESHOLDS }, 'normal')
+    const serial = buildFrostPlan({ chain, grid, thresholds: THRESHOLDS }, 'normal', { overlap: 0 })
+    expect(overlapped.steps.map((s) => s.gridAfter)).toEqual(serial.steps.map((s) => s.gridAfter))
+    expect(overlapped.totalMs).toBeLessThan(serial.totalMs)
+    const end = overlapped.end
+    expect(overlapped.totalMs).toBe(
+      overlapped.introMs + overlapped.steps.reduce((sum, s) => sum + s.advanceMs, 0) + Math.max(end.durationMs, end.auroraMs) + end.palaceMs + end.meltMs,
+    )
+  })
+
+  it('STOP 압축 단계는 회전·«쩡» 없이 착지만(advance = durationMs)', () => {
+    const { chain, grid } = samples.find((s) => s.chain.steps.length >= 4) ?? (samples[0] as Sample)
+    const squeezed = compressFrost(buildFrostPlan({ chain, grid, thresholds: THRESHOLDS }, 'normal'), 1)
+    for (const step of squeezed.steps.slice(1)) {
+      expect(step.rollMs).toBe(0)
+      expect(step.freezeMs).toBe(0)
+      expect(step.advanceMs).toBe(step.durationMs)
+    }
   })
 })

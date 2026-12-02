@@ -7,6 +7,7 @@ import { celebrationShapePoints } from '../celebration.js'
 import type { CelebrationShape } from '@tgslot/game-sdk'
 import type { TextureRegistry } from '../textureRegistry.js'
 import type { Theme } from '../types.js'
+import { ThemeAssetCache, type ThemeAssetCacheSnapshot } from '../themeAssetCache.js'
 
 /** 폴백 텍스처를 그릴 때 쓰는 비율. 캔버스 한 변 기준. */
 const FALLBACK_PADDING_RATIO = 0.08
@@ -162,6 +163,75 @@ export function createSolidTexture(registry?: TextureRegistry): Texture {
   )
 }
 
+/** 축출이 시작된 URL의 `Assets.unload` 약속. 같은 URL을 다시 받기 전에 끝나기를 기다린다(죽은 텍스처를 받지 않게). */
+const unloading = new Map<string, Promise<void>>()
+
+/**
+ * 테마 그림(심볼·배경·프레임·제목 그림 등)의 전역 수명 장부. `Assets` 캐시가 쥔 그림을 «쓰는 렌더러가 없고
+ * 놀고 있는 바이트가 상한을 넘으면» 오래된 것부터 내린다(POLISH_SPEC R1).
+ */
+const themeAssets = new ThemeAssetCache({
+  unload: (url) => {
+    const pending: Promise<void> = Assets.unload(url)
+      .catch(() => undefined)
+      .finally(() => {
+        if (unloading.get(url) === pending) unloading.delete(url)
+      })
+    unloading.set(url, pending)
+  },
+})
+
+/** 테마 그림 장부의 읽기 전용 사진(진단용). */
+export function themeAssetSnapshot(): ThemeAssetCacheSnapshot {
+  return themeAssets.snapshot
+}
+
+/** 해독된 그림 크기 추정(가로 × 세로 × RGBA). */
+function textureBytes(texture: Texture): number {
+  const source = texture.source as { pixelWidth?: number; pixelHeight?: number; width: number; height: number }
+  return Math.round((source.pixelWidth ?? source.width) * (source.pixelHeight ?? source.height) * 4)
+}
+
+/**
+ * 렌더러 하나가 빌린 테마 그림 목록. 받기 **전에** 장부에 잡아(받는 동안 축출 금지) 렌더러가 내려갈 때 `releaseAll`로 전부 놓는다.
+ * 실패한 받기도 잡은 것은 놓는다(장부가 비대칭이 되지 않게).
+ */
+export class AssetLease {
+  private readonly urls: string[] = []
+
+  async load(url: string): Promise<Texture> {
+    themeAssets.retain(url)
+    this.urls.push(url)
+    const pending = unloading.get(url)
+    if (pending !== undefined) await pending
+    const texture = await Assets.load<Texture>(url)
+    themeAssets.measure(url, textureBytes(texture))
+    return texture
+  }
+
+  /** 이 렌더러가 빌린 것 하나를 먼저 놓는다(정원 프리스핀 배경처럼 렌더러보다 먼저 끝나는 그림). */
+  release(url: string): void {
+    const index = this.urls.indexOf(url)
+    if (index < 0) return
+    this.urls.splice(index, 1)
+    themeAssets.release(url)
+  }
+
+  releaseAll(): void {
+    for (const url of this.urls) themeAssets.release(url)
+    this.urls.length = 0
+  }
+
+  get size(): number {
+    return this.urls.length
+  }
+}
+
+/** 빌림 장부가 있으면 그것으로, 없으면 예전처럼 `Assets`에서 바로 받는다. */
+function loadAsset(url: string, lease?: AssetLease): Promise<Texture> {
+  return lease === undefined ? Assets.load<Texture>(url) : lease.load(url)
+}
+
 /**
  * 테마의 심볼 이미지를 모두 불러온다. 개별 실패는 폴백 텍스처로 대체하고 전체는 절대 실패하지 않는다.
  * `Assets.load`로 받은 것은 전역 캐시 소유라 `registry`에 넣지 않는다. 폴백만 등록한다.
@@ -171,13 +241,14 @@ export async function loadSymbolTextures(
   theme: Theme,
   symbolIds: readonly SymbolId[],
   registry?: TextureRegistry,
+  lease?: AssetLease,
 ): Promise<Map<SymbolId, Texture>> {
   const entries = await Promise.all(
     symbolIds.map(async (id): Promise<[SymbolId, Texture]> => {
       const source = resolveSymbolSource(theme, id)
       if (source.kind === 'fallback') return [id, createFallbackTexture(source.label, theme, registry)]
       try {
-        const texture = await Assets.load<Texture>(source.url)
+        const texture = await loadAsset(source.url, lease)
         return [id, texture]
       } catch {
         return [id, createFallbackTexture(id, theme, registry)]
@@ -191,18 +262,18 @@ export async function loadSymbolTextures(
  * 선택적 이미지 1장. URL이 없거나 로딩이 실패하면 null이다.
  * 배경과 프레임처럼 "있으면 좋고 없으면 그만"인 에셋에 쓴다.
  */
-export async function loadImageTexture(url: string | undefined): Promise<Texture | null> {
+export async function loadImageTexture(url: string | undefined, lease?: AssetLease): Promise<Texture | null> {
   if (url === undefined || url.trim() === '') return null
   try {
-    return await Assets.load<Texture>(url)
+    return await loadAsset(url, lease)
   } catch {
     return null
   }
 }
 
 /** 배경 이미지. 없거나 실패하면 null이고 호출 측이 팔레트 색으로 대신한다. */
-export async function loadBackgroundTexture(theme: Theme): Promise<Texture | null> {
-  return loadImageTexture(theme.background)
+export async function loadBackgroundTexture(theme: Theme, lease?: AssetLease): Promise<Texture | null> {
+  return loadImageTexture(theme.background, lease)
 }
 
 /** 캔버스에 그릴 수 있는 이미지 원본. Pixi가 무엇을 물고 있든 이 셋 중 하나다. */
@@ -253,8 +324,9 @@ export function keyFrameTexture(texture: Texture, registry: TextureRegistry): Te
 export async function loadFrameTexture(
   url: string | undefined,
   registry: TextureRegistry,
+  lease?: AssetLease,
 ): Promise<Texture | null> {
-  const loaded = await loadImageTexture(url)
+  const loaded = await loadImageTexture(url, lease)
   if (loaded === null) return null
   return keyFrameTexture(loaded, registry) ?? loaded
 }

@@ -54,17 +54,31 @@ export interface FrostTiming {
 }
 
 export const FROST_TIMING: Record<FrostSpeed, FrostTiming> = {
-  normal: { introGlowMs: 120, introHoldMs: 160, introFreezeMs: 240, stepMs: 640, endMs: 900, endQuietMs: 300, auroraMs: 700, palaceMs: 900, meltMs: 350 },
-  quick: { introGlowMs: 90, introHoldMs: 120, introFreezeMs: 190, stepMs: 460, endMs: 650, endQuietMs: 250, auroraMs: 500, palaceMs: 600, meltMs: 260 },
-  turbo: { introGlowMs: 60, introHoldMs: 80, introFreezeMs: 120, stepMs: 320, endMs: 400, endQuietMs: 200, auroraMs: 300, palaceMs: 400, meltMs: 180 },
+  // 보통 한 회 약 9초 → 5~6초(공통 개선 T5): 단계 640→420, 끝 900→600, 오로라 700→500, 녹음 350→250.
+  normal: { introGlowMs: 120, introHoldMs: 160, introFreezeMs: 240, stepMs: 420, endMs: 600, endQuietMs: 300, auroraMs: 500, palaceMs: 900, meltMs: 250 },
+  // 빠름·터보도 보통과 같은 비율로 줄여 «보통 > 빠름 > 터보» 순서를 지킨다.
+  quick: { introGlowMs: 90, introHoldMs: 120, introFreezeMs: 190, stepMs: 300, endMs: 430, endQuietMs: 250, auroraMs: 360, palaceMs: 600, meltMs: 190 },
+  turbo: { introGlowMs: 60, introHoldMs: 80, introFreezeMs: 120, stepMs: 210, endMs: 270, endQuietMs: 200, auroraMs: 220, palaceMs: 400, meltMs: 130 },
   reduced: { introGlowMs: 40, introHoldMs: 50, introFreezeMs: 60, stepMs: 200, endMs: 300, endQuietMs: 150, auroraMs: 0, palaceMs: 0, meltMs: 0 },
 }
 
-/** 5단계째부터 단계 시간에 곱하는 비율과 하한(기본의 0.35배). */
+/** 3단계째부터 단계 시간에 곱하는 비율과 하한(기본의 0.35배). */
 export const FROST_STEP_DECAY = 0.85
 export const FROST_STEP_FLOOR = 0.35
 /** 단계 시간이 줄기 시작하는 단계(1부터, 이 단계 이전까지는 기본 길이). */
-export const FROST_STEP_FULL_UNTIL = 4
+export const FROST_STEP_FULL_UNTIL = 2
+/** 단계 안 칸 회전이 차지하는 몫. */
+export const FROST_ROLL_PORTION = 0.6
+/** 새로 언 칸 «쩡»이 차지하는 몫과 상한(ms). */
+export const FROST_FREEZE_PORTION = 0.3
+export const FROST_FREEZE_MAX_MS = 260
+/** 단계 끝 숨 고르기 몫(마지막 단계만 — 앞 단계는 겹치기로 생략한다). */
+export const FROST_HOLD_PORTION = 0.08
+/**
+ * 단계 겹치기: 다음 단계의 회전을 이번 단계 «쩡» 애니메이션의 (1 − 이 값) 지점에서 시작한다.
+ * 다음 단계가 도는 칸은 이번에 언 칸과 겹치지 않아(얼지 않은 칸만 돈다) 화면이 엉키지 않는다.
+ */
+export const FROST_STEP_OVERLAP = 0.4
 
 /** 단계 `index`(0부터)의 길이. */
 export function frostStepDurationMs(base: number, index: number): number {
@@ -99,6 +113,16 @@ export interface FrostPlanStep {
   /** 이 단계 뒤 아직 못 넘은 가장 가까운 눈금. 없으면 null. */
   nextThreshold: number | null
   durationMs: number
+  /** 칸 회전 길이. */
+  rollMs: number
+  /** 새로 언 칸 «쩡» 한 칸의 길이. */
+  freezeMs: number
+  /** «쩡» 칸 사이 간격. 전체 «쩡» = freezeMs + (언 칸 수 − 1) × staggerMs. */
+  staggerMs: number
+  /** «쩡» 뒤 숨 고르기(마지막 단계만, STOP 뒤에는 압축 길이). */
+  holdMs: number
+  /** 이 단계 시작부터 다음 단계(또는 끝 연출) 시작까지. 겹치기를 반영한 값이고 `totalMs`가 이것을 더한다. */
+  advanceMs: number
   /** 이 단계가 끝난 판(얼린 칸은 그대로, 나머지는 새 심볼). */
   gridAfter: SymbolId[][]
 }
@@ -161,8 +185,29 @@ function sameGrid(a: readonly (readonly SymbolId[])[], b: readonly (readonly Sym
   return a.every((line, row) => line.length === (b[row]?.length ?? -1) && line.every((symbol, reel) => symbol === b[row]?.[reel]))
 }
 
+/**
+ * 단계 하나의 재생 구간. 회전 → «쩡» → (마지막만) 숨 고르기. 마지막이 아니면 «쩡»의 `1 − overlap` 지점에서 다음 단계가 시작한다.
+ */
+export function frostStepPhases(
+  durationMs: number,
+  frozenCount: number,
+  last: boolean,
+  overlap: number = FROST_STEP_OVERLAP,
+): Pick<FrostPlanStep, 'rollMs' | 'freezeMs' | 'staggerMs' | 'holdMs' | 'advanceMs'> {
+  const rollMs = Math.round(durationMs * FROST_ROLL_PORTION)
+  const freezeMs = Math.round(Math.min(FROST_FREEZE_MAX_MS, durationMs * FROST_FREEZE_PORTION))
+  const staggerMs = Math.round(Math.min(50, Math.max(10, (durationMs * FROST_FREEZE_PORTION) / Math.max(1, frozenCount))))
+  const spanMs = frozenCount > 0 ? freezeMs + (frozenCount - 1) * staggerMs : 0
+  const o = Math.min(0.9, Math.max(0, overlap))
+  if (last) {
+    const holdMs = Math.round(durationMs * FROST_HOLD_PORTION)
+    return { rollMs, freezeMs, staggerMs, holdMs, advanceMs: rollMs + spanMs + holdMs }
+  }
+  return { rollMs, freezeMs, staggerMs, holdMs: 0, advanceMs: rollMs + Math.round(spanMs * (1 - o)) }
+}
+
 /** 얼림 기록을 단계로 푼다. 순수 함수 — 엔진 `foldFrost`와 같은 규칙으로 칸 순서(릴 → 행)를 따른다. */
-export function buildFrostPlan(input: FrostPlayInput, speed: FrostSpeed): FrostPlan {
+export function buildFrostPlan(input: FrostPlayInput, speed: FrostSpeed, options: { overlap?: number } = {}): FrostPlan {
   const { chain, grid, thresholds } = input
   const timing = FROST_TIMING[speed]
   const reels = grid[0]?.length ?? 0
@@ -204,6 +249,7 @@ export function buildFrostPlan(input: FrostPlayInput, speed: FrostSpeed): FrostP
       crossed: thresholds.filter((t) => frozenBefore < t && t <= count),
       nextThreshold: thresholds.find((t) => t > count) ?? null,
       durationMs: durations[index] ?? timing.stepMs,
+      ...frostStepPhases(durations[index] ?? timing.stepMs, step.frozen.length, index === total - 1, options.overlap),
       gridAfter: cloneGrid(current),
     })
   })
@@ -229,7 +275,9 @@ export function buildFrostPlan(input: FrostPlayInput, speed: FrostSpeed): FrostP
   }
 
   const introMs = timing.introGlowMs + timing.introHoldMs + timing.introFreezeMs
-  const stepsMs = steps.reduce((sum, step) => sum + step.durationMs, 0)
+  const stepsMs = steps.reduce((sum, step) => sum + step.advanceMs, 0)
+  // 오로라 상승은 곱셈식과 함께 돈다(둘 중 긴 쪽만큼). 궁전·녹음은 그 뒤에 이어진다.
+  const endMs = Math.max(end.durationMs, end.auroraMs) + end.palaceMs + end.meltMs
   return {
     target: chain.target,
     tier: chain.tier,
@@ -244,7 +292,7 @@ export function buildFrostPlan(input: FrostPlayInput, speed: FrostSpeed): FrostP
     cellCount,
     end,
     consistent: sameGrid(current, chain.finalGrid),
-    totalMs: introMs + stepsMs + end.durationMs + end.auroraMs + end.palaceMs + end.meltMs,
+    totalMs: introMs + stepsMs + endMs,
   }
 }
 
@@ -262,11 +310,17 @@ export function reachedThreshold(thresholds: readonly number[], count: number): 
 export function compressFrost(plan: FrostPlan, from: number): FrostPlan {
   const remaining = Math.max(1, plan.steps.length - from)
   const ms = compressFrostStepMs(remaining)
-  const steps = plan.steps.map((step, index) => (index < from ? step : { ...step, durationMs: Math.min(step.durationMs, ms) }))
-  const stepsMs = steps.reduce((sum, step) => sum + step.durationMs, 0)
+  // 압축 단계는 회전·«쩡» 없이 착지만 `durationMs` 동안 보여 준다.
+  const steps = plan.steps.map((step, index) => {
+    if (index < from) return step
+    const durationMs = Math.min(step.durationMs, ms)
+    return { ...step, durationMs, rollMs: 0, freezeMs: 0, staggerMs: 0, holdMs: durationMs, advanceMs: durationMs }
+  })
+  const stepsMs = steps.reduce((sum, step) => sum + step.advanceMs, 0)
+  const end = plan.end
   return {
     ...plan,
     steps,
-    totalMs: plan.introMs + stepsMs + plan.end.durationMs + plan.end.auroraMs + plan.end.palaceMs + plan.end.meltMs,
+    totalMs: plan.introMs + stepsMs + Math.max(end.durationMs, end.auroraMs) + end.palaceMs + end.meltMs,
   }
 }

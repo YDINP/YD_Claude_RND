@@ -1,5 +1,12 @@
 import type { TransitionClip } from '@tgslot/game-sdk'
-import { MODE_CLIP_MIN_COVERED_MS } from './constants.js'
+import {
+  MODE_CLIP_MIN_COVERED_MS,
+  STILL_DEFAULT_MS,
+  STILL_FADE_IN_MS,
+  STILL_GLOW_MAX,
+  STILL_GLOW_PEAK_MS,
+  STILL_SCALE_TO,
+} from './constants.js'
 import type { ModeTarget } from './transition.js'
 import type { SpinSpeed } from './timing.js'
 import type { Theme } from './types.js'
@@ -26,6 +33,8 @@ export interface TransitionClipPlan {
    * 알면 전환이 클립을 끝까지 재생할 만큼 늘어난다.
    */
   durationMs?: number
+  /** 정지 그림 전환. 0→1로 나타나고(`stillAlphaAt`) 코드로 살짝 움직인다(`stillMotionAt`). */
+  still?: boolean
 }
 
 export interface TransitionClipInputs {
@@ -65,9 +74,10 @@ export type TransitionClipSkip = 'noClip' | 'reducedMotion' | 'coveredTooShort' 
 export function transitionClipSkipReason(inputs: TransitionClipInputs): TransitionClipSkip | null {
   const clip = inputs.clip
   if (clip === undefined || typeof clip.src !== 'string' || clip.src.trim() === '') return 'noClip'
-  if (inputs.reducedMotion === true) return 'reducedMotion'
+  // 정지 그림은 모션 축소에서도 접지 않는다 — 움직임만 빼고 나타남·사라짐으로 보여 준다.
+  if (inputs.reducedMotion === true && clip.still !== true) return 'reducedMotion'
   if (inputs.bannerMs < MODE_CLIP_MIN_COVERED_MS) return 'coveredTooShort'
-  const opaqueMs = clip.opaqueMs ?? inputs.defaultOpaqueMs
+  const opaqueMs = clip.opaqueMs ?? (clip.still === true ? STILL_FADE_IN_MS : inputs.defaultOpaqueMs)
   // 0은 «첫 프레임부터 덮는다»는 정상값이다. 거부할 것은 음수와 NaN뿐이다.
   if (!Number.isFinite(opaqueMs) || opaqueMs < 0) return 'invalidOpaque'
   return null
@@ -86,11 +96,42 @@ export function planTransitionClip(inputs: TransitionClipInputs): TransitionClip
   if (transitionClipSkipReason(inputs) !== null) return null
   const clip = inputs.clip
   if (clip === undefined) return null
+  if (clip.still === true) {
+    return {
+      url: clip.src,
+      opaqueMs: clip.opaqueMs ?? STILL_FADE_IN_MS,
+      durationMs: clip.durationMs ?? STILL_DEFAULT_MS,
+      still: true,
+    }
+  }
   return {
     url: clip.src,
     opaqueMs: clip.opaqueMs ?? inputs.defaultOpaqueMs,
     ...(clip.durationMs === undefined ? {} : { durationMs: clip.durationMs }),
   }
+}
+
+/** 정지 그림의 그 시각 움직임. `scale`은 그림 크기 배율, `glowAlpha`는 가장자리 흰 빛의 불투명도다. */
+export interface StillMotion {
+  scale: number
+  glowAlpha: number
+}
+
+/**
+ * 정지 그림 전환의 움직임(순수). 크기는 전체 길이에 걸쳐 1.00 → 1.06(sine.out),
+ * 가장자리 빛은 0 → 0.35(600ms, sine) → 0(끝까지 선형). 모션 축소면 언제나 크기 1·빛 0.
+ */
+export function stillMotionAt(tMs: number, durationMs: number, reducedMotion: boolean): StillMotion {
+  if (reducedMotion || !(durationMs > 0)) return { scale: 1, glowAlpha: 0 }
+  const t = Math.min(1, Math.max(0, tMs / durationMs))
+  const scale = 1 + (STILL_SCALE_TO - 1) * Math.sin((t * Math.PI) / 2)
+  const peak = Math.min(STILL_GLOW_PEAK_MS, durationMs)
+  let glowAlpha: number
+  if (tMs <= 0) glowAlpha = 0
+  else if (tMs < peak) glowAlpha = STILL_GLOW_MAX * Math.sin(((tMs / peak) * Math.PI) / 2)
+  else if (tMs >= durationMs) glowAlpha = 0
+  else glowAlpha = STILL_GLOW_MAX * (1 - (tMs - peak) / (durationMs - peak))
+  return { scale, glowAlpha }
 }
 
 /** 진단 한 줄을 실제로 내보내는 곳. 콘솔이든 테스트의 배열이든 상관없다. */

@@ -35,6 +35,8 @@ export interface RendererCore {
   setSpinningIdle(on: boolean): void
   setMode(mode: RendererMode): void
   setPaused(paused: boolean): void
+  /** 선택 메서드: 타이틀 그림이 없는 코어(신작 전용 코어 등)는 구현하지 않아도 된다. */
+  setTitleLogoHidden?(hidden: boolean): void
   resize(): void
   destroy(): void
   diagnostics(): RendererDiagnostics

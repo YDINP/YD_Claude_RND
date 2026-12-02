@@ -1,5 +1,6 @@
 import type { ParticleBudgetSnapshot, PoolStats } from './pool.js'
 import type { TextureRegistrySnapshot } from './textureRegistry.js'
+import type { ThemeAssetCacheSnapshot } from './themeAssetCache.js'
 
 /**
  * 렌더러 내부의 재사용·수명 상태를 한 번에 뜬 사진.
@@ -31,7 +32,14 @@ export interface RendererDiagnostics {
     owned: TextureRegistrySnapshot
     /** 여러 렌더러가 나눠 쓰는 시트 아틀라스. 참조가 끊긴 것부터 밀려난다. */
     sheets: TextureRegistrySnapshot
+    /**
+     * 테마 그림(`Assets` 캐시: 심볼·배경·프레임·제목 그림). 게임을 옮겨도 `idleBytes`가 상한(96MB) 아래에 머물고
+     * `evicted`가 늘어야 정상이다(R1). 렌더러가 만든 진단에만 있다.
+     */
+    assets?: ThemeAssetCacheSnapshot
   }
+  /** 대기 화면 무대 소품. 테마에 `stageProp`이 있고 모션 축소가 아닐 때만 있다. 게임을 나가면 0으로 돌아간다. */
+  stageProp?: { sprites: number; textures: number }
   /** 얼림 무대의 지금 상태. 얼림 팩에만 있다. 라운드가 끝나면 `caps`·`tweens`·`shardSets`는 0으로 돌아와야 한다. */
   frost?: { caps: number; pooled: number; tweens: number; shardSets: number }
   /**
@@ -40,6 +48,8 @@ export interface RendererDiagnostics {
    */
   /** 정원 장면의 지금 상태. 정원 팩만 있다. 스핀이 끝나면 `covers`·`glows`·`liveTweens`는 0으로 돌아와야 한다. */
   garden?: { covers: number; badges: number; glows: number; liveTweens: number; seeds: number }
+  /** 프레임 위 제목 그림. 테마에 그림이 있을 때만 있다. 자리가 모자라 숨겼으면 `shown: false`. */
+  titleLogo?: { shown: boolean; width: number; height: number }
   respin?: {
     /** 지금 캐시에 든 코인 얼굴 장수. */
     coinFaces: number

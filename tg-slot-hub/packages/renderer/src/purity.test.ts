@@ -528,10 +528,10 @@ describe('전환 클립 배선 — 애니메이션 WebP', () => {
     expect(source).toContain('createTransitionClip(url, {')
   })
 
-  it('모션 축소에서는 미리 받지도 않는다', () => {
+  it('모션 축소에서는 영상 클립을 미리 받지도 않는다(정지 그림만 받는다 — 공통 개선 T12)', () => {
     const source = renderer()
     const warmAt = source.indexOf('private warmTransitionClips(): void {')
-    expect(source.slice(warmAt, warmAt + 160)).toContain('if (this.options.reducedMotion) return')
+    expect(source.slice(warmAt, warmAt + 420)).toContain('if (this.options.reducedMotion && clip.still !== true) continue')
   })
 
   it('클립을 통째로 받아 Blob으로 물린다', () => {
@@ -581,7 +581,8 @@ describe('전환 클립 배선 — 애니메이션 WebP', () => {
     // 커튼을 따라 0에서 올리면 클립의 덮는 그림이 반투명해져 뒤가 비친다.
     const source = renderer()
     const showAt = source.indexOf('    const show = (): void => {')
-    expect(source.slice(showAt, showAt + 260)).toContain('clip.setAlpha(1)')
+    // 정지 그림(공통 개선 T12)만 0에서 나타난다. 영상 클립은 여전히 처음부터 1이다.
+    expect(source.slice(showAt, showAt + 320)).toContain('clip.setAlpha(this.transitionStill ? 0 : 1)')
   })
 
   it('첫 프레임이 늦으면 기다렸다 시작한다', () => {

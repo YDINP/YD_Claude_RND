@@ -17,6 +17,11 @@ async function load() {
 const column = { x: 10, y: 0, width: 60, height: 180 }
 
 describe('AnticipationFx — 정리(트윈 누수 0)', () => {
+  // 첫 테스트가 pixi.js 첫 import(변환 포함)까지 떠안으면 전체 병렬 실행 부하에서 5초를 넘긴다 — 미리 한 번 불러 둔다.
+  beforeAll(async () => {
+    await load()
+  }, 60_000)
+
   afterEach(async () => {
     const { gsap } = await load()
     gsap.globalTimeline.clear()

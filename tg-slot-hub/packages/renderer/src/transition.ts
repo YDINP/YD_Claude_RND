@@ -206,3 +206,14 @@ export function clipAlphaAt(plan: TransitionPlan, tMs: number): number {
   if (intoFade >= fadeMs) return 0
   return fadeMs === 0 ? 0 : 1 - easeInOut(intoFade / fadeMs)
 }
+
+/**
+ * 정지 그림의 알파. 영상 클립과 달리 처음부터 불투명하지 않다 — 덮기 구간(정지 그림은 기본 280ms,
+ * 모션 축소면 그 짧은 덮기) 동안 0→1로 나타나 **교체 순간(`swapAtMs`)에 정확히 1**이 된다.
+ * 그 뒤는 `clipAlphaAt`과 같다(끝의 짧은 페이드).
+ */
+export function stillAlphaAt(plan: TransitionPlan, tMs: number): number {
+  if (tMs <= 0) return plan.swapAtMs === 0 ? 1 : 0
+  if (tMs < plan.swapAtMs) return easeInOut(tMs / plan.swapAtMs)
+  return clipAlphaAt(plan, tMs)
+}

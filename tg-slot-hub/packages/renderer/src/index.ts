@@ -313,3 +313,6 @@ export {
   isValidStopOrder,
   shapeScatterCounts,
 } from './stopOrder.js'
+// -- 공통 개선(polish) laneB
+export { planTitleLogo, type TitleLogoInput } from './titleLogo.js'
+export { StagePropSchema, TitleLogoLayoutSchema, type StageProp, type TitleLogoLayout } from './theme.js'

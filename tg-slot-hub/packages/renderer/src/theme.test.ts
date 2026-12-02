@@ -685,3 +685,36 @@ describe('parseTheme — 릴 뒤 패널', () => {
     )
   })
 })
+
+// -- 공통 개선(polish) laneB
+describe('parseTheme — 제목 그림·무대 소품·verticalBleed', () => {
+  it('titleLogo는 URL로 풀고 배치·소품은 그대로 싣는다', () => {
+    const theme = parseTheme(
+      {
+        ...validJson,
+        titleLogo: 'title.webp',
+        titleLogoLayout: { bottomGap: 0.13 },
+        stageProp: { preset: 'rise', shape: 'ember', area: 'belowFrame', colors: ['#ff7a2e'], count: 18 },
+      },
+      '/games/demo',
+    )
+    expect(theme.titleLogo).toBe('/games/demo/theme/title.webp')
+    expect(theme.titleLogoLayout).toEqual({ bottomGap: 0.13 })
+    expect(theme.stageProp?.preset).toBe('rise')
+  })
+
+  it('키가 없으면 Theme에도 없다', () => {
+    const theme = parseTheme(validJson, '/games/demo')
+    expect(theme.titleLogo).toBeUndefined()
+    expect(theme.titleLogoLayout).toBeUndefined()
+    expect(theme.stageProp).toBeUndefined()
+  })
+
+  it('verticalBleed는 0보다 클 때만 frameLayout에 싣는다', () => {
+    const window = { x: 0.06, y: 0.27, w: 0.88, h: 0.5 }
+    const bled = parseTheme({ ...validJson, frame: 'frame.webp', frameLayout: { window, verticalBleed: 0.3 } }, '/games/demo')
+    expect(bled.frameLayout).toEqual({ window, verticalBleed: 0.3 })
+    const zero = parseTheme({ ...validJson, frame: 'frame.webp', frameLayout: { window, verticalBleed: 0 } }, '/games/demo')
+    expect(zero.frameLayout).toEqual({ window })
+  })
+})

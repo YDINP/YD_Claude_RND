@@ -3,7 +3,7 @@ import type { RespinInput } from './respin.js'
 import type { FrostPlayInput } from './frost.js'
 import type { RendererDiagnostics } from './diagnostics.js'
 import type { FrameWindow } from './layout.js'
-import type { CelebrationSkin, FxMap, ReelBackdrop, SheetMap, ThemeTransitions } from './theme.js'
+import type { CelebrationSkin, FxMap, ReelBackdrop, SheetMap, StageProp, ThemeTransitions, TitleLogoLayout } from './theme.js'
 import type { WinTier } from './wins.js'
 import type { WinBand } from './winBands.js'
 import type { FeatureTrigger, RendererMode } from './features.js'
@@ -12,13 +12,15 @@ import type { SpinSpeed } from './timing.js'
 
 /** 테마가 선택적으로 선언할 수 있는 효과음 키. 파일이 없으면 키를 빼면 된다. */
 export type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
-export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost'
+export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'royal'
 
 /** 프레임 아트의 배치 정보. 값은 프레임 이미지 크기에 대한 분수다. */
 export interface FrameLayout {
   window: FrameWindow
   /** 칸 사이 간격 / 심볼 크기. 없으면 렌더러 기본값(live 팩 값 그대로). */
   gapRatio?: number
+  /** 짧은 화면에서 프레임이 위아래로 캔버스 밖에 나가도 되는 비율(0~0.4). 없거나 0이면 프레임 전체가 높이 상한이다. */
+  verticalBleed?: number
 }
 
 export interface ThemePalette {
@@ -83,6 +85,12 @@ export interface Theme {
    * 없는 키는 코드로 그린 대체 그림으로 동작한다.
    */
   props?: Record<string, string>
+  /** 릴 프레임 위에 얹는 게임 제목 그림 URL(투명 배경 가로형). 없으면 그리지 않는다. */
+  titleLogo?: string
+  /** 제목 그림 배치(원본 그대로). 빠진 값은 `planTitleLogo`의 기본값. */
+  titleLogoLayout?: TitleLogoLayout
+  /** 대기 화면 무대 소품 루프(원본 그대로). 없으면 배경 반짝임만 돈다. */
+  stageProp?: StageProp
 }
 
 /**
@@ -432,6 +440,11 @@ export interface SpinToOptions {
    * 없거나 얼림 팩이 아니면 아무 일도 없다(기존 팩 경로 불변).
    */
   frost?: { freeSpin: boolean }
+  /**
+   * 연쇄·정원 단계의 강조(히트 뒤 딜레이)·낙하 빠르기 배수(0.4~1, 기본 1). 팝은 그대로다.
+   * 허브가 베팅 미만 판(0.5)·연쇄 프리스핀(0.7)에서 고른다. 결과·단계 목록은 서버 그대로이고 길이만 바뀐다.
+   */
+  cascadePace?: number
 }
 
 export interface ShowWinsOptions {
@@ -568,6 +581,12 @@ export interface SlotRenderer {
    * 선택 메서드: 가짜 렌더러(테스트)는 없어도 된다. 부르는 쪽은 `setPaused?.()`로 부른다.
    */
   setPaused?(paused: boolean): void
+  /**
+   * 판 위 제목 그림(`theme.titleLogo`)을 잠깐 숨기거나 되살린다. 캔버스 위쪽을 허브 DOM(무대 룰렛 정보 줄 등)이
+   * 덮는 동안 글자끼리 겹치지 않게 하려는 것이다 — 배치·판 크기는 그대로다. 제목 그림이 없으면 아무 일도 없다.
+   * 선택 메서드: 부르는 쪽은 `setTitleLogoHidden?.()`로 부른다.
+   */
+  setTitleLogoHidden?(hidden: boolean): void
   resize(): void
   destroy(): void
   /**

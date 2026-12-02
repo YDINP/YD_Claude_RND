@@ -88,11 +88,13 @@ import {
   curtainAlphaAt,
   isFreeSpinsActive,
   modeTransitionTarget,
+  stillAlphaAt,
   type ModeTarget,
   type TransitionPlan,
 } from '../transition.js'
 import {
   planTransitionClip,
+  stillMotionAt,
   transitionClipFor,
   transitionClipSkipReason,
   type TransitionClipLogger,
@@ -184,6 +186,8 @@ import {
   loadFrameTexture,
   loadImageTexture,
   loadSymbolTextures,
+  themeAssetSnapshot,
+  AssetLease,
 } from './textures.js'
 import {
   createFxTextures,
@@ -231,6 +235,8 @@ import {
 } from '../stopOrder.js'
 import { drawDiamondBacking } from './diamondBacking.js'
 import { FrostScene } from './frostFx.js'
+import { planTitleLogo } from '../titleLogo.js'
+import { StagePropLayer } from './stageProps.js'
 
 /** 코인 리스핀 팩이 읽는 `theme.props` 키. 없는 키는 코드로 그린 대체 그림으로 동작한다. */
 const PROP_KEYS = ['coin-small', 'coin-medium', 'coin-large', 'treasure-top', 'tentacle'] as const
@@ -410,6 +416,13 @@ class PixiRenderer implements RendererCore {
   private readonly curtain: Sprite
   /** 베젤 아트. 릴 창이 알파로 뚫려 있어 릴 **위에** 얹는다. */
   private readonly frameSprite: Sprite | null
+  /** 프레임 위 게임 제목 그림. 테마에 없거나 자리가 모자라면(`planTitleLogo` null) 보이지 않는다. */
+  private readonly titleLogoSprite: Sprite | null
+  private titleLogoHidden = false
+  /** 이 렌더러가 빌린 테마 그림(`Assets` 캐시). `destroy()`에서 전부 놓는다 — 놀고 있는 것이 상한을 넘으면 내려간다. */
+  private readonly assetLease: AssetLease | null
+  /** 대기 화면 무대 소품(테마 `stageProp`). 없거나 모션 축소면 null. */
+  private readonly stageProps: StagePropLayer | null
   /** 배경 위 반짝임. 프레임보다 아래에 둔다. */
   private readonly sparkleLayer = new Container()
   private readonly sparkleTexture: Texture | null
@@ -473,6 +486,8 @@ class PixiRenderer implements RendererCore {
   private readonly clipLog: TransitionClipLogger = createDevTransitionClipLogger()
   /** 화면이 지금 프리스핀 모습인지. 전환이 끝난 시점에 갱신된다. */
   private freeSpinsVisible = false
+  /** 이번 전환의 클립이 정지 그림(`still: true`)인지. */
+  private transitionStill = false
   private crossfadeTween: gsap.core.Tween | null = null
   private winToken = 0
   /** 돌고 있는 승리 순환의 스킵 손잡이. 연출이 없으면 null이다. */
@@ -547,7 +562,10 @@ class PixiRenderer implements RendererCore {
     ownedTextures: TextureRegistry,
     props: PropTextures = {},
     gardenProps: GardenProps = { pot: null, seeds: [] },
+    titleLogoTexture: Texture | null = null,
+    assetLease: AssetLease | null = null,
   ) {
+    this.assetLease = assetLease
     this.options = options
     this.strips = options.math.strips
     this.baseMath = options.math
@@ -569,6 +587,7 @@ class PixiRenderer implements RendererCore {
     this.ownedTextures = ownedTextures
     this.confettiTexture = createSolidTexture(ownedTextures)
     this.frameSprite = frameTexture === null ? null : new Sprite(frameTexture)
+    this.titleLogoSprite = titleLogoTexture === null || frameTexture === null ? null : new Sprite(titleLogoTexture)
     this.anticipationFx = new AnticipationFx(options.theme.palette.frame)
     this.geometry = this.measureGeometry()
 
@@ -580,6 +599,10 @@ class PixiRenderer implements RendererCore {
     options.container.style.overflow = 'hidden'
 
     this.sparkleTexture = options.reducedMotion ? null : createSparkleTexture(ownedTextures)
+    this.stageProps =
+      options.reducedMotion || options.theme.stageProp === undefined
+        ? null
+        : new StagePropLayer(options.theme.stageProp, ownedTextures, app.ticker, stringSeed(options.math.id))
     this.fxTextures = createFxTextures(ownedTextures)
 
     this.backgroundSprite = backgroundTexture === null ? null : new Sprite(backgroundTexture)
@@ -641,12 +664,18 @@ class PixiRenderer implements RendererCore {
       )
     }
     this.root.addChild(this.backgroundLayer)
+    // 무대 소품: 배경 위·프레임 아래(프레임 아트와 릴 뒤 패널이 가려 판 위로는 지나가지 않는다). 전구만 프레임 위.
+    const propsOverFrame = options.theme.stageProp?.preset === 'bulbs'
+    if (this.stageProps !== null && !propsOverFrame) this.root.addChild(this.stageProps.container)
     // 베젤 아트가 없을 때만 반짝임이 진짜 "배경"에 놓인다.
     if (this.frameSprite === null) this.root.addChild(this.sparkleLayer)
     this.root.addChild(this.frameGraphics, this.contentLayer)
     // 베젤 아트는 릴을 살짝 덮어야 안쪽 하이라이트가 살아난다. 릴 위에 둔다.
     // 베젤이 배경을 거의 다 가리므로 반짝임은 그 위로 올려야 보인다. 브라스가 반짝이는 것처럼 읽힌다.
     if (this.frameSprite !== null) this.root.addChild(this.frameSprite, this.sparkleLayer)
+    // 제목 그림은 프레임 바로 위(반짝임 아래). 정원 카메라·판 확대와 상관없는 고정 층이다.
+    if (this.titleLogoSprite !== null) this.root.addChildAt(this.titleLogoSprite, this.root.getChildIndex(this.sparkleLayer))
+    if (this.stageProps !== null && propsOverFrame) this.root.addChildAt(this.stageProps.container, this.root.getChildIndex(this.sparkleLayer))
     // 오로라 막대는 프레임 위, 커튼 아래다.
     this.root.addChild(this.frostTop)
     // 커튼은 프레임·베젤까지 덮어야 전환이 화면 전체를 가리는 것처럼 보인다. 맨 위에 둔다.
@@ -681,10 +710,11 @@ class PixiRenderer implements RendererCore {
    * 모션 축소에서는 어차피 틀지 않으므로 대역폭도 쓰지 않는다.
    */
   private warmTransitionClips(): void {
-    if (this.options.reducedMotion) return
     for (const to of ['freeSpins', 'base'] as const) {
       const clip = transitionClipFor(this.options.theme, to)
       if (clip === undefined) continue
+      // 모션 축소에서는 영상 클립을 틀지 않으니 받지도 않는다. 정지 그림은 축소에서도 보여 주므로 받는다.
+      if (this.options.reducedMotion && clip.still !== true) continue
       const url = clip.src
       try {
         const handle = createTransitionClip(url, {
@@ -739,6 +769,9 @@ class PixiRenderer implements RendererCore {
           rows,
           overflowX: this.options.overflowX,
           ...gap,
+          ...(this.options.theme.frameLayout?.verticalBleed === undefined
+            ? {}
+            : { verticalBleed: this.options.theme.frameLayout.verticalBleed }),
         })
         return {
           canvasWidth: fitted.canvasWidth,
@@ -801,6 +834,7 @@ class PixiRenderer implements RendererCore {
       this.frameSprite.width = frameRect.width
       this.frameSprite.height = frameRect.height
     }
+    this.placeTitleLogo()
 
     this.contentLayer.position.set(content.x, content.y)
     // 프레임 아트가 베젤을 이미 갖고 있으면 벡터 베젤은 그리지 않는다.
@@ -842,6 +876,29 @@ class PixiRenderer implements RendererCore {
       .roundRect(frame.x, frame.y, frame.width, frame.height, radius)
       .fill({ color: palette.reelBg })
       .stroke({ width: border, color: palette.frame, alignment: 0.5 })
+  }
+
+  /** 제목 그림을 지금 프레임 배치 위에 놓는다. 판 배치는 건드리지 않는다. 자리가 모자라면 숨긴다. */
+  private placeTitleLogo(): void {
+    const sprite = this.titleLogoSprite
+    if (sprite === null) return
+    const { frameRect, window, canvasWidth, canvasHeight } = this.geometry
+    const texture = sprite.texture
+    const rect =
+      frameRect === null || window === null || texture.height <= 0
+        ? null
+        : planTitleLogo({
+            frameRect,
+            windowRect: window,
+            canvas: { width: canvasWidth, height: canvasHeight },
+            logoAspect: texture.width / texture.height,
+            ...(this.options.theme.titleLogoLayout === undefined ? {} : { layout: this.options.theme.titleLogoLayout }),
+          })
+    sprite.visible = rect !== null && !this.titleLogoHidden
+    if (rect === null) return
+    sprite.position.set(rect.x, rect.y)
+    sprite.width = rect.width
+    sprite.height = rect.height
   }
 
   /**
@@ -1779,6 +1836,7 @@ class PixiRenderer implements RendererCore {
           reducedMotion: this.options.reducedMotion,
           maxTier: config.seedTiers.length - 1,
           ...(scatter === undefined ? {} : { scatter: { symbol: scatter, trigger: config.bonus.trigger } }),
+          ...(opts?.cascadePace === undefined ? {} : { pace: opts.cascadePace }),
         },
       )
     } catch {
@@ -2004,6 +2062,7 @@ class PixiRenderer implements RendererCore {
         speed: opts?.speed ?? this.spinSpeed,
         reducedMotion: this.options.reducedMotion,
         ...(opts?.finalGrid === undefined ? {} : { finalGrid: opts.finalGrid }),
+        ...(opts?.cascadePace === undefined ? {} : { pace: opts.cascadePace }),
       })
     } catch {
       return null
@@ -3213,11 +3272,15 @@ class PixiRenderer implements RendererCore {
       if (!alive()) return
 
       // ---- 다시 돌리기 ----
+      // 겹치기: 마지막이 아닌 단계는 «쩡»이 다 끝나기 전(계획의 advanceMs)에 다음 단계 회전을 시작한다.
+      // 다음 단계가 도는 칸은 방금 언 칸과 겹치지 않는다. 끝 연출 전에는 남은 «쩡»을 전부 기다린다.
+      const freezing: Promise<void>[] = []
       for (let index = 0; index < plan.steps.length; index += 1) {
         if (this.frostSkipped) plan = compressFrost(plan, index)
         const step = plan.steps[index]
         if (step === undefined) continue
         const duration = step.durationMs
+        const last = index === plan.steps.length - 1
         const base = {
           index,
           total: plan.steps.length,
@@ -3225,23 +3288,29 @@ class PixiRenderer implements RendererCore {
           nextThreshold: step.nextThreshold,
         }
         this.emit({ type: 'frostStep', phase: 'start', ...base, count: step.frozenBefore, crossed: [] })
-        // 칸 회전: 단계 길이의 약 60%. STOP이면 회전 없이 착지만 보인다.
+        // 칸 회전. STOP이면 회전 없이 착지만 보인다.
         const rolls = step.spinning.map(([reel, row], i) => ({ reel, row, symbol: step.symbols[i] ?? '' }))
-        await scene.roll(rolls, this.frostSkipped ? 0 : duration * 0.6)
+        await scene.roll(rolls, this.frostSkipped ? 0 : step.rollMs)
         if (!alive()) return
         this.applyGridOverride(step.gridAfter)
         for (const [reel, row] of step.newlyFrozen) frozen.add(`${reel}:${row}`)
         this.emit({ type: 'frostStep', phase: 'land', ...base, count: step.frozenAfter, crossed: step.crossed })
-        // 새로 언 칸 «쩡»: 칸마다 최대 50ms 간격. 눌러 둔 밝기는 얼린 칸만 풀린다.
+        // 새로 언 칸 «쩡». 눌러 둔 밝기는 얼린 칸만 풀린다.
         scene.dimExcept(cells, frozen)
-        const stagger = Math.min(50, Math.max(10, (duration * 0.3) / Math.max(1, step.newlyFrozen.length)))
-        await scene.freeze(step.newlyFrozen, this.frostSkipped ? 0 : Math.min(260, duration * 0.3), stagger)
+        const popping = scene.freeze(step.newlyFrozen, this.frostSkipped ? 0 : step.freezeMs, step.staggerMs)
+        if (this.frostSkipped || last) await popping
+        else {
+          freezing.push(popping)
+          await Promise.race([popping, pause(step.advanceMs - step.rollMs)])
+        }
         if (!alive()) return
-        // STOP 뒤에는 압축된 단계 길이만큼 착지를 보여 준다(칸 회전은 없다). 평소에는 짧은 숨 고르기뿐이다.
-        await (this.frostSkipped ? this.wait(duration) : pause(this.options.reducedMotion ? duration : duration * 0.08))
+        // STOP 뒤에는 압축된 단계 길이만큼 착지를 보여 준다(칸 회전은 없다). 평소에는 마지막 단계만 짧게 숨 고른다.
+        await (this.frostSkipped ? this.wait(duration) : pause(this.options.reducedMotion ? duration : step.holdMs))
         if (!alive()) return
         this.emit({ type: 'frostStep', phase: 'end', ...base, count: step.frozenAfter, crossed: step.crossed })
       }
+      await Promise.all(freezing)
+      if (!alive()) return
 
       // ---- 끝: 곱셈식 · 오로라 · 궁전 완성 · 녹음 ----
       const end = plan.end
@@ -3349,9 +3418,18 @@ class PixiRenderer implements RendererCore {
      * 타이밍을 여기서 손으로 엮지 않고 `transition.ts`의 계산 한 곳에 모아 둔다.
      */
     const progress = { tMs: 0 }
+    // 정지 그림은 0→1로 나타나고(교체 순간에 1), 전체 길이 동안 코드로 살짝 커지며 가장자리 빛이 숨쉰다.
+    const still = clip?.still === true
+    this.transitionStill = still
     const applyAlpha = (): void => {
       this.curtain.alpha = curtainAlphaAt(plan, progress.tMs, this.clipShowing)
-      this.transitionClip?.setAlpha(clipAlphaAt(plan, progress.tMs))
+      if (!still) {
+        this.transitionClip?.setAlpha(clipAlphaAt(plan, progress.tMs))
+        return
+      }
+      this.transitionClip?.setAlpha(stillAlphaAt(plan, progress.tMs))
+      const motion = stillMotionAt(progress.tMs, plan.totalMs, this.options.reducedMotion)
+      this.transitionClip?.setMotion(motion.scale, motion.glowAlpha)
     }
 
     const timeline = gsap.timeline({ onComplete: () => this.finishModeTransition() })
@@ -3433,7 +3511,8 @@ class PixiRenderer implements RendererCore {
 
     const show = (): void => {
       // 클립은 스스로 덮는 그림이다. 커튼과 달리 처음부터 불투명하게 얹는다.
-      clip.setAlpha(1)
+      // 정지 그림은 예외 — 0에서 나타나야 한다(첫 프레임이 1로 번쩍이지 않게).
+      clip.setAlpha(this.transitionStill ? 0 : 1)
       clip.play()
       this.clipShowing = true
     }
@@ -3605,6 +3684,7 @@ class PixiRenderer implements RendererCore {
 
     const { canvasWidth, canvasHeight, frameRect } = this.geometry
     if (canvasWidth <= 0 || canvasHeight <= 0) return
+    this.stageProps?.layout({ canvas: { width: canvasWidth, height: canvasHeight }, frame: frameRect, window: this.geometry.window })
 
     if (this.sparkleTexture !== null) {
       const area = { x: 0, y: 0, width: canvasWidth, height: canvasHeight }
@@ -3644,6 +3724,13 @@ class PixiRenderer implements RendererCore {
 
   // ------------------------------------------------------------------ 일시정지
 
+  /** 판 위 제목 그림을 잠깐 숨기거나 되살린다(무대 룰렛 정보 줄이 덮는 동안). 배치는 그대로다. */
+  setTitleLogoHidden(hidden: boolean): void {
+    if (this.destroyed || this.titleLogoHidden === hidden) return
+    this.titleLogoHidden = hidden
+    this.placeTitleLogo()
+  }
+
   /**
    * 티커를 세우면 Pixi가 더 이상 그리지 않는다(GSAP 값은 계속 흐르지만 화면에 안 나간다). 다시 켜면
    * 한 번 곧장 그려 멈춘 사이 바뀐 상태를 화면에 올린다.
@@ -3679,6 +3766,7 @@ class PixiRenderer implements RendererCore {
     this.frostScene?.destroy()
     this.coinFaces.clear()
     this.stopAmbient()
+    this.stageProps?.destroy()
     for (const tween of this.idleTweens) tween.kill()
     this.idleTweens = []
     this.resizeObserver?.disconnect()
@@ -3689,8 +3777,10 @@ class PixiRenderer implements RendererCore {
     this.app.destroy({ removeView: true }, { children: true })
     // 앱을 내린 뒤에 정리한다. 스프라이트는 기본적으로 텍스처를 파괴하지 않으므로
     // 캔버스로 만든 폴백·코인 텍스처는 여기서만 해제된다.
-    // Assets.load로 받은 것은 전역 캐시 소유라 손대지 않는다.
+    // Assets.load로 받은 것은 전역 캐시 소유라 여기서 파괴하지 않는다 — 빌림 장부에 «다 썼다»만 알린다.
+    // 놀고 있는 그림이 상한(96MB)을 넘으면 장부가 오래된 것부터 Assets.unload한다(R1).
     this.ownedTextures.destroyAll()
+    this.assetLease?.releaseAll()
     // 풀에 감춰 둔 것은 무대 밖이라 앱과 함께 내려가지 않는다. 여기서 직접 버린다.
     this.mutationPool.clear()
     this.cascadeSprites.clear()
@@ -3734,12 +3824,30 @@ class PixiRenderer implements RendererCore {
       textures: {
         owned: this.ownedTextures.snapshot,
         sheets: sheetTextureSnapshot(),
+        assets: themeAssetSnapshot(),
       },
       ...(this.respinScene === null ? {} : { respin: this.respinScene.stats }),
       ...(this.gardenScene === null ? {} : { garden: this.gardenScene.stats }),
       ...(this.frostScene === null ? {} : { frost: this.frostScene.stats }),
+      ...(this.stageProps === null ? {} : { stageProp: this.stageProps.stats }),
+      ...(this.titleLogoSprite === null
+        ? {}
+        : {
+            titleLogo: {
+              shown: this.titleLogoSprite.visible,
+              width: Math.round(this.titleLogoSprite.width),
+              height: Math.round(this.titleLogoSprite.height),
+            },
+          }),
     }
   }
+}
+
+/** 게임 id → 결정론 난수 씨앗(무대 소품 배치가 게임마다 늘 같게). */
+function stringSeed(text: string): number {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return h >>> 0
 }
 
 /**
@@ -3763,19 +3871,22 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
 
   const symbolIds = options.math.symbols.map((symbol) => symbol.id)
   const ownedTextures = new TextureRegistry()
-  const [textures, backgroundTexture, frameTexture, freeSpinsTexture] = await Promise.all([
-    loadSymbolTextures(options.theme, symbolIds, ownedTextures),
-    loadBackgroundTexture(options.theme),
-    loadFrameTexture(options.theme.frame, ownedTextures),
+  // 테마 그림은 전부 이 빌림 장부로 받는다. 렌더러가 내려가면 놓고, 놀고 있는 것이 상한을 넘으면 내려간다(R1).
+  const lease = new AssetLease()
+  const [textures, backgroundTexture, frameTexture, freeSpinsTexture, titleLogoTexture] = await Promise.all([
+    loadSymbolTextures(options.theme, symbolIds, ownedTextures, lease),
+    loadBackgroundTexture(options.theme, lease),
+    loadFrameTexture(options.theme.frame, ownedTextures, lease),
     // 정원 팩의 프리스핀 배경(1080×1620)은 프리스핀에 들어갈 때 받고 끝나면 놓는다(`ensureFreeSpinsBackground`).
-    options.math.growBoard === undefined ? loadImageTexture(options.theme.backgroundFreeSpins) : Promise.resolve(null),
+    options.math.growBoard === undefined ? loadImageTexture(options.theme.backgroundFreeSpins, lease) : Promise.resolve(null),
+    loadImageTexture(options.theme.titleLogo, lease),
   ])
   const coinTexture = createCoinTexture(options.theme, ownedTextures)
   // 보물 코인·촉수 그림. 코인 리스핀 팩만 받는다. 없거나 실패하면 코드로 그린 대체 그림으로 동작한다.
   const props: PropTextures = {}
   if (options.math.coinRespin !== undefined) {
     const loaded = await Promise.all(
-      PROP_KEYS.map(async (id) => [id, await loadImageTexture(options.theme.props?.[id])] as const),
+      PROP_KEYS.map(async (id) => [id, await loadImageTexture(options.theme.props?.[id], lease)] as const),
     )
     for (const [id, texture] of loaded) if (texture !== null) props[id] = texture
   }
@@ -3783,9 +3894,9 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
   // 정원 팩: 화분 덮개·씨앗 얼굴. 없거나 실패하면 코드로 그린 대체 그림으로 동작한다.
   const gardenProps: GardenProps = { pot: null, seeds: [] }
   if (options.math.growBoard !== undefined) {
-    gardenProps.pot = await loadImageTexture(options.theme.props?.['pot'])
+    gardenProps.pot = await loadImageTexture(options.theme.props?.['pot'], lease)
     gardenProps.seeds = await Promise.all(
-      options.math.growBoard.seedTiers.map((_, tier) => loadImageTexture(options.theme.props?.[`seed-${tier}`])),
+      options.math.growBoard.seedTiers.map((_, tier) => loadImageTexture(options.theme.props?.[`seed-${tier}`], lease)),
     )
   }
 
@@ -3800,5 +3911,7 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
     ownedTextures,
     props,
     gardenProps,
+    titleLogoTexture,
+    lease,
   )
 }
