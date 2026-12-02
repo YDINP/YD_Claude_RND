@@ -40,6 +40,19 @@ export interface RendererDiagnostics {
    */
   /** 정원 장면의 지금 상태. 정원 팩만 있다. 스핀이 끝나면 `covers`·`glows`·`liveTweens`는 0으로 돌아와야 한다. */
   garden?: { covers: number; badges: number; glows: number; liveTweens: number; seeds: number }
+  /**
+   * 핀 판 장면(marble-arcade)의 지금 상태. 핀 판 팩만 있다. 판이 끝나면 `liveTweens`는 0으로 돌아오고,
+   * 판을 여러 번 돌려도 `marblesCreated`·`textsCreated`는 늘지 않아야 한다(풀 재사용).
+   */
+  pegBoard?: {
+    marblesLive: number
+    marblesCreated: number
+    textsLive: number
+    textsCreated: number
+    medalsLive: number
+    liveTweens: number
+    lit: number
+  }
   respin?: {
     /** 지금 캐시에 든 코인 얼굴 장수. */
     coinFaces: number

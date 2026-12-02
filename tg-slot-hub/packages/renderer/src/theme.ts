@@ -147,6 +147,7 @@ export function parseTheme(json: unknown, baseUrl: string, options: ParseThemeOp
     for (const [id, path] of Object.entries(file.props)) props[id] = resolveAssetUrl(baseUrl, path)
     if (Object.keys(props).length > 0) theme.props = props
   }
+  if (file.titleLogo !== undefined) theme.titleLogo = resolveAssetUrl(baseUrl, file.titleLogo)
   if (file.celebration !== undefined) theme.celebration = file.celebration
   if (file.transitions !== undefined) {
     const transitions: ThemeTransitions = {}

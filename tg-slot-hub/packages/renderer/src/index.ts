@@ -14,6 +14,9 @@ export type {
   SpinToOptions,
   Theme,
   ThemePalette,
+  PegBoardLabels,
+  PegDropInput,
+  PegFrameRects,
 } from './types.js'
 export {
   loadTheme,
@@ -313,3 +316,6 @@ export {
   isValidStopOrder,
   shapeScatterCounts,
 } from './stopOrder.js'
+// 핀 판(marble-arcade) 순수 계획 — 허브 디렉터·테스트가 시각표를 같은 함수로 읽는다.
+export { buildDropPlan, dropTimingProfile, type DropPlan } from './pegBoard/dropPlan.js'
+export { pegBoardLayout } from './pegBoard/layout.js'

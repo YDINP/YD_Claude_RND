@@ -1005,3 +1005,30 @@ describe('당첨 단계 연출 배선 (renderStep)', () => {
     expect(readText(join(srcDir, 'winBands.ts'), 'utf8')).toMatch(/export const WIN_BAND_COIN_COUNT = 8\b/)
   })
 })
+
+describe('핀 판(marble-arcade) 격리', () => {
+  const pegDir = join(srcDir, 'pegBoard')
+
+  it('pegBoard/ 순수 계획 파일은 pixi.js·gsap을 import하지 않는다', () => {
+    const offenders: string[] = []
+    for (const file of listTsFiles(pegDir)) {
+      const source = readText(file, 'utf8')
+      for (const marker of BROWSER_ONLY) if (source.includes(`from ${marker}`)) offenders.push(`${file} -> ${marker}`)
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('구슬 키프레임은 엔진 pegPath(pathPegs·pathBin)만으로 경로를 푼다(물리 엔진 없음)', () => {
+    const source = stripComments(readText(join(pegDir, 'marblePath.ts'), 'utf8'))
+    expect(source).toContain("from '@tgslot/slot-engine'")
+    expect(source).toContain('pathPegs(')
+    expect(source).toContain('pathBin(')
+    expect(source.toLowerCase()).not.toMatch(/matter|planck|rapier|velocity/)
+  })
+
+  it('핀 판 코어는 동적 import로만 연결되고 릴 렌더러를 건드리지 않는다', () => {
+    const facade = readText(join(srcDir, 'createRenderer.ts'), 'utf8')
+    expect(facade).toContain("await import('./pixi/pegBoardCore.js')")
+    expect(readText(join(srcDir, 'pixi', 'pixiRenderer.ts'), 'utf8')).not.toContain('pegBoard')
+  })
+})
