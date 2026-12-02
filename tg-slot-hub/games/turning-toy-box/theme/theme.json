@@ -1,0 +1,173 @@
+{
+  "symbols": {
+    "key": "symbols/key.webp",
+    "star": "symbols/star.webp",
+    "robot": "symbols/robot.webp",
+    "bear": "symbols/bear.webp",
+    "train": "symbols/train.webp",
+    "top": "symbols/top.webp",
+    "duck": "symbols/duck.webp",
+    "block_red": "symbols/block_red.webp",
+    "block_blue": "symbols/block_blue.webp",
+    "block_yellow": "symbols/block_yellow.webp",
+    "block_teal": "symbols/block_teal.webp",
+    "block_purple": "symbols/block_purple.webp",
+    "block_orange": "symbols/block_orange.webp",
+    "block_pink": "symbols/block_pink.webp"
+  },
+  "version": "1.0.0",
+  "palette": {
+    "frame": "#c98a4b",
+    "reelBg": "#5a3a22",
+    "winLine": [
+      "#ff7b7b",
+      "#7cc8ff",
+      "#ffd76a",
+      "#5fd3c0",
+      "#b79cff"
+    ],
+    "text": "#fff4e0"
+  },
+  "frame": "frame.webp",
+  "frameLayout": {
+    "window": {
+      "x": 0.0283203125,
+      "y": 0.19856770833333334,
+      "w": 0.943359375,
+      "h": 0.60546875
+    }
+  },
+  "background": "bg.webp",
+  "backgroundFreeSpins": "bg-freespins.webp",
+  "fx": {
+    "default": {
+      "win": [
+        {
+          "type": "pulse",
+          "scale": 1.1,
+          "durationMs": 500
+        }
+      ]
+    },
+    "key": {
+      "win": [
+        {
+          "type": "burst",
+          "particles": 16,
+          "durationMs": 900
+        },
+        {
+          "type": "glow",
+          "color": "#ffd76a",
+          "durationMs": 900
+        }
+      ]
+    },
+    "star": {
+      "win": [
+        {
+          "type": "glow",
+          "color": "#ffd76a",
+          "durationMs": 900
+        },
+        {
+          "type": "bounce",
+          "durationMs": 450,
+          "repeat": 1
+        },
+        {
+          "type": "burst",
+          "particles": 12,
+          "durationMs": 900
+        }
+      ]
+    },
+    "robot": {
+      "win": [
+        {
+          "type": "pulse",
+          "scale": 1.14,
+          "durationMs": 600
+        },
+        {
+          "type": "glow",
+          "color": "#7cc8ff",
+          "durationMs": 600
+        }
+      ]
+    }
+  },
+  "reelBackdrop": {
+    "color": "#5a3a22",
+    "alpha": 0.5,
+    "radius": 0.06
+  },
+  "titleLogo": "title.webp",
+  "celebration": {
+    "palette": {
+      "core": "#fff4e0",
+      "edge": "#ff7b7b",
+      "glow": "#ffd76a80"
+    },
+    "particles": {
+      "shapes": [
+        "confetti",
+        "star",
+        "gear"
+      ],
+      "symbols": [
+        "block_red",
+        "block_blue"
+      ],
+      "colors": [
+        "#ff7b7b",
+        "#7cc8ff",
+        "#ffd76a",
+        "#5fd3c0",
+        "#b79cff"
+      ],
+      "motion": "tumble",
+      "size": 1.1
+    },
+    "rays": {
+      "style": "none"
+    },
+    "waves": {
+      "style": "double"
+    },
+    "title": {
+      "font": "rounded",
+      "weight": 850,
+      "stroke": 2,
+      "strokeColor": "#5a3a22cc",
+      "tracking": 0.02
+    },
+    "tiers": {
+      "storm": {
+        "edge": "#7cc8ff",
+        "glow": "#ff7b7b80"
+      },
+      "cataclysm": {
+        "core": "#ffffff",
+        "edge": "#b79cff",
+        "glow": "#ffd76a9e",
+        "density": 1.4
+      }
+    }
+  },
+  "sound": {
+    "preset": "toybox"
+  },
+  "transitions": {
+    "freeSpinsEnter": {
+      "src": "transitions/fs-enter.webp",
+      "durationMs": 1800,
+      "still": true
+    },
+    "freeSpinsExit": {
+      "src": "transitions/fs-exit.webp",
+      "durationMs": 1600,
+      "still": true
+    }
+  }
+}

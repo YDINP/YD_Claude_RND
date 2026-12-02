@@ -1,0 +1,251 @@
+{
+  "id": "turning-toy-box",
+  "reels": 5,
+  "rows": 5,
+  "symbols": [
+    {
+      "id": "key",
+      "name": {
+        "en": "Wind-up Key",
+        "ko": "태엽 열쇠"
+      },
+      "wild": true
+    },
+    {
+      "id": "star",
+      "name": {
+        "en": "Scatter",
+        "ko": "스캐터"
+      },
+      "scatter": true
+    },
+    {
+      "id": "robot",
+      "name": {
+        "en": "Wind-up Robot",
+        "ko": "태엽 로봇"
+      }
+    },
+    {
+      "id": "bear",
+      "name": {
+        "en": "Teddy Bear",
+        "ko": "곰 인형"
+      }
+    },
+    {
+      "id": "train",
+      "name": {
+        "en": "Toy Train",
+        "ko": "장난감 기차"
+      }
+    },
+    {
+      "id": "top",
+      "name": {
+        "en": "Spinning Top",
+        "ko": "팽이"
+      }
+    },
+    {
+      "id": "duck",
+      "name": {
+        "en": "Rubber Duck",
+        "ko": "고무 오리"
+      }
+    },
+    {
+      "id": "block_red",
+      "name": {
+        "en": "Red Cube",
+        "ko": "빨강 네모 블록"
+      }
+    },
+    {
+      "id": "block_blue",
+      "name": {
+        "en": "Blue Cylinder",
+        "ko": "파랑 원통 블록"
+      }
+    },
+    {
+      "id": "block_yellow",
+      "name": {
+        "en": "Yellow Triangle",
+        "ko": "노랑 세모 블록"
+      }
+    },
+    {
+      "id": "block_teal",
+      "name": {
+        "en": "Teal Arch",
+        "ko": "청록 아치 블록"
+      }
+    },
+    {
+      "id": "block_purple",
+      "name": {
+        "en": "Purple Half-moon",
+        "ko": "보라 반달 블록"
+      }
+    },
+    {
+      "id": "block_orange",
+      "name": {
+        "en": "Orange Cross",
+        "ko": "주황 십자 블록"
+      }
+    },
+    {
+      "id": "block_pink",
+      "name": {
+        "en": "Pink Heart",
+        "ko": "분홍 하트 블록"
+      }
+    }
+  ],
+  "strips": [
+    ["block_yellow", "block_red", "block_red", "block_blue", "block_orange", "block_orange", "train", "train", "block_teal", "block_teal", "block_red", "bear", "bear", "robot", "bear", "top", "block_purple", "bear", "top", "train", "star", "block_purple", "train", "train", "block_yellow", "block_purple", "block_teal", "block_pink", "block_orange", "train", "block_blue", "block_pink", "block_purple", "block_orange", "robot", "block_yellow", "duck", "duck", "top", "robot", "block_purple", "block_red", "block_purple", "block_blue", "block_orange", "bear", "block_blue", "top", "block_orange", "block_orange", "train", "block_red", "block_pink", "block_orange", "train", "block_pink", "block_teal", "train", "block_blue", "train", "block_blue", "train", "duck", "bear", "block_purple", "robot", "block_pink", "block_pink", "train", "bear", "train", "duck", "top", "bear", "star", "duck", "block_blue", "block_red", "block_red", "block_blue", "block_teal", "block_pink", "block_yellow", "train", "bear", "block_pink", "block_red", "block_purple", "bear", "train", "block_purple", "block_orange", "block_teal", "bear", "block_blue", "block_pink", "block_red", "duck", "block_teal", "top", "block_orange", "block_blue", "block_blue", "block_orange", "robot", "duck", "block_blue", "block_teal", "block_orange", "block_purple", "top", "block_teal", "block_blue", "block_blue", "top", "block_blue", "block_orange", "robot", "block_yellow", "block_purple", "block_yellow", "bear", "train", "top", "block_pink", "block_pink", "bear", "block_red", "block_blue", "block_blue", "duck", "duck", "robot", "block_pink", "block_teal", "top", "block_teal", "block_teal", "block_blue", "robot", "block_teal", "block_purple", "bear", "block_red", "duck", "block_purple", "block_orange", "block_teal", "block_red", "block_yellow", "bear", "block_pink", "top", "block_yellow", "top", "block_teal", "block_purple", "block_purple", "block_red", "block_yellow", "block_red", "top", "block_blue", "block_purple", "top", "train", "robot", "bear", "robot", "block_teal", "block_red", "block_pink", "block_blue", "robot", "duck", "block_purple", "star", "block_red", "block_teal", "duck", "robot", "block_pink", "block_orange", "robot", "block_teal", "block_yellow", "duck", "block_purple", "bear", "duck", "robot", "train", "top", "bear", "train", "top", "block_orange", "block_purple", "block_pink", "robot", "block_yellow", "block_pink", "duck", "block_yellow", "block_purple", "top", "block_teal", "block_orange", "block_yellow", "top", "block_teal", "train", "bear", "block_pink", "robot", "top", "block_orange", "block_purple", "block_orange", "duck", "block_yellow", "block_red", "train", "block_yellow", "block_blue", "block_teal", "star", "bear", "robot", "top", "block_pink", "block_pink", "block_red", "block_blue", "block_yellow", "block_yellow", "block_orange", "block_orange", "duck", "block_purple", "block_teal", "block_teal", "top", "robot", "block_red", "train", "block_purple", "block_blue", "duck", "block_teal", "block_pink", "block_teal", "block_teal", "block_blue", "robot", "duck", "block_yellow", "block_orange", "block_teal", "block_purple", "block_pink", "block_red", "block_purple", "block_orange", "bear", "block_pink", "duck", "block_orange", "duck", "robot", "block_pink", "top", "block_pink", "block_red", "robot", "block_red", "block_yellow", "block_yellow", "train", "block_yellow", "block_orange", "duck", "train", "block_yellow", "block_red", "duck", "robot", "duck", "train", "block_purple", "block_red", "block_blue", "train", "block_yellow", "block_red", "top", "robot", "block_red", "block_purple", "top", "block_blue", "top", "block_red", "block_yellow", "block_orange", "star", "block_yellow", "block_pink", "robot", "block_pink", "top", "block_purple", "block_blue", "block_yellow", "train", "block_orange", "bear", "block_red", "block_orange", "block_teal", "duck", "block_yellow", "block_yellow", "block_teal", "top", "block_orange", "duck", "bear", "duck", "block_blue", "block_purple", "block_blue", "block_pink", "bear", "block_red", "block_yellow", "block_pink"],
+    ["block_purple", "block_orange", "block_yellow", "block_teal", "block_purple", "block_teal", "robot", "block_yellow", "block_red", "train", "block_red", "block_red", "bear", "block_teal", "block_yellow", "top", "block_pink", "block_red", "block_pink", "block_purple", "robot", "block_blue", "duck", "duck", "block_orange", "duck", "block_yellow", "train", "robot", "robot", "block_orange", "block_teal", "block_blue", "bear", "block_yellow", "bear", "block_pink", "block_orange", "block_yellow", "block_pink", "block_teal", "bear", "robot", "block_purple", "block_teal", "star", "duck", "bear", "block_red", "block_yellow", "train", "train", "bear", "robot", "block_purple", "block_orange", "block_orange", "train", "block_orange", "duck", "train", "block_pink", "block_yellow", "train", "block_purple", "block_orange", "robot", "block_yellow", "block_pink", "block_pink", "block_red", "block_pink", "block_red", "block_orange", "top", "robot", "block_blue", "block_yellow", "bear", "block_orange", "top", "block_red", "block_pink", "robot", "block_purple", "block_pink", "block_yellow", "train", "top", "block_teal", "block_purple", "duck", "star", "block_yellow", "block_pink", "block_red", "block_pink", "duck", "block_red", "block_red", "block_yellow", "train", "block_teal", "top", "robot", "block_teal", "duck", "block_red", "duck", "block_yellow", "block_pink", "block_pink", "top", "block_blue", "block_teal", "duck", "block_pink", "block_blue", "train", "block_red", "block_blue", "block_purple", "block_blue", "top", "train", "block_pink", "block_purple", "top", "train", "block_blue", "block_orange", "block_pink", "robot", "duck", "block_teal", "train", "block_pink", "duck", "block_teal", "block_purple", "bear", "block_purple", "block_blue", "block_yellow", "train", "bear", "duck", "block_teal", "block_orange", "block_orange", "block_red", "block_orange", "top", "train", "block_blue", "block_red", "block_blue", "block_purple", "top", "block_teal", "block_red", "bear", "block_teal", "top", "bear", "block_blue", "block_pink", "duck", "block_red", "top", "block_teal", "robot", "block_purple", "block_orange", "block_yellow", "robot", "block_purple", "block_orange", "block_blue", "block_blue", "block_pink", "bear", "top", "train", "block_pink", "block_red", "bear", "robot", "block_purple", "block_orange", "block_orange", "duck", "train", "robot", "block_orange", "duck", "duck", "block_yellow", "top", "block_blue", "block_yellow", "train", "block_orange", "block_pink", "block_purple", "duck", "block_yellow", "block_purple", "bear", "block_blue", "duck", "top", "block_teal", "block_red", "block_purple", "robot", "block_orange", "duck", "robot", "block_yellow", "train", "train", "bear", "block_teal", "robot", "block_pink", "block_orange", "duck", "block_red", "duck", "block_blue", "top", "bear", "block_teal", "block_red", "duck", "block_teal", "top", "block_blue", "block_purple", "block_yellow", "block_yellow", "train", "block_teal", "star", "block_teal", "train", "block_pink", "bear", "bear", "block_red", "block_purple", "block_pink", "star", "block_red", "block_teal", "top", "block_yellow", "top", "train", "robot", "block_red", "block_orange", "duck", "block_orange", "block_purple", "block_orange", "duck", "block_orange", "block_orange", "block_purple", "top", "block_orange", "bear", "block_purple", "block_yellow", "block_teal", "block_pink", "top", "block_blue", "block_yellow", "block_blue", "block_red", "block_purple", "block_blue", "train", "block_teal", "block_teal", "top", "block_pink", "robot", "duck", "bear", "block_blue", "block_blue", "block_yellow", "block_yellow", "top", "block_blue", "robot", "robot", "block_pink", "bear", "train", "block_teal", "train", "top", "block_blue", "block_blue", "top", "duck", "block_blue", "bear", "bear", "block_red", "block_purple", "block_red", "block_pink", "block_blue", "top", "block_purple", "block_orange", "train", "block_teal", "block_teal", "block_blue", "block_yellow", "block_yellow", "robot", "block_purple", "bear", "block_red", "block_purple", "block_red", "robot", "top"],
+    ["top", "block_purple", "train", "block_pink", "top", "block_red", "block_blue", "block_orange", "top", "bear", "block_purple", "block_orange", "block_teal", "block_purple", "bear", "block_teal", "block_purple", "bear", "train", "duck", "block_yellow", "block_blue", "robot", "duck", "robot", "train", "train", "top", "block_orange", "block_teal", "block_red", "block_pink", "star", "block_red", "robot", "train", "block_blue", "train", "top", "bear", "block_teal", "block_blue", "block_red", "block_red", "block_teal", "block_pink", "block_blue", "train", "block_blue", "block_yellow", "block_blue", "robot", "block_blue", "block_purple", "block_orange", "block_pink", "top", "bear", "block_red", "block_blue", "block_yellow", "block_pink", "block_yellow", "duck", "robot", "top", "top", "block_purple", "robot", "block_orange", "block_red", "bear", "top", "block_red", "block_red", "robot", "block_blue", "block_orange", "top", "duck", "robot", "block_teal", "train", "bear", "block_purple", "block_yellow", "robot", "block_blue", "block_yellow", "block_teal", "block_blue", "block_purple", "block_blue", "top", "block_orange", "block_teal", "bear", "block_yellow", "block_red", "block_pink", "block_pink", "top", "robot", "block_orange", "block_orange", "train", "block_teal", "block_yellow", "top", "top", "bear", "block_purple", "block_yellow", "block_red", "block_teal", "duck", "star", "block_blue", "block_pink", "block_red", "block_purple", "block_pink", "block_purple", "block_blue", "block_yellow", "block_pink", "top", "block_blue", "block_orange", "robot", "block_orange", "block_red", "block_purple", "block_orange", "train", "bear", "block_orange", "block_yellow", "block_pink", "block_purple", "train", "bear", "block_red", "block_red", "duck", "train", "duck", "block_orange", "block_blue", "block_red", "duck", "block_pink", "block_red", "block_pink", "top", "train", "block_pink", "bear", "block_blue", "robot", "block_pink", "train", "duck", "block_orange", "block_blue", "block_blue", "robot", "block_red", "robot", "duck", "block_yellow", "bear", "block_blue", "star", "block_yellow", "block_yellow", "block_orange", "robot", "bear", "block_teal", "bear", "block_yellow", "block_yellow", "block_pink", "block_purple", "block_pink", "duck", "block_orange", "top", "duck", "block_teal", "block_blue", "block_yellow", "block_teal", "block_purple", "block_yellow", "block_teal", "bear", "block_pink", "block_blue", "block_pink", "top", "robot", "duck", "bear", "duck", "duck", "block_purple", "block_red", "train", "bear", "top", "block_orange", "duck", "block_yellow", "block_red", "block_orange", "block_purple", "top", "top", "block_orange", "block_red", "duck", "block_pink", "top", "block_teal", "star", "block_teal", "block_orange", "duck", "block_red", "block_pink", "block_teal", "duck", "block_orange", "block_orange", "block_purple", "duck", "bear", "duck", "block_teal", "block_yellow", "train", "block_yellow", "train", "train", "robot", "train", "block_pink", "block_teal", "duck", "block_red", "robot", "bear", "top", "train", "block_pink", "block_blue", "block_pink", "train", "top", "block_blue", "train", "bear", "robot", "bear", "duck", "block_teal", "block_orange", "block_purple", "robot", "block_pink", "block_blue", "robot", "block_yellow", "block_teal", "train", "block_teal", "block_red", "bear", "block_purple", "duck", "robot", "duck", "block_orange", "duck", "block_red", "block_purple", "block_blue", "block_purple", "block_orange", "bear", "block_orange", "block_purple", "train", "block_yellow", "block_teal", "block_orange", "top", "block_yellow", "block_yellow", "block_teal", "star", "block_purple", "block_teal", "train", "block_red", "block_teal", "block_purple", "train", "top", "block_purple", "block_red", "block_pink", "block_pink", "block_purple", "block_blue", "top", "robot", "block_yellow", "block_yellow", "block_teal", "block_teal", "block_pink", "block_teal", "block_orange", "duck", "block_yellow", "robot", "block_red", "block_pink", "block_purple", "block_yellow", "block_red", "block_purple", "block_blue", "train"],
+    ["block_blue", "duck", "block_pink", "block_blue", "top", "block_pink", "block_teal", "block_blue", "block_pink", "block_yellow", "robot", "block_red", "block_blue", "duck", "block_orange", "top", "block_orange", "block_purple", "bear", "block_yellow", "bear", "train", "block_orange", "block_red", "block_pink", "train", "block_teal", "block_pink", "block_pink", "top", "block_pink", "star", "block_orange", "block_red", "block_pink", "duck", "block_yellow", "duck", "block_blue", "train", "block_orange", "block_blue", "block_blue", "robot", "block_teal", "duck", "bear", "block_pink", "block_orange", "bear", "block_orange", "top", "bear", "block_red", "block_pink", "block_blue", "block_teal", "train", "block_pink", "block_teal", "block_teal", "top", "bear", "bear", "robot", "block_yellow", "train", "block_red", "block_red", "block_orange", "block_orange", "train", "train", "block_orange", "block_teal", "block_purple", "block_yellow", "block_yellow", "train", "bear", "block_purple", "block_purple", "top", "block_red", "block_orange", "block_yellow", "robot", "block_teal", "block_orange", "bear", "train", "block_purple", "block_purple", "block_yellow", "block_yellow", "robot", "bear", "block_pink", "block_yellow", "top", "duck", "block_teal", "train", "block_purple", "top", "block_orange", "robot", "robot", "block_blue", "block_orange", "block_red", "block_purple", "block_red", "duck", "robot", "block_purple", "bear", "train", "train", "duck", "block_yellow", "duck", "block_purple", "top", "duck", "block_pink", "star", "train", "block_teal", "duck", "train", "top", "bear", "block_purple", "block_teal", "bear", "robot", "top", "bear", "block_pink", "block_red", "bear", "block_purple", "block_teal", "block_yellow", "block_red", "robot", "bear", "block_yellow", "block_yellow", "block_red", "block_pink", "train", "block_blue", "block_pink", "block_pink", "train", "bear", "bear", "top", "robot", "top", "block_yellow", "block_blue", "robot", "block_teal", "block_pink", "bear", "robot", "train", "duck", "block_red", "block_blue", "block_orange", "block_red", "robot", "duck", "block_purple", "block_teal", "block_purple", "block_purple", "top", "block_blue", "block_orange", "block_yellow", "block_orange", "block_yellow", "train", "block_purple", "duck", "block_red", "top", "block_blue", "block_orange", "bear", "block_red", "block_yellow", "block_red", "block_blue", "block_purple", "block_yellow", "block_blue", "block_purple", "duck", "block_teal", "top", "bear", "block_purple", "top", "block_blue", "duck", "block_red", "robot", "robot", "block_red", "block_orange", "block_pink", "block_yellow", "train", "block_orange", "block_yellow", "duck", "star", "block_teal", "block_blue", "bear", "block_orange", "block_teal", "block_teal", "block_pink", "block_blue", "block_yellow", "train", "block_purple", "block_teal", "train", "duck", "block_blue", "block_red", "block_yellow", "block_purple", "block_teal", "top", "block_teal", "block_teal", "top", "duck", "block_pink", "block_blue", "top", "block_teal", "block_orange", "top", "block_purple", "block_purple", "block_pink", "block_purple", "bear", "block_teal", "top", "top", "train", "bear", "robot", "duck", "block_orange", "block_red", "top", "train", "block_yellow", "robot", "block_teal", "block_pink", "train", "block_teal", "block_purple", "block_red", "block_blue", "duck", "block_yellow", "duck", "block_orange", "duck", "block_teal", "robot", "block_red", "block_purple", "block_orange", "block_pink", "duck", "block_orange", "block_yellow", "block_pink", "block_purple", "top", "robot", "block_orange", "block_blue", "block_blue", "block_red", "block_purple", "block_purple", "block_yellow", "block_pink", "robot", "block_red", "block_red", "block_blue", "block_blue", "top", "star", "block_blue", "block_red", "duck", "block_yellow", "block_yellow", "train", "train", "block_red", "block_orange", "block_pink", "block_teal", "block_pink", "block_pink", "block_teal", "block_blue", "robot", "robot", "block_blue", "robot", "duck", "block_red", "duck", "block_orange", "top", "train"],
+    ["block_red", "block_purple", "robot", "block_blue", "robot", "block_purple", "block_purple", "robot", "block_orange", "train", "duck", "block_red", "block_pink", "block_red", "block_red", "robot", "block_red", "block_red", "block_purple", "star", "block_yellow", "block_blue", "block_red", "block_orange", "block_teal", "block_orange", "block_teal", "robot", "block_pink", "train", "robot", "top", "train", "block_blue", "block_teal", "top", "robot", "block_purple", "block_yellow", "robot", "block_blue", "block_red", "bear", "top", "block_yellow", "bear", "block_teal", "block_yellow", "block_purple", "block_red", "duck", "block_pink", "block_orange", "block_red", "duck", "robot", "bear", "block_orange", "top", "block_yellow", "block_purple", "block_orange", "block_yellow", "top", "top", "block_teal", "block_pink", "bear", "block_blue", "block_purple", "top", "star", "block_pink", "block_orange", "duck", "block_teal", "block_red", "top", "block_pink", "block_blue", "block_yellow", "block_yellow", "block_orange", "block_yellow", "top", "train", "block_orange", "block_teal", "block_red", "train", "robot", "block_teal", "train", "duck", "train", "robot", "block_purple", "duck", "block_pink", "robot", "duck", "bear", "train", "block_orange", "block_purple", "robot", "block_pink", "block_purple", "block_blue", "bear", "block_purple", "block_yellow", "block_orange", "top", "block_pink", "block_yellow", "top", "robot", "block_pink", "block_blue", "bear", "block_red", "block_orange", "duck", "duck", "bear", "bear", "block_pink", "train", "block_yellow", "robot", "block_pink", "block_teal", "duck", "duck", "block_yellow", "block_purple", "duck", "block_yellow", "block_purple", "block_blue", "train", "block_teal", "block_pink", "block_purple", "duck", "block_orange", "block_orange", "block_yellow", "top", "block_yellow", "train", "block_orange", "block_orange", "top", "block_yellow", "top", "block_pink", "block_orange", "block_orange", "train", "block_teal", "block_pink", "block_blue", "star", "block_teal", "block_blue", "duck", "block_purple", "bear", "robot", "block_purple", "block_teal", "block_teal", "block_red", "duck", "block_pink", "block_teal", "block_blue", "block_purple", "block_orange", "train", "duck", "block_red", "block_orange", "bear", "duck", "train", "block_pink", "block_blue", "block_yellow", "block_pink", "block_red", "bear", "block_teal", "block_orange", "bear", "block_yellow", "duck", "duck", "train", "block_teal", "block_blue", "block_blue", "top", "train", "top", "duck", "train", "top", "block_yellow", "block_orange", "duck", "robot", "block_pink", "block_teal", "block_purple", "block_purple", "bear", "block_purple", "block_blue", "block_blue", "star", "duck", "block_purple", "block_purple", "block_red", "robot", "block_red", "bear", "block_orange", "block_red", "top", "bear", "block_yellow", "block_teal", "block_pink", "block_pink", "block_red", "block_yellow", "block_purple", "block_teal", "top", "top", "robot", "block_blue", "block_orange", "block_red", "block_red", "block_pink", "train", "robot", "bear", "block_red", "train", "train", "block_purple", "block_pink", "block_teal", "block_red", "train", "train", "top", "block_purple", "train", "robot", "block_pink", "block_orange", "block_purple", "train", "block_blue", "star", "block_yellow", "train", "block_blue", "block_blue", "block_purple", "duck", "bear", "block_red", "bear", "block_pink", "block_yellow", "block_blue", "duck", "duck", "train", "block_teal", "block_pink", "bear", "top", "block_red", "top", "block_teal", "block_red", "top", "block_red", "bear", "block_purple", "block_yellow", "block_yellow", "block_blue", "block_teal", "block_red", "block_blue", "block_blue", "duck", "block_blue", "top", "block_orange", "block_blue", "block_orange", "train", "block_pink", "block_teal", "block_pink", "block_teal", "block_pink", "block_yellow", "bear", "duck", "top", "block_blue", "block_teal", "robot", "robot", "block_yellow", "top", "robot", "block_blue", "block_yellow", "block_orange", "block_orange", "bear", "bear", "block_teal", "block_teal"]
+  ],
+  "payModel": "ways",
+  "ways": {
+    "base": 3125,
+    "bothWays": false,
+    "betDivisor": 50
+  },
+  "cascade": {
+    "enabled": true,
+    "maxCascades": 20,
+    "refill": "gravity",
+    "source": "strip-pull",
+    "multiplierLadder": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "turn": {
+      "direction": "cw",
+      "lap": {
+        "every": 4,
+        "symbol": "key",
+        "count": 2,
+        "countFree": 3
+      }
+    }
+  },
+  "turnBox": {
+    "freeSpins": {
+      "trigger": 3,
+      "counts": {
+        "3": 10,
+        "4": 12,
+        "5": 15
+      },
+      "retrigger": 5,
+      "maxTotal": 30
+    },
+    "freeStrips": [
+      ["block_purple", "star", "bear", "bear", "block_teal", "top", "block_orange", "block_purple", "block_orange", "block_purple", "block_yellow", "block_yellow", "block_red", "bear", "top", "block_orange", "block_teal", "top", "robot", "duck", "top", "top", "robot", "robot", "block_yellow", "train", "block_red", "duck", "top", "train", "robot", "block_red", "block_red", "block_teal", "block_red", "block_yellow", "duck", "block_orange", "robot", "top", "robot", "block_teal", "train", "block_red", "duck", "train", "block_orange", "block_red", "block_teal", "robot", "block_orange", "top", "train", "block_yellow", "block_teal", "block_red", "block_teal", "top", "block_blue", "block_teal", "block_yellow", "top", "block_blue", "block_yellow", "block_red", "block_red", "block_teal", "train", "block_purple", "block_red", "duck", "block_yellow", "train", "duck", "train", "train", "block_orange", "bear", "block_purple", "top", "block_blue", "block_orange", "bear", "block_purple", "duck", "block_purple", "block_blue", "block_teal", "train", "block_orange", "block_orange", "star", "block_blue", "top", "bear", "block_orange", "bear", "robot", "block_red", "train", "block_teal", "block_blue", "block_purple", "duck", "block_red", "block_blue", "block_blue", "train", "block_yellow", "block_purple", "top", "duck", "bear", "duck", "block_purple", "block_blue", "block_purple", "block_purple", "bear", "block_red", "block_red", "block_blue", "block_orange", "block_red", "duck", "train", "duck", "block_yellow", "block_yellow", "block_blue", "block_yellow", "robot", "block_yellow", "block_purple", "block_blue", "robot", "block_teal", "block_blue", "block_blue", "duck", "duck", "block_teal", "duck", "block_red", "block_orange", "block_yellow", "block_purple", "robot", "robot", "duck", "robot", "top", "block_purple", "train", "block_blue", "block_red", "train", "block_teal", "star", "block_purple", "robot", "block_yellow", "train", "train", "block_blue", "train", "block_red", "block_purple", "block_red", "top", "top", "block_yellow", "block_purple", "block_yellow", "block_orange", "block_purple", "bear", "robot", "block_blue", "block_orange", "block_yellow", "top", "top", "block_teal", "bear", "block_teal", "block_orange", "block_yellow", "block_blue", "block_red", "block_orange", "robot", "block_red", "duck", "block_purple", "robot", "bear", "block_yellow", "block_purple", "block_teal", "duck", "block_red", "block_orange", "block_orange", "block_red", "block_orange", "duck", "block_orange", "block_orange", "block_red", "block_purple", "block_teal", "train", "top", "bear", "block_teal", "train", "block_blue", "block_purple", "block_orange", "bear", "bear", "block_blue", "block_blue", "top", "train", "duck", "top", "block_purple", "top", "duck", "block_purple", "block_blue", "duck", "block_red", "block_teal", "bear", "robot", "block_yellow", "block_teal", "block_yellow", "block_yellow", "star", "block_orange", "bear", "block_teal", "top", "duck", "block_yellow", "block_yellow", "block_teal", "block_blue", "block_red", "duck", "block_teal", "block_orange", "train", "train", "block_blue", "block_blue", "robot", "duck", "block_yellow", "block_purple", "block_yellow", "block_teal", "top", "block_yellow", "duck", "block_orange", "block_red", "bear", "top", "block_teal", "train", "block_orange", "block_purple", "train", "bear", "block_blue", "block_red", "block_teal", "block_blue", "top", "train", "block_orange", "train", "block_blue", "block_teal", "block_purple", "top", "duck", "block_orange", "bear", "bear", "block_blue", "block_purple", "block_teal", "robot", "robot", "block_yellow"],
+      ["block_teal", "block_blue", "top", "bear", "block_orange", "duck", "block_purple", "train", "block_orange", "robot", "block_teal", "block_blue", "block_purple", "star", "block_purple", "duck", "duck", "top", "block_purple", "robot", "top", "block_red", "block_orange", "block_yellow", "block_teal", "block_red", "block_purple", "block_purple", "robot", "bear", "bear", "top", "block_red", "block_teal", "block_blue", "block_purple", "block_orange", "block_blue", "block_teal", "block_purple", "duck", "duck", "block_teal", "block_teal", "block_purple", "train", "block_orange", "block_yellow", "bear", "bear", "block_blue", "block_blue", "block_teal", "block_purple", "top", "block_teal", "block_orange", "train", "train", "block_blue", "block_red", "train", "block_purple", "robot", "block_orange", "duck", "block_yellow", "block_red", "block_red", "duck", "bear", "top", "block_yellow", "block_red", "duck", "block_teal", "block_teal", "robot", "block_red", "block_yellow", "train", "robot", "block_purple", "top", "block_teal", "block_orange", "block_orange", "top", "top", "block_yellow", "bear", "block_orange", "block_orange", "train", "block_purple", "top", "block_purple", "block_yellow", "duck", "block_orange", "block_orange", "block_blue", "block_teal", "block_blue", "block_red", "block_yellow", "block_purple", "block_red", "block_blue", "robot", "block_yellow", "top", "block_red", "train", "block_yellow", "duck", "bear", "train", "block_orange", "block_red", "bear", "block_teal", "top", "robot", "block_blue", "star", "block_red", "train", "robot", "block_orange", "block_red", "block_purple", "robot", "block_red", "block_purple", "block_yellow", "block_orange", "block_orange", "bear", "block_orange", "block_orange", "bear", "block_yellow", "duck", "duck", "block_yellow", "block_red", "bear", "block_teal", "top", "train", "block_yellow", "star", "block_red", "train", "block_purple", "block_yellow", "duck", "block_red", "top", "top", "duck", "duck", "block_orange", "block_purple", "duck", "block_yellow", "block_yellow", "block_red", "block_red", "duck", "block_purple", "block_yellow", "block_blue", "block_teal", "block_teal", "block_blue", "block_blue", "duck", "block_teal", "robot", "bear", "block_blue", "block_yellow", "top", "block_yellow", "block_purple", "block_teal", "robot", "robot", "duck", "block_purple", "bear", "train", "block_yellow", "block_orange", "block_blue", "robot", "train", "bear", "block_blue", "block_blue", "top", "robot", "block_purple", "block_teal", "top", "block_blue", "block_yellow", "duck", "block_red", "block_teal", "block_teal", "block_blue", "train", "block_red", "block_red", "block_yellow", "top", "block_red", "train", "block_purple", "top", "duck", "block_blue", "train", "train", "duck", "train", "block_orange", "top", "block_teal", "block_purple", "train", "block_yellow", "duck", "duck", "block_yellow", "block_yellow", "bear", "top", "block_purple", "train", "bear", "block_blue", "robot", "block_blue", "block_orange", "block_blue", "block_teal", "block_teal", "block_red", "block_purple", "block_blue", "block_blue", "block_yellow", "block_teal", "robot", "block_orange", "bear", "block_yellow", "block_red", "robot", "block_blue", "block_red", "robot", "block_purple", "train", "train", "top", "duck", "duck", "block_blue", "block_purple", "block_orange", "block_red", "block_yellow", "train", "top", "block_red", "train", "block_orange", "train", "block_teal", "bear", "block_orange", "robot", "block_teal", "block_blue", "bear", "train", "block_orange", "star", "robot", "block_orange", "top", "top", "block_teal", "top", "duck", "bear"],
+      ["block_teal", "block_yellow", "block_purple", "block_orange", "block_purple", "block_red", "block_red", "block_orange", "robot", "bear", "train", "block_orange", "robot", "block_teal", "bear", "block_blue", "block_orange", "block_yellow", "train", "top", "robot", "block_yellow", "train", "block_red", "bear", "duck", "block_blue", "robot", "block_orange", "duck", "block_teal", "top", "block_yellow", "top", "block_purple", "block_orange", "duck", "top", "train", "block_orange", "block_purple", "top", "block_orange", "train", "block_purple", "train", "bear", "star", "bear", "train", "block_yellow", "robot", "block_orange", "block_teal", "block_yellow", "block_yellow", "block_purple", "top", "train", "train", "block_red", "block_blue", "block_red", "top", "duck", "bear", "block_teal", "train", "block_yellow", "block_red", "block_teal", "block_purple", "block_teal", "block_yellow", "block_yellow", "block_red", "block_teal", "block_blue", "top", "train", "block_teal", "block_teal", "block_purple", "block_purple", "train", "block_yellow", "block_teal", "train", "robot", "block_orange", "block_blue", "block_yellow", "block_yellow", "block_red", "top", "top", "bear", "block_teal", "block_teal", "block_red", "train", "block_purple", "block_orange", "bear", "duck", "block_orange", "block_teal", "train", "bear", "block_red", "block_blue", "top", "block_purple", "block_red", "duck", "robot", "robot", "star", "block_teal", "top", "block_yellow", "duck", "duck", "bear", "block_teal", "block_red", "block_purple", "duck", "block_teal", "block_teal", "train", "duck", "block_red", "duck", "block_purple", "train", "block_orange", "block_blue", "top", "duck", "block_red", "block_yellow", "block_teal", "train", "duck", "block_blue", "block_red", "train", "block_red", "top", "train", "block_blue", "block_teal", "block_purple", "train", "top", "block_teal", "block_purple", "block_orange", "block_yellow", "bear", "block_purple", "block_yellow", "block_purple", "block_teal", "train", "robot", "block_orange", "block_yellow", "duck", "block_orange", "block_red", "robot", "block_orange", "block_purple", "block_purple", "train", "robot", "bear", "duck", "top", "block_teal", "block_blue", "robot", "duck", "duck", "block_teal", "star", "duck", "block_red", "block_blue", "block_purple", "block_yellow", "robot", "bear", "block_blue", "block_red", "block_red", "robot", "robot", "block_blue", "block_yellow", "block_purple", "block_teal", "train", "block_red", "block_orange", "block_purple", "block_teal", "block_orange", "robot", "block_red", "block_purple", "block_red", "train", "block_red", "duck", "block_blue", "block_yellow", "block_orange", "block_yellow", "top", "train", "block_blue", "block_teal", "top", "top", "block_blue", "block_orange", "duck", "duck", "block_blue", "block_blue", "duck", "block_yellow", "block_blue", "block_blue", "top", "block_teal", "block_red", "block_blue", "block_purple", "block_blue", "top", "block_yellow", "block_purple", "block_yellow", "bear", "block_red", "block_yellow", "block_purple", "block_blue", "block_orange", "block_blue", "top", "block_blue", "duck", "robot", "top", "block_purple", "block_orange", "block_yellow", "top", "block_orange", "robot", "robot", "block_orange", "duck", "duck", "block_orange", "train", "bear", "block_yellow", "block_purple", "bear", "bear", "block_red", "block_yellow", "star", "robot", "top", "block_red", "block_purple", "bear", "block_teal", "bear", "block_blue", "bear", "duck", "block_orange", "block_red", "block_blue", "top", "bear", "robot", "block_blue", "duck", "block_orange", "block_blue", "block_orange", "top"],
+      ["block_orange", "top", "train", "block_orange", "train", "block_red", "block_blue", "block_orange", "duck", "block_teal", "block_blue", "bear", "train", "top", "block_yellow", "block_orange", "block_purple", "block_red", "train", "block_blue", "top", "top", "block_blue", "block_orange", "block_teal", "train", "block_teal", "block_orange", "block_purple", "block_orange", "top", "block_yellow", "block_orange", "block_purple", "block_teal", "robot", "train", "block_blue", "block_purple", "block_red", "robot", "block_yellow", "robot", "block_blue", "block_purple", "block_yellow", "bear", "block_orange", "block_red", "block_blue", "top", "block_teal", "block_yellow", "block_yellow", "top", "block_blue", "block_purple", "duck", "star", "robot", "block_purple", "duck", "block_teal", "top", "block_blue", "block_yellow", "bear", "block_purple", "block_yellow", "block_blue", "block_purple", "block_teal", "train", "robot", "bear", "block_purple", "train", "block_teal", "train", "top", "robot", "bear", "duck", "block_orange", "bear", "top", "block_orange", "block_teal", "block_red", "block_orange", "duck", "block_red", "robot", "block_purple", "duck", "bear", "block_purple", "block_orange", "top", "block_red", "top", "bear", "block_yellow", "block_blue", "duck", "train", "block_purple", "duck", "bear", "block_yellow", "block_purple", "train", "robot", "robot", "block_orange", "block_teal", "bear", "block_purple", "robot", "duck", "block_blue", "train", "duck", "duck", "block_blue", "block_yellow", "block_red", "block_red", "bear", "block_red", "block_orange", "train", "block_blue", "robot", "block_yellow", "train", "block_yellow", "block_blue", "block_yellow", "block_blue", "star", "block_purple", "block_teal", "block_orange", "bear", "block_teal", "block_orange", "block_yellow", "block_teal", "block_orange", "block_red", "bear", "block_teal", "block_orange", "duck", "block_orange", "block_orange", "block_purple", "block_purple", "bear", "block_red", "block_orange", "block_yellow", "duck", "block_blue", "block_purple", "block_teal", "duck", "block_teal", "block_red", "top", "top", "block_yellow", "robot", "robot", "train", "duck", "train", "block_red", "top", "block_yellow", "bear", "block_orange", "bear", "bear", "duck", "block_yellow", "block_teal", "bear", "block_blue", "block_purple", "star", "block_teal", "train", "block_purple", "block_red", "top", "duck", "block_purple", "block_red", "block_blue", "block_purple", "top", "block_yellow", "train", "top", "train", "duck", "block_yellow", "block_red", "duck", "block_red", "block_red", "block_orange", "robot", "block_blue", "block_yellow", "robot", "block_yellow", "block_blue", "block_red", "block_yellow", "robot", "train", "block_blue", "block_yellow", "block_red", "block_red", "train", "block_teal", "block_blue", "block_orange", "block_orange", "top", "bear", "duck", "block_purple", "top", "top", "block_yellow", "block_purple", "top", "train", "top", "block_red", "block_purple", "block_red", "duck", "top", "block_teal", "block_orange", "block_teal", "duck", "block_purple", "robot", "train", "block_orange", "block_blue", "robot", "block_teal", "block_purple", "top", "train", "block_teal", "block_blue", "block_yellow", "bear", "block_teal", "block_blue", "duck", "block_yellow", "block_blue", "robot", "train", "star", "duck", "block_red", "robot", "block_red", "block_teal", "block_orange", "top", "block_teal", "robot", "block_red", "block_teal", "block_teal", "bear", "block_red", "block_blue", "duck", "block_purple", "block_blue", "top", "block_teal", "train", "duck", "block_red", "train", "duck", "block_yellow"],
+      ["top", "block_orange", "block_orange", "duck", "block_purple", "block_red", "block_blue", "block_yellow", "block_orange", "block_red", "duck", "block_yellow", "top", "block_purple", "block_orange", "block_purple", "block_yellow", "block_red", "block_red", "block_purple", "block_orange", "top", "block_teal", "block_blue", "block_purple", "bear", "block_yellow", "block_orange", "block_red", "bear", "block_red", "bear", "block_teal", "block_blue", "block_teal", "block_teal", "block_yellow", "robot", "block_blue", "block_orange", "block_orange", "block_yellow", "block_purple", "block_teal", "star", "block_orange", "block_teal", "block_teal", "robot", "block_blue", "duck", "robot", "block_teal", "block_orange", "train", "block_teal", "block_yellow", "block_teal", "duck", "block_yellow", "block_teal", "top", "block_red", "top", "block_yellow", "bear", "robot", "top", "duck", "block_purple", "block_purple", "block_teal", "robot", "block_blue", "duck", "bear", "block_orange", "train", "block_yellow", "duck", "block_orange", "block_red", "top", "block_purple", "train", "robot", "block_red", "block_blue", "block_purple", "block_purple", "top", "robot", "top", "bear", "duck", "top", "block_yellow", "block_purple", "block_purple", "block_orange", "block_orange", "duck", "block_red", "block_red", "train", "duck", "train", "train", "bear", "block_orange", "block_yellow", "block_purple", "block_yellow", "block_teal", "block_teal", "robot", "train", "duck", "block_blue", "train", "top", "block_red", "block_red", "train", "block_purple", "block_yellow", "block_red", "duck", "duck", "block_blue", "train", "block_teal", "block_teal", "duck", "train", "block_red", "bear", "block_orange", "train", "block_orange", "top", "robot", "star", "bear", "block_blue", "train", "bear", "block_red", "duck", "bear", "top", "star", "bear", "top", "block_blue", "block_red", "block_blue", "block_teal", "duck", "train", "duck", "top", "block_orange", "duck", "block_orange", "block_purple", "block_teal", "robot", "block_blue", "block_yellow", "robot", "bear", "block_red", "top", "block_teal", "duck", "block_purple", "train", "duck", "top", "train", "block_orange", "block_blue", "block_red", "block_purple", "train", "block_yellow", "robot", "block_teal", "train", "block_orange", "block_red", "block_yellow", "train", "block_purple", "block_teal", "block_red", "block_blue", "robot", "bear", "block_blue", "block_red", "train", "block_teal", "block_orange", "train", "block_purple", "block_teal", "block_teal", "block_blue", "block_blue", "bear", "bear", "block_yellow", "top", "block_teal", "block_yellow", "train", "block_purple", "robot", "duck", "duck", "top", "block_orange", "train", "block_blue", "block_purple", "robot", "block_orange", "top", "block_blue", "block_blue", "train", "block_yellow", "block_yellow", "block_teal", "robot", "block_red", "block_blue", "top", "block_blue", "duck", "block_purple", "duck", "robot", "block_orange", "block_blue", "robot", "block_teal", "block_yellow", "block_yellow", "block_purple", "bear", "block_blue", "top", "block_yellow", "duck", "block_red", "block_orange", "top", "block_yellow", "block_blue", "block_orange", "train", "block_yellow", "block_orange", "block_purple", "block_yellow", "star", "block_purple", "block_red", "block_red", "block_purple", "block_red", "bear", "block_blue", "block_yellow", "block_red", "block_orange", "robot", "block_red", "block_yellow", "bear", "block_blue", "block_teal", "train", "duck", "bear", "top", "robot", "block_blue", "top", "block_purple", "duck", "top", "block_teal", "robot", "block_purple", "train", "top", "bear"]
+    ]
+  },
+  "paytable": {
+    "robot": {
+      "3": 6,
+      "4": 23,
+      "5": 85
+    },
+    "bear": {
+      "3": 4,
+      "4": 14,
+      "5": 46
+    },
+    "train": {
+      "3": 3,
+      "4": 9,
+      "5": 29
+    },
+    "top": {
+      "3": 3,
+      "4": 7,
+      "5": 19
+    },
+    "duck": {
+      "3": 3,
+      "4": 7,
+      "5": 19
+    },
+    "block_red": {
+      "3": 2,
+      "4": 3,
+      "5": 10
+    },
+    "block_blue": {
+      "3": 2,
+      "4": 3,
+      "5": 10
+    },
+    "block_yellow": {
+      "3": 1,
+      "4": 3,
+      "5": 8
+    },
+    "block_teal": {
+      "3": 1,
+      "4": 3,
+      "5": 8
+    },
+    "block_purple": {
+      "3": 1,
+      "4": 2,
+      "5": 6
+    },
+    "block_orange": {
+      "3": 1,
+      "4": 2,
+      "5": 6
+    },
+    "block_pink": {
+      "3": 1,
+      "4": 2,
+      "5": 5
+    }
+  },
+  "wild": {
+    "substitutesFor": "all",
+    "excludes": [
+      "star"
+    ]
+  },
+  "scatter": {
+    "symbol": "star"
+  },
+  "round": {
+    "maxWinCap": 5000
+  },
+  "featureBuy": { "price": 80.5, "trigger": "freeSpins" },
+  "betLevels": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2500
+  ],
+  "rtpTarget": 0.945,
+  "volatility": "high"
+}

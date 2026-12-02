@@ -68,6 +68,8 @@ export { pegBoardExact } from '../pegBoardExact.js'
 export type { PegBoardExact } from '../pegBoardExact.js'
 export { CardAccumulator, buildCardReport, cardGates, cardSections } from './cardStats.js'
 export type { CardAccumulatorData, CardReport } from './cardStats.js'
+export { TurnBoxAccumulator, buildTurnBoxReport, turnBoxGates, turnBoxSections, turnBoxStepZeroExact } from './turnBoxStats.js'
+export type { TurnBoxAccumulatorData, TurnBoxReport } from './turnBoxStats.js'
 export { centerWaysAnalytic } from '../centerWaysAnalytic.js'
 export type { CenterWaysAnalytic } from '../centerWaysAnalytic.js'
 export {

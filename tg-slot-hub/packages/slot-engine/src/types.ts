@@ -88,6 +88,8 @@ export interface RoundCarry {
   marble?: MarbleCarry
   /** 카드 판 프리 딜만. 끝낸 딜 수(→ 다음 단계)와 라운드 누적. */
   deal?: DealCarry
+  /** 배수 유지 프리스핀(turning-toy-box)만. 라운드 누적 회전 수·지급을 이어 간다. */
+  turnBox?: TurnBoxCarry
 }
 
 /**
@@ -469,6 +471,35 @@ export interface CascadeStep {
   multiplier: number
   /** 이 단계 지급 코인 합계 (캡 적용 후). */
   stepWin: number
+  /**
+   * 빠짐 뒤·채움 전에 판을 돌린 방향(`cascade.turn` 팩만). 있으면 `removed`는 돌리기 전 좌표,
+   * `refill`은 돌린 뒤 화면 열 기준(위→아래)이다. 없으면 기존 연쇄와 같다.
+   */
+  turn?: CascadeTurn
+  /** 이 단계 채움이 끝난 뒤 와일드로 바뀐 칸(한 바퀴 보상). 채움이 끝난 판 기준 좌표. */
+  wildDrop?: WildDrop
+}
+
+/** 연쇄 회전 방향. `cw` = 시계 방향(맨 아래 줄 → 왼쪽 열). */
+export type CascadeTurn = 'cw' | 'ccw'
+
+/** 연쇄 단계 끝에 와일드로 바뀐 칸. */
+export interface WildDrop {
+  symbol: SymbolId
+  /** [reel, row]. 고른 순서대로. */
+  cells: GridPosition[]
+}
+
+/** 배수 유지 프리스핀(turning-toy-box)의 스핀 간 상태. 값은 전부 정수다. */
+export interface TurnBoxCarry {
+  /** 라운드 누적 회전 수. 다음 당첨 배수 = `ladder[min(turns, 길이−1)]`. */
+  turns: number
+  /** 진입 판 포함 라운드 누적 지급 코인(라운드 상한용). */
+  paid: number
+  /** 라운드에서 한 바퀴(열쇠 투하)가 난 횟수. */
+  laps: number
+  /** 라운드 프리스핀 한 판 최고 지급 코인(진입 판 제외). */
+  bestSpin: number
 }
 
 /** 스핀 하나의 연쇄 전체 결과. 주문 집계(`tallyOrders`)의 유일한 입력이다. */

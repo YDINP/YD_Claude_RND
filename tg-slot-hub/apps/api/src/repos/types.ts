@@ -83,6 +83,8 @@ export interface FreeSpinsSummaryRecord {
   marble?: { litCount: number; bestMarble: number; drops: number }
   /** 카드 판 프리 딜만. 최고 딜 코인 · 그 딜 번호 · 가장 좋은 상 족보 · 상 난 줄 수 */
   deal?: DealSummary
+  /** 돌아가는 장난감 상자 프리스핀만. 누적 회전 수 · 도달 배수 · 한 바퀴(열쇠) 수 · 프리스핀 한 판 최고 지급 */
+  turnBox?: { turns: number; multiplier: number; laps: number; bestSpin: number }
 }
 
 /** 저장된 스핀 1회. `grid`는 math.json + stops로 재구성하므로 저장하지 않는다. */
@@ -157,6 +159,8 @@ export interface SpinComputation {
   jackpotRoll: number
   /** 응답과 저장에 쓸 피처 목록 (shared 스키마 모양으로 이미 변환된 것) */
   features: FeatureTrigger[]
+  /** 회전 연쇄 팩(turning-toy-box)만: math.json 배수 사다리. 라운드 끝 요약의 «도달 배수»를 이 사다리로 정한다. */
+  multiplierLadder?: readonly number[]
 }
 
 /**

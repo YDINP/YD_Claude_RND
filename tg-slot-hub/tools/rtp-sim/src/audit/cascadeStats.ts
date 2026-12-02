@@ -1,4 +1,4 @@
-import { evaluateAnywhere, evaluateClusters } from '@tgslot/slot-engine'
+import { evaluateAnywhere, evaluateClusters, evaluateWays, getBetPerWay } from '@tgslot/slot-engine'
 import type { GameMath, OrderCard } from '@tgslot/slot-engine'
 import { mergeBuckets } from './contributions.js'
 import type { Bucket } from './contributions.js'
@@ -111,8 +111,12 @@ export class CascadeAccumulator {
       }
       // 상한에서 멈췄는지는 끝난 판에 클러스터가 남았는지로만 알 수 있다. 드물어서 다시 평가해도 싸다.
       if (steps.length >= this.maxCascades && spin.finalGrid !== undefined) {
-        const evaluator = this.math.payModel === 'anywhere' ? evaluateAnywhere : evaluateClusters
-        if (evaluator(spin.finalGrid, this.math, totalBet, 1).wins.length > 0) this.maxCascadesHits += 1
+        // 회전 연쇄 팩은 ways로 지급한다(왼쪽부터, 길당 베팅). 클러스터로 다시 평가하면 도달률을 잘못 잰다.
+        const remaining =
+          this.math.payModel === 'ways'
+            ? evaluateWays(spin.finalGrid, this.math, getBetPerWay(this.math, totalBet)).wins.length
+            : (this.math.payModel === 'anywhere' ? evaluateAnywhere : evaluateClusters)(spin.finalGrid, this.math, totalBet, 1).wins.length
+        if (remaining > 0) this.maxCascadesHits += 1
       }
 
       const completedIds: string[] = []

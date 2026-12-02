@@ -209,6 +209,13 @@ export const SpinDebugPresetSchema = z.enum([
   'dealJoker',
   'dealRetrigger',
   'dealBig',
+  // 돌아가는 장난감 상자 전용(turning-toy-box): 유료 판 진입 / 한 스핀 회전 4번 이상(한 바퀴 열쇠) /
+  // 회전 8번 이상(두 바퀴) / 프리스핀 중 배수가 ×10에 닿는 판 / 스핀 지급이 총 베팅의 20배 이상(큰 결과)
+  'toyRound',
+  'toyLap',
+  'toyLap2',
+  'toyMax',
+  'toyBig',
 ])
 export type SpinDebugPreset = z.infer<typeof SpinDebugPresetSchema>
 
@@ -294,6 +301,13 @@ export const CascadeStepSchema = z.object({
   /** 이 단계의 사다리 배수 */
   multiplier: z.number().int().min(1),
   stepWin: z.number().int().min(0),
+  /**
+   * 회전 연쇄(turning-toy-box)만. 빠짐 뒤·채움 전에 판을 돌린 방향(`cw` 시계). 있으면 `removed`는 돌리기 전 좌표,
+   * `refill`은 돌린 뒤 화면 릴 기준이다
+   */
+  turn: z.enum(['cw', 'ccw']).optional(),
+  /** 회전 연쇄만. 이 단계 채움이 끝난 뒤 와일드로 바뀐 칸(한 바퀴 열쇠). 채움이 끝난 판 기준 [reel, row] */
+  wildDrop: z.object({ symbol: z.string(), cells: z.array(GridPositionSchema) }).optional(),
 })
 export type CascadeStep = z.infer<typeof CascadeStepSchema>
 
@@ -369,6 +383,18 @@ export const DealCarrySchema = z.object({
   paidLines: z.number().int().min(0),
 })
 export type DealCarry = z.infer<typeof DealCarrySchema>
+/** 배수 유지 프리스핀 라운드의 스핀 간 상태(turning-toy-box). 서버 값만이 정본이다 */
+export const TurnBoxCarrySchema = z.object({
+  /** 라운드 누적 회전 수. 다음 당첨 배수 = min(1 + turns, 10). 한 바퀴 진행 = turns mod 4 */
+  turns: z.number().int().min(0),
+  /** 라운드 누적 지급 코인(진입 판 포함). 라운드 지급 상한에 쓴다 */
+  paid: z.number().int().min(0),
+  /** 라운드에서 한 바퀴(열쇠 투하)가 난 횟수 */
+  laps: z.number().int().min(0),
+  /** 프리스핀 한 판 최고 지급 코인(진입 판 제외) */
+  bestSpin: z.number().int().min(0),
+})
+export type TurnBoxCarry = z.infer<typeof TurnBoxCarrySchema>
 
 export const RoundCarrySchema = z.object({
   orders: OrderRoundCarrySchema.optional(),
@@ -380,6 +406,8 @@ export const RoundCarrySchema = z.object({
   marble: z.lazy(() => MarbleCarrySchema).optional(),
   /** 카드 판 프리 딜만. 끝낸 딜 수(→ 다음 단계)와 라운드 누적 */
   deal: DealCarrySchema.optional(),
+  /** 배수 유지 프리스핀만(turning-toy-box). 라운드 누적 회전 수 → 다음 배수 = min(1 + turns, 10) */
+  turnBox: TurnBoxCarrySchema.optional(),
 })
 export type RoundCarry = z.infer<typeof RoundCarrySchema>
 
@@ -508,6 +536,15 @@ export const SpinResponseSchema = z.object({
           bestDealIndex: z.number().int().min(0).nullable(),
           bestHand: HandRankSchema.nullable(),
           paidLines: z.number().int().min(0),
+        })
+        .optional(),
+      /** 배수 유지 프리스핀만. 라운드 총 회전 수 · 끝났을 때 배수 · 한 바퀴 횟수 · 프리스핀 한 판 최고 지급 코인 */
+      turnBox: z
+        .object({
+          turns: z.number().int().min(0),
+          multiplier: z.number().int().min(1),
+          laps: z.number().int().min(0),
+          bestSpin: z.number().int().min(0),
         })
         .optional(),
     })

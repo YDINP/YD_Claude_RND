@@ -76,6 +76,11 @@ const PRESET_LABEL_KEY: Record<DebugPreset, TranslationKey> = {
   dealJoker: 'teahouseDebugJoker',
   dealRetrigger: 'teahouseDebugRetrigger',
   dealBig: 'teahouseDebugBig',
+  toyRound: 'toyBoxDebugRound',
+  toyLap: 'toyBoxDebugLap',
+  toyLap2: 'toyBoxDebugLap2',
+  toyMax: 'toyBoxDebugMax',
+  toyBig: 'toyBoxDebugBig',
 }
 
 interface DebugPanelProps {
@@ -261,6 +266,11 @@ export function DebugPanel({
           {diagnostics.cards && (
             <p className="hub-debug-panel__state-line" data-testid="debug-cards">
               {`cards: tex ${diagnostics.cards.size}/${diagnostics.cards.max} · live ${diagnostics.cards.live} · held ${diagnostics.cards.held} · evicted ${diagnostics.cards.evicted} · gold ${diagnostics.cards.gold}+${diagnostics.cards.goldPooled} (made ${diagnostics.cards.goldCreated}) · ticking ${diagnostics.cards.ticking} · squeeze ${diagnostics.cards.squeeze}`}
+            </p>
+          )}
+          {diagnostics.toyBox && (
+            <p className="hub-debug-panel__state-line">
+              {`toyBox: sprites ${diagnostics.toyBox.sprites} · pooled ${diagnostics.toyBox.pooled} · glows ${diagnostics.toyBox.glows} · timelines ${diagnostics.toyBox.timelines}`}
             </p>
           )}
         </section>

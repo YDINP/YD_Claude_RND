@@ -11,6 +11,8 @@ import {
   resolveSpin,
   spinUnchecked,
   spinCardDeal,
+  turnBoxReelStrips,
+  turnBoxSpinMath,
 } from '@tgslot/slot-engine'
 import type { GameMath, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
 import { gamesDir, listGamePackDirs, readJson } from '../paths.js'
@@ -47,9 +49,12 @@ function legacyDraw(math: GameMath, totalBet: number, rng: Rng, state?: RoundSta
   // 카드 판은 릴 조립이 없던 팩이다(덱에서 25장을 깐다). 옛 조립이라는 것이 없어 엔진 딜 그대로 비교한다.
   if (math.cardDeal !== undefined) return spinCardDeal(math, totalBet, rng, state)
   // 얼림 팩만 프리스핀 판이 freeStrips로 멈춘다. 다른 팩은 frostReelStrips가 math.strips 그대로다.
-  const strips = frostReelStrips(math, state !== undefined)
+  // 배수 유지 프리스핀 팩도 프리스핀 판이 turnBox.freeStrips로 멈춘다.
+  const free = state !== undefined
+  const strips = math.turnBox !== undefined ? turnBoxReelStrips(math, free) : frostReelStrips(math, free)
   const stops = strips.map((strip) => rng.nextInt(strip.length))
-  const gridBefore = math.frostRespin === undefined ? buildGrid(math, stops) : buildShapeGrid(math, strips, stops)
+  const gridBefore =
+    math.frostRespin !== undefined ? buildShapeGrid(math, strips, stops) : buildGrid(turnBoxSpinMath(math, free), stops)
   const mutated = applyMutations(math, gridBefore, rng)
   return resolveSpin(
     math,

@@ -256,3 +256,28 @@ export {
   type DealStage,
 } from './cardDeal.js'
 export { hintAt, revealHints, type CardHint, type RevealHints } from './cardTease.js'
+export {
+  applyTurnStep,
+  rotateGrid,
+  rotatePosition,
+  turnedHolesPerReel,
+  wildDropCandidates,
+} from './cascadeTurn.js'
+export { runWaysCascades, type WaysCascadeOptions, type WaysCascadeOutcome } from './waysCascade.js'
+export {
+  CascadeTurnConfigSchema,
+  TurnBoxSchema,
+  checkTurnBox,
+  turnBoxRetriggerBound,
+  type CascadeTurnConfig,
+  type TurnBoxConfig,
+} from './turnBoxSchema.js'
+export {
+  initialTurnBoxCarry,
+  resolveTurnBoxSpin,
+  spinTurnBox,
+  turnBoxMultiplier,
+  turnBoxReelStrips,
+  turnBoxSpinMath,
+  turnBoxSpinsFor,
+} from './turnBox.js'

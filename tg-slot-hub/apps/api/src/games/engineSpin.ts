@@ -59,6 +59,11 @@ export function toSharedCascadeStep(step: EngineCascadeStep): CascadeStep {
     refill: step.refill.map((column) => [...column]),
     multiplier: step.multiplier,
     stepWin: step.stepWin,
+    // 회전 연쇄(turning-toy-box)만. 값이 있을 때만 키를 싣는다(기존 팩 응답에 undefined 키가 생기지 않게).
+    ...(step.turn !== undefined ? { turn: step.turn } : {}),
+    ...(step.wildDrop !== undefined
+      ? { wildDrop: { symbol: step.wildDrop.symbol, cells: step.wildDrop.cells.map(([reel, row]) => [reel, row] as [number, number]) } }
+      : {}),
   }
 }
 

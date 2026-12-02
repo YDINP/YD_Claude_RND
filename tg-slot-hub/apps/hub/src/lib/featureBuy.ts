@@ -49,6 +49,7 @@ export function featureBuyTriggerCount(math: GameMath, trigger: FeatureBuyTrigge
         math.orderRound?.trigger ??
         math.pegBoard?.star.trigger ??
         math.cardDeal?.freeDeals.trigger ??
+        math.turnBox?.freeSpins.trigger ??
         null
       )
   }

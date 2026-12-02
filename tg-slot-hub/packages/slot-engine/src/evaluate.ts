@@ -357,7 +357,8 @@ export function featureTriggerCount(math: GameMath): number | undefined {
     math.scatter?.freeSpins?.trigger ??
     math.boardBonus?.trigger ??
     math.stageRoulette?.trigger ??
-    math.frostRespin?.freeSpins.trigger
+    math.frostRespin?.freeSpins.trigger ??
+    math.turnBox?.freeSpins.trigger
   )
 }
 

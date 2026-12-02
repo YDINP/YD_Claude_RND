@@ -555,3 +555,40 @@ export const CASCADE_HIT_PORTION = 0.6
 export const CASCADE_DEBRIS_PER_CELL = 6
 /** 클러스터 외곽선 두께(px). */
 export const CASCADE_OUTLINE_STROKE_PX = 3
+
+// ------------------------------------------------------------------ 회전 연쇄(turning-toy-box)
+
+/**
+ * 회전 연쇄 1단계의 기본 길이(ms): 강조(왼쪽 열부터 차례로) → 빠짐 → 상자 회전 → 멈춤 → 낙하(+ 한 바퀴면 뚜껑·열쇠).
+ * 행은 속도 프로파일·모션 축소, `under`는 스핀 총액이 베팅 미만일 때 normal 대신 쓰는 짧은 열이다(그 스핀 전체에 한 번 정한다).
+ * 12단계 합(한 바퀴 제외) normal ≤ 17s · quick ≤ 12.5s · turbo ≤ 7.5s · 축소 ≤ 3.5s, under 1회전 ≤ 1.1s(테스트 고정).
+ * 회전은 0.45초 이하, 연속 회전 사이 멈춤 0.15초(기획서 §7-3).
+ */
+export const TURN_PHASE_MS = {
+  normal: { highlightMs: 760, popMs: 260, turnMs: 450, pauseMs: 150, dropMs: 380, lapMs: 500, sweepMs: 60 },
+  quick: { highlightMs: 520, popMs: 180, turnMs: 340, pauseMs: 110, dropMs: 280, lapMs: 380, sweepMs: 45 },
+  turbo: { highlightMs: 240, popMs: 120, turnMs: 220, pauseMs: 70, dropMs: 200, lapMs: 240, sweepMs: 25 },
+  reduced: { highlightMs: 100, popMs: 0, turnMs: 160, pauseMs: 0, dropMs: 80, lapMs: 120, sweepMs: 0 },
+  // 베팅 미만 판(당첨의 81%)이 게임 리듬을 정한다. 실측 1회전 2.78s·2회전 3.87s(게이트 2.7·3.8)라 단계당 약 0.1초 더 줄였다(QA 2차).
+  under: { highlightMs: 240, popMs: 110, turnMs: 300, pauseMs: 90, dropMs: 200, lapMs: 300, sweepMs: 30 },
+} as const
+/** 4번째 단계부터 강조·빠짐·낙하가 줄어드는 하한(그 행 기본의 배율). 감쇠 자체는 연쇄와 같다(`CASCADE_DECAY`). */
+export const TURN_FLOOR_RATIO = 0.4
+/** 회전은 너무 빠르면 방향을 못 읽는다 — 하한을 따로 둔다. 멈춤·한 바퀴는 줄이지 않는다. */
+export const TURN_SPIN_FLOOR_RATIO = 0.6
+/** STOP 압축: 강조+빠짐+낙하 = clamp(BUDGET / 남은 단계 수, MIN, MAX), 회전 = clamp(같은 몫, ROTATE_MIN, ROTATE_MAX), 한 바퀴 LAP. */
+export const TURN_SKIP_BUDGET_MS = 1200
+export const TURN_SKIP_MIN_MS = 90
+export const TURN_SKIP_MAX_MS = 220
+export const TURN_SKIP_MS = [60, 120] as const
+export const TURN_SKIP_LAP_MS = 150
+/** STOP 뒤 남은 단계 전체가 넘지 않을 합(ms). 넘으면 모든 구간을 같은 비율로 줄인다. */
+export const TURN_SKIP_TOTAL_MAX_MS = 3000
+/** 회전이 멈출 때 제자리 장난감이 «털썩» 내려앉는 깊이(심볼 크기 배율, 약 2~4px). */
+export const TURN_THUD_RATIO = 0.05
+/** 회전 직후 왼쪽 가장자리 «▶» 표시 시간. */
+export const TURN_ARROW_MS = 300
+/** 연쇄 중 스캐터 2장 + 다음 단계가 있으면 다음 낙하를 이만큼 느리게(실제 판 상태로만). */
+export const TURN_SCATTER_TEASE_SLOW = 1.5
+/** 상자 테두리 두께(심볼 크기 배율). 창 안쪽 가장자리를 쓴다. */
+export const TOY_BOX_RIM_RATIO = 0.07

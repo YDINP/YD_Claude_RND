@@ -15,7 +15,7 @@ import type { SpinSpeed } from './timing.js'
 
 /** 테마가 선택적으로 선언할 수 있는 효과음 키. 파일이 없으면 키를 빼면 된다. */
 export type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
-export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'royal' | 'arcade' | 'teahouse'
+export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'royal' | 'arcade' | 'teahouse' | 'toybox'
 
 /** 프레임 아트의 배치 정보. 값은 프레임 이미지 크기에 대한 분수다. */
 export interface FrameLayout {
@@ -418,6 +418,22 @@ export type RendererEvent =
     }
   /** 마지막 카드 천천히 열기. `suit`는 큰 무늬가 드러난 순간, `rank`는 숫자가 드러난 순간이다. STOP이면 곧장 `end`. */
   | { type: 'dealSqueeze'; phase: 'start' | 'suit' | 'rank' | 'end' }
+  /**
+   * 돌아가는 장난감 상자(회전 연쇄) 단계 안의 순간. 같은 단계의 `cascadeStep` start와 end 사이에 온다.
+   * `rattle` 열쇠가 떨어질 단계의 강조에서 뚜껑이 덜컹 · `tease` 스캐터 2장 기대(낙하가 느림) · `start` 상자가 돌기 시작 ·
+   * `end` 회전이 멈춤(탁) · `lid` 뚜껑이 열림 · `keys` 열쇠가 칸에 박힘(`cells`).
+   * `turns`는 그 순간까지의 라운드 누적 회전 수, `lap`은 한 바퀴 칸(0~3), `multiplier`는 다음 당첨 배수, `stars`는 이 단계가 끝난 판의 스캐터 수다.
+   */
+  | {
+      type: 'boxTurn'
+      index: number
+      phase: 'rattle' | 'tease' | 'start' | 'end' | 'lid' | 'keys'
+      turns: number
+      lap: number
+      multiplier: number
+      stars: number
+      cells?: readonly GridPosition[]
+    }
 
 /** 핀 판 한 판의 입력. 서버 응답의 `marbleDrop` 피처를 그대로 넘긴다(렌더러는 결과를 만들지 않는다). */
 export type PegDropInput = Pick<MarbleDropFeature, 'litBefore' | 'litNew' | 'marbles' | 'stars' | 'win' | 'falls'>
@@ -527,6 +543,11 @@ export interface SpinToOptions {
    * 순서·예고·표식은 허브가 정한다(렌더러는 카드 규칙을 모른다). 끝나면 화면은 `reveal.grid`와 같다.
    */
   reveal?: RevealInput
+  /**
+   * 돌아가는 장난감 상자 팩(`math.turnBox`)만. `freeSpin`이면 정지 위치가 `turnBox.freeStrips` 기준이라 릴 그림을 갈아 끼운다.
+   * `turnsStart`는 이 스핀 시작 때 라운드 누적 회전 수(띠의 한 바퀴 칸), `under`는 스핀 총액이 베팅 미만(짧은 시간표).
+   */
+  turnBox?: { freeSpin: boolean; turnsStart?: number; under?: boolean }
 }
 
 export interface ShowWinsOptions {

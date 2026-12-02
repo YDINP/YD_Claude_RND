@@ -333,7 +333,7 @@ export class DrizzleRepos implements Repos {
       }
 
       const nonce = locked.nonce + 1
-      const { result, seed, seedHash, jackpotRoll, features } = input.compute({
+      const { result, seed, seedHash, jackpotRoll, features, multiplierLadder } = input.compute({
         nonce,
         totalBet,
         freeSpins: freeSpinsBefore,
@@ -462,6 +462,8 @@ export class DrizzleRepos implements Repos {
         win: result.totalWin,
         ended: freeSpinsAfter === null,
         features,
+        cascades: result.cascades,
+        ladder: multiplierLadder,
       })
 
       // 새 당첨이면 그 금액을 지갑 밖으로 잠그고 제안을 연다. 잠겨 있는 동안에는 잔액에 보이지 않으므로

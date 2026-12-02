@@ -35,6 +35,7 @@ import type { ResolvedCelebrationSkin } from '@tgslot/renderer'
 import type { CompletedOrder } from '../../game/orders'
 import { FrostSummary, type FrostSummaryData } from './FrostSummary'
 import { DealSummary, type DealSummaryData } from './DealSummary'
+import { ToyBoxSummary, type ToyBoxSummaryData } from './ToyBoxSummary'
 import './RoundPopup.css'
 
 const TITLE_ID = 'hub-round-popup-title'
@@ -71,6 +72,8 @@ interface RoundPopupViewProps {
   deal?: DealSummaryData
   /** 카드 판이면 «프리스핀» 대신 «프리 딜» 말로 쓴다(진입·종료 둘 다). */
   cardDeals?: boolean
+  /** 배수 유지 프리스핀(turning-toy-box) 라운드 결과. 종료 팝업에만 준다. */
+  toyBox?: ToyBoxSummaryData
 }
 
 export function RoundPopupView({
@@ -89,6 +92,7 @@ export function RoundPopupView({
   pegBoard = false,
   deal,
   cardDeals = false,
+  toyBox,
 }: RoundPopupViewProps): ReactNode {
   const t = useT()
   // 스토어의 reducedMotion은 초기값 자체가 OS의 prefers-reduced-motion을 반영한다(store/settings.ts) —
@@ -267,7 +271,7 @@ export function RoundPopupView({
           {introVisible && <span className="hub-round-popup__intro">{introLineRef.current}</span>}
 
           {/* 화로·정원·얼림 요약은 자기 «베팅의 ×N» 줄을 이미 보인다 — 같은 줄을 두 번 쓰지 않는다. */}
-          {!entry && showMultiple && !(popup.kind === 'freeSpinsExit' && (popup.forge !== undefined || popup.garden !== undefined)) && frost === undefined && deal === undefined && (
+          {!entry && showMultiple && !(popup.kind === 'freeSpinsExit' && (popup.forge !== undefined || popup.garden !== undefined)) && frost === undefined && deal === undefined && toyBox === undefined && (
             <span className="hub-round-popup__multiple">{t('winBandMultiple', { x: multipleText })}</span>
           )}
 
@@ -344,6 +348,7 @@ export function RoundPopupView({
           {!entry && frost !== undefined && <FrostSummary data={frost} />}
           {!entry && marble !== undefined && <MarbleSummary data={marble} />}
           {!entry && deal !== undefined && <DealSummary data={deal} />}
+          {!entry && toyBox !== undefined && <ToyBoxSummary data={toyBox} />}
 
           {/* 탭의 뜻이 단계마다 다르니 힌트도 그대로 따라간다 — 굴러가는 중에 "닫혀요"라고
               써 두면 탭했는데 안 닫히는 화면이 된다. */}

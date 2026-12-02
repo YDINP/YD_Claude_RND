@@ -9,6 +9,7 @@ import type { GardenReport } from './gardenStats.js'
 import type { FrostReport } from './frostStats.js'
 import type { PegBoardReport } from './pegBoardStats.js'
 import type { CardReport } from './cardStats.js'
+import type { TurnBoxReport } from './turnBoxStats.js'
 
 /** 심볼 또는 그룹 하나가 RTP에 기여하는 몫. */
 export interface ContributionRow {
@@ -197,6 +198,8 @@ export interface DistributionReport {
   pegBoard?: PegBoardReport
   /** 카드 판 팩의 정확값·단계별 딜·족보·기대 연출 빈도. 없으면 없다. */
   card?: CardReport
+  /** 회전 연쇄·배수 유지 프리스핀 팩(turning-toy-box)의 회전·진입·라운드 통계. 없으면 없다. */
+  turnBox?: TurnBoxReport
 }
 
 /** 코인 리스핀 통계(표본). 비율의 분모는 따로 적지 않으면 리스핀 라운드 수다. */

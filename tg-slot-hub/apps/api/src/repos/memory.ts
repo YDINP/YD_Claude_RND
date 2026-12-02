@@ -278,7 +278,7 @@ export class MemoryRepos implements Repos {
     const nonce = wallet.nonce + 1
     // 라우트의 베팅 규칙 검증(INVALID_BET / BET_LOCKED)이 이 안에 있다. 던질 수 있고,
     // 던지면 위에서 예약한 에스크로 환급도 반영되지 않은 채 함께 버려진다.
-    const { result, seed, seedHash, jackpotRoll, features } = input.compute({
+    const { result, seed, seedHash, jackpotRoll, features, multiplierLadder } = input.compute({
       nonce,
       totalBet,
       freeSpins: freeSpinsBefore,
@@ -310,6 +310,8 @@ export class MemoryRepos implements Repos {
       win: result.totalWin,
       ended: freeSpinsAfter === null,
       features,
+      cascades: result.cascades,
+      ladder: multiplierLadder,
     })
 
     // 새 당첨이면 그 금액을 지갑 밖으로 잠그고 제안을 연다. 잠겨 있는 동안에는 잔액에 보이지 않으므로

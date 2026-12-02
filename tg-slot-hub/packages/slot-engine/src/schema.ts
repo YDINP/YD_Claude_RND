@@ -10,6 +10,7 @@ import { FrostRespinSchema, checkFrostRespin, checkShape } from './frostSchema.j
 import { shapeWaysBase } from './shape.js'
 import { PegBoardSchema, checkPegBoard } from './pegBoardSchema.js'
 import { CardDealSchema, checkCardDeal } from './cardDealSchema.js'
+import { CascadeTurnConfigSchema, TurnBoxSchema, checkTurnBox } from './turnBoxSchema.js'
 
 export { VolatilitySchema }
 export type { Volatility } from '@tgslot/shared'
@@ -175,6 +176,11 @@ export const CascadeConfigSchema = z.object({
   refill: z.literal('gravity'),
   source: z.literal('strip-pull'),
   multiplierLadder: z.array(z.number().int().min(1)).min(1),
+  /**
+   * 중력 방향 회전(선택). 있으면 당첨 칸이 빠진 뒤 판 전체를 90도 돌리고 화면 아래로 쏟은 다음 채운다.
+   * 정사각 ways 판 + `turnBox` 팩에서만 쓴다(refine). 없으면 기존 연쇄 그대로다.
+   */
+  turn: CascadeTurnConfigSchema.optional(),
 })
 export type CascadeConfig = z.infer<typeof CascadeConfigSchema>
 
@@ -292,6 +298,8 @@ const BaseGameMathSchema = z.object({
   pegBoard: PegBoardSchema.optional(),
   /** 카드 판(5×5 카드 25장 + 12줄 포커 족보 + 얇아지는 덱 프리 딜). payModel 'cardLines'일 때만. */
   cardDeal: CardDealSchema.optional(),
+  /** 배수 유지 프리스핀(turning-toy-box). `cascade.turn`과 함께 `scatter.freeSpins` 대신 쓴다. */
+  turnBox: TurnBoxSchema.optional(),
   /** 페이라인 1개 = 릴별 행 인덱스 배열. 예: [1,1,1]은 가운데 가로줄. ways 게임은 비운다. */
   paylines: z.array(z.array(z.number().int().min(0)).min(1)).default([]),
   /** 평가 직전에 그리드를 변형하는 파이프라인. 선언 순서대로 적용한다. */
@@ -739,6 +747,7 @@ export const GameMathSchema = BaseGameMathSchema.superRefine((math, ctx) => {
   checkFrostRespin(math, issue)
   checkPegBoard(math, issue)
   checkCardDeal(math, issue)
+  checkTurnBox(math, issue)
   if (math.featureBuy !== undefined && !canTriggerFeatureBuy(math, math.featureBuy.trigger)) {
     issue(`피처 구매 trigger '${math.featureBuy.trigger}'를 여는 보너스 설정이 이 팩에 없다`, ['featureBuy', 'trigger'])
   }

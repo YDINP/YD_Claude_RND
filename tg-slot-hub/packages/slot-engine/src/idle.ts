@@ -44,8 +44,9 @@ function hasWin(math: GameMath, grid: SymbolId[][]): boolean {
  * 라인·웨이·클러스터 어느 당첨도 없는 첫 조합을 돌려준다. 결과·잔액과 무관한 표시 전용 값이다.
  * 깨끗한 조합을 못 찾으면 특수 심볼만 피한 조합, 그마저 없으면 전부 0을 돌려준다.
  */
-export function pickIdleStops(math: GameMath): number[] {
-  const special = specialSymbols(math)
+export function pickIdleStops(math: GameMath, avoid: readonly SymbolId[] = []): number[] {
+  // `avoid`: 호출 측이 대기 화면에서 더 빼고 싶은 심볼(예: 프리스핀 복원 판에 없는 심볼). 비어 있으면 기존 답과 같다.
+  const special = avoid.length === 0 ? specialSymbols(math) : new Set<SymbolId>([...specialSymbols(math), ...avoid])
   const candidates: number[][] = math.strips.slice(0, math.reels).map((strip: readonly SymbolId[], reel: number) => {
     const clean: { stop: number; variety: number }[] = []
     for (let stop = 0; stop < strip.length; stop += 1) {

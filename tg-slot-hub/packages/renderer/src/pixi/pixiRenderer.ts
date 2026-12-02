@@ -240,6 +240,8 @@ import { StagePropLayer } from './stageProps.js'
 import { CardFaceCache, type CardArt } from './cardFaceCache.js'
 import { CARD_DIM_TINT, DealScene } from './dealFx.js'
 import type { RevealInput } from '../reveal.js'
+import { ToyBoxScene, type BoxTurnPhase, type TurnFxHandle } from './turnBoxFx.js'
+import { turnSkipSchedule, type TurnStepDurations } from '../cascadeTurn.js'
 
 /** 코인 리스핀 팩이 읽는 `theme.props` 키. 없는 키는 코드로 그린 대체 그림으로 동작한다. */
 const PROP_KEYS = ['coin-small', 'coin-medium', 'coin-large', 'treasure-top', 'tentacle'] as const
@@ -328,6 +330,8 @@ class PixiRenderer implements RendererCore {
   private readonly dealScene: DealScene | null
   /** 칸이 지금 쥐고 있는 카드 텍스처(참조 수). 칸 심볼이 바뀌면 옛것을 놓고 새것을 쥔다. */
   private readonly cardHeld = new Map<Cell, SymbolId>()
+  /** 돌아가는 장난감 상자 무대(`cascade.turn` 팩만). 상자 테두리는 늘 보이고, 회전 단계를 재생한다. */
+  private toyBox: ToyBoxScene | null = null
   private landedReels = new Set<number>()
   private frostRun = 0
   private frostSkipped = false
@@ -718,6 +722,17 @@ class PixiRenderer implements RendererCore {
       this.cardFaces = null
       this.dealScene = null
     }
+    this.toyBox =
+      this.baseMath.cascade?.turn === undefined
+        ? null
+        : new ToyBoxScene({
+            layer: this.reelsLayer,
+            debris: this.mutationPool,
+            textures: this.textures,
+            spark: this.fxTextures.spark,
+            getLayout: () => this.layout,
+            reducedMotion: this.options.reducedMotion,
+          })
     this.applyLayout()
     this.observeResize()
     this.warmTransitionClips()
@@ -871,6 +886,7 @@ class PixiRenderer implements RendererCore {
     // 천천히 열기 덧그림은 옛 크기 키로 쥐고 있으니 먼저 끝낸다(어차피 아래 layoutChanged가 공개를 압축한다).
     this.dealScene?.cutSqueeze()
     if (this.cardFaces?.setCellSize(this.layout.symbolSize, this.app.renderer.resolution) === true) this.cardHeld.clear()
+    this.toyBox?.layout()
 
     for (let reel = 0; reel < this.reels.length; reel += 1) {
       const view = this.reels[reel]
@@ -1141,6 +1157,8 @@ class PixiRenderer implements RendererCore {
     // 지난 얼림이 남아 있으면 덮개를 걷고 재생을 끊는다. 프리스핀이면 이번 정지 위치가 가리키는 스트립으로 갈아 끼운다.
     this.abortFrost()
     this.selectStrips(opts?.frost?.freeSpin)
+    // 장난감 상자 팩도 프리스핀 판은 `turnBox.freeStrips` 기준이다(옵션이 없으면 아무 일도 없다).
+    this.selectStrips(opts?.turnBox?.freeSpin)
     if (this.boardHeld) this.releaseHeldBoard()
     this.clearWins()
     this.setSpinningIdle(false)
@@ -2143,6 +2161,14 @@ class PixiRenderer implements RendererCore {
         reducedMotion: this.options.reducedMotion,
         ...(opts?.finalGrid === undefined ? {} : { finalGrid: opts.finalGrid }),
         ...(opts?.cascadePace === undefined ? {} : { pace: opts.cascadePace }),
+        ...(this.toyBox === null
+          ? {}
+          : {
+              turnsStart: opts?.turnBox?.turnsStart ?? 0,
+              under: opts?.turnBox?.under === true,
+              ...(this.baseMath.scatter === undefined ? {} : { scatter: this.baseMath.scatter.symbol }),
+              ...(this.baseMath.cascade?.turn?.lap === undefined ? {} : { lapEvery: this.baseMath.cascade.turn.lap.every }),
+            }),
       })
     } catch {
       return null
@@ -2157,6 +2183,7 @@ class PixiRenderer implements RendererCore {
    * 어떻게 끝나든 화면은 단계의 `gridAfter`로 확정되고, 끝까지 가면 `finalGrid`다.
    */
   private async runCascadePhase(plan: CascadePlan, token: number): Promise<void> {
+    if (this.toyBox !== null && plan.steps.some((planned) => planned.turn !== undefined)) return this.runTurnBoxPhase(plan, token)
     const reels = this.options.math.reels
     let skipStepMs: number | null = null
     const skipMsAt = (index: number): number | null => {
@@ -2241,6 +2268,96 @@ class PixiRenderer implements RendererCore {
         finish,
       )
       if (settled) handle.release()
+    })
+  }
+
+  /**
+   * 회전 연쇄 단계를 순서대로 재생한다(돌아가는 장난감 상자). 단계마다 `cascadeStep` start/end 한 쌍과
+   * `boxTurn` 이벤트(덜컹·기대·회전 시작/끝·뚜껑·열쇠)를 낸다.
+   *
+   * STOP은 남은 단계를 건너뛰지 않고 압축한다. 길이표는 STOP 순간 남은 단계로 한 번만 정하고(`turnSkipSchedule`, 합 3초 이하),
+   * 재생 중이던 단계는 그 길이에 맞춰 빨리 돌린다. 어떻게 끝나든 화면은 단계의 `gridAfter`, 끝까지 가면 `finalGrid`다.
+   */
+  private async runTurnBoxPhase(plan: CascadePlan, token: number): Promise<void> {
+    const reels = this.options.math.reels
+    let skipSchedule: TurnStepDurations[] | null = null
+    let skipFrom = 0
+    const skipAt = (index: number): TurnStepDurations | null => {
+      if (this.skipRequestedToken !== token) return null
+      if (skipSchedule === null) {
+        skipFrom = index
+        skipSchedule = turnSkipSchedule(
+          plan.steps.slice(index).map((planned) => planned.step.wildDrop !== undefined),
+          reels,
+        )
+      }
+      return skipSchedule[index - skipFrom] ?? null
+    }
+    for (const planned of plan.steps) {
+      if (this.destroyed || token !== this.spinToken) return
+      const durations = skipAt(planned.index) ?? planned.turnDurations
+      this.emitCascadeStep(planned, plan.steps.length, 'start')
+      if (durations === undefined) await this.playCascadeStep(planned, planned.durations, () => null)
+      else await this.playTurnStep(planned, durations, () => skipAt(planned.index))
+      // start를 냈으면 end도 반드시 낸다. 끼어들어도 화면은 이미 gridAfter로 확정됐다.
+      this.emitCascadeStep(planned, plan.steps.length, 'end')
+    }
+    if (this.destroyed || token !== this.spinToken) return
+    this.applyGridOverride(plan.finalGrid)
+  }
+
+  private playTurnStep(
+    step: CascadePlanStep,
+    durations: TurnStepDurations,
+    skip: () => TurnStepDurations | null,
+  ): Promise<void> {
+    const scene = this.toyBox
+    if (scene === null) return Promise.resolve()
+    return new Promise<void>((resolve) => {
+      let handle: TurnFxHandle | null = null
+      let settled = false
+      const finish = (): void => {
+        if (settled) return
+        settled = true
+        this.activeCascade = null
+        this.applyGridOverride(step.gridAfter)
+        this.setReelsVisible(true)
+        handle?.release()
+        resolve()
+      }
+      this.activeCascade = {
+        finish,
+        compress: () => {
+          const next = skip()
+          if (next !== null) handle?.compress(next.totalMs)
+        },
+      }
+      this.setReelsVisible(false)
+      handle = scene.play(step, durations, {
+        onPhase: (phase, cells) => this.emitBoxTurn(step, phase, cells),
+        onComplete: finish,
+      })
+      if (settled) handle.release()
+    })
+  }
+
+  private emitBoxTurn(step: CascadePlanStep, phase: BoxTurnPhase, cells?: readonly GridPosition[]): void {
+    const turn = step.turn
+    if (turn === undefined) return
+    const ladder = this.baseMath.cascade?.multiplierLadder ?? [1]
+    // 회전이 끝나기 전에는 아직 이 단계 배수, 끝난 뒤에는 다음 당첨 배수다.
+    const turned = phase === 'end' || phase === 'lid' || phase === 'keys'
+    const turns = turned ? turn.turns : turn.turns - 1
+    const every = Math.max(1, this.baseMath.cascade?.turn?.lap?.every ?? 4)
+    this.emit({
+      type: 'boxTurn',
+      index: step.index,
+      phase,
+      turns,
+      lap: ((turns % every) + every) % every,
+      multiplier: ladder[Math.min(Math.max(0, turns), ladder.length - 1)] ?? 1,
+      stars: turn.stars,
+      ...(cells === undefined ? {} : { cells: cells.map(([reel, row]): GridPosition => [reel, row]) }),
     })
   }
 
@@ -3241,7 +3358,7 @@ class PixiRenderer implements RendererCore {
 
   /** 프리스핀 팩 math 사본(스트립만 `freeStrips`). */
   private freeMath(): GameMath {
-    const config = this.baseMath.frostRespin
+    const config = this.baseMath.frostRespin ?? this.baseMath.turnBox
     if (config === undefined) return this.baseMath
     this.freeMathCache ??= { ...this.baseMath, strips: config.freeStrips }
     return this.freeMathCache
@@ -3252,7 +3369,7 @@ class PixiRenderer implements RendererCore {
    * 바꾸는 순간 서 있던 판은 이미 지나간 결과라 곧 굴러 나간다. 얼림 팩이 아니거나 `freeSpin`이 없으면 아무 일도 없다.
    */
   private selectStrips(freeSpin: boolean | undefined): void {
-    if (freeSpin === undefined || this.baseMath.frostRespin === undefined) return
+    if (freeSpin === undefined || (this.baseMath.frostRespin === undefined && this.baseMath.turnBox === undefined)) return
     const next = freeSpin ? this.freeMath() : this.baseMath
     if (this.options.math === next) return
     this.options = { ...this.options, math: next }
@@ -3857,6 +3974,7 @@ class PixiRenderer implements RendererCore {
     this.dealScene?.destroy()
     this.cardHeld.clear()
     this.cardFaces?.clear()
+    this.toyBox?.destroy()
     this.coinFaces.clear()
     this.stopAmbient()
     this.stageProps?.destroy()
@@ -3935,6 +4053,7 @@ class PixiRenderer implements RendererCore {
       ...(this.cardFaces === null || this.dealScene === null
         ? {}
         : { cards: { ...this.cardFaces.stats, held: this.cardHeld.size, ...this.dealScene.stats } }),
+      ...(this.toyBox === null ? {} : { toyBox: this.toyBox.stats }),
     }
   }
 }

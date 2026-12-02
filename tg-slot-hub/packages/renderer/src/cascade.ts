@@ -14,6 +14,20 @@ import {
   CASCADE_SKIP_POP_PORTION,
 } from './constants.js'
 import type { SpinSpeed } from './timing.js'
+import {
+  applyTurnStepToGrid,
+  countSymbol,
+  isTurnStep,
+  lapProgress,
+  sweepOrder,
+  turnedHoles,
+  turnMoves,
+  turnPhaseRow,
+  turnStepDurations,
+  type TurnPlanInfo,
+  type TurnStepDurations,
+} from './cascadeTurn.js'
+import { TURN_SCATTER_TEASE_SLOW } from './constants.js'
 
 type Grid = readonly (readonly SymbolId[])[]
 
@@ -22,6 +36,7 @@ type Grid = readonly (readonly SymbolId[])[]
  * 렌더러 루트는 slot-engine을 타입으로만 가져오므로 같은 규칙을 여기 둔다.
  */
 export function applyCascadeStepToGrid(grid: Grid, step: CascadeStep): SymbolId[][] {
+  if (isTurnStep(step)) return applyTurnStepToGrid(grid, step)
   const rows = grid.length
   const reels = grid[0]?.length ?? 0
   const gone: boolean[][] = Array.from({ length: reels }, () => new Array<boolean>(rows).fill(false))
@@ -166,6 +181,10 @@ export interface CascadePlanStep {
   multiplier: number
   durations: CascadeStepDurations
   atMs: number
+  /** 회전 연쇄 단계만(turning-toy-box). 돌린 뒤 빈자리·이동·띠 진행·열쇠·기대 연출 조건. */
+  turn?: TurnPlanInfo
+  /** 회전 연쇄 단계만. 구간별 길이(`durations.totalMs`와 합이 같다). */
+  turnDurations?: TurnStepDurations
 }
 
 export interface CascadePlan {
@@ -183,6 +202,14 @@ export interface CascadePlanOptions {
   finalGrid?: Grid
   /** 강조·낙하 빠르기 배수(0.4~1). 없으면 1(지금 길이). 베팅 미만 판·연쇄 프리스핀에서 허브가 고른다. */
   pace?: number
+  /** 회전 연쇄만. 이 스핀 시작 때 라운드 누적 회전 수(기본 게임 0). 띠의 한 바퀴 칸을 센다. */
+  turnsStart?: number
+  /** 회전 연쇄만. 스핀 총액이 베팅 미만이면 그 스핀 전체를 짧은 `under` 열로 돈다. */
+  under?: boolean
+  /** 회전 연쇄만. 스캐터 심볼(연쇄 중 스캐터 2장 기대 연출). */
+  scatter?: SymbolId
+  /** 회전 연쇄만. 한 바퀴 회전 수(math `cascade.turn.lap.every`, 기본 4). */
+  lapEvery?: number
 }
 
 function sameGrid(a: Grid, b: Grid): boolean {
@@ -192,6 +219,7 @@ function sameGrid(a: Grid, b: Grid): boolean {
 
 /** 단계의 이동 목록. 남은 칸은 지워진 만큼 아래로, 리필은 창 위에 쌓아 두었다가 떨어진다. */
 export function cascadeMoves(grid: Grid, step: CascadeStep): CascadeMove[] {
+  if (isTurnStep(step)) return turnMoves(grid, step)
   const rows = grid.length
   const reels = grid[0]?.length ?? 0
   const gone = new Set(step.removed.map(([reel, row]) => `${reel}:${row}`))
@@ -230,11 +258,43 @@ export function buildCascadePlan(
   let atMs = 0
   let cumulativeWin = 0
 
+  const turnRow = turnPhaseRow(options.speed, options.reducedMotion === true, options.under === true)
   steps.forEach((step, index) => {
     const gridAfter = applyCascadeStepToGrid(current, step)
     const removed = step.removed.map(([reel, r]): GridPosition => [reel, r])
     cumulativeWin += step.stepWin
-    const stepDurations = cascadeStepDurations(index, row, reels, options.pace)
+    let stepDurations = cascadeStepDurations(index, row, reels, options.pace)
+    let turn: TurnPlanInfo | undefined
+    let turnDurations: TurnStepDurations | undefined
+    if (isTurnStep(step)) {
+      const progress = lapProgress(options.turnsStart ?? 0, index, options.lapEvery)
+      const scatterTease = index > 0 && countSymbol(current, options.scatter) === 2
+      turn = {
+        dir: step.turn,
+        holes: turnedHoles(current, step),
+        moves: turnMoves(current, step),
+        turns: progress.turns,
+        lap: progress.lap,
+        lapDone: progress.lapDone,
+        wildDrop: step.wildDrop === undefined ? null : { symbol: step.wildDrop.symbol, cells: step.wildDrop.cells.map(([c, r]): GridPosition => [c, r]) },
+        lidRattle: step.wildDrop !== undefined,
+        scatterTease,
+        stars: countSymbol(gridAfter, options.scatter),
+        scatter: options.scatter,
+        sweep: sweepOrder(removed),
+      }
+      turnDurations = turnStepDurations(index, turnRow, reels, {
+        lap: step.wildDrop !== undefined,
+        ...(scatterTease ? { slowDrop: TURN_SCATTER_TEASE_SLOW } : {}),
+      })
+      stepDurations = {
+        highlightMs: turnDurations.highlightMs,
+        popMs: turnDurations.popMs,
+        dropMs: turnDurations.dropMs,
+        staggerMs: turnDurations.staggerMs,
+        totalMs: turnDurations.totalMs,
+      }
+    }
     planned.push({
       index,
       step,
@@ -249,6 +309,7 @@ export function buildCascadePlan(
       multiplier: step.multiplier,
       durations: stepDurations,
       atMs,
+      ...(turn === undefined ? {} : { turn, turnDurations }),
     })
     atMs += stepDurations.totalMs
     current = gridAfter

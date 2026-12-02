@@ -29,7 +29,7 @@ export type FeatureBuyConfig = z.infer<typeof FeatureBuyConfigSchema>
  */
 export function canTriggerFeatureBuy(
   math: Pick<GameMath, 'scatter' | 'growBoard' | 'frostRespin' | 'orderRound' | 'coinRespin' | 'boardBonus' | 'stageRoulette'> &
-    Partial<Pick<GameMath, 'pegBoard' | 'cardDeal'>>,
+    Partial<Pick<GameMath, 'pegBoard' | 'cardDeal' | 'turnBox'>>,
   trigger: FeatureBuyTrigger,
 ): boolean {
   switch (trigger) {
@@ -40,7 +40,8 @@ export function canTriggerFeatureBuy(
         math.frostRespin !== undefined ||
         math.orderRound !== undefined ||
         math.pegBoard !== undefined ||
-        math.cardDeal !== undefined
+        math.cardDeal !== undefined ||
+        math.turnBox !== undefined
       )
     case 'orderRound':
       return math.orderRound !== undefined
