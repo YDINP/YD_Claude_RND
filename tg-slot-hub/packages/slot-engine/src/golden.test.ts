@@ -21,6 +21,8 @@ const LIVE_PACKS = [
   'shiba-shrine',
   // 회전 연쇄 팩 — 회전·열쇠 투하·배수 이월(프리스핀)이 공용 연쇄를 고칠 때 조용히 바뀌는 것을 잡는다.
   'turning-toy-box',
+  // 화로 배율 줄 팩 — 불씨 RNG 소비·화로 이월·빈손 연장(noWinSpins)이 조용히 바뀌는 것을 잡는다.
+  'volcano-forge',
 ] as const
 const PAID_ROUNDS = 2_000
 const HASHES_URL = new URL('./__golden__/hashes.json', import.meta.url)

@@ -1,18 +1,18 @@
 {
   "astral-clocktower": {
     "trigger": "freeSpins",
-    "price": 21.2,
+    "price": 21.3,
     "totalBet": 100,
     "entries": 60000,
     "continuations": 10,
-    "meanRoundWin": 20.0246,
-    "stdErr": 0.0345,
+    "meanRoundWin": 20.141,
+    "stdErr": 0.0339,
     "meanTries": 202.7,
-    "meanEntryWin": 2.0171,
-    "buyRtp": 0.9446,
+    "meanEntryWin": 2.0966,
+    "buyRtp": 0.9456,
     "rtpTarget": 0.945,
-    "searchMs": 2.25,
-    "mathHash": "10ebb4e2855bd7f8"
+    "searchMs": 2.51,
+    "mathHash": "dccf424fd111ed93"
   },
   "aurora-ice-palace": {
     "trigger": "freeSpins",
@@ -211,17 +211,17 @@
   },
   "volcano-forge": {
     "trigger": "freeSpins",
-    "price": 81.5,
+    "price": 83,
     "totalBet": 100,
     "entries": 140000,
     "continuations": 10,
-    "meanRoundWin": 76.8644,
-    "stdErr": 0.1425,
+    "meanRoundWin": 78.5836,
+    "stdErr": 0.0853,
     "meanTries": 204.3,
-    "meanEntryWin": 4.312,
-    "buyRtp": 0.9431,
+    "meanEntryWin": 4.2977,
+    "buyRtp": 0.9468,
     "rtpTarget": 0.945,
-    "searchMs": 1.85,
-    "mathHash": "4952117e2c2461ac"
+    "searchMs": 1.72,
+    "mathHash": "e5f5ec53ea096a6b"
   }
 }

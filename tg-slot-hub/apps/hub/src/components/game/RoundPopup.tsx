@@ -283,7 +283,8 @@ export function RoundPopupView({
                 {t('forgeExitBetMultiple', { n: floorMultipleLabel(popup.forge.betMultiple) })}
               </span>
               <span className="hub-round-popup__forge-row">
-                {t('forgeExitHeat', { heat: Math.max(1, popup.forge.heat) })} · {t('forgeExitFulls', { n: popup.forge.fulls })}
+                {t('forgeExitHeat', { heat: Math.max(1, popup.forge.heat) })}
+                {popup.forge.fulls > 0 && ` · ${t('forgeExitFulls', { n: popup.forge.fulls })}`}
               </span>
               <span className="hub-round-popup__forge-row">
                 {t('forgeExitBest', { amount: popup.forge.bestSpin.toLocaleString('en-US') })}

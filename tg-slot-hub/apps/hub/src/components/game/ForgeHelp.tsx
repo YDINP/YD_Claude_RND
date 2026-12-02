@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import type { Locale } from '@tgslot/shared'
-import type { GameMath } from '@tgslot/slot-engine'
+import { heatRail, type ForgeRailConfig, type GameMath } from '@tgslot/slot-engine'
 import { useT } from '../../i18n'
 import { symbolLabel } from '../../game/labels'
 import { tierRanges } from './ClusterHelp'
@@ -71,6 +71,21 @@ function MiniBoard({ caption, render }: { caption: string; render: (reel: number
   )
 }
 
+/**
+ * 화로 줄 그림 예시 값 — 불씨 값 목록에서 작은 쪽부터 골라 엔진의 heatRail로 계산한다.
+ * 그래서 예시가 상한(heatCap)·배수(fullMultiplier)와 어긋날 수 없다.
+ */
+export function railExample(
+  config: Pick<ForgeRailConfig, 'slots' | 'fullMultiplier' | 'heatCap'>,
+  emberValues: readonly number[],
+): { lit: number; fullBefore: number; fullAfter: number } {
+  const values = emberValues.length > 0 ? [...emberValues].sort((a, b) => a - b) : [1]
+  const embers = Array.from({ length: config.slots }, (_, i) => ({ value: values[Math.min(i + 1, values.length - 1)] ?? 1 }))
+  const lit = heatRail({ heat: 0, filled: 0 }, embers.slice(0, config.slots - 1), config).heat
+  const full = heatRail({ heat: 0, filled: 0 }, embers, config).fulls[0]
+  return { lit, fullBefore: full?.heatBefore ?? lit, fullAfter: full?.heatAfter ?? lit }
+}
+
 function RailPicture({ filled, slots, heat, caption }: { filled: number; slots: number; heat: string; caption: string }): ReactNode {
   return (
     <figure className="hub-forge-help__figure hub-forge-help__figure--rail">
@@ -101,6 +116,7 @@ export function ForgeHelp({ math, symbols, locale }: ForgeHelpProps): ReactNode 
   const topSymbol = ranked[0] ?? scatterId
   const lowSymbol = ranked[ranked.length - 1] ?? topSymbol
   const emberValues = Object.keys(rail?.values ?? {}).map(Number).sort((a, b) => a - b)
+  const example = railExample(rail ?? { slots, fullMultiplier: 2, heatCap: 1 }, emberValues)
   const startHeats = Object.entries(rail?.startHeat ?? {}).map(([count, heat]) => ({ count: Number(count), heat })).sort((a, b) => a.count - b.count)
   const scatterPays = Object.entries(math.scatter?.pays ?? {}).map(([count, pay]) => ({ count: Number(count), pay })).sort((a, b) => a.count - b.count)
   const freeSpins = math.scatter?.freeSpins
@@ -231,8 +247,8 @@ export function ForgeHelp({ math, symbols, locale }: ForgeHelpProps): ReactNode 
       {tab === 'rail' && rail && (
         <>
           <div className="hub-forge-help__pair hub-forge-help__pair--stack">
-            <RailPicture filled={slots - 1} slots={slots} heat="×37" caption={t('forgeHelpRailThree', { n: slots - 1 })} />
-            <RailPicture filled={slots} slots={slots} heat="×37 → ×74" caption={t('forgeHelpRailFull', { n: slots, times: rail.fullMultiplier })} />
+            <RailPicture filled={slots - 1} slots={slots} heat={`×${example.lit}`} caption={t('forgeHelpRailThree', { n: slots - 1 })} />
+            <RailPicture filled={slots} slots={slots} heat={`×${example.fullBefore} → ×${example.fullAfter}`} caption={t('forgeHelpRailFull', { n: slots, times: rail.fullMultiplier })} />
           </div>
           <p className="hub-sheet__message">{t('forgeHelpRailRule')}</p>
           <p className="hub-sheet__message">{t('forgeHelpRailFullRule', { n: slots, times: rail.fullMultiplier, cap: rail.heatCap })}</p>
@@ -271,6 +287,9 @@ export function ForgeHelp({ math, symbols, locale }: ForgeHelpProps): ReactNode 
             <p className="hub-sheet__message">
               {t('forgeHelpFreeMore', { trigger: rail.retrigger.trigger, spins: rail.retrigger.spins, max: rail.maxRoundSpins })}
             </p>
+          )}
+          {rail?.noWinSpins !== undefined && (
+            <p className="hub-sheet__message">{t('forgeHelpFreeNoWin', { spins: rail.noWinSpins, max: rail.maxRoundSpins })}</p>
           )}
           {cap !== undefined && <p className="hub-sheet__message">{t('forgeHelpCap', { cap: cap.toLocaleString('en-US') })}</p>}
           <p className="hub-sheet__message">{t('forgeHelpRtp', { rtp: ((math.rtpTarget ?? 0.945) * 100).toFixed(1) })}</p>

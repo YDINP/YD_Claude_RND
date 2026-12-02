@@ -95,6 +95,7 @@ export function startHeatFor(config: ForgeRailConfig, scatterCount: number): num
  * - 기본 게임: 줄은 0에서 시작하고 불씨가 하나라도 있으면 연쇄 지급 × 합계, 없으면 ×1. 줄은 스핀 끝에 비워진다.
  * - 프리스핀: 줄이 `state.carry.forge`에서 이어지고 연쇄 지급 × max(1, 합계). 지급이 없어도 줄은 남는다.
  * - 스캐터 지급은 배율을 받지 않는다.
+ * - 빈손 연장(`noWinSpins`, 선택): 프리스핀이 지급 0으로 끝나려 하면 상한 안에서 횟수를 더한다(추가 스핀과 같은 피처로 알린다).
  * - 상한: 스핀 지급과 라운드 누적 지급(`carry.forge.paid`, 진입 스핀 포함) 모두 `round.maxWinCap × totalBet`.
  *   라운드 상한에 닿으면 그 스핀에서 잘라 지급하고 라운드를 즉시 끝낸다(`nextState` 없음 = carry 소멸).
  */
@@ -120,7 +121,8 @@ export function resolveForgeSpin(
   const wins = outcome.steps.flatMap((step) => step.wins)
   const baseWin = outcome.win
   const embers = rollEmbers(config, outcome.steps, rng, free)
-  const before: RailState = free ? { heat: carry.heat, filled: carry.filled } : { heat: 0, filled: 0 }
+  // 옛 상한으로 쌓인 carry(배포를 걸친 라운드)도 지금 상한으로 눌러 읽는다.
+  const before: RailState = free ? { heat: Math.min(carry.heat, config.heatCap), filled: carry.filled } : { heat: 0, filled: 0 }
   const rail = heatRail(before, embers, config)
   const multiplier = free ? Math.max(1, rail.heat) : embers.length > 0 ? rail.heat : 1
   const boosted = baseWin * multiplier
@@ -192,6 +194,16 @@ export function resolveForgeSpin(
       }
       if (granted < retrigger.spins) {
         features.push({ type: 'freeSpinsCapped', requested: retrigger.spins, granted, cap: config.maxRoundSpins })
+      }
+    }
+    // 빈손 연장: 라운드가 한 판도 지급 없이(bestSpin은 진입 스핀 제외) 끝나려 하면 상한 안에서 더한다.
+    const extra = config.noWinSpins
+    if (extra !== undefined && left === 0 && !roundCapped && Math.max(carry.bestSpin, totalWin) === 0) {
+      const granted = Math.min(extra, Math.max(0, config.maxRoundSpins - total))
+      if (granted > 0) {
+        features.push({ type: 'freeSpins', spins: granted, multiplier: 1, retrigger: true })
+        left += granted
+        total += granted
       }
     }
     if (left > 0 && !roundCapped) {

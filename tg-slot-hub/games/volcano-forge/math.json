@@ -62,23 +62,20 @@
     "maxWinCap": 5000
   },
   "forgeRail": {
-    "slots": 4,
+    "slots": 3,
     "fullMultiplier": 2,
-    "heatCap": 300,
+    "heatCap": 30,
     "spawn": {
-      "chanceBase": 75,
-      "chanceFree": 520
+      "chanceBase": 79,
+      "chanceFree": 650
     },
     "values": {
-      "2": 760,
-      "3": 150,
-      "4": 45,
-      "5": 18,
-      "8": 12,
-      "10": 8,
-      "15": 4,
-      "25": 2,
-      "50": 1
+      "2": 800,
+      "3": 140,
+      "4": 35,
+      "5": 15,
+      "8": 6,
+      "10": 4
     },
     "startHeat": {
       "5": 5,
@@ -88,7 +85,8 @@
       "trigger": 3,
       "spins": 5
     },
-    "maxRoundSpins": 30
+    "maxRoundSpins": 30,
+    "noWinSpins": 3
   },
   "paytable": {
     "sword": {
@@ -160,7 +158,7 @@
       "retrigger": false
     }
   },
-  "featureBuy": { "price": 81.5, "trigger": "freeSpins" },
+  "featureBuy": { "price": 83, "trigger": "freeSpins" },
   "betLevels": [
     20,
     40,

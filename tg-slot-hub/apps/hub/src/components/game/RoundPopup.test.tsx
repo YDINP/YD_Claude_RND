@@ -44,6 +44,16 @@ describe('RoundPopupView', () => {
     await waitFor(() => expect(onIntroShown).toHaveBeenCalledTimes(1))
   })
 
+  it('hides the forge-full count on the exit popup when it is zero', () => {
+    const forge = (fulls: number): RoundPopup => ({ kind: 'freeSpinsExit', totalWin: 590, forge: { heat: 6, fulls, bestSpin: 300, betMultiple: 5.9 } })
+    const { unmount } = render(<RoundPopupView popup={forge(0)} onDismiss={() => {}} />)
+    expect(screen.getByText(/Final forge ×6/)).toBeInTheDocument()
+    expect(screen.queryByText(/Forge full/)).not.toBeInTheDocument()
+    unmount()
+    render(<RoundPopupView popup={forge(2)} onDismiss={() => {}} />)
+    expect(screen.getByText(/Forge full 2×/)).toBeInTheDocument()
+  })
+
   it('never shows the rule line on an exit popup', () => {
     render(<RoundPopupView popup={EXIT} onDismiss={() => {}} introLine="Every win pays double." />)
     expect(screen.queryByText('Every win pays double.')).not.toBeInTheDocument()

@@ -282,8 +282,14 @@ export function matchesDebugPreset(
       return (forgeOf(result)?.embers.length ?? 0) >= 2
     case 'forgeFull':
       return (forgeOf(result)?.fulls.length ?? 0) >= 1
-    case 'forgeRetrigger':
-      return isFreeSpin && result.features.some((feature) => feature.type === 'freeSpins' && feature.retrigger)
+    case 'forgeRetrigger': {
+      // 빈손 연장도 같은 피처(freeSpins retrigger)로 온다. 최종 판 스캐터가 추가 조건을 채운 판만 고른다.
+      const scatter = math?.scatter?.symbol
+      const trigger = math?.forgeRail?.retrigger?.trigger
+      if (!isFreeSpin || scatter === undefined || trigger === undefined) return false
+      const anvils = (result.finalGrid ?? result.grid).flat().filter((cell) => cell === scatter).length
+      return anvils >= trigger && result.features.some((feature) => feature.type === 'freeSpins' && feature.retrigger)
+    }
     case 'forgeBig': {
       const rail = forgeOf(result)
       return rail !== undefined && rail.multiplier >= FORGE_BIG_MULTIPLIER && rail.boostedWin >= FORGE_BIG_WIN * totalBet

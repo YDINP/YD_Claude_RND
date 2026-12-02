@@ -402,7 +402,7 @@
   "paytable": {
     "astrolabe": {
       "3": 8,
-      "4": 53
+      "4": 50
     },
     "owl": {
       "3": 8,
@@ -430,7 +430,7 @@
     },
     "quill": {
       "3": 3,
-      "4": 3
+      "4": 4
     }
   },
   "wild": {
@@ -449,7 +449,7 @@
       "retrigger": true
     }
   },
-  "featureBuy": { "price": 21.2, "trigger": "freeSpins" },
+  "featureBuy": { "price": 21.3, "trigger": "freeSpins" },
   "betLevels": [
     100,
     200,

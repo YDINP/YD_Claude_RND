@@ -73,22 +73,26 @@ describe('volcano-forge 수학 팩', () => {
     expect(math.payModel).toBe('anywhere')
     expect(isAnalytic(math)).toBe(false)
     expect(getBetUnit(math, 20)).toBe(20)
-    expect(config.slots).toBe(4)
+    expect(config.slots).toBe(3)
+    expect(config.heatCap).toBe(30)
     expect(Object.values(config.values).reduce((a, b) => a + b, 0)).toBe(1000)
   })
 })
 
 describe('heatRail (화로 배율 줄, 순수)', () => {
+  // 순수 규칙 검사는 칸 4개·상한 300 고정 설정으로 한다(팩 값이 바뀌어도 규칙 검사는 그대로).
+  const rail4 = { slots: 4, fullMultiplier: 2, heatCap: 300 }
+
   it('칸 3개까지는 더하기만, 4번째 불씨에서 합계 ×2 후 칸이 빈다', () => {
-    const three = heatRail({ heat: 0, filled: 0 }, [{ value: 2 }, { value: 3 }, { value: 5 }], config)
+    const three = heatRail({ heat: 0, filled: 0 }, [{ value: 2 }, { value: 3 }, { value: 5 }], rail4)
     expect(three).toEqual({ heat: 10, filled: 3, fulls: [] })
-    const four = heatRail({ heat: 10, filled: 3 }, [{ value: 4 }], config)
+    const four = heatRail({ heat: 10, filled: 3 }, [{ value: 4 }], rail4)
     expect(four).toEqual({ heat: 28, filled: 0, fulls: [{ afterEmber: 0, heatBefore: 14, heatAfter: 28 }] })
   })
 
   it('한 스핀에 가득이 두 번 날 수 있고 사건 위치를 남긴다', () => {
     const embers = new Array(8).fill({ value: 2 })
-    const out = heatRail({ heat: 0, filled: 0 }, embers, config)
+    const out = heatRail({ heat: 0, filled: 0 }, embers, rail4)
     // 2,4,6,8→16 / 18,20,22,24→48
     expect(out.heat).toBe(48)
     expect(out.filled).toBe(0)
@@ -99,9 +103,19 @@ describe('heatRail (화로 배율 줄, 순수)', () => {
   })
 
   it('합계는 heatCap(300)에서 멈추고, 칸이 차도 300을 유지한다', () => {
-    const out = heatRail({ heat: 290, filled: 2 }, [{ value: 50 }, { value: 2 }], config)
+    const out = heatRail({ heat: 290, filled: 2 }, [{ value: 50 }, { value: 2 }], rail4)
     expect(out.heat).toBe(300)
     expect(out.fulls).toEqual([{ afterEmber: 1, heatBefore: 300, heatAfter: 300 }])
+  })
+
+  it('팩 값: 칸 3개째에 가득, 합계는 30에서 멈춘다', () => {
+    const out = heatRail({ heat: 0, filled: 0 }, [{ value: 2 }, { value: 3 }, { value: 4 }, { value: 10 }, { value: 2 }, { value: 2 }], config)
+    // 2,5,9→18 / 28,30(상한),30→30(×2도 상한)
+    expect(out.fulls).toEqual([
+      { afterEmber: 2, heatBefore: 9, heatAfter: 18 },
+      { afterEmber: 5, heatBefore: 30, heatAfter: 30 },
+    ])
+    expect(out).toMatchObject({ heat: 30, filled: 0 })
   })
 
   it('startHeatFor: 모루 4 → 0, 5 → 5, 6+ → 10', () => {
@@ -259,12 +273,12 @@ describe('resolveForgeSpin (진입·이월·추가·상한)', () => {
 
   it('프리스핀 당첨: 이번 스핀 불씨까지 더한 합계를 곱하고 가득 횟수를 carry에 더한다', () => {
     const grid = withSymbol('coal', 8)
-    const state = freeState({}, { heat: 6, filled: 3, paid: 0, fulls: 2, bestSpin: 0 })
+    const state = freeState({}, { heat: 6, filled: 2, paid: 0, fulls: 2, bestSpin: 0 })
     const result = resolveForgeSpin(math, grid, STOPS, BET, state, grid, [], zeroRng)
     const rail = forgeOf(result)!
     expect(rail.embers.length).toBeGreaterThan(0)
-    // 첫 불씨(×10)로 6+10=16, 칸 4개 → ×2 = 32 …
-    expect(rail.fulls[0]).toEqual({ afterEmber: 0, heatBefore: 16, heatAfter: 32 })
+    // 첫 불씨(×10)로 6+10=16, 칸 3개 → ×2 = 32 → 상한 30 …
+    expect(rail.fulls[0]).toEqual({ afterEmber: 0, heatBefore: 16, heatAfter: 30 })
     expect(rail.multiplier).toBe(Math.max(1, rail.heatAfter))
     expect(result.totalWin).toBe(Math.min(CAP, result.lineWin * rail.multiplier) + result.scatterWin)
     expect(result.nextState?.carry?.forge).toEqual({
@@ -305,9 +319,62 @@ describe('resolveForgeSpin (진입·이월·추가·상한)', () => {
 
   it('마지막 프리스핀 뒤에는 nextState가 없다(carry 소멸)', () => {
     const grid = quietGrid()
-    const result = resolveForgeSpin(math, grid, STOPS, BET, freeState({ freeSpinsLeft: 1 }, { heat: 40 }), grid, [], neverRng)
+    const result = resolveForgeSpin(math, grid, STOPS, BET, freeState({ freeSpinsLeft: 1 }, { heat: 20, bestSpin: 500 }), grid, [], neverRng)
     expect(result.nextState).toBeUndefined()
-    expect(forgeOf(result)?.heatAfter).toBe(40)
+    expect(result.features.some((f) => f.type === 'freeSpins')).toBe(false)
+    expect(forgeOf(result)?.heatAfter).toBe(20)
+  })
+
+  it('빈손 연장: 한 판도 지급 없이 끝나려 하면 noWinSpins회를 더한다(RNG 추가 소비 없음)', () => {
+    expect(config.noWinSpins).toBe(3)
+    const grid = quietGrid()
+    const rng = recording(neverRng)
+    const state = freeState({ freeSpinsLeft: 1, freeSpinsTotal: 10 }, { heat: 6, filled: 1, paid: 275, bestSpin: 0 })
+    const result = resolveForgeSpin(math, grid, STOPS, BET, state, grid, [], rng)
+    expect(rng.calls).toEqual([])
+    expect(result.totalWin).toBe(0)
+    expect(result.features).toContainEqual({ type: 'freeSpins', spins: 3, multiplier: 1, retrigger: true })
+    expect(result.nextState).toEqual({
+      freeSpinsLeft: 3,
+      freeSpinsTotal: 13,
+      multiplier: 1,
+      carry: { forge: { heat: 6, filled: 1, paid: 275, fulls: 0, bestSpin: 0 } },
+    })
+  })
+
+  it('빈손 연장: 이번 판에 지급이 있으면 연장하지 않고, 라운드 상한 30회를 넘기지 않는다', () => {
+    const win = withSymbol('coal', 8)
+    const paid = resolveForgeSpin(math, win, STOPS, BET, freeState({ freeSpinsLeft: 1 }), win, [], neverRng)
+    expect(paid.totalWin).toBeGreaterThan(0)
+    expect(paid.nextState).toBeUndefined()
+
+    const grid = quietGrid()
+    const near = resolveForgeSpin(math, grid, STOPS, BET, freeState({ freeSpinsLeft: 1, freeSpinsTotal: 29 }), grid, [], neverRng)
+    expect(near.features).toContainEqual({ type: 'freeSpins', spins: 1, multiplier: 1, retrigger: true })
+    expect(near.nextState?.freeSpinsTotal).toBe(30)
+    const full = resolveForgeSpin(math, grid, STOPS, BET, freeState({ freeSpinsLeft: 1, freeSpinsTotal: 30 }), grid, [], neverRng)
+    expect(full.nextState).toBeUndefined()
+  })
+
+  it('빈손 연장: 연장 3회 뒤에도 꽝이면 다시 연장한다', () => {
+    const grid = quietGrid()
+    let state: RoundState | undefined = freeState({ freeSpinsLeft: 1, freeSpinsTotal: 10 })
+    const totals: number[] = []
+    for (let i = 0; i < 4 && state !== undefined; i += 1) {
+      const result = resolveForgeSpin(math, grid, STOPS, BET, state, grid, [], neverRng)
+      state = result.nextState
+      totals.push(state?.freeSpinsTotal ?? 0)
+    }
+    expect(totals).toEqual([13, 13, 13, 16])
+  })
+
+  it('옛 상한으로 쌓인 carry.heat는 지금 상한으로 눌러 읽는다(불씨 없는 판도)', () => {
+    const grid = withSymbol('coal', 8)
+    const result = resolveForgeSpin(math, grid, STOPS, BET, freeState({}, { heat: 300 }), grid, [], neverRng)
+    const rail = forgeOf(result)!
+    expect(rail.embers).toEqual([])
+    expect(rail.heatBefore).toBe(config.heatCap)
+    expect(rail.multiplier).toBe(config.heatCap)
   })
 
   it('라운드 누적 상한: 남은 몫만 주고 winCapped, 남은 스핀이 있어도 즉시 끝낸다', () => {
@@ -323,7 +390,9 @@ describe('resolveForgeSpin (진입·이월·추가·상한)', () => {
 
   it('스핀 상한: 한 스핀 지급은 5,000배를 넘지 않는다', () => {
     const grid = withSymbol('sword', 15)
-    const result = resolveForgeSpin(math, grid, STOPS, BET, freeState({}, { heat: 300 }), grid, [], neverRng)
+    // 팩 상한(×30)으로는 닿지 않으니 상한을 300으로 넓힌 수학으로 스핀 상한만 본다.
+    const wide = { ...math, forgeRail: { ...config, heatCap: 300 } }
+    const result = resolveForgeSpin(wide, grid, STOPS, BET, freeState({}, { heat: 300 }), grid, [], neverRng)
     expect(result.totalWin).toBe(CAP)
     expect(result.features.some((f) => f.type === 'winCapped')).toBe(true)
     expect(result.nextState).toBeUndefined()

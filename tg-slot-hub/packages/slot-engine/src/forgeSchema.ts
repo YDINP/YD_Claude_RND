@@ -38,6 +38,11 @@ export const ForgeRailConfigSchema = z.object({
   retrigger: z.object({ trigger: z.number().int().min(1), spins: z.number().int().min(1) }).optional(),
   /** 라운드 총 프리스핀 상한(진입 몫 포함). 넘는 추가 스핀은 잘라 `freeSpinsCapped`를 남긴다. */
   maxRoundSpins: z.number().int().min(1),
+  /**
+   * 빈손 연장(선택). 프리스핀이 한 판도 지급 없이 끝나려 하면 이만큼 더한다(라운드 상한 안에서, 지급이 나올 때까지 반복).
+   * RNG를 더 쓰지 않는다. 없으면 기존 규칙 그대로다.
+   */
+  noWinSpins: z.number().int().min(1).optional(),
 })
 export type ForgeRailConfig = z.infer<typeof ForgeRailConfigSchema>
 
@@ -132,6 +137,9 @@ export function checkForgeRail(math: ForgeHost, issue: Issue): void {
   }
   if (config.maxRoundSpins > MAX_FREE_SPINS_PER_ROUND) {
     issue(`maxRoundSpins(${config.maxRoundSpins})가 엔진 상한(${MAX_FREE_SPINS_PER_ROUND})을 넘는다`, at('maxRoundSpins'))
+  }
+  if (config.noWinSpins !== undefined && config.noWinSpins > config.maxRoundSpins) {
+    issue(`noWinSpins(${config.noWinSpins})가 maxRoundSpins(${config.maxRoundSpins})보다 크다`, at('noWinSpins'))
   }
   if (config.retrigger !== undefined && config.retrigger.trigger > cells) {
     issue(`추가 스핀 트리거 ${config.retrigger.trigger}개가 화면 칸 수(${cells})보다 많다`, at('retrigger', 'trigger'))

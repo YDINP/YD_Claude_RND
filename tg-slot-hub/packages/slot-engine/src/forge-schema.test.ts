@@ -86,7 +86,7 @@ describe('anywhere·forgeRail 스키마', () => {
     expect(messages(withForge({ values: { 0: 10 } })).length).toBeGreaterThan(0)
     expect(messages(withForge({ spawn: { chanceBase: 10_001, chanceFree: 10 } })).length).toBeGreaterThan(0)
     expect(messages(withForge({ spawn: { chanceBase: 1.5, chanceFree: 10 } })).length).toBeGreaterThan(0)
-    expect(messages(withForge({ heatCap: 40 }))).toContain('heatCap(40)이 불씨 최대값(50)보다 작다')
+    expect(messages(withForge({ heatCap: 8 }))).toContain('heatCap(8)이 불씨 최대값(10)보다 작다')
     expect(messages(withForge({ values: {} }))).toContain('불씨 값표가 비었다')
   })
 
@@ -94,7 +94,9 @@ describe('anywhere·forgeRail 스키마', () => {
     expect(messages(withForge({ maxRoundSpins: 9 }))).toContain('maxRoundSpins(9)가 진입 스핀 수(10)보다 작다')
     expect(messages(withForge({ startHeat: { 3: 5 } }))).toContain('startHeat 키 3가 진입 개수(4)보다 작다')
     expect(messages(withForge({ startHeat: { 5: 10, 6: 5 } }))).toContain('startHeat는 개수가 많을수록 작아질 수 없다')
-    expect(messages(withForge({ startHeat: { 5: 400 } }))).toContain('startHeat 5개 값(400)이 heatCap(300)보다 크다')
+    expect(messages(withForge({ startHeat: { 5: 400 } }))).toContain('startHeat 5개 값(400)이 heatCap(30)보다 크다')
+    expect(messages(withForge({ noWinSpins: 31 }))).toContain('noWinSpins(31)가 maxRoundSpins(30)보다 크다')
+    expect(messages(withForge({ noWinSpins: 0 })).length).toBeGreaterThan(0)
     expect(messages(withForge({ retrigger: { trigger: 31, spins: 5 } }))).toContain('추가 스핀 트리거 31개가 화면 칸 수(30)보다 많다')
   })
 
