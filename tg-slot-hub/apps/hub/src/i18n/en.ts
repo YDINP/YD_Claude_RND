@@ -564,6 +564,7 @@ const en = {
   forgeHelpFreeRule: '{trigger} or more Scatters start {count} free spins.',
   forgeHelpFreeKeep: 'During free spins the forge bar stays lit and keeps growing; it does not reset between spins.',
   forgeHelpFreeMore: '{trigger} Scatters during free spins add {spins} more spins (up to {max} in a round).',
+  forgeHelpFreeNoWin: 'If free spins are about to end without a single win, {spins} more spins are added, again until something wins (up to {max} in a round).',
   forgeHelpCap: 'The most one spin or one free-spin round can win is {cap}× your bet.',
   forgeHelpRtp: 'Theoretical return {rtp}% (jackpot separate).',
   forgeExitBetMultiple: 'Bet ×{n}',

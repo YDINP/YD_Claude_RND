@@ -13,8 +13,8 @@
  *
  * 배경 레이어(`.hub-win-fx`)는 카드의 **형제**여야 한다. 카드에는 팝인 transform이 걸리는데
  * 그 안에 들어가면 fixed의 컨테이닝 블록이 되어 위치가 어긋난다. 그래서 래퍼는 상자를 만들지
- * 않고(`display: contents`) 세 레이어가 직접 형제로 놓인다. `z-index: -1`(광선)과 `1`(코인)
- * 사이에 카드 글자가 낀다. 팝인이 도는 동안(≤300ms)에는 fixed 기준이 흔들리므로 레이어는
+ * 않고(`display: contents`) 세 레이어가 직접 형제로 놓인다. 빅윈 오버레이와 종료 팝업 모두 광선·
+ * 샤워·분수가 `z-index: -1`이라 카드 글자가 언제나 맨 위다. 팝인이 도는 동안(≤300ms)에는 fixed 기준이 흔들리므로 레이어는
  * 320ms 뒤에 켠다(`hub-win-fx-in`).
  */
 
@@ -180,18 +180,27 @@
   animation: hub-win-fx-in 1ms linear 320ms backwards;
 }
 
-/*
- * 빅윈 오버레이는 금액이 화면 한가운데 온다. 샤워(코인·꽃잎·심볼)가 그 위를 지나가며 숫자를 가렸다
- * (검수 F12, 390 «560»이 꽃잎에 가림) — 가운데 띠에서는 파티클이 옅어져 숫자 **뒤로** 지나가 보이게 한다.
- */
 /* 종료 팝업: 샤워를 카드 뒤로(카드 밖에서만 보임). 카드 z-index만으로는 크롬에서 고정 샤워가 글자를 덮었다(T7). */
 .hub-win-fx--shower-behind .hub-win-fx__shower {
   z-index: -1;
 }
 
-.hub-win-overlay .hub-win-fx__shower {
-  -webkit-mask-image: radial-gradient(48% 9% at 50% 50%, transparent 62%, #000 100%);
-  mask-image: radial-gradient(48% 9% at 50% 50%, transparent 62%, #000 100%);
+/*
+ * 빅윈 오버레이: 샤워·분수를 글자 **아래** 층(z −1, 광선과 같은 층의 위쪽)으로 내리고, 제목+금액 카드
+ * 자리(화면 가운데 높이 144px · 폭 320px)는 비운다. 예전에는 샤워·분수가 z 1이라 금액·제목·바닥 힌트
+ * 위로 동전·체리가 지나갔고(16종 공통), 가운데 옅어짐도 납작한 타원이라 제목 줄은 덮였다.
+ * 마스크 두 겹(세로 띠 + 가로 띠)은 기본 합성(add)으로 합쳐져 두 띠가 겹치는 직사각형만 투명해진다.
+ * 카드는 탭 버튼(inset 0)의 flex 가운데라 중심이 언제나 화면 50% · 50%다.
+ */
+.hub-win-overlay .hub-win-fx__shower,
+.hub-win-overlay .hub-win-fx__fountain {
+  z-index: -1;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 calc(50% - 96px), transparent calc(50% - 72px), transparent calc(50% + 72px), #000 calc(50% + 96px)),
+    linear-gradient(to right, #000 calc(50% - 184px), transparent calc(50% - 160px), transparent calc(50% + 160px), #000 calc(50% + 184px));
+  mask-image:
+    linear-gradient(to bottom, #000 calc(50% - 96px), transparent calc(50% - 72px), transparent calc(50% + 72px), #000 calc(50% + 96px)),
+    linear-gradient(to right, #000 calc(50% - 184px), transparent calc(50% - 160px), transparent calc(50% + 160px), #000 calc(50% + 184px));
 }
 
 /* 원반 하나. rotateY로 뒤집으면 원근 없이도 가로로 납작해졌다 펴지며 "도는 동전"으로 읽힌다. */
@@ -802,13 +811,12 @@
 }
 
 /* 동전 분수 — 화면 바닥 가운데서 솟구쳤다 떨어진다. 바깥 span이 가로(등속), 안쪽 i가 세로(솟고 떨어짐)라
-   두 움직임이 합쳐져 포물선이 된다. 개수는 등급이 정한다(winTiers.ts `FOUNTAIN_COUNT_BY_TIER`). */
+   두 움직임이 합쳐져 포물선이 된다. 개수는 등급이 정한다(winTiers.ts `FOUNTAIN_COUNT_BY_TIER`).
+   상자는 화면 전체다 — 카드 자리 마스크가 상자 안에서만 먹기 때문이다(0×0 상자면 마스크가 전부를 지운다). */
 .hub-win-fx__fountain {
   position: fixed;
-  left: 50%;
-  bottom: 0;
-  width: 0;
-  height: 0;
+  inset: 0;
+  overflow: hidden;
   z-index: 1;
   pointer-events: none;
   animation: hub-win-fx-in 1ms linear 320ms backwards;
@@ -816,7 +824,7 @@
 
 .hub-win-fx__drop {
   position: absolute;
-  left: 0;
+  left: 50%;
   bottom: 0;
   animation: hub-win-drop-x var(--drop-duration) linear calc(var(--drop-delay) + 320ms) infinite;
   will-change: transform;

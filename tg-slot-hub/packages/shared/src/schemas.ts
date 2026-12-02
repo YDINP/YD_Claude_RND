@@ -93,6 +93,8 @@ export const GameSummarySchema = z.object({
   featureIntro: z.object({ ko: z.string(), en: z.string() }).optional(),
   /** 핀 판(릴 없음, marble-arcade) 팩이면 true. 로비 카드가 «5×1» 대신 핀 판 문구를 쓴다. 다른 팩은 키가 없다 */
   pegBoard: z.boolean().optional(),
+  /** 로비 카드 한 줄(선택). 게임 특징을 짧게 — 없으면 카드가 릴 사양 문구를 쓴다 */
+  tagline: z.object({ ko: z.string(), en: z.string() }).optional(),
 })
 export type GameSummary = z.infer<typeof GameSummarySchema>
 

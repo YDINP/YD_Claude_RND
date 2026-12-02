@@ -185,7 +185,7 @@ interface WinCelebrationFxProps {
 /**
  * 배경 연출 — 광선/충격파/코인이 각각 화면 전체를 덮는 고정 레이어다.
  * 래퍼는 상자를 만들지 않으므로(`display: contents`) 세 레이어가 카드의 형제로 놓이고,
- * `z-index: -1`(광선, 카드 뒤)과 `1`(코인, 카드 앞) 사이에 글자가 낀다.
+ * 빅윈 오버레이·종료 팝업에서는 전부 `z-index: -1`(글자 아래)이다. 오버레이는 카드 자리를 마스크로 비운다.
  * 모션 줄이기면 통째로 렌더하지 않는다.
  */
 export function WinCelebrationFx({

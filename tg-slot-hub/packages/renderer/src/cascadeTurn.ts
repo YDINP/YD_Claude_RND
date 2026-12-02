@@ -279,6 +279,44 @@ export function turnSkipSchedule(laps: readonly boolean[], reels: number): TurnS
   })
 }
 
+/** 뚜껑 열림 시각표(한 바퀴 구간 시작 기준 ms). 열림·빛은 0.4초 안에 끝난다. */
+export interface LidOpenTimes {
+  /** 걸쇠가 풀리며 두 짝이 두꺼워지는(들리는) 끝. 모션 축소면 0. */
+  liftMs: number
+  /** 두 짝이 좌우로 밀려 창 밖으로 나가 다 열린 시각(모션 축소: 흐려짐 끝). 빛도 이때 가장 밝다. */
+  openMs: number
+  /** 열쇠가 떨어지기 시작하는 시각 — 두 짝이 벌어지는 틈으로 들어온다. */
+  keysAtMs: number
+  /** 빛이 다 사라지는 시각. */
+  lightOutMs: number
+  /** 다시 닫히기 시작하는 시각과 길이. 닫힘 끝 = 한 바퀴 구간 끝. */
+  closeAtMs: number
+  closeMs: number
+}
+
+/** 뚜껑이 다 열리기까지의 상한. 구간이 길어도 열림은 짧고 분명하게. */
+const LID_OPEN_MAX_MS = 220
+/** 빛이 사라지는 상한(열림 연출 전체 0.4초 안). */
+const LID_LIGHT_MAX_MS = 400
+
+/**
+ * 한 바퀴 뚜껑 열림의 순수 시각표. 구간 길이(`lapMs`)는 계획이 이미 정했다(normal 500 · quick 380 · turbo 240 ·
+ * 모션 축소 120 · STOP 150) — 그 안에서 «걸쇠 풀림(들림) → 두 짝이 좌우로 열림 + 빛 → 열쇠 → 닫힘» 순서를 나눈다.
+ */
+export function lidOpenTimes(lapMs: number, reducedMotion: boolean): LidOpenTimes {
+  const lap = Math.max(0, lapMs)
+  const openMs = Math.min(LID_OPEN_MAX_MS, lap * 0.4)
+  const closeAtMs = lap * 0.75
+  return {
+    liftMs: reducedMotion ? 0 : openMs * 0.35,
+    openMs,
+    keysAtMs: reducedMotion ? 0 : openMs * 0.6,
+    lightOutMs: Math.min(LID_LIGHT_MAX_MS, closeAtMs),
+    closeAtMs,
+    closeMs: lap - closeAtMs,
+  }
+}
+
 /** 판에 스캐터가 몇 장인가. */
 export function countSymbol(grid: Grid, symbol: SymbolId | undefined): number {
   if (symbol === undefined) return 0

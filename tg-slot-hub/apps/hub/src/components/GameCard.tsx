@@ -1,5 +1,5 @@
 /**
- * 로비 게임 카드 — 썸네일(로드 실패 시 그라데이션 폴백), 이름, 릴 사양, 플레이 버튼.
+ * 로비 게임 카드 — 썸네일(로드 실패 시 그라데이션 폴백), 이름, 특징 한 줄(없으면 릴 사양), 플레이 버튼.
  * locale을 이미 prop으로 받으므로 t()를 직접 호출한다 (세션 스토어에 의존하지 않아 테스트가 쉽다).
  */
 import { useState, type ReactNode } from 'react'
@@ -44,6 +44,8 @@ export function GameCard({ game, locale, onPlay }: GameCardProps): ReactNode {
   const [thumbFailed, setThumbFailed] = useState(false)
   const isSoon = game.status === 'soon'
   const name = localizedName(game, locale)
+  // 게임 특징 한 줄(manifest `tagline`)이 있으면 그것을, 없으면 릴 사양 문구를 쓴다.
+  const line = game.tagline?.[locale] ?? specLabel(game, locale)
 
   return (
     <div className="hub-game-card" data-status={game.status}>
@@ -65,9 +67,7 @@ export function GameCard({ game, locale, onPlay }: GameCardProps): ReactNode {
       </div>
       <div className="hub-game-card__body">
         <span className="hub-game-card__name">{name}</span>
-        <span className="hub-game-card__spec">
-          {specLabel(game, locale)}
-        </span>
+        <span className="hub-game-card__spec">{line}</span>
         <button
           type="button"
           className="hub-game-card__play"

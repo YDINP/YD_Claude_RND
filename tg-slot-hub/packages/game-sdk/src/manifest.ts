@@ -43,6 +43,11 @@ export const GameManifestSchema = z.object({
    * (배너는 폭 340px에서 여러 줄로 감싼다). 신작 팀 문장(최장 122자)도 이 상한 안이다.
    */
   featureIntro: z.object({ ko: z.string().min(1).max(60), en: z.string().min(1).max(130) }).optional(),
+  /**
+   * 로비 카드 한 줄 — 릴 사양(«5×3 · 20라인») 대신 게임 특징이 보이는 짧은 명사형 문구.
+   * 카드 글자 칸(390 폭에서 약 150px, 11px)에서 두 줄을 넘지 않는 길이가 상한이다. 없으면 사양 문구.
+   */
+  tagline: z.object({ ko: z.string().min(1).max(22), en: z.string().min(1).max(44) }).optional(),
 })
 
 export type GameManifest = z.infer<typeof GameManifestSchema>
@@ -80,5 +85,6 @@ export function toGameSummary(manifest: GameManifest): GameSummary {
     ...(manifest.shortName !== undefined ? { shortName: manifest.shortName } : {}),
     ...(manifest.featureIntro !== undefined ? { featureIntro: manifest.featureIntro } : {}),
     ...(manifest.payModel === 'pegBoard' ? { pegBoard: true } : {}),
+    ...(manifest.tagline !== undefined ? { tagline: manifest.tagline } : {}),
   }
 }

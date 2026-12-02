@@ -33,5 +33,6 @@
   ],
   "sort": 7,
   "shortName": {"ko": "캔디 팝", "en": "Candy Pop"},
-  "featureIntro": {"ko": "주문 카드를 채우면 상품을 받고 스핀이 2번 늘어요.", "en": "Fill an order card to win its prize and 2 extra spins."}
+  "featureIntro": {"ko": "주문 카드를 채우면 상품을 받고 스핀이 2번 늘어요.", "en": "Fill an order card to win its prize and 2 extra spins."},
+  "tagline": {"ko": "주문 카드 라운드 · 연쇄 당첨", "en": "Order card rounds · Chain wins"}
 }

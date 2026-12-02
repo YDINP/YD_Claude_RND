@@ -32,5 +32,6 @@
   ],
   "sort": 11,
   "shortName": {"ko": "아이돌 무대", "en": "Idol Stage"},
-  "featureIntro": {"ko": "룰렛이 선 칸의 상을 받아요. «위로» 칸이면 안쪽 고리로 올라가요.", "en": "Win the prize where the wheel stops. \"Step up\" moves you to the inner ring."}
+  "featureIntro": {"ko": "룰렛이 선 칸의 상을 받아요. «위로» 칸이면 안쪽 고리로 올라가요.", "en": "Win the prize where the wheel stops. \"Step up\" moves you to the inner ring."},
+  "tagline": {"ko": "3겹 무대 룰렛 · 1024웨이", "en": "3-ring stage roulette · 1024 ways"}
 }

@@ -4,7 +4,7 @@
     "en": "Astral Clocktower",
     "ko": "별의 시계탑"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "thumbnail": "/games/astral-clocktower/thumb.webp",
   "status": "live",
   "reels": 4,
@@ -32,5 +32,6 @@
   ],
   "sort": 5,
   "shortName": {"ko": "별의 시계탑", "en": "Clocktower"},
-  "featureIntro": {"ko": "2·3번 릴의 와일드가 릴 전체로 퍼지고, 당첨은 2배예요.", "en": "Wilds on reels 2 and 3 spread over the whole reel, and wins pay double."}
+  "featureIntro": {"ko": "2·3번 릴의 와일드가 릴 전체로 퍼지고, 당첨은 2배예요.", "en": "Wilds on reels 2 and 3 spread over the whole reel, and wins pay double."},
+  "tagline": {"ko": "퍼지는 와일드 2배 · 심볼 승급", "en": "Spreading ×2 wilds · Symbol upgrades"}
 }

@@ -561,6 +561,7 @@ const ko: Record<TranslationKey, string> = {
   forgeHelpFreeRule: '스캐터 {trigger}개 이상이면 프리스핀 {count}회가 시작돼요.',
   forgeHelpFreeKeep: '프리스핀 동안 화로는 꺼지지 않고 계속 쌓여요. 스핀이 끝나도 합계가 그대로 이어져요.',
   forgeHelpFreeMore: '프리스핀 중 스캐터 {trigger}개면 {spins}회가 더해져요(한 라운드 최대 {max}회).',
+  forgeHelpFreeNoWin: '프리스핀이 한 번도 당첨 없이 끝나려 하면 {spins}회가 더해져요. 당첨이 나올 때까지 이어져요(한 라운드 최대 {max}회).',
   forgeHelpCap: '한 번의 스핀과 한 번의 프리스핀 라운드 최대 당첨은 베팅의 {cap}배예요.',
   forgeHelpRtp: '이론 환수율 {rtp}%(잭팟 별도).',
   forgeExitBetMultiple: '베팅의 {n}배',

@@ -30,7 +30,8 @@
     "scatter",
     "wild"
   ],
-  "sort": 12,
+  "sort": 13,
   "shortName": {"ko": "온실 정원", "en": "Greenhouse"},
-  "featureIntro": {"ko": "프리스핀 동안 커진 판과 씨앗이 다음 스핀까지 그대로 남아요.", "en": "In free spins the grown board and seeds stay for the next spin."}
+  "featureIntro": {"ko": "프리스핀 동안 커진 판과 씨앗이 다음 스핀까지 그대로 남아요.", "en": "In free spins the grown board and seeds stay for the next spin."},
+  "tagline": {"ko": "자라는 정원 · 씨앗 배율", "en": "Growing garden · Seed multipliers"}
 }

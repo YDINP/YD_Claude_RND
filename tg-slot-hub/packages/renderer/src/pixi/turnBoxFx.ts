@@ -10,7 +10,7 @@ import {
   TURN_THUD_RATIO,
 } from '../constants.js'
 import type { CascadePlanStep } from '../cascade.js'
-import { turnScale, type TurnStepDurations } from '../cascadeTurn.js'
+import { lidOpenTimes, turnScale, type LidOpenTimes, type TurnStepDurations } from '../cascadeTurn.js'
 import { cellPitch, symbolCenter, type Layout } from '../layout.js'
 import { LayerSpritePool } from './spritePool.js'
 
@@ -37,6 +37,10 @@ const STAR = 0xffd76a
 /** 단계 하나의 최악: 25칸 + 리필 25 + 열쇠 3. */
 const SYMBOL_POOL_MAX = 64
 const GLOW_POOL_MAX = 32
+/** 뚜껑이 들릴 때 두 짝의 두께(칸 간격 대비). 얇은 띠는 프레임 테두리에 거의 가려져 판자 두께로 키워야 보인다. */
+const LID_LIFT_RATIO = 0.42
+/** 뚜껑 틈에서 쏟아지는 반짝임 수. */
+const LID_SPARKS = 8
 
 export type BoxTurnPhase = 'rattle' | 'tease' | 'start' | 'end' | 'lid' | 'keys'
 
@@ -419,17 +423,11 @@ export class ToyBoxScene {
     // ---- 한 바퀴: 뚜껑이 열리고 열쇠가 위에서 떨어져 «딸깍» 박힌다(서버 `wildDrop` 칸 그대로).
     const drop = turn?.wildDrop
     if (drop !== null && drop !== undefined && d.lapMs > 0) {
-      const openMs = d.lapMs * 0.4
+      const lid = lidOpenTimes(d.lapMs, reduced)
       timeline.call(() => callbacks.onPhase('lid', drop.cells), [], s(tLap))
-      if (!reduced) {
-        // 열림: 위쪽 변 두 짝이 경첩 쪽(위)으로 접혀 사라졌다가(scaleY) 열쇠가 박히면 다시 닫힌다.
-        for (const lid of [this.lidLeft, this.lidRight]) {
-          timeline.to(lid.scale, { y: 0, duration: s(openMs), ease: 'power2.out' }, s(tLap))
-          timeline.to(lid.scale, { y: 1, duration: s(d.lapMs * 0.25), ease: 'back.out(1.6)' }, s(tLap + d.lapMs * 0.75))
-        }
-      }
-      const fallMs = Math.max(1, d.lapMs - openMs * (reduced ? 0 : 0.6))
-      const fallAt = tLap + (reduced ? 0 : openMs * 0.6)
+      this.playLidOpen(timeline, layout, lid, tLap, liveDebris)
+      const fallMs = Math.max(1, d.lapMs - lid.keysAtMs)
+      const fallAt = tLap + lid.keysAtMs
       for (const [reel, row] of drop.cells) {
         const texture = this.options.textures.get(drop.symbol)
         if (texture === undefined) continue
@@ -471,14 +469,91 @@ export class ToyBoxScene {
         for (const lid of [this.lidLeft, this.lidRight]) {
           lid.rotation = 0
           lid.scale.set(1)
+          lid.alpha = 1
           lid.position.y = layout.reelArea.y
         }
+        this.lidLeft.position.x = layout.reelArea.x
+        this.lidRight.position.x = layout.reelArea.x + layout.reelArea.width
         this.arrow.visible = false
         this.spin.visible = false
         for (const sprite of live) this.symbols.release(sprite)
         for (const sprite of liveGlows) this.glows.release(sprite)
         for (const sprite of liveDebris) this.options.debris.release(sprite)
       },
+    }
+  }
+
+  /**
+   * 뚜껑 열림(한 바퀴, 0.4초 안): 걸쇠가 번쩍이며 위쪽 변 두 짝이 두꺼워졌다가(들림) 좌우로 밀려 창 밖으로 열리고,
+   * 벌어진 틈으로 따뜻한 빛과 반짝임이 쏟아진다 → 그 틈으로 열쇠가 떨어진다 → 두 짝이 미끄러져 닫힌다.
+   * 두 짝은 늘 수평 띠라 판을 가로지르는 사선이 생기지 않는다. 모션 축소: 움직임 없이 두 짝이 흐려졌다 돌아오고 빛만 잠깐.
+   * 빛·반짝임은 파편 풀(릴 마스크 밖, 프레임 아래)에서 꺼내 단계 손잡이가 함께 반납한다.
+   */
+  private playLidOpen(timeline: gsap.core.Timeline, layout: Layout, t: LidOpenTimes, at: number, liveDebris: Sprite[]): void {
+    const s = (ms: number): number => ms / 1000
+    const area = layout.reelArea
+    const pitch = cellPitch(layout)
+    const cx = area.x + area.width / 2
+    const band = Math.max(3, layout.symbolSize * TOY_BOX_RIM_RATIO)
+    const reduced = this.options.reducedMotion
+    const take = (tint: number): Sprite => {
+      const sprite = this.options.debris.acquire(this.options.spark)
+      sprite.tint = tint
+      sprite.blendMode = 'add'
+      sprite.alpha = 0
+      liveDebris.push(sprite)
+      return sprite
+    }
+
+    // 빛: 위쪽 변 가운데서 아래로 퍼지는 둥근 빛 한 장. 창 위로 넘친 부분은 프레임 그림이 가린다.
+    const light = take(GLOW)
+    light.position.set(cx, area.y + pitch * 0.1)
+    light.setSize(area.width * 0.75, pitch * 1.3)
+    timeline.to(light, { alpha: reduced ? 0.6 : 0.95, duration: s(Math.max(1, t.openMs)), ease: 'power2.out' }, s(at))
+    timeline.to(light, { alpha: 0, duration: s(Math.max(1, t.lightOutMs - t.openMs)), ease: 'power1.in' }, s(at + t.openMs))
+
+    if (reduced) {
+      for (const lid of [this.lidLeft, this.lidRight]) {
+        timeline.to(lid, { alpha: 0.25, duration: s(Math.max(1, t.openMs)) }, s(at))
+        timeline.to(lid, { alpha: 1, duration: s(Math.max(1, t.closeMs)) }, s(at + t.closeAtMs))
+      }
+      return
+    }
+
+    // 걸쇠: 가운데 이음매가 번쩍인다.
+    const latch = take(CREAM)
+    latch.position.set(cx, area.y + band)
+    latch.setSize(layout.symbolSize * 0.7)
+    timeline.to(latch, { alpha: 1, duration: s(Math.max(1, t.liftMs)), ease: 'power2.out' }, s(at))
+    timeline.to(latch, { alpha: 0, duration: s(Math.max(1, t.openMs - t.liftMs)), ease: 'power1.in' }, s(at + t.liftMs))
+
+    // 들림 → 좌우로 열림(창 밖은 마스크에 잘린다) → 닫힘.
+    const half = area.width / 2
+    const liftScale = Math.max(1, (pitch * LID_LIFT_RATIO) / band)
+    const slide = s(Math.max(1, t.openMs - t.liftMs))
+    const close = s(Math.max(1, t.closeMs))
+    for (const lid of [this.lidLeft, this.lidRight]) {
+      timeline.to(lid.scale, { y: liftScale, duration: s(Math.max(1, t.liftMs)), ease: 'back.out(2)' }, s(at))
+      timeline.to(lid.scale, { y: 1, duration: close, ease: 'power2.out' }, s(at + t.closeAtMs))
+    }
+    timeline.to(this.lidLeft, { x: area.x - half, duration: slide, ease: 'power2.in' }, s(at + t.liftMs))
+    timeline.to(this.lidRight, { x: area.x + area.width + half, duration: slide, ease: 'power2.in' }, s(at + t.liftMs))
+    timeline.to(this.lidLeft, { x: area.x, duration: close, ease: 'power2.out' }, s(at + t.closeAtMs))
+    timeline.to(this.lidRight, { x: area.x + area.width, duration: close, ease: 'power2.out' }, s(at + t.closeAtMs))
+
+    // 틈에서 쏟아지는 반짝임 — 열쇠와 같은 아래 방향, 부채꼴로 퍼진다.
+    for (let i = 0; i < LID_SPARKS; i += 1) {
+      const spread = (i / (LID_SPARKS - 1)) * 2 - 1
+      const spark = take(i % 2 === 0 ? GLOW : CREAM)
+      spark.position.set(cx + spread * pitch * 0.2, area.y + band)
+      spark.setSize(layout.symbolSize * (0.1 + (i % 3) * 0.04))
+      spark.visible = false
+      timeline.set(spark, { visible: true, alpha: 1 }, s(at + t.liftMs))
+      timeline.to(
+        spark,
+        { x: cx + spread * pitch * 1.4, y: area.y + pitch * (0.55 + (i % 3) * 0.2), alpha: 0, duration: s(Math.max(1, t.lightOutMs - t.liftMs)), ease: 'power2.out' },
+        s(at + t.liftMs),
+      )
     }
   }
 

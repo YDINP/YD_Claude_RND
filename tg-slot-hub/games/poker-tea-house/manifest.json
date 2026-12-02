@@ -38,5 +38,6 @@
     "freeDeals",
     "scatter"
   ],
-  "sort": 17
+  "sort": 17,
+  "tagline": {"ko": "프리 딜 · 12줄 포커 족보", "en": "Free Deals · 12 poker lines"}
 }

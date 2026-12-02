@@ -26,5 +26,6 @@
   "auditSpins": 40000000,
   "volatility": "high",
   "features": ["pegBoard", "marbleFalls", "scatter", "featureBuy"],
-  "sort": 15
+  "sort": 15,
+  "tagline": {"ko": "구슬 폭포 · 황금 핀 ×2", "en": "Marble Falls · Golden pins ×2"}
 }

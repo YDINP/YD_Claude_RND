@@ -29,5 +29,6 @@
   ],
   "sort": 1,
   "shortName": {"ko": "피에스타", "en": "Fiesta"},
-  "featureIntro": {"ko": "프리스핀 동안 모든 당첨이 2배예요. 스캐터 3개면 10회가 더해져요.", "en": "Every win pays double during free spins. 3 scatters add 10 more spins."}
+  "featureIntro": {"ko": "프리스핀 동안 모든 당첨이 2배예요. 스캐터 3개면 10회가 더해져요.", "en": "Every win pays double during free spins. 3 scatters add 10 more spins."},
+  "tagline": {"ko": "프리스핀 10회 · 당첨 2배", "en": "Free spins pay ×2 · 3 scatters +10"}
 }

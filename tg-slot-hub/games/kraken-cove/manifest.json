@@ -30,5 +30,6 @@
   ],
   "sort": 9,
   "shortName": {"ko": "크라켄 동굴", "en": "Kraken Cave"},
-  "featureIntro": {"ko": "새 코인이 하나라도 붙으면 리스핀이 다시 3번으로 채워져요.", "en": "Each new coin refills the respins back to 3."}
+  "featureIntro": {"ko": "새 코인이 하나라도 붙으면 리스핀이 다시 3번으로 채워져요.", "en": "Each new coin refills the respins back to 3."},
+  "tagline": {"ko": "코인 리스핀 · 보물 4단계", "en": "Coin respins · 4 treasure tiers"}
 }

@@ -111,3 +111,17 @@ describe('shortName · featureIntro (공통 개선 T9·T2)', () => {
     expect(GameManifestSchema.safeParse({ ...VALID, featureIntro: { ko: '가', en: 'x'.repeat(131) } }).success).toBe(false)
   })
 })
+
+describe('tagline (로비 카드 한 줄)', () => {
+  it('없으면 요약에 키가 없고, 있으면 그대로 싣는다', () => {
+    expect('tagline' in toGameSummary(parseGameManifest(VALID))).toBe(false)
+    const summary = toGameSummary(parseGameManifest({ ...VALID, tagline: { ko: '코인 리스핀 · 보물 4단계', en: 'Coin respins · 4 treasure tiers' } }))
+    expect(summary.tagline).toEqual({ ko: '코인 리스핀 · 보물 4단계', en: 'Coin respins · 4 treasure tiers' })
+  })
+
+  it('길이 상한: ko 22자·en 44자(카드에서 두 줄 안)', () => {
+    expect(GameManifestSchema.safeParse({ ...VALID, tagline: { ko: '가'.repeat(22), en: 'x'.repeat(44) } }).success).toBe(true)
+    expect(GameManifestSchema.safeParse({ ...VALID, tagline: { ko: '가'.repeat(23), en: 'ok' } }).success).toBe(false)
+    expect(GameManifestSchema.safeParse({ ...VALID, tagline: { ko: '가', en: 'x'.repeat(45) } }).success).toBe(false)
+  })
+})

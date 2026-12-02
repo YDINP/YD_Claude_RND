@@ -29,5 +29,6 @@
   ],
   "sort": 0,
   "shortName": {"ko": "클래식 777", "en": "Classic 777"},
-  "featureIntro": {"ko": "보너스 없이 바로 맞추는 클래식이에요. 와일드는 모든 그림을 대신해요.", "en": "A straight classic with no bonus round. Wild stands in for every symbol."}
+  "featureIntro": {"ko": "보너스 없이 바로 맞추는 클래식이에요. 와일드는 모든 그림을 대신해요.", "en": "A straight classic with no bonus round. Wild stands in for every symbol."},
+  "tagline": {"ko": "체리 하나도 당첨 · 3릴 클래식", "en": "One cherry pays · Classic 3 reels"}
 }

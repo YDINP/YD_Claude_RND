@@ -4,7 +4,7 @@
     "en": "Volcano Forge",
     "ko": "화산 대장간"
   },
-  "version": "0.0.0",
+  "version": "0.1.0",
   "thumbnail": "/games/volcano-forge/thumb.webp",
   "status": "live",
   "reels": 6,
@@ -33,5 +33,6 @@
   ],
   "sort": 12,
   "shortName": {"ko": "화산 대장간", "en": "Volcano Forge"},
-  "featureIntro": {"ko": "프리스핀 동안은 화로 합계가 ×1로 돌아가지 않고 계속 쌓여요.", "en": "In free spins the forge total never resets to ×1 — it keeps building."}
+  "featureIntro": {"ko": "프리스핀 동안은 화로 합계가 ×1로 돌아가지 않고 계속 쌓여요.", "en": "In free spins the forge total never resets to ×1 — it keeps building."},
+  "tagline": {"ko": "같은 그림 8개 · 화로 배율", "en": "Stacking forge multiplier · Pays anywhere 8+"}
 }

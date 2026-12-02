@@ -64,8 +64,16 @@
   white-space: nowrap;
 }
 
+/* 특징 한 줄은 두 줄까지만(manifest 상한 ko 22자·en 44자). 두 줄 높이를 늘 잡아 카드 버튼 줄이 맞는다. */
 .hub-game-card__spec {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: calc(2 * 1.35em);
   font-size: var(--hub-font-small);
+  line-height: 1.35;
+  word-break: keep-all;
   color: var(--hub-text-sub);
 }
 

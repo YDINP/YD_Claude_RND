@@ -30,5 +30,6 @@
   ],
   "sort": 2,
   "shortName": {"ko": "로열 777", "en": "Royal 777"},
-  "featureIntro": {"ko": "프리스핀 동안 당첨이 2배예요. 물음표는 한꺼번에 같은 그림으로 바뀌어요.", "en": "Wins pay double in free spins. All ? tiles turn into the same symbol at once."}
+  "featureIntro": {"ko": "프리스핀 동안 당첨이 2배예요. 물음표는 한꺼번에 같은 그림으로 바뀌어요.", "en": "Wins pay double in free spins. All ? tiles turn into the same symbol at once."},
+  "tagline": {"ko": "물음표 한꺼번에 변신 · 프리스핀 2배", "en": "Mystery symbols flip as one · Free spins ×2"}
 }

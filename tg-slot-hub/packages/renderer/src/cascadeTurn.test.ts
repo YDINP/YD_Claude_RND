@@ -14,6 +14,7 @@ import {
 import {
   applyTurnStepToGrid,
   lapProgress,
+  lidOpenTimes,
   rotateBoard,
   rotateCell,
   sweepOrder,
@@ -272,5 +273,42 @@ describe('릴 감속 기대 연출(스캐터 2장)', () => {
     }
     const stops = [stopWithStar(0), stopWithStar(1), stopWithout(2), stopWithout(3), stopWithout(4)]
     expect(anticipatedReels(toyMath, stops)).toEqual([2, 3, 4])
+  })
+})
+
+describe('뚜껑 열림 시각표 (lidOpenTimes)', () => {
+  const laps = [
+    ...(['normal', 'quick', 'turbo'] as const).map((speed) => turnPhaseRow(speed, false, false).lapMs),
+    turnPhaseRow('normal', false, true).lapMs,
+    ...turnSkipSchedule([true], 5).map((d) => d.lapMs),
+  ]
+
+  it('들림 → 열림 → 닫힘 순서이고 열림·빛은 0.4초 안, 닫힘 끝 = 구간 끝', () => {
+    for (const lapMs of laps) {
+      const t = lidOpenTimes(lapMs, false)
+      expect(t.liftMs).toBeGreaterThan(0)
+      expect(t.liftMs).toBeLessThan(t.openMs)
+      expect(t.openMs).toBeLessThanOrEqual(400)
+      expect(t.lightOutMs).toBeLessThanOrEqual(400)
+      expect(t.openMs).toBeLessThanOrEqual(t.lightOutMs)
+      expect(t.lightOutMs).toBeLessThanOrEqual(t.closeAtMs)
+      expect(t.closeAtMs + t.closeMs).toBeCloseTo(lapMs, 6)
+      // 열쇠는 두 짝이 벌어지는 중에 떨어지기 시작한다(다 열리기 전, 들린 뒤).
+      expect(t.keysAtMs).toBeGreaterThan(t.liftMs)
+      expect(t.keysAtMs).toBeLessThan(t.openMs)
+    }
+  })
+
+  it('normal 500ms: 열림 200ms, 열쇠 120ms(예전 시각 그대로), 닫힘 375ms부터', () => {
+    expect(lidOpenTimes(500, false)).toEqual({ liftMs: 70, openMs: 200, keysAtMs: 120, lightOutMs: 375, closeAtMs: 375, closeMs: 125 })
+  })
+
+  it('모션 축소: 들림 없음, 열쇠는 구간 시작에 바로(페이드), 같은 구간 안', () => {
+    const lapMs = turnPhaseRow('normal', true, false).lapMs
+    const t = lidOpenTimes(lapMs, true)
+    expect(t.liftMs).toBe(0)
+    expect(t.keysAtMs).toBe(0)
+    expect(t.closeAtMs + t.closeMs).toBeCloseTo(lapMs, 6)
+    expect(t.lightOutMs).toBeLessThanOrEqual(400)
   })
 })

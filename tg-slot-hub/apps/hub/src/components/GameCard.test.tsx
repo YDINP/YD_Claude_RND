@@ -28,6 +28,15 @@ describe('GameCard', () => {
     expect(screen.getByText('3·4·5·4·3 · 720웨이')).toBeInTheDocument()
   })
 
+  it('shows the tagline instead of the reel spec when the summary carries one', () => {
+    const game = { ...baseGame, tagline: { ko: '체리 하나도 당첨 · 3릴 클래식', en: 'One cherry pays · Classic 3 reels' } }
+    const { rerender } = render(<GameCard game={game} locale="ko" />)
+    expect(screen.getByText('체리 하나도 당첨 · 3릴 클래식')).toBeInTheDocument()
+    expect(screen.queryByText('3×3 · 5라인')).toBeNull()
+    rerender(<GameCard game={game} locale="en" />)
+    expect(screen.getByText('One cherry pays · Classic 3 reels')).toBeInTheDocument()
+  })
+
   it('renders the Korean localized name for the ko locale', () => {
     render(<GameCard game={baseGame} locale="ko" />)
     expect(screen.getByText('클래식 777')).toBeInTheDocument()

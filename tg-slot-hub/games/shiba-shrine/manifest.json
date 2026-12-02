@@ -31,5 +31,6 @@
   ],
   "sort": 4,
   "shortName": {"ko": "시바 신사", "en": "Shiba"},
-  "featureIntro": {"ko": "2·3·4번 릴에 와일드가 떨어질 수 있고, 당첨은 2배예요.", "en": "Wilds can drop onto reels 2–4, and wins pay double."}
+  "featureIntro": {"ko": "2·3·4번 릴에 와일드가 떨어질 수 있고, 당첨은 2배예요.", "en": "Wilds can drop onto reels 2–4, and wins pay double."},
+  "tagline": {"ko": "떨어지는 와일드 · 243웨이", "en": "Falling wilds · 243 ways"}
 }

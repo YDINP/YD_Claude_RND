@@ -39,5 +39,6 @@
   ],
   "sort": 14,
   "shortName": {"ko": "얼음 궁전", "en": "Ice Palace"},
-  "featureIntro": {"ko": "가장 큰 당첨 그림이 얼어서 남고, 언 칸 수가 배율이 돼요.", "en": "The biggest winning symbol freezes, and frozen cells set the multiplier."}
+  "featureIntro": {"ko": "가장 큰 당첨 그림이 얼어서 남고, 언 칸 수가 배율이 돼요.", "en": "The biggest winning symbol freezes, and frozen cells set the multiplier."},
+  "tagline": {"ko": "얼려 두기 프리스핀 · 720웨이", "en": "Freeze-and-hold free spins · 720 ways"}
 }
