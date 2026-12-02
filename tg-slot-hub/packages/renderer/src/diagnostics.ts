@@ -34,6 +34,8 @@ export interface RendererDiagnostics {
   }
   /** 얼림 무대의 지금 상태. 얼림 팩에만 있다. 라운드가 끝나면 `caps`·`tweens`·`shardSets`는 0으로 돌아와야 한다. */
   frost?: { caps: number; pooled: number; tweens: number; shardSets: number }
+  /** 장난감 상자 무대. 회전 연쇄 팩만 있다. 스핀이 끝나면 `sprites`·`glows`·`timelines`는 0으로 돌아와야 한다. */
+  toyBox?: { sprites: number; pooled: number; glows: number; timelines: number }
   /**
    * 코인 리스핀 무대의 지금 상태. 코인 리스핀이 없는 팩에는 없다.
    * 라운드를 여러 번 돌려도 `coinFaces`는 상한(64) 아래에, `tentaclesCreated`는 5 이하에 머물고 `liveTweens`는 0으로 돌아와야 한다.
