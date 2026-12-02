@@ -12,6 +12,7 @@ import { evaluateWays, getBetPerWay } from './ways.js'
 import { MAX_FREE_SPINS_PER_ROUND } from './limits.js'
 import { resolveFrostSpin, spinFrost } from './frost.js'
 import { VOID_CELL } from './shape.js'
+import { spinCardDeal } from './cardDeal.js'
 import type {
   Bet,
   FeatureTrigger,
@@ -65,7 +66,7 @@ export function buildGrid(math: GameMath, stops: number[]): SymbolId[][] {
  * 어느 쪽이든 `단위 x 단위 수 = 총 베팅액`이 성립하도록 스키마가 강제한다.
  */
 export function getBetUnit(math: GameMath, totalBet: number): number {
-  if (math.payModel === 'cluster' || math.payModel === 'anywhere') return totalBet
+  if (math.payModel === 'cluster' || math.payModel === 'anywhere' || math.payModel === 'cardLines') return totalBet
   return math.payModel === 'ways' ? getBetPerWay(math, totalBet) : getBetPerLine(math, totalBet)
 }
 
@@ -92,6 +93,8 @@ export function spinUnchecked(
 ): SpinResult {
   // 얼려 두기 프리스핀 팩만. 프리스핀 판은 `frostRespin.freeStrips`로 멈추므로 정지 추첨부터 따로 간다.
   if (math.frostRespin !== undefined) return spinFrost(math, totalBet, rng, state)
+  // 카드 판 팩만. 릴을 돌리지 않고 단계 덱에서 25장을 깐다(RNG 50회 계약).
+  if (math.cardDeal !== undefined) return spinCardDeal(math, totalBet, rng, state)
   const betUnit = getBetUnit(math, totalBet)
   // RNG 소비 순서는 계약이다. 릴 정지를 전부 뽑은 **뒤에** 뮤테이션이 뽑는다.
   const stops: number[] = []

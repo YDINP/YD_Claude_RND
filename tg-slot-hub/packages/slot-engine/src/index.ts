@@ -189,3 +189,43 @@ export {
   type GardenSeedEntry,
   type GrowBoardConfig,
 } from './gardenSchema.js'
+export {
+  ACE,
+  CARD_BACK,
+  CARD_BOARD_SIZE,
+  CARD_CELLS,
+  CARD_LINES,
+  CARD_LINE_COUNT,
+  JOKER,
+  JOKER_CODE,
+  RANK_CHARS,
+  SUIT_CHARS,
+  cardCode,
+  cardCodeOf,
+  cardId,
+  cellPosition,
+  gridToCodes,
+  lineCompletesAt,
+  linesThroughCell,
+  rankOf,
+  stageDeckCodes,
+  standardDeckIds,
+  suitOf,
+} from './cards.js'
+export { HAND_RANKS, evaluateHand, evaluateHandCodes, handStrength, rankHandCodes, type HandResult } from './pokerHand.js'
+export { CardDealSchema, PAYING_HANDS, checkCardDeal, goldTriggerProbability, type CardDealConfig } from './cardDealSchema.js'
+export {
+  dealCards,
+  dealStageFor,
+  drawGold,
+  handPay,
+  initialDealCarry,
+  isPayingHand,
+  scoreDeal,
+  spinCardDeal,
+  summarizeDealRound,
+  type DealContext,
+  type DealScore,
+  type DealStage,
+} from './cardDeal.js'
+export { hintAt, revealHints, type CardHint, type RevealHints } from './cardTease.js'

@@ -28,7 +28,7 @@ export type FeatureBuyConfig = z.infer<typeof FeatureBuyConfigSchema>
  * 프리스핀은 스캐터 프리스핀 말고도 정원·얼려 두기·주문 카드 라운드가 같은 `freeSpins` 피처로 연다.
  */
 export function canTriggerFeatureBuy(
-  math: Pick<GameMath, 'scatter' | 'growBoard' | 'frostRespin' | 'orderRound' | 'coinRespin' | 'boardBonus' | 'stageRoulette'>,
+  math: Pick<GameMath, 'scatter' | 'growBoard' | 'frostRespin' | 'orderRound' | 'coinRespin' | 'boardBonus' | 'stageRoulette' | 'cardDeal'>,
   trigger: FeatureBuyTrigger,
 ): boolean {
   switch (trigger) {
@@ -37,7 +37,8 @@ export function canTriggerFeatureBuy(
         math.scatter?.freeSpins !== undefined ||
         math.growBoard !== undefined ||
         math.frostRespin !== undefined ||
-        math.orderRound !== undefined
+        math.orderRound !== undefined ||
+        math.cardDeal !== undefined
       )
     case 'orderRound':
       return math.orderRound !== undefined

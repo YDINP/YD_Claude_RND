@@ -8,6 +8,7 @@ import { BoardBonusConfigSchema, checkBoardConfig } from './boardSchema.js'
 import { AnywhereConfigSchema, ForgeRailConfigSchema, checkAnywhere, checkForgeRail } from './forgeSchema.js'
 import { FrostRespinSchema, checkFrostRespin, checkShape } from './frostSchema.js'
 import { shapeWaysBase } from './shape.js'
+import { CardDealSchema, checkCardDeal } from './cardDealSchema.js'
 
 export { VolatilitySchema }
 export type { Volatility } from '@tgslot/shared'
@@ -262,7 +263,7 @@ const BaseGameMathSchema = z.object({
   /** 릴별 스트립. strips.length === reels. */
   strips: z.array(z.array(z.string().min(1)).min(1)).min(1),
   /** 'lines'면 페이라인, 'ways'면 인접 카운트 곱, 'cluster'면 상하좌우 그룹. 없으면 'lines'. */
-  payModel: z.enum(['lines', 'ways', 'cluster', 'anywhere']).default('lines'),
+  payModel: z.enum(['lines', 'ways', 'cluster', 'anywhere', 'cardLines']).default('lines'),
   ways: WaysConfigSchema.optional(),
   cluster: ClusterConfigSchema.optional(),
   cascade: CascadeConfigSchema.optional(),
@@ -286,6 +287,8 @@ const BaseGameMathSchema = z.object({
   reelHeights: z.array(z.number().int().min(1)).optional(),
   /** 얼려 두기 프리스핀. `scatter.freeSpins` 대신 쓴다. */
   frostRespin: FrostRespinSchema.optional(),
+  /** 카드 판(5×5 카드 25장 + 12줄 포커 족보 + 얇아지는 덱 프리 딜). payModel 'cardLines'일 때만. */
+  cardDeal: CardDealSchema.optional(),
   /** 페이라인 1개 = 릴별 행 인덱스 배열. 예: [1,1,1]은 가운데 가로줄. ways 게임은 비운다. */
   paylines: z.array(z.array(z.number().int().min(0)).min(1)).default([]),
   /** 평가 직전에 그리드를 변형하는 파이프라인. 선언 순서대로 적용한다. */
@@ -415,6 +418,8 @@ export const GameMathSchema = BaseGameMathSchema.superRefine((math, ctx) => {
     if (math.ways !== undefined) issue('클러스터 게임은 ways를 두지 않는다', ['ways'])
   } else if (math.payModel === 'anywhere') {
     checkAnywhere(math, issue)
+  } else if (math.payModel === 'cardLines') {
+    // 줄 12개는 고정이고 정합성은 checkCardDeal이 본다.
   } else if (math.paylines.length === 0) {
     issue("payModel이 'lines'면 paylines가 최소 1개 필요하다", ['paylines'])
   }
@@ -426,7 +431,7 @@ export const GameMathSchema = BaseGameMathSchema.superRefine((math, ctx) => {
   }
 
   // 클러스터는 총 베팅액이 배당 단위라 단위 수가 1이다.
-  const totalBetUnit = math.payModel === 'cluster' || math.payModel === 'anywhere'
+  const totalBetUnit = math.payModel === 'cluster' || math.payModel === 'anywhere' || math.payModel === 'cardLines'
   const unitCount =
     math.payModel === 'ways' ? (math.ways?.betDivisor ?? 25) : totalBetUnit ? 1 : math.paylines.length
   const unitLabel = math.payModel === 'ways' ? 'betDivisor' : totalBetUnit ? '총 베팅액' : '라인 수'
@@ -727,6 +732,7 @@ export const GameMathSchema = BaseGameMathSchema.superRefine((math, ctx) => {
   checkForgeRail(math, issue)
   checkShape(math, issue)
   checkFrostRespin(math, issue)
+  checkCardDeal(math, issue)
   if (math.featureBuy !== undefined && !canTriggerFeatureBuy(math, math.featureBuy.trigger)) {
     issue(`피처 구매 trigger '${math.featureBuy.trigger}'를 여는 보너스 설정이 이 팩에 없다`, ['featureBuy', 'trigger'])
   }
