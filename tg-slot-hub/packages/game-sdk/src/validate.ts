@@ -1,6 +1,7 @@
 import { PACK_FILES, hasErrors, formatProblem, inspectGamePack, packProblem, GamePackError } from './pack.js'
 import type { GamePack, PackProblem, PackSource, ProblemLevel } from './pack.js'
 import { FX_DEFAULT_KEY, FX_EFFECT_FIELDS, sheetAtlasPath, themeAssetRefs } from './theme.js'
+import { CARD_LINE_COUNT } from '@tgslot/slot-engine'
 
 /**
  * 팩 하나의 **파일 사이 관계**를 검사한다. 스키마 검사는 `inspectGamePack`이 이미 끝냈다.
@@ -119,6 +120,7 @@ export function validateGamePack(pack: GamePack, source: PackSource, options: Va
 
   if (pack.hasTheme) {
     checkThemeSymbols(pack, add)
+    checkCardFaces(pack, add)
   } else if (isAuthoring) {
     add('warn', PACK_FILES.theme, '', '테마가 없다. 아트를 아직 생성하지 않은 팩이다')
   }
@@ -177,9 +179,15 @@ function checkManifestMathAgreement(pack: GamePack, add: Add): void {
     if (a !== b) add('error', file, 'reelHeights', `math.json(${b})과 다르다: ${a}`)
   }
 
-  // 클러스터 게임은 라인도 ways도 없어 0과 비교한다.
+  // 클러스터 게임은 라인도 ways도 없어 0과 비교한다. 카드 판은 줄 12개 고정.
   const mathLines =
-    math.payModel === 'ways' ? (math.ways?.base ?? 0) : math.payModel === 'cluster' || math.payModel === 'anywhere' ? 0 : math.paylines.length
+    math.payModel === 'ways'
+      ? (math.ways?.base ?? 0)
+      : math.payModel === 'cluster' || math.payModel === 'anywhere'
+        ? 0
+        : math.payModel === 'cardLines'
+          ? CARD_LINE_COUNT
+          : math.paylines.length
   if (manifest.lines !== mathLines) {
     const label = math.payModel === 'ways' ? 'ways.base' : math.payModel === 'cluster' ? '클러스터 게임 값' : math.payModel === 'anywhere' ? '위치 무관 게임 값' : 'paylines 개수'
     add('error', file, 'lines', `math.json의 ${label}(${mathLines})과 다르다: ${manifest.lines}`)
@@ -380,12 +388,42 @@ function checkSymbolThumbnails(pack: GamePack, requireFile: RequireFile): void {
   }
 }
 
+/**
+ * 카드 판 테마: `reveal`이 있어야 카드 공개 모드로 그려지고, `cardFaces`가 가리키는 그림 키는 `props`에 있어야 한다.
+ * 빠진 그림은 코드 폴백 앞면으로 그려지므로 경고만 한다.
+ */
+function checkCardFaces(pack: GamePack, add: Add): void {
+  if (pack.math.cardDeal === undefined) return
+  const theme = pack.theme
+  if (theme.reveal === undefined) {
+    add('error', PACK_FILES.theme, 'reveal', '카드 판인데 reveal(카드 공개 모드)이 없다 — 릴 경로로 그려져 카드가 안 보인다')
+  } else if (theme.reveal.back !== pack.math.cardDeal.back) {
+    add('error', PACK_FILES.theme, 'reveal.back', `math.json cardDeal.back(${pack.math.cardDeal.back})과 다르다: ${theme.reveal.back}`)
+  }
+  const faces = theme.cardFaces
+  if (faces === undefined) return
+  const keys: [string, string | undefined][] = [
+    ['cardFaces.faces.J', faces.faces?.J],
+    ['cardFaces.faces.Q', faces.faces?.Q],
+    ['cardFaces.faces.K', faces.faces?.K],
+    ['cardFaces.joker', faces.joker],
+    ['cardFaces.back', faces.back],
+  ]
+  for (const [field, key] of keys) {
+    if (key !== undefined && theme.props?.[key] === undefined) {
+      add('warn', PACK_FILES.theme, field, `props에 '${key}' 그림이 없다 — 코드 폴백 앞면으로 그린다`)
+    }
+  }
+}
+
 /** math의 심볼과 theme의 심볼·연출·시트가 서로 맞는지. */
 function checkThemeSymbols(pack: GamePack, add: Add): void {
   const mathSymbols = new Set(pack.math.symbols.map((symbol) => symbol.id))
 
+  // 카드 판은 카드 앞면을 코드로 합성한다(숫자·무늬·인물 그림 부품). 카드 심볼마다 이미지를 요구하지 않는다.
+  const synthesized = pack.math.cardDeal !== undefined
   for (const symbol of pack.math.symbols) {
-    if (pack.theme.symbols[symbol.id] === undefined) {
+    if (!synthesized && pack.theme.symbols[symbol.id] === undefined) {
       add('error', PACK_FILES.theme, `symbols.${symbol.id}`, `math.json의 심볼인데 이미지가 없다`)
     }
   }
@@ -482,6 +520,8 @@ function checkPrompts(pack: GamePack, ungenerated: ProblemLevel, add: Add, requi
     }
   })
 
+  // 카드 판은 앞면을 코드로 합성하고 인물·조커·뒷면만 props 그림이라 심볼별 asset 검사가 없다.
+  if (pack.math.cardDeal !== undefined) return
   for (const symbol of pack.math.symbols) {
     if (prompts.assets.some((asset) => asset.kind === 'symbol' && asset.id === symbol.id)) continue
     add('warn', PACK_FILES.prompts, 'assets', `math.json의 심볼 ${symbol.id}를 그리는 asset이 없다`)

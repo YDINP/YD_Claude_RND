@@ -71,6 +71,10 @@ export {
   type ThemePalette,
   type ThemeTransitions,
   type TransitionClip,
+  CardFacesSchema,
+  RevealModeSchema,
+  type CardFaces,
+  type RevealMode,
 } from './theme.js'
 
 export {
