@@ -1058,3 +1058,79 @@ z 는 의도 문구 중 높은 쪽. 짧은 원샷(<0.5 s)은 태거가 약하다
 
 - 스템·믹스: `D:/park/tgslot-wt/_qa/new-c-sound/wav/frost_<spin|reelstop|reelstops|winsmall|winbig|feature|mutation|riser|rollup>.wav`, 얼림 전용 `cue_frost_<frostcrack|frostland3|frostland19|frostlands|frostturn|frostgauge|bonuslow|bonusmid|bonushigh|aurora|palace|thaw>.wav`, BGM `bgm_frost_{base,free}.wav`, 믹스 `mix_frost_{mix,sfx,duck}.wav`
 - 하네스·분석: `.../new-c-sound/{setup.js,run.mjs,build.mjs,analyze.py,intent_frost.py,mixcheck.py}`
+
+## turning-toy-box 사운드 (`toybox` 프리셋) — 2026-12-02
+
+`toybox` 프리셋의 기본 레시피 9종, 판 고유 소리 16종, 전용 BGM(base·free)을 earshot 으로 잰 기록. **수치는 참고값이고 최종 귀 판정은 사용자 몫이다.**
+코드는 `apps/hub/src/lib/audioToyBox.ts`(레시피·판 고유 소리), `bgmToyBox.ts`(악보), `bgmVoices.ts`의 `TOYBOX_KIT`(악기), `toyBoxSfx.ts`(`boxTurn` 이벤트 → 소리 표)다. `audio.ts`는 import 한 줄·`toybox` 생성 한 줄·`RECIPES.toybox` 한 줄·연쇄 소리 분기 3곳(`playCascadePop`·`playLadderUp`·`playCascadeDrop`의 `preset === 'toybox'`)·위임 export 6개만 더했고, `game-sdk`의 `SOUND_PRESETS`·renderer `SoundPreset`·`bgm.ts`의 `BGM_STYLES`에 `'toybox'`를 추가했다. 기존 프리셋 이름·구조는 바꾸지 않았다.
+방법은 앞 절들과 같다(실제 `audio.ts`를 헤드리스 Chrome OfflineAudioContext + 가상 시계로 렌더, 스템별 `measure`·CLAP 코사인, 30초 장면 믹스는 BGM 40% 기본 음량). 비교 대상은 기존 12개 프리셋(bell·fruit·western·shrine·clockwork·candy·hanbok·deepsea·idol·forge·garden·frost) 스템이다.
+
+### 소리 설계 (장난감 방: 태엽 래칫·나무 블록 «톡»·상자 «끼익–탁»·토이 피아노)
+
+| 이벤트 | 소리 | 다른 프리셋과 다른 점 |
+|---|---|---|
+| 스핀 시작 | 태엽 감기 «드르르륵»(잡음 클릭 18Hz 반복, 클릭이 빨라지며 높아짐) | 째깍 시계가 아니라 래칫 |
+| 릴 정지 | 나무 블록 «톡» | |
+| 강조(`highlight`) | 토이 피아노 한 음(배음 1 : 2.76 : 5.4, 빠른 감쇠). 연쇄 단계마다 B♭ 펜타토닉 한 칸 위 | 글로켄·유리 정수 배음과 갈림 |
+| 빠짐(`pop`) | 고무 «뽁»(600→300Hz 70ms) | |
+| **상자 회전** | `start` 나무 상자 «끼익»(대역 잡음 300→500Hz + 톱니파 마찰) 0.4s, `end` «탁»(110→60Hz 쿵 + 나무 클릭) | **게임의 얼굴 소리** |
+| 낙하 착지(`land`) | 재질 3묶음을 70ms 간격으로 한 번씩(단계당 3개): 나무 «톡톡», 펠트·고무 «폭»(저역 잡음), 양철 «철컥»(고역 잡음 + 2.1kHz) | |
+| 한 바퀴 진행(`lap`) | 토이 피아노 C–E–G–C가 회전마다 한 음씩 쌓여 4번째에 완성(`end` 이벤트의 `turns`로 결정) | |
+| 뚜껑(`lid`)·열쇠(`key`) | 경첩 «끽» + 놋쇠 «딸깍»(금속 클릭 + 2.4kHz 비정수 울림) / 놋쇠 두 번 + 토이 벨 | |
+| 배수 오름(`multiplierUp`) | 짧은 래칫 «드륵» + 짧은 올림 소리, 단계마다 반음 위(`playLadderUp`) | |
+| ×10 도달(`max`) | 긴 래칫 + 토이 벨 «딩» 2음, 배경음 덕킹 1.6초 | |
+| 기대감(`anticipate`) | 나무 블록 «톡»이 점점 빨라지며 높아지고, 아래에서 용수철 떨림(삼각파 110→230Hz + 6Hz 비브라토)이 부풀음. 공용 사이렌형 스윕 대신 이 소리를 쓴다 | 사인 사이렌·바람과 다름 |
+| 용수철(`tease`) | 스캐터 낙하 감속·뚜껑 덜컹에서 «보잉~» 떨림 | |
+| 작은 당첨 | 토이 피아노 2음 + 나무 톡. **베팅 미만 당첨은 코인·당첨음 없이 강조·빠짐·회전 소리만**(허브의 기존 규칙 그대로) | |
+| 큰 당첨 | 나무 블록 롤 → 토이 피아노 상행 아르페지오 → 등급마다 토이 벨 1~3개 | |
+| 피처 | 깜짝 상자 용수철 «보잉» + 래칫 + 토이 피아노 상행 + 놋쇠 딸깍 | |
+
+스캐터 착지 «뽀잉»(`scatter`)은 처음엔 소리만 만들어 두었다. QA 2차에서 `reelStop`에 연결했다 — 멈춘 열에 서버 판 스캐터가 있을 때만 한 번(`toyBoxSfx.ts` `playToyBoxReelStop`, `audio.ts` `playToyScatter`). 소리 자체는 바뀌지 않아 수치 재측정은 없다(귀 판정은 사용자 몫).
+
+### 기본 레시피 (같은 이벤트끼리 CLAP 코사인, toybox vs 기존 12개 — 높을수록 비슷)
+
+| 이벤트 | 최대(상대) | 비고 |
+|---|---|---|
+| spin | 0.81 (bell) | |
+| reelstop / reelstops | 0.82 (hanbok) / 0.74 (shrine) | |
+| winsmall | 0.88 (shrine·garden) | |
+| winbig | 0.89 (shrine) | |
+| feature | **0.91 (garden)**, 0.88 (clockwork) | 목표 0.90 을 0.01 넘음 |
+| mutation | 0.80 (forge) | 이 게임은 쓰지 않는다 |
+| riser | 0.80 (shrine) | 처음 만든 삼각파 스윕은 bell 과 0.94 였다 → `anticipate`(블록 틱 + 용수철)로 교체 |
+| rollup | **0.90 (garden)** | 처음 만든 소리는 bell 0.95 → 나무 틱으로 교체 |
+
+- 전체 최대 0.914(feature·garden). 기존 12개끼리의 이벤트별 최대 쌍은 0.85~0.94 라 이 분포 안이다. 짧은 원샷은 어느 프리셋끼리나 비슷하게 읽힌다.
+- 레벨(LUFS / true peak dBTP): spin -33.4/-14.3 · reelstop -31.3/-9.4 · winsmall -25.2 · winbig -21.3/-7.6 · feature -22.1 · mutation -32.0 · riser -30.2 · rollup -30.3. 클리핑 0, 마지막 소리 끝 무음. 처음 만든 spin 은 -43.9, 배수 오름은 -55.6 LUFS 로 거의 안 들려서 잡음 클릭에 음정 있는 짧은 소리를 겹치고 볼륨을 올렸다(spin -33.4, 배수 오름 -28.2).
+- 판 고유 소리(LUFS): turnstart -30.6 · turnend -28.4/-7.7 · lap1 -28.5 → lap4 -23.3(쌓일수록 커짐) · lid -28.7 · key -27.6 · pop0 -27.1 → pop6 -25.6 · ladder0 -28.2 · max -25.9 · drop(3재질) -32.1 · tease -31.4. 낙하는 단계마다 3번 불려 판 위 소란이 되기 쉬워 일부러 작게(-32) 뒀다.
+
+### 배경음 (100bpm 3/4박 왈츠, B♭ 장조, 토이 피아노 선율 + 펠트 피아노 쿵짝짝 + 고무줄 저음 + 나무 블록·셰이커, 기본 꺼짐)
+
+- **3/4박 구현.** 시퀀서의 한 마디는 4박(`BEATS_PER_BAR = 4`)이라, 박 한 칸을 «점4분음표»로 잡고 bpm 을 100×2/3 = 66.67 로 둬서 한 마디에 3/4박 두 마디(4분음표 6개)를 담았다. 4분음표 위치는 0·2/3·4/3·2·8/3·10/3박, 나무 블록은 첫 4분음표(0·2박)에만 온다. 단위 테스트 `toyBoxSfx.test.ts`가 간격·위치·한 마디 안 배치를 고정한다. 공용 시퀀서는 건드리지 않았다. earshot 은 3/4박 bpm 을 못 읽을 수 있다(candy 12/8 전례) — 음 위치는 이 테스트로 확인.
+- free(프리스핀): +2반음(C 장조), 1.04배 빠르게, 8분 래칫 + 높은 토이 피아노 대선율. `bgm.test.ts` 구조 검사(정렬·마디 안·음역 24~100)를 통과한다.
+- LUFS(20~50초): base -32.0 / free -30.5, true peak -14.0 / -14.3. 밝기(Hz): base 421 / free 893. 처음 만든 base 는 -34.4 라 `TOYBOX_KIT.gain` 을 0.95 → 1.6 으로 올렸다.
+- 코사인(20~50초, base): bell 0.72 · candy 0.61 · idol 0.65 · frost 0.73 · hanbok 0.79 · western 0.83 / shrine 0.89 · clockwork 0.88 · forge 0.90 · fruit 0.92 · garden 0.92 · **deepsea 0.957**. base ↔ free 0.962.
+- **«≤0.88» 목표는 못 맞췄다.** CLAP 이 «느슨한 박 위의 맑은 음 + 부드러운 패드» 배경음을 한 군으로 묶는다(앞 절들의 western–shrine·garden 과 같은 현상). 타악(블록·셰이커·래칫)과 토이 피아노의 고역 배음을 올려 deepsea 0.971 → 0.957 까지만 내렸다. 박자(3/4)와 빠르기(기존 곡은 모두 4박 계열)는 확실히 다르니 귀 판정으로 넘긴다.
+
+### 믹스 (30초 장면, BGM 40%)
+
+- 합본 -28.5 LUFS, true peak -7.2 dBTP, 클리핑 0.
+- 효과음 − 배경음(dB): 릴 정지 +5.0 · 작은 당첨 +8.8 · 기대감 +11.3 · 큰 당첨 +17.4 · 피처 +26.1. 덕킹: 기대감 −4.9 · 큰 당첨 −5.1 · 피처 −12.7 dB.
+
+### 브라우저 확인 (개발 스택, 헤드리스 Chrome 430×932)
+
+- 저장소 팩은 hidden 이라 저장소 밖 복사본(`GAMES_DIR`, status live)으로 열었다. 프리스핀 진입 → 진입 전환 그림 → 상자 회전 → 큰 당첨 오버레이 → 종료 전환 그림 → 기본 판 복귀를 처음부터 끝까지 한 번 돌렸고 콘솔 오류는 없었다. 소리는 헤드리스라 못 들었다(수치만).
+
+### 귀로 확인할 것 (earshot 이 못 가르는 것)
+
+- 상자 회전 «끼익–탁»이 «상자가 도는 느낌»으로 들리는지, 회전이 연속될 때(연쇄 10단계) 귀를 찌르거나 지루하지 않은지.
+- 한 바퀴 C–E–G–C 네 음이 «차오르는» 진행감으로 들리는지, 토이 피아노가 장난감답게(싸구려 아니게) 들리는지.
+- 낙하 착지 3재질이 구별되는지, 단계마다 겹쳐 시끄럽지 않은지.
+- 큰 당첨·피처가 garden(0.90~0.91)·shrine(0.89)과 같은 소리로 들리지 않는지.
+- 왈츠 BGM 이 3/4박으로 자연스럽게 들리는지(점4분음표 4박 구현), deepsea·fruit·garden 과 같은 곡처럼 들리지 않는지.
+- 최종 귀 판정은 사용자 몫이다.
+
+### 파일 (저장소 밖)
+
+- 하네스·분석: `D:/park/tgslot-wt/_qa/new-c-sound/toybox/{setup.js,entry.ts,build.mjs,run.mjs,analyze.py,mixcheck.py,trans.mjs,round.mjs}`, 측정 로그 `final_sfx.txt`·`final_bgm.txt`·`final_mix.txt`.
+- 스템·믹스: `.../toybox/wav/toybox_<spin|reelstop|reelstops|winsmall|winbig|feature|mutation|riser|rollup|ui>.wav`, 판 고유 `cue_toybox_<pop0|pop3|pop6|drop|ladder0|ladder3|turnstart|turnend|lap1..4|lid|key|max|tease>.wav`, BGM `bgm_toybox_{base,free}.wav`(50초), 믹스 `mix_toybox_{mix,sfx,duck}.wav`.
