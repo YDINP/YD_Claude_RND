@@ -77,3 +77,52 @@
 - **R2 50ms 미달.** 첫 큰 당첨 오버레이 프레임 315ms(중앙값) → 177ms. 남은 시간은 GPU 프로세스의 래스터(`RasterDecoderImpl::DoEndRasterCHROMIUM` 115~140ms)로, 화면보다 큰 광선 층(`.hub-win-fx__rays`, `inset: -25vmax`, 반복 원뿔 그라데이션 + 원형 마스크)을 처음 칠하는 값이다. 같은 페이지 두 번째부터는 24~30ms. 화면 크기 그대로 미리 칠하면 그 순간 대기 화면이 134~164ms 끊겨(«사전 준비도 50ms 넘게 막지 않는다» 위반) 작은 띠 방식을 남겼다. 더 줄이려면 (a) 광선 층 크기 줄이기(`WinCelebration.css`, 회전 여유를 마스크 안으로) 또는 (b) 광선을 Pixi 캔버스로 옮기기 — 화면이 바뀌는 일이라 사용자·laneA 결정.
 - **T8 생동감 2% 미달 게임.** 소품은 명세대로 프레임 아래 층이라, 프레임 그림이 화면 대부분을 덮는 게임(candy·garden·aurora·classic 등)은 보이는 자리가 적다. 1.5초 두 장 비교는 한 번 찍을 때마다 흔들린다(aurora 2.03% → 다음 측정 0.40%). 값을 더 키우려면 영역(aboveFrame/belowFrame)·크기·개수를 게임별로 더 조정하거나 «판 위가 아닌 프레임 위» 층을 허용해야 한다.
 - volcano `bottomGap` 0.21, idol 타이틀과 «응원봉» 띠 겹침 — laneC/laneA.
+
+## 5. R1 남은 메모리 — 코드 레인 2차 (2026-12-03)
+
+과제: memory-smoke 16종 × 2바퀴에서 2바퀴째 브라우저 +38.7MB·렌더러 +67MB가 남는 원인을 좁히고 고친다. 개발 스택(API 9130·허브 5530, HMR 끔)·헤드리스 크롬 390×844 DPR2. 스크립트·원본은 저장소 밖 `D:/park/tgslot-wt/_qa/r2-code/`(`mem/`, `blobprobe.mjs`, `rawprobe/`, `memdump.mjs`, `heapretain.mjs`, `rawswitch.mjs`).
+
+### 5.1 결론 — 대부분은 측정 도구 탓이었다
+
+memory-smoke가 쓰던 Playwright는 페이지마다 CDP `Network.enable`을 켠다. 그러면 DevTools가 응답 본문(테마 그림을 받는 fetch → Blob, 전환 클립 Blob)을 프로세스에 계속 쥐고 있어, 게임을 옮길 때마다 받은 바이트만큼 프로세스 메모리가 늘었다. 앱이 새는 것이 아니다.
+
+| 같은 전환 클립 2개(1.98MB)를 20번 받기, GC 뒤 | Playwright 아래 브라우저 | DevTools 없는 크롬 브라우저 | DevTools 없는 크롬 렌더러(끝값) |
+|---|---|---|---|
+| 아무것도 안 함 | — | +0.9MB | 61.1MB |
+| fetch → Blob | +48.1MB | +0.9MB | 59.6MB |
+| fetch → Blob → createImageBitmap (Pixi 기본 그림 받기와 같은 길) | +28.2MB(10번) | −0.2MB | 64.4MB |
+| fetch → Blob → blob URL → `<img>` (전환 클립과 같은 길) | +49.1MB(렌더러 +65.8MB) | −0.2MB | 70.5MB |
+| `<img src>` 그대로 | +7.9MB | +2.4MB | 64.1MB |
+
+- DevTools 없는 크롬 = `chrome --headless=new`를 직접 띄우고 CDP를 붙이지 않은 채 페이지가 스스로 돌게 했다(`rawprobe/`, `cache: 'no-store'`로 매번 서버에서 받음, 요청 40건 확인).
+- 게임 쌍 반복(royal↔kraken, 큰 당첨 없음 6바퀴)도 Playwright 아래에서는 브라우저가 바퀴마다 +3.4~3.7MB로 두 게임 전환 클립 크기 합(3.16MB)만큼 늘었지만, Network를 켜지 않은 CDP 드라이버(`rawswitch.mjs`)로 kraken↔classic 6바퀴를 돌리면 브라우저 60.8 → 63.2MB, 렌더러 340.7 → 290.3MB로 늘지 않았다.
+
+### 5.2 고친 것
+
+| 항목 | 내용 | 파일 |
+|---|---|---|
+| memory-smoke 다시 쓰기 | Playwright 대신 크롬을 직접 띄우고 아주 작은 CDP 클라이언트(전역 WebSocket)로 Page·Runtime 평가·Memory·Performance·HeapProfiler(GC)·Inspector(크래시)만 쓴다. **Network·콘솔 도메인은 켜지 않는다**(콘솔에 찍힌 객체도 DevTools가 붙잡는다). 오류는 페이지 안에서 글자로만 모은다(`window.__smokeErrors`). 프리셋 무장·팝업 넘기기는 DOM 클릭(마우스 없음). 이전 진단 함수는 페이지 안 변수로만 비교한다(핸들을 붙잡으면 옛 렌더러가 통째로 남는다). 크롬은 임시 프로필로 띄워 PID 트리로만 끈다. `PW_CORE`는 이제 필요 없고 `--chrome`/`CHROME_PATH`로 크롬 경로를 줄 수 있다. 출력 형식·합격선·WARN 줄은 그대로 | `apps/hub/scripts/memory-smoke.mjs` |
+
+앱 코드의 메모리 수정은 넣지 않았다. 아래는 시도했다가 되돌린 것이다(Playwright 아래에서만 보이는 증상을 고치는 셈이라서).
+- 전환 클립을 Blob URL 대신 URL 그대로 미리 받기, 말판 커튼 클립도 같게 — DevTools 없는 크롬에서는 차이가 없었다(위 표).
+- Pixi 그림 받기를 바꾸기: (a) `<img>.decode()` → createImageBitmap은 문서에 붙지 않은 `<img>`를 크롬이 뷰포트 감시 목록에서 빼지 않아 요소가 남았고(16종 2바퀴 DOM 노드 +1,477), 해독본이 렌더러 이미지 해독 캐시(cc)에 수백 MB 쌓였다. (b) ArrayBuffer → WebCodecs `ImageDecoder`는 Blob을 없앴지만 Playwright 아래 렌더러 buffer 파티션이 바퀴마다 +45MB로 브라우저 몫을 옮겨 왔을 뿐이었다. 둘 다 이유가 측정 도구라 되돌렸다.
+
+### 5.3 전후 (16종 × 2바퀴, 게임마다 큰 당첨 2회, 같은 코드·같은 세션)
+
+| 시점 | 옛 도구(Playwright): 힙 MB / 노드 / 리스너 / 렌더러 MB / 브라우저 MB | 새 도구(Network 끔): 힙 MB / 노드 / 리스너 / 렌더러 MB / 브라우저 MB |
+|---|---|---|
+| start | 14.74 / 225 / 220 / 267.2 / 40.9 | 13.3 / 207 / 193 / 286.0 / 45.1 |
+| L1 end | 25.00 / 444 / 248 / 547.4 / 88.0 | 23.13 / 384 / 222 / 509.9 / 107.7 |
+| L2 end | 26.38 / 442 / 248 / 657.4 / 128.4 | 24.05 / 403 / 222 / 562.7 / 131.4 |
+| **2바퀴째 증가** | 힙 +1.38 · 노드 −2 · 리스너 0 · **렌더러 +110.0 · 브라우저 +40.4** (WARN 2줄) | 힙 +0.92 · 노드 +19 · 리스너 0 · **렌더러 +52.8 · 브라우저 +23.7** (WARN 없음, 경고선 60·30MB 안) |
+
+- 큰 당첨 57회(옛 도구) / 62회(새 도구), 탭 크래시 0. 프리셋 무장 실패 옛 6건 / 새 2건(sheriff 두 번째 판 — 직전 판의 두 배 도전 대기로 버튼이 잠김, 기록하고 넘어감).
+- 원본: `_qa/r2-code/mem/memory-2026-12-02T15-34-51.json`(옛 도구), `memory-2026-12-02T17-19-58.json`(새 도구).
+- 이 세션의 옛 도구 값(+110MB)은 앞선 측정(+67MB)보다 컸다. 같은 시간에 다른 브라우저 실험을 함께 돌려 흔들린 몫이 있다. 새 도구 측정은 혼자 돌렸다.
+
+### 5.4 남은 것·다음 가설
+
+- **브라우저 +23.7MB(새 도구)**: 1바퀴 candy에서 한 번 +28MB 뛰고, 2바퀴째는 게임마다 약 1.5MB씩 고르게 는다. 큰 당첨 없이 kraken↔classic만 6바퀴 옮기면 늘지 않으므로(+2.4MB) 큰 당첨·라운드 흐름 쪽이다. 다음 가설: (1) 해시 이동·라운드마다 쌓이는 세션 기록 항목, (2) 디버그 스핀 API 응답 수(라운드마다 수십 건), (3) 큰 당첨 오버레이의 CSS 배경 그림(스킨 입자 그림)·글꼴. `rawswitch.mjs`에 «큰 당첨만 / 프리스핀 라운드만» 단계를 나눠 다시 잰다.
+- **렌더러 +52.8MB(새 도구)**: 경고선 안. 게임마다 오르내림이 커서(±40MB) 한 번 측정으로는 판단이 어렵다. 3바퀴 이상 돌려 기울기를 보는 것이 다음 순서다.
+- **Playwright 아래에서만 본 것(참고)**: kraken 재진입마다 렌더러 partition_alloc buffer(32·64KB 버킷) +8MB·malloc +4MB. 힙 스냅숏에서 배경음(deepsea) 리버브 `ConvolverNode`가 끝나지 않은 `OscillatorNode`(«Pending activities»)에 붙잡혀 있었고, 컨볼버를 GainNode로 바꾸거나 배경음을 끄면 사라졌다. 예약 음이 끝날 때까지 연결을 유지하는 수정은 효과가 없어 넣지 않았다. DevTools 없는 크롬에서는 kraken↔classic 렌더러가 늘지 않아(위 5.1) 실제 누수인지는 확인되지 않았다.
+- QA 스크립트 주의: Playwright `evaluateHandle`로 받은 핸들(`__tgslotDiag`)을 `dispose()` 하지 않으면 옛 렌더러·DOM이 통째로 남는다(첫 실험들이 이것 때문에 부풀었다). 새 memory-smoke는 핸들을 쓰지 않는다.

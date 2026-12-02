@@ -408,6 +408,7 @@
    - 게임마다 기록: `performance.memory.usedJSHeapSize`, CDP `Memory.getDOMCounters`(문서·노드·리스너), CDP `Performance.getMetrics`(JSHeapUsed, Nodes, LayoutCount), 렌더러 진단(개발 빌드 + `?debug=1`일 때만 `window.__tgslotDiag()` 노출 — `GameScreen.tsx`에 2줄), 가능하면 크롬 프로세스별 메모리(브라우저 PID의 자식 프로세스 작업 집합 합, GPU 프로세스 따로; PowerShell `Get-CimInstance Win32_Process`로 PID만 읽는다, 종료는 하지 않는다).
    - 결과를 `D:/park/tgslot-wt/_qa/polish-laneB/memory-<시각>.json`과 표로 출력. 탭이 죽으면(`page.on('crash')`) 몇 번째 게임·몇 번째 큰 당첨인지 기록.
    - playwright-core 경로는 환경 변수 `PW_CORE`(필수 — 통합 QA 2차에서 저장소에 개인 경로 기본값을 두지 않게 바꿨다). 저장소에 의존성을 더하지 않는다.
+     **(2026-12-03 R1 2차로 바뀜)** 이제 Playwright 없이 크롬을 직접 띄우는 작은 CDP 클라이언트다. `PW_CORE`는 필요 없고 크롬 경로는 `--chrome` 또는 `CHROME_PATH`(없으면 OS 기본 경로), Node 22 이상. `polish-results/laneB.md` §5.
 2. 고치기(H1 확인되면): `packages/renderer/src/themeAssetCache.ts`(신규, 순수 참조계수 + LRU, 단위 테스트) — `retain(url, bytes)`/`release(url)`, 놀고 있는 항목의 바이트 합이 상한(기본 **96MB**, 대략 직전 3게임)을 넘으면 오래된 것부터 `Assets.unload(url)`. `loadSymbolTextures`·`loadImageTexture`·`loadFrameTexture`·`loadBackgroundTexture`·타이틀 그림이 이 캐시를 거치고, `destroy()`가 쥔 URL을 전부 `release`한다. 진단에 `textures.assets: { urls, liveBytes, idleBytes, evicted }`를 더한다.
 3. H2·H3·H4는 스크립트 수치로 확인하고, 늘어나는 것만 고친다(예: 오버레이 동전 노드를 풀로 재사용, 클립 Blob URL `revokeObjectURL`, 허브 `gsap.killTweensOf`).
 
@@ -679,21 +680,39 @@
 
 ---
 
-## 11. 결정 대기 (이번에 하지 않음)
+## 11. 결정 대기 → 결정과 결과 (2026-12-03, 사용자 «알아서» → 리드 결정)
 
-| 항목 | 내용 |
+| 항목 | 내용 | 결정 | 결과 |
+|---|---|---|---|
+| astral 깃펜 4개 배당 | `quill {3:3, 4:3}` | 4개가 3개보다 확실히 크게, RTP 94.5 ±0.5, 적중률·피처 빈도 유지 | **깃펜 4개 ×3 → ×4**(+0.97%p), RTP 보정으로 **성반 4개 ×53 → ×50**(−0.77%p). 스트립·뮤테이션·스캐터 그대로라 적중률 29.09%·진입 1/204 불변. 정식 감사 25M(시드 42 4샤드) **94.375%**(CI ±0.175%p, σ 4.45, n* 23.0M) 7/7 통과. 골든 해시 astral만 갱신(다른 7팩 비트 동일 확인). 피처 구매 21.2 → **21.3**(구매 환수율 94.56%). manifest 0.1.0 → **0.2.0**. 기록: `docs/RTP_AUDIT_astral-clocktower.md`, `docs/GOLDEN_BASELINE.md` §3, 게임 README |
+| volcano «화로 가득» 빈도 36% → 60% | 수학 변경 | 기획 목표(약 60%) 쪽으로, 프리스핀 0원 라운드 방지 | **칸 4 → 3, 합계 상한 300 → 30, 불씨 값표 ×15·×25·×50 제거(기대값 2.58 → 2.32), `chanceFree` 520 → 650, `chanceBase` 75 → 79.** 가득 1회+ 라운드 **36.4% → 62.2%**, 라운드당 불씨 3.13 → 3.93. 0원 방지는 엔진 선택 필드 **`forgeRail.noWinSpins: 3`(빈손 연장)**: 프리스핀이 한 판도 지급 없이 끝나려 하면 +3회, 지급이 나올 때까지 반복(30회 상한 안). RNG·carry·응답 계약 불변, 허브는 기존 «프리스핀 +N» 배너로 보인다, 도움말 한 줄(`forgeHelpFreeNoWin`) 추가. 0원 라운드 1.1% → **0%**(9.8만 라운드 표본), 연장 발생 1.14% 라운드. 정식 감사 2.2억 스핀 **94.405%**(CI ±0.116%p) **18/18**. 프리스핀 평균 72.9× → **74.5×**(σ 165× → 96×), 관측 최대 4,997× → 1,348×(상한 5,000×는 규칙으로 유지), σ 12.81 → 8.79(n* 1.91억 → 0.90억). 골든 목록에 volcano 신규 등록. 피처 구매 81.5 → **83**(구매 환수율 94.68%). manifest 0.0.0 → **0.1.0**. 후보 비교·근거: `docs/PLAN_volcano-forge.md` §16 C-8 |
+| 피처 구매 가격 형식·구매 제한 | 범위 밖 | 소수 배수 유지, 구매 제한 없음(확인 창 유지) | 형식 그대로. 수학이 바뀐 두 게임만 다시 쟀다(위 두 줄). `tools/rtp-sim/feature-buy.json` 갱신, featureBuy 게이트 테스트 통과 |
+| 결제 | 범위 밖 | 범위 밖 | — |
+| T3 «심볼 90px» 목표 | 390 폭 5릴에서 불가(§3 계산) | 기하적으로 불가 → 셀 70.6 / 77.9px 상한 유지, 좌우 잘림 안 함 | 변경 없음(현행 유지) |
+| classic `featureIntro` 표시 자리 | 피처가 없어 데이터만 채웠다 | 데이터만 둔다 | 변경 없음 |
+| 규칙 한 줄 «봤음» 서버 저장 | 지금은 기기별(localStorage) | 기기별 유지 | 변경 없음 |
+| astral 프레임 영어 제목 | 타이틀 그림으로 덮는다 | 글자 없는 프레임으로 다시 그린다 | 그림 레인이 재생성(1장)·frameLayout 실측 갱신. `polish-results/laneC.md` «2차 이어서» |
+| 심볼 재생성 한도 초과분 | laneC 표 #5·#6(shiba·sheriff)은 한도가 남을 때만 | (그대로) | `polish-results/laneC.md` |
+| garden·deepsea·forge 작은/큰 당첨 음량 | laneD가 측정만 하고 결과를 적는다 | (그대로) | `polish-results/laneD.md` |
+| 소리 최종 귀 판정 | 사용자 몫(earshot 수치는 참고) | (그대로) | 사용자 몫 |
+
+### 11-1. 수학 변경과 공정성 검증(시드 공개 재계산)
+
+코드 확인 결과 **라운드에 수학 버전·해시를 저장하는 구조가 없다.** `rounds` 테이블(`apps/api/src/db/schema.ts`)은 시드·정지 위치·`stateBefore`·지급만 두고,
+`GET /rounds/:id/seed`(`apps/api/src/routes/rounds.ts`)도 버전을 내지 않는다. manifest `version`은 스키마 검사 말고 어디서도 읽지 않는다.
+허브 검증(`GameScreen.tsx` `handleRevealSeed`)은 **이 세션의 마지막 결과(`lastResult`) 하나만**, 게임에 들어올 때 받은 math(`GET /games/:id/math`, 캐시 300초)로 다시 돌린다.
+과거 라운드를 고르는 검증 화면은 없다.
+
+| 경우 | 영향 |
 |---|---|
-| astral 깃펜 4개 배당 | `quill {3:3, 4:3}` — 수학 변경, 골든·감사 불변 유지 |
-| volcano «화로 가득» 빈도 36% → 60% | 수학 변경 |
-| 피처 구매 가격 형식·구매 제한 | 범위 밖 |
-| 결제 | 범위 밖 |
-| T3 «심볼 90px» 목표 | 390 폭 5릴에서 불가(§3 계산). 셀 70.6 / 77.9px 상한으로 바꿨다. 더 키우려면 (a) 좌우 잘림 허용(`overflowX`, ART_DIRECTION v4 원칙과 충돌, +3.5px), (b) 심볼 그림 여백 줄이기(재생성), (c) 5×3 판을 4릴 등으로 바꾸기(수학 변경) 중 사용자 선택 |
-| classic `featureIntro` 표시 자리 | 피처가 없어 데이터만 채웠다. 도움말 첫 줄 등에 쓸지 |
-| 규칙 한 줄 «봤음» 서버 저장 | 지금은 기기별(localStorage). 기기를 바꾸면 한 번 더 보인다 |
-| astral 프레임 영어 제목 | 타이틀 그림으로 덮는다. 글자 없는 프레임으로 다시 그릴지(Codex 1장) |
-| 심볼 재생성 한도 초과분 | laneC 표 #5·#6(shiba·sheriff)은 한도가 남을 때만. 남으면 다음 작업으로 |
-| garden·deepsea·forge 작은/큰 당첨 음량 | laneD가 측정만 하고 결과를 적는다 |
-| 소리 최종 귀 판정 | 사용자 몫(earshot 수치는 참고) |
+| 배포 전에 게임을 열어 둔 탭(또는 캐시 300초 안)에서 배포 뒤 스핀을 검증 | 시드 해시·정지 위치는 맞고(두 게임 모두 스트립과 릴 정지 RNG 순서 불변) **금액만 «불일치»**로 보일 수 있다. astral은 깃펜 4·성반 4 당첨이 있는 판만, volcano는 불씨 확률·값표가 바뀌어 불씨가 나는 판 대부분 |
+| 배포를 걸친 volcano 프리스핀 라운드 | 옛 carry(칸 0~3, 합계 ≤ 300)가 새 규칙으로 이어진다. 칸 3이면 다음 불씨에 바로 가득, 합계 30 초과는 이어지는 첫 스핀에서 불씨와 관계없이 30으로 눌러 읽는다(forge.ts `Math.min(carry.heat, heatCap)`). 서버 결과는 일관되지만(새 math로 계산·저장) 플레이어가 보기엔 규칙이 중간에 바뀐다 |
+| 옛 라운드를 외부 도구로 지금 math로 재계산 | 배포 전 라운드는 금액이 틀리게 나온다(정지 위치는 맞음) |
+| 체험판 | 서버 저장 기록이 없고 탭 안 API가 같은 번들 math를 쓰므로 영향 없음 |
+
+대안(이번에는 하지 않음, API·shared·허브 레인 몫): ① `rounds`에 `math_hash`(rtp-sim `mathHash`와 같은 방식, featureBuy·이름 제외) 또는 manifest `version` 열 추가 → seed 응답에 싣고,
+허브는 자기 math 해시와 다르면 «다른 수학 버전의 라운드라 금액 재계산을 건너뜀»으로 표시. ② 배포 때 옛 math를 `games/<id>/math@<version>.json`으로 남겨 버전별 재계산.
+③ 당장 운영으로는 volcano 프리스핀 세션이 없는 시점에 배포하고, 허브 math 캐시(300초)가 지난 뒤 검증 안내. 이번 변경은 ①이 들어가기 전까지 위 표의 한계를 가진다.
 
 ---
 
