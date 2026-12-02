@@ -1674,3 +1674,38 @@ ffmpeg -ss 0.3 -t 3.0 -i aurora-exit.mp4  -an -vf "fps=16,scale=360:640:flags=la
 ```
 
 **눈 확인.** 개발 스택(API 8930 / 허브 5330, 저장소 밖 QA 복사본 + 실제 테마)에서 390×844 로 진입·종료를 찍었다. 진입: 라운드 팝업을 누르면 서리가 판을 덮고(오로라가 비침) → 완전히 덮임 → 페이드로 프리스핀 판. 종료: 얼음판 → 빛 → 금 → 조각이 날아감 → 오로라 하늘 → 기본 판. 두 전환 모두 막히거나 첫 프레임에 멈추지 않았고 콘솔 오류는 없었다. 텔레그램 iOS 확인은 여전히 못 했다(§5-2 경고).
+
+
+## marble-arcade 그림 전환 (정지 그림, 영상 금지) — 2026-12-02
+
+사용자 지시(2026-12-02)로 이번 신작의 전환은 **영상 생성 없이 Codex 로 그린 정지 장면**이다. 세로 화면 전체를 덮는 9:16, 글자 없음, WebP 한 장. 기존 13종의 영상 클립은 그대로 둔다.
+
+### 연결 방식
+
+`theme.json`의 기존 필드(`src`·`opaqueMs`·`durationMs`)로 건다. 새 스키마는 없다.
+
+```json
+"transitions": {
+  "freeSpinsEnter": { "src": "transitions/enter.webp", "opaqueMs": 300, "durationMs": 1800 },
+  "freeSpinsExit":  { "src": "transitions/exit.webp",  "opaqueMs": 0,   "durationMs": 1800 }
+}
+```
+
+- **진입(`enter`)** — 동전이 들어가 판 전체에 금빛 불이 켜지고 구슬이 폭포처럼 쏟아지는 오락실 캐비닛 근접. 중심이 밝은 금빛이라 덮는 순간 판 전환과 이어지고 가장자리는 어둡다. 정지 그림은 첫 프레임부터 거의 덮여 있어 `opaqueMs`를 300 으로 짧게 잡는다.
+- **종료(`exit`)** — 셔터가 반쯤 내려온 폐점 직전 오락실, 바닥에 구슬·메달이 반짝인다. 덮인 채 시작(`opaqueMs 0`)해 걷힌다.
+- 프롬프트는 `games/marble-arcade/art/prompts.json`의 `enter`·`exit`(PLAN §10)이다. 그림은 9:16 으로 잘라 `theme/transitions/`에 WebP 로 넣는다.
+- 정지 그림의 확대·빛 같은 움직임은 공통 개선 레인 B의 공용 옵션 몫이다. 없으면 정지 그대로 덮였다 걷힌다.
+
+### 검사기에 정지 그림 허용을 더함
+
+`pnpm --filter @tgslot/theme-gen check:clips`는 지금까지 애니메이션 WebP(360×640·3초·loop=1·정지 20% 이하)만 받았다. 정지 WebP 는 프레임이 없어서 `NotAnimatedWebpError`(«ANMF 프레임이 없다 (정지 WebP다)»)로 **FAIL** 했다. 추가한 것(기존 애니메이션 검사는 그대로):
+
+- `transitionClipCheck.ts`: `parseStillWebpSize`(VP8X·VP8·VP8L 헤더에서 크기), `checkStillTransition`(세로 9:16 ±0.01, 폭 540px 이상), `formatStillTransitionReport`.
+- `clipCheckCli.ts`: 애니메이션 검사가 «정지 WebP» 오류를 내면 정지 그림 계약으로 다시 본다. 깨진 파일은 그대로 FAIL.
+- 단위 테스트 4개(`transitionClipCheck.test.ts`). 애니메이션 클립 테스트를 포함해 21개 전체 통과.
+
+### 현재 상태 (연결됨, 2026-12-02 통합 QA)
+
+Codex 한도가 풀린 뒤 `enter`·`exit`를 그려 1024×1536을 가운데에서 잘라 **911×1620(9:16) WebP**로 넣고 위 JSON 그대로 `theme.json`에 연결했다. `check:clips` → «정지 그림 911x1620» OK 두 줄. 개발 스택(디버그 프리셋 `marbleFalls`)과 체험판 미리보기에서 진입 그림이 판을 덮었다가 금빛 판으로 걷히고, 결과 요약 뒤 셔터 그림이 덮였다가 기본 판으로 돌아오는 것을 390·430에서 확인했다(`games/marble-arcade/CHECKLIST.md`). 남은 프롬프트에는 «no pixel aliens, no video game characters»를 더했다(실존 게임을 떠올리게 하는 도트 외계인이 타이틀·폭포 배경에 나왔다).
+
+핀 판은 프리스핀 화면 전환 경로(`modeTransition`)를 그대로 쓰므로 렌더러·허브 쪽 추가 코드는 필요 없다.
