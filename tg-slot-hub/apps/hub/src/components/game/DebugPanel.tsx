@@ -64,6 +64,11 @@ const PRESET_LABEL_KEY: Record<DebugPreset, TranslationKey> = {
   frostFull: 'auroraDebugFull',
   frostBig: 'auroraDebugBig',
   frostTease: 'auroraDebugTease',
+  toyRound: 'toyBoxDebugRound',
+  toyLap: 'toyBoxDebugLap',
+  toyLap2: 'toyBoxDebugLap2',
+  toyMax: 'toyBoxDebugMax',
+  toyBig: 'toyBoxDebugBig',
 }
 
 interface DebugPanelProps {
@@ -239,6 +244,11 @@ export function DebugPanel({
           {diagnostics.frost && (
             <p className="hub-debug-panel__state-line">
               {`frost: caps ${diagnostics.frost.caps} · pooled ${diagnostics.frost.pooled} · tweens ${diagnostics.frost.tweens} · shards ${diagnostics.frost.shardSets}`}
+            </p>
+          )}
+          {diagnostics.toyBox && (
+            <p className="hub-debug-panel__state-line">
+              {`toyBox: sprites ${diagnostics.toyBox.sprites} · pooled ${diagnostics.toyBox.pooled} · glows ${diagnostics.toyBox.glows} · timelines ${diagnostics.toyBox.timelines}`}
             </p>
           )}
         </section>

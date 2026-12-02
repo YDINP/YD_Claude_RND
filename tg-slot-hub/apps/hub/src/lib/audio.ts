@@ -10,6 +10,7 @@ import type { WinTier } from '@tgslot/renderer'
 import { BGM_STYLES, BgmSequencer, type AudioPreset, type BgmVariant } from './bgm'
 import { createBgmVoices, type BgmVoices } from './bgmVoices'
 import { createDeepseaAudio, type TreasureSize } from './audioDeepsea'
+import { createToyBoxAudio, type ToyMaterial } from './audioToyBox'
 import { createForgeAudio } from './audioForge'
 import { createGardenAudio, type BloomTier } from './audioGarden'
 import { createFrostAudio, type FrostBonusTier } from './audioFrost'
@@ -865,6 +866,9 @@ const CANDY_RECIPE: Recipe = {
 
 /** kraken-cove: 물방울·소나·금화·종. 합성 재료만 넘기고 레시피와 리스핀 전용 소리는 `audioDeepsea.ts`에 있다. */
 const deepsea = createDeepseaAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds) })
+
+/** turning-toy-box: 래칫·나무 블록·상자 «끼익–탁»·토이 피아노. 레시피와 판 고유 소리는 `audioToyBox.ts`에 있다. */
+const toybox = createToyBoxAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds) })
 
 /** volcano-forge: 풀무·쇠 탁·모루 깡·쇳물 치익. 레시피와 불씨·화로 가득·정산 전용 소리는 `audioForge.ts`에 있다. */
 const forge = createForgeAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds) })
@@ -1748,6 +1752,7 @@ const RECIPES: Record<AudioPreset, Recipe> = {
   hanbok: HANBOK_RECIPE,
   idol: IDOL_RECIPE,
   forge: forge.recipe,
+  toybox: toybox.recipe,
 }
 
 let preset: AudioPreset = 'bell'
@@ -1974,6 +1979,11 @@ export function playGambleLose(): void {
 export function playCascadePop(step: number): void {
   const c = live()
   if (!c) return
+  if (preset === 'toybox') {
+    toybox.cues.highlight(c, step)
+    toybox.cues.pop(c)
+    return
+  }
   if (preset === 'forge') {
     forge.cues.highlight(c, step)
     forge.cues.pop(c)
@@ -1989,6 +1999,10 @@ export function playCascadePop(step: number): void {
 export function playLadderUp(index: number): void {
   const c = live()
   if (!c) return
+  if (preset === 'toybox') {
+    toybox.cues.multiplierUp(c, index)
+    return
+  }
   const n = Math.min(Math.max(0, Math.floor(index)) + 2, CANDY_SCALE.length - 1)
   marimbaVoice(c, CANDY_SCALE[n]! * 0.5, 0.02, 0.32)
   glockVoice(c, CANDY_SCALE[n]!, 0.06, 0.2)
@@ -1998,6 +2012,17 @@ export function playLadderUp(index: number): void {
 export function playCascadeDrop(): void {
   const c = live()
   if (!c) return
+  if (preset === 'toybox') {
+    // 단계당 최대 3개: 재질 3묶음(나무·펠트·양철)을 어긋나게 한 번씩.
+    const materials: ToyMaterial[] = ['wood', 'felt', 'tin']
+    materials.forEach((m, i) => {
+      setTimeout(() => {
+        const cc = live()
+        if (cc) toybox.cues.land(cc, m)
+      }, i * 70)
+    })
+    return
+  }
   if (preset === 'forge') {
     forge.cues.drop(c)
     return
@@ -2862,4 +2887,49 @@ function refreshDuck(): void {
   if (duckTimer !== null) clearTimeout(duckTimer)
   const until = Math.max(duckUntil, deepDuckUntil)
   duckTimer = now < until ? setTimeout(refreshDuck, (until - now) * 1000 + 20) : null
+}
+
+// ── 장난감 상자 (turning-toy-box) ─────────────────────────
+// 음색은 `audioToyBox.ts`의 toybox 프리셋이다. 상자 회전·한 바퀴·뚜껑·열쇠 소리는 `toyBoxSfx.ts`가 이벤트에 맞춰 부른다.
+
+/** 상자 회전: `start` «끼익», `end` «탁». */
+export function playToyTurn(phase: 'start' | 'end'): void {
+  const c = live()
+  if (c) toybox.cues.turn(c, phase)
+}
+
+/** 한 바퀴 진행(1~4칸 채움): 토이 피아노 C–E–G–C가 쌓인다. */
+export function playToyLap(filled: number): void {
+  const c = live()
+  if (c) toybox.cues.lap(c, filled)
+}
+
+/** 뚜껑이 열린다. */
+export function playToyLid(): void {
+  const c = live()
+  if (c) toybox.cues.lid(c)
+}
+
+/** 열쇠가 떨어진다. */
+export function playToyKey(): void {
+  const c = live()
+  if (c) toybox.cues.key(c)
+}
+
+/** 배수 ×10 도달. */
+export function playToyMax(): void {
+  const c = live()
+  if (c) toybox.cues.max(c)
+}
+
+/** 스캐터 착지: 스티커 «뽀잉». */
+export function playToyScatter(): void {
+  const c = live()
+  if (c) toybox.cues.scatter(c)
+}
+
+/** 기대감(뚜껑 덜컹·스캐터 낙하 감속): 용수철 «보잉~». */
+export function playToyTease(): void {
+  const c = live()
+  if (c) toybox.cues.tease(c)
 }

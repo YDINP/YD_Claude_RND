@@ -55,6 +55,7 @@ import {
 import { celebrationTier } from '../components/game/winTiers'
 import { clearRespinReplay, hasCoinRespin, saveRespinReplay } from '../lib/respinReplay'
 import { findFrostChain, frostHoldCoins, frostPlayInput } from '../game/frostFlow'
+import { toyBoxSpinOptions } from '../lib/toyTurns'
 import {
   findRouletteFeature,
   rouletteRendererMode,
@@ -243,6 +244,8 @@ export interface SpinToOptionsLike {
   garden?: Extract<FeatureTrigger, { type: 'garden' }>
   /** 얼림 팩: 프리스핀 판이면 정지 위치가 `freeStrips` 기준이다. 렌더러가 릴 스트립을 갈아 끼운다. */
   frost?: { freeSpin: boolean }
+  /** 장난감 상자 팩: 프리스핀 스트립 · 이 스핀 시작 회전 수(띠의 한 바퀴 칸) · 베팅 미만 짧은 시간표. */
+  turnBox?: { freeSpin: boolean; turnsStart: number; under: boolean }
 }
 
 export interface SpinRenderer {
@@ -363,9 +366,10 @@ function writeStoredBetAmount(gameId: string, bet: number): void {
  */
 export function buildSpinToOptions(
   result: SpinResponse,
-  math?: { frostRespin?: unknown } | null,
+  math?: { frostRespin?: unknown; turnBox?: unknown } | null,
 ): SpinToOptionsLike | undefined {
   const frostPack = math?.frostRespin !== undefined
+  const toyPack = math?.turnBox !== undefined
   const hasGridBefore = result.gridBefore !== undefined
   const hasMutations = result.mutations.length > 0
   const hasCascades = hasCascadeSteps(result)
@@ -380,7 +384,8 @@ export function buildSpinToOptions(
     coinBoard === undefined &&
     coinRespin === undefined &&
     garden === undefined &&
-    !frostPack
+    !frostPack &&
+    !toyPack
   ) {
     return undefined
   }
@@ -388,6 +393,7 @@ export function buildSpinToOptions(
   const options: SpinToOptionsLike = {}
   if (result.isFreeSpin) options.fast = true
   if (frostPack) options.frost = { freeSpin: result.isFreeSpin }
+  if (toyPack) options.turnBox = toyBoxSpinOptions(result)
   if (hasGridBefore) options.gridBefore = result.gridBefore
   if (hasMutations) options.mutations = result.mutations
   if (hasCascades) {

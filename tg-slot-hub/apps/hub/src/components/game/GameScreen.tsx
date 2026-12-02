@@ -118,6 +118,7 @@ import {
   stopRespinCelebration,
 } from '../../lib/respinSfx'
 import { playFrostEventSound, resetFrostSfx } from '../../lib/frostSfx'
+import { playToyBoxEventSound, playToyBoxReelStop } from '../../lib/toyBoxSfx'
 import { readRespinReplay, respinFeaturesMatch } from '../../lib/respinReplay'
 import { BoardHelp } from './board/BoardHelp'
 import { StageRoulette, type StageRouletteHandle } from './StageRoulette'
@@ -136,6 +137,11 @@ import { playGardenEventSound } from '../../lib/gardenSfx'
 import { playRouletteCue } from '../../lib/rouletteCues'
 import { FeatureBuy, FEATURE_BUY_WHAT_KEY } from './FeatureBuy'
 import { featureBuyBlockReason, featureBuyCost, featureBuyTriggerCount } from '../../lib/featureBuy'
+import { ToyTurnBand } from './ToyTurnBand'
+import { ToyBoxBoardHelp, ToyBoxFairNote, ToyBoxFreeHelp, ToyBoxTurnHelp } from './ToyBoxHelp'
+import type { ToyBoxSummaryData } from './ToyBoxSummary'
+import { useToyBand } from '../../hooks/useToyBand'
+import { bestStepWin, freeOnlyAvoid } from '../../lib/toyTurns'
 import './GameScreen.css'
 
 /** 하단 컨트롤의 스핀 속도 세그먼트가 보여주는 순서(느린 → 빠른). */
@@ -260,6 +266,10 @@ type LineLabelSource =
   | { kind: 'board'; total: number; key: number }
   /** 얼림이 끝나 얼음 보너스가 정산된 뒤 «얼음 보너스 +N» 한 줄. */
   | { kind: 'frost'; bonus: number; key: number }
+  /** 장난감 상자 연쇄 단계 한 줄: «[로봇] ×4 · 6길 · ×3 · 120». */
+  | { kind: 'toy'; symbol: string; count: number; ways: number; win: number; multiplier: number; key: number }
+  /** 장난감 상자 한 바퀴: «태엽 열쇠 ×2». */
+  | { kind: 'toyKeys'; n: number; key: number }
 
 /**
  * 이긴 칸에 **실제로 놓여 있던** 심볼 id들 — 좌표를 이번 판 그리드에 짚어 읽는다.
@@ -734,6 +744,17 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     displayedFreeSpins !== null && math?.forgeRail?.retrigger
       ? math.forgeRail.retrigger.trigger
       : (math?.scatter?.freeSpins?.trigger ?? 4)
+  // 돌아가는 장난감 상자(turning-toy-box 전용, 그 밖의 게임에서는 아무것도 하지 않는다): 판 아래 배수 띠.
+  const toyBand = useToyBand({
+    math,
+    phase,
+    freeSpins: freeSpins ?? displayedFreeSpins,
+    inFreeSpins: displayedFreeSpins !== null,
+    lastResult,
+    rendererReady: rendererInstance !== null,
+    slotRendererRef,
+    containerRef,
+  })
   // 얼림 팩: 프리스핀 라운드가 화면에서 끝나면(종료 커튼이 걷힌 뒤) 오로라·칸 수 표시를 모두 지운다. 다음 라운드는 오로라 0단계부터다.
   // store.freeSpins로 지우면 마지막 판 응답이 오는 순간 오로라가 ×1로 떨어져 마지막 판 얼림 내내 틀린 단계가 보였다.
   useEffect(() => {
@@ -833,10 +854,11 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     [math, locale],
   )
   // 코인 리스핀 팩은 피처 탭을 «코인 리스핀» 탭이 대신한다(와일드 설명은 배당표 쪽에 있다). 탭이 네 개를 넘지 않게 한다.
-  const hasRespinPage = Boolean(math?.coinRespin)
+  // 장난감 상자는 이 자리를 «상자가 돌아요» 탭으로 쓴다(코인 리스핀 팩과 겹치지 않는다).
+  const hasRespinPage = Boolean(math?.coinRespin || math?.turnBox)
   const hasFeaturesPage = Boolean((math?.wild || math?.scatter || ruleSections.length > 0) && !math?.coinRespin)
   // 가운데부터 지급하는 마름모 판은 «왼쪽부터 이웃한 릴» 규칙 문구가 틀리다 — 전용 도움말(DiamondBoardHelp)이 대신한다.
-  const payRules = math && !math.frostRespin ? payRuleLines(math, t) : []
+  const payRules = math && !math.frostRespin && !math.turnBox ? payRuleLines(math, t) : []
   // 저장돼 있던 탭이 피처인데 이 게임엔 와일드/스캐터가 없으면 배당표로 되돌린다 — 있지도 않은
   // 탭에 머물러 있을 수 없다. math가 아직 안 왔을 때는 판단을 미룬다(로딩 중 잠깐의 false를
   // "피처 없음"으로 오판해 막 로드된 진짜 값을 보기도 전에 탭을 되돌려버리면 안 된다).
@@ -931,6 +953,20 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       }
       return
     }
+    // 장난감 상자: 띠(배수·한 바퀴 칸·스캐터 칸)와 열쇠 줄. 회전 화면은 렌더러가 이미 그린다.
+    if (event.type === 'boxTurn') {
+      toyBand.handleEvent(event)
+      const toyMath = useGameStore.getState().math
+      playToyBoxEventSound(event, {
+        lapEvery: toyMath?.cascade?.turn?.lap?.every,
+        maxMultiplier: toyMath?.cascade?.multiplierLadder?.at(-1),
+      })
+      if (event.phase === 'keys' && event.cells !== undefined && event.cells.length > 0) {
+        lineLabelKeyRef.current += 1
+        setLineLabelSource({ kind: 'toyKeys', n: event.cells.length, key: lineLabelKeyRef.current })
+      }
+      return
+    }
     // 코인 리스핀: 표시용 진행(HUD·보물 띠)과 효과음. 전환 이벤트는 아래 공용 처리도 그대로 탄다.
     useCoinRespinStore.getState().apply(event)
     playRespinEventSound(event)
@@ -959,6 +995,11 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
     }
     if (event.type === 'reelStop') {
       playReelStop(event.reel)
+      if (toyBand.enabled) {
+        toyBand.handleEvent(event)
+        const state = useGameStore.getState()
+        playToyBoxReelStop(state.playing?.grid, state.math?.scatter?.symbol, event.reel)
+      }
       return
     }
     if (event.type === 'anticipation') {
@@ -974,6 +1015,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       return
     }
     if (event.type === 'spinEnd') {
+      toyBand.handleEvent(event)
       stopSpinLoop()
       stopAnticipation()
       return
@@ -983,6 +1025,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
       return
     }
     if (event.type === 'cascadeStep') {
+      toyBand.handleEvent(event)
       if (event.phase === 'start') {
         playCascadePop(event.index)
         const ladderIndex = ladderIndexOf(
@@ -996,7 +1039,14 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         }
         ladderRef.current = ladderIndex
         setLadderIndex(ladderIndex)
-        if (event.index >= 1) {
+        if (toyBand.enabled) {
+          // 장난감 상자: 단계마다 가장 큰 길 하나를 «[그림] ×열 · N길 · ×배수 · 금액»으로(서버 단계 그대로).
+          const best = bestStepWin(useGameStore.getState().playing?.cascades?.[event.index])
+          if (best !== null) {
+            lineLabelKeyRef.current += 1
+            setLineLabelSource({ kind: 'toy', ...best, multiplier: event.multiplier, key: lineLabelKeyRef.current })
+          }
+        } else if (event.index >= 1) {
           lineLabelKeyRef.current += 1
           setLineLabelSource({
             kind: 'chain',
@@ -1308,7 +1358,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
   )
 
   // 얼림 팩 라운드 결과 팝업: 띠의 금액·문구를 라운드 합계로 맞춘다(«얼음 보너스 +N»은 마지막 판 값이라 낡았다).
-  const frostExitTotal = math?.frostRespin !== undefined && roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
+  // 장난감 상자도 같다: 마지막 판 금액 대신 라운드 합계를 복귀 뒤까지 둔다.
+  const frostExitTotal =
+    (math?.frostRespin !== undefined || math?.turnBox !== undefined) && roundPopup?.kind === 'freeSpinsExit' ? roundPopup.totalWin : null
   useEffect(() => {
     if (frostExitTotal === null) return
     if (winRafRef.current !== null) cancelAnimationFrame(winRafRef.current)
@@ -1437,7 +1489,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           fit: 'window',
           // 정지 위치 0은 스트립 첫 칸(와일드인 팩이 많다)이라 «스핀 전부터 대박» 화면이 된다.
           // 와일드·스캐터·당첨이 없는 결정적 대기 위치로 연다. 표시 전용이라 결과·골든과 무관하다.
-          initialStops: pickIdleStops(math),
+          initialStops: pickIdleStops(math, freeOnlyAvoid(math, useGameStore.getState().freeSpins != null)),
           // 마운트 시점 값만 읽는다(구독 아님) — 설정을 바꿔도 이 화면에 있는 동안은 재생성하지
           // 않고, 게임을 나갔다 다시 들어올 때 반영된다. 설정 시트 안내 문구에도 그렇게 적혀 있다.
           reducedMotion: useSettingsStore.getState().reducedMotion,
@@ -1800,6 +1852,15 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 ].join(' · ')
               : lineLabelSource.kind === 'frost'
                 ? t('auroraIceBonusLine', { amount: lineLabelSource.bonus.toLocaleString('en-US') })
+              : lineLabelSource.kind === 'toy'
+                ? [
+                    `${math ? symbolLabel(math, lineLabelSource.symbol, locale) : lineLabelSource.symbol} ${t('toyBoxHelpColumns', { n: lineLabelSource.count })}`,
+                    t('toyBoxWays', { n: lineLabelSource.ways }),
+                    `×${lineLabelSource.multiplier}`,
+                    lineLabelSource.win.toLocaleString('en-US'),
+                  ].join(' · ')
+              : lineLabelSource.kind === 'toyKeys'
+                ? t('toyBoxKeysLine', { n: lineLabelSource.n })
               : lineLabelSource.kind === 'roulette'
                 ? t('stageRouletteWinAdd', { amount: lineLabelSource.total.toLocaleString('en-US') })
               : lineLabelSource.kind === 'board'
@@ -1827,7 +1888,18 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
               ? buildOrderIcons(theme, lineLabelSource.order, orderCardText(lineLabelSource.order, math, locale, t, true))
               : lineLabelSource.kind === 'chain' && lineLabelSource.symbol !== undefined && math
                 ? buildChainIcons(math, theme, locale, lineLabelSource, t('chainLabel', { n: lineLabelSource.n }))
-                : undefined,
+                : lineLabelSource.kind === 'toy' && theme?.symbols[lineLabelSource.symbol] && math
+                  ? {
+                      srcs: [theme.symbols[lineLabelSource.symbol] as string],
+                      ariaLabel: `${symbolLabel(math, lineLabelSource.symbol, locale)} ×${lineLabelSource.count}`,
+                      suffix: [
+                        t('toyBoxHelpColumns', { n: lineLabelSource.count }),
+                        t('toyBoxWays', { n: lineLabelSource.ways }),
+                        `×${lineLabelSource.multiplier}`,
+                        lineLabelSource.win.toLocaleString('en-US'),
+                      ].join(' · '),
+                    }
+                  : undefined,
       }
     : progressLineLabel
 
@@ -1840,6 +1912,16 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           bonusTotal: lastResult.freeSpinsSummary.frost.bonusTotal,
           ladder: math.frostRespin.aurora.ladder,
           ...(lastResult.totalBet > 0 ? { multipleOfBet: roundPopup.totalWin / lastResult.totalBet } : {}),
+        }
+      : undefined
+
+  // 배수 유지 프리스핀 라운드 결과(종료 팝업 안). 서버가 라운드 끝 판에 실어 준 요약 그대로.
+  const toyBoxSummary: ToyBoxSummaryData | undefined =
+    math?.turnBox !== undefined && lastResult?.freeSpinsSummary?.turnBox !== undefined && roundPopup?.kind === 'freeSpinsExit'
+      ? {
+          ...lastResult.freeSpinsSummary.turnBox,
+          totalWin: roundPopup.totalWin,
+          totalBet: lastResult.totalBet,
         }
       : undefined
 
@@ -2285,7 +2367,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         />
       )}
 
-      {isCascade && math?.cascade && !forge.enabled && (
+      {isCascade && math?.cascade && !forge.enabled && !math.turnBox && (
         <div className="hub-game-screen__cascade-hud">
           <LadderMeter ladder={math.cascade.multiplierLadder} activeIndex={ladderIndex} />
           {math.orderRound && (
@@ -2312,6 +2394,21 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
         onClick={handleStageTap}
       >
         <div ref={containerRef} className="hub-game-screen__canvas" />
+        {toyBand.enabled && math?.turnBox && (
+          <ToyTurnBand
+            view={toyBand.view}
+            top={toyBand.top}
+            inFreeSpins={displayedFreeSpins !== null}
+            freeLeft={counterState?.left ?? 0}
+            freeTotal={counterState?.total ?? 0}
+            trigger={math.turnBox.freeSpins.trigger}
+            scatterSrc={theme?.symbols[math.scatter?.symbol ?? '']}
+            keySrc={theme?.symbols[math.cascade?.turn?.lap?.symbol ?? '']}
+            lapEvery={math.cascade?.turn?.lap?.every}
+            reducedMotion={reducedMotion}
+            veiled={curtainUp}
+          />
+        )}
         {forge.enabled && math?.forgeRail && (
           <div className="hub-forge-rail-slot" style={{ '--forge-rail-y': `${railTop ?? 0}px` } as CSSProperties} onClick={(e) => e.stopPropagation()}>
             <ForgeRail
@@ -2479,6 +2576,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           {...(lastResult?.freeSpinsSummary ? { freeSpinsPlayed: lastResult.freeSpinsSummary.spins } : {})}
           {...(scatterImageUrl === undefined ? {} : { scatterImageUrl })}
           {...(frostSummary === undefined ? {} : { frost: frostSummary })}
+          {...(toyBoxSummary === undefined ? {} : { toyBox: toyBoxSummary })}
         />
       )}
 
@@ -2688,7 +2786,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
           <h2 id={AUTO_SPIN_SHEET_TITLE_ID} className="hub-sheet__title">
             {t('autoSpinTitle')}
           </h2>
-          <p className="hub-sheet__message">{t(math?.stageRoulette ? 'stageRouletteAutoSpinHint' : math?.scatter?.freeSpins || math?.orderRound ? 'autoSpinHint' : 'autoSpinHintNoFreeSpins')}</p>
+          <p className="hub-sheet__message">{t(math?.stageRoulette ? 'stageRouletteAutoSpinHint' : math?.scatter?.freeSpins || math?.orderRound || math?.turnBox ? 'autoSpinHint' : 'autoSpinHintNoFreeSpins')}</p>
           <span className="hub-autospin__label">{t('autoSpinCountLabel')}</span>
           <div className="hub-autospin__counts" role="group" aria-label={t('autoSpinCountLabel')}>
             {AUTO_SPIN_COUNTS.map((count) => (
@@ -2864,7 +2962,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 }
                 onClick={() => setHelpPage('paylines')}
               >
-                {isAnywhere
+                {math.turnBox
+                  ? t('toyBoxTabBoard')
+                  : isAnywhere
                   ? t('forgeHelpTab')
                   : math.growBoard
                     ? t('gardenHelpTab')
@@ -2886,7 +2986,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                   }
                   onClick={() => setHelpPage('respin')}
                 >
-                  {t('coinRespinTab')}
+                  {math.turnBox ? t('toyBoxTabTurn') : t('coinRespinTab')}
                 </button>
               )}
               {hasFeaturesPage && (
@@ -2899,7 +2999,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                   }
                   onClick={() => setHelpPage('features')}
                 >
-                  {math.frostRespin ? t('auroraTabFreeze') : t(math.stageRoulette ? 'stageRouletteTitle' : 'tabFeatures')}
+                  {math.turnBox ? t('toyBoxTabFree') : math.frostRespin ? t('auroraTabFreeze') : t(math.stageRoulette ? 'stageRouletteTitle' : 'tabFeatures')}
                 </button>
               )}
               <button
@@ -2921,7 +3021,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                   <p className="hub-paytable__bet-per-line">
                     {isCluster || isAnywhere
                       ? t('clusterHelpBetBasis')
-                      : t(isWays ? 'betPerWay' : 'betPerLine', { amount: betPerLine.toLocaleString('en-US') })}
+                      : t(math.turnBox ? 'toyBoxBetPerWay' : isWays ? 'betPerWay' : 'betPerLine', { amount: betPerLine.toLocaleString('en-US') })}
                   </p>
                   {/* 1개 지급 각주는 표 위에 둔다 — 아래에 두면 390폭에서 스크롤해야 보였다. */}
                   {hasSingleCountPay && <p className="hub-paytable__wild-note">{t('singlePayFootnote')}</p>}
@@ -2996,7 +3096,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                             <div className="hub-paytable__chips">
                               {counts.map((count) => (
                                 <span key={count} className="hub-paytable__chip">
-                                  {t('payChip', { n: count, pay: payrule[count] ?? 0 })}
+                                  {t(math.turnBox ? 'toyBoxPayChip' : 'payChip', { n: count, pay: payrule[count] ?? 0 })}
                                 </span>
                               ))}
                             </div>
@@ -3050,7 +3150,9 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
 
               {helpPage === 'paylines' && math.frostRespin && <DiamondBoardHelp math={math} symbols={theme?.symbols} />}
 
-              {helpPage === 'paylines' && isWays && !math.frostRespin && (
+              {helpPage === 'paylines' && math.turnBox && <ToyBoxBoardHelp math={math} />}
+
+              {helpPage === 'paylines' && isWays && !math.frostRespin && !math.turnBox && (
                 <div className="hub-paylines__ways-explainer">
                   <p className="hub-sheet__message">
                     {t(math.stageRoulette ? 'stageRouletteWaysExplainer' : 'waysExplainer', { base: math.ways?.base ?? 0 })}
@@ -3103,16 +3205,27 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                 </div>
               )}
 
-              {helpPage === 'respin' && hasRespinPage && (
+              {helpPage === 'respin' && math.turnBox && (
+                <ToyBoxTurnHelp math={math} keySrc={theme?.symbols[math.cascade?.turn?.lap?.symbol ?? '']} />
+              )}
+
+              {helpPage === 'respin' && hasRespinPage && !math.turnBox && (
                 <CoinRespinHelp math={math} symbols={theme?.symbols} props={theme?.props} bet={currentBet} locale={locale} />
               )}
 
               {helpPage === 'features' && hasFeaturesPage && (
                 <>
-                  {!math.frostRespin && (
+                  {!math.frostRespin && !math.turnBox && (
                     <FeatureRules sections={ruleSections.filter((section) => section.title === t('rulesTitle'))} />
                   )}
-                  {math.wild && !math.stageRoulette && !math.frostRespin && (
+                  {math.turnBox && (
+                    <ToyBoxFreeHelp
+                      math={math}
+                      scatterSrc={theme?.symbols[math.scatter?.symbol ?? '']}
+                      heartSrc={theme?.symbols['block_pink']}
+                    />
+                  )}
+                  {math.wild && !math.stageRoulette && !math.frostRespin && !math.turnBox && (
                     <div className="hub-features__section">
                       <h3 className="hub-sheet__subtitle">{t('featuresWildTitle')}</h3>
                       <p className="hub-paytable__wild-note">
@@ -3126,7 +3239,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                       </p>
                     </div>
                   )}
-                  {math.scatter && !math.stageRoulette && !math.frostRespin && (
+                  {math.scatter && !math.stageRoulette && !math.frostRespin && !math.turnBox && (
                     <div className="hub-features__section">
                       <h3 className="hub-sheet__subtitle">{t('featuresScatterTitle')}</h3>
                       <div className="hub-paytable__row">
@@ -3175,7 +3288,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
                       )}
                     </div>
                   )}
-                  <FeatureRules sections={ruleSections.filter((section) => section.title !== t('rulesTitle'))} />
+                  {!math.turnBox && <FeatureRules sections={ruleSections.filter((section) => section.title !== t('rulesTitle'))} />}
                   {math.frostRespin && <FrostFeatureHelp math={math} />}
                   {math.orderRound && <OrderRoundHelp math={math} locale={locale} />}
                   {math.boardBonus && <BoardHelp math={math} symbols={theme?.symbols} />}
@@ -3185,6 +3298,7 @@ export function GameScreen({ gameId }: GameScreenProps): ReactNode {
 
               {helpPage === 'fairness' && (
                 <div className="hub-features__section">
+                  {math.turnBox && <ToyBoxFairNote math={math} />}
                   {math.stageRoulette && <p className="hub-sheet__message">{t('stageRouletteHelpFairnessNote')}</p>}
                   {lastResult ? (
                     <>

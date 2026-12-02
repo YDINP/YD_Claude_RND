@@ -379,7 +379,7 @@ const bassPartials =
   (k, t, m, v, _d, out) =>
     partials(k, t, mtof(m), v, out, list, 0.008)
 
-const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost'>, Kit> = {
+const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'toybox'>, Kit> = {
   bell: {
     gain: 1.07,
     mix: {
@@ -1308,7 +1308,63 @@ const FROST_KIT: Kit = {
   },
 }
 
-const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT }
+/** 토이 피아노: 쇠막대를 해머로 쳐서 비정수 배음(1 : 2.76 : 5.4)이 짧게 «팅» 한다. */
+const TOY_PIANO: readonly Partial3[] = [[1, 1, 0.16], [2.76, 0.7, 0.08], [5.4, 0.4, 0.04], [8.9, 0.15, 0.02]]
+/** 펠트 피아노: 천을 씌운 해머라 둥글고 짧다. */
+const FELT_PIANO: readonly Partial3[] = [[1, 1, 0.2], [2, 0.16, 0.1], [3, 0.04, 0.05]]
+/** 고무줄 저음: 퉁긴 직후 음이 내려앉아 자리 잡는다. */
+const RUBBER_BASS: readonly Partial3[] = [[1, 1, 0.22], [2, 0.12, 0.08]]
+
+function toyPiano(k: Tools, t: number, m: number, v: number, out: AudioNode): void {
+  partials(k, t, mtof(m), v, out, TOY_PIANO, 0.001)
+  hiss(k, t, v * 0.2, out, { type: 'bandpass', freq: 3200, q: 1.2, attack: 0.0005, tau: 0.004 })
+}
+
+function feltPiano(k: Tools, t: number, m: number, v: number, out: AudioNode): void {
+  partials(k, t, mtof(m), v, out, FELT_PIANO, 0.004)
+  hiss(k, t, v * 0.1, out, { type: 'lowpass', freq: 900, q: 0.7, attack: 0.001, tau: 0.01 })
+}
+
+/** 나무 블록 «톡»: 대역 잡음 + 짧은 사인. */
+function woodBlock(k: Tools, t: number, vel: number, out: AudioNode): void {
+  hiss(k, t, vel * 0.9, out, { type: 'bandpass', freq: 1400, q: 2.2, attack: 0.0005, tau: 0.008 })
+  drum(k, t, 900, 700, vel * 0.7, out, 0.012)
+}
+
+/** 래칫 «드륵»: 아주 짧은 고역 잡음. */
+function ratchetTick(k: Tools, t: number, vel: number, out: AudioNode): void {
+  hiss(k, t, vel, out, { type: 'bandpass', freq: 3600, q: 3, attack: 0.0004, tau: 0.006 })
+}
+
+/** 장난감 방 왈츠: 토이 피아노 선율, 펠트 피아노 쿵짝짝, 고무줄 저음, 나무 블록과 셰이커. 프리스핀의 대선율은 높은 토이 피아노. */
+const TOYBOX_KIT: Kit = {
+  gain: 1.6,
+  mix: {
+    pad: [0.025, 0.3],
+    keys: [0.26, 0.15],
+    arp: [0.2, 0.3],
+    lead: [0.34, 0.2],
+    counter: [0.24, 0.3],
+    bass: [0.24, 0.03],
+    wood: [0.4, 0.08],
+    hat: [0.2, 0.05],
+    shaker: [0.2, 0.1],
+  },
+  padCutoff: [600, 2000],
+  voices: {
+    pad: (k, t, m, v, d, out) => pad(k, t, mtof(m), v, d, out, { types: ['triangle', 'sine'], detune: 5, attack: 1.0, release: 1.6 }),
+    keys: (k, t, m, v, _d, out) => feltPiano(k, t, m, v, out),
+    arp: (k, t, m, v, _d, out) => toyPiano(k, t, m, v, out),
+    lead: (k, t, m, v, _d, out) => toyPiano(k, t, m, v, out),
+    counter: (k, t, m, v, _d, out) => toyPiano(k, t, m + 12, v, out),
+    bass: (k, t, m, v, _d, out) => partials(k, t, mtof(m), v, out, RUBBER_BASS, 0.004, 1.35),
+    wood: (k, t, _m, v, _d, out) => woodBlock(k, t, v, out),
+    hat: (k, t, _m, v, _d, out) => ratchetTick(k, t, v, out),
+    shaker: (k, t, _m, v, _d, out) => hiss(k, t, v, out, { type: 'bandpass', freq: 5200, q: 0.9, attack: 0.015, tau: 0.03 }),
+  },
+}
+
+const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT, toybox: TOYBOX_KIT }
 
 // ── 조립 ──────────────────────────────────────────────────
 

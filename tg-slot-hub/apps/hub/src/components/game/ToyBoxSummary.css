@@ -1,0 +1,15 @@
+/* 배수 유지 프리스핀 라운드 결과 — 주문 카드 요약 줄(.hub-round-popup__orders*)을 빌려 쓰고 모자란 것만 더한다. */
+.hub-toy-summary__big {
+  display: block;
+  margin: 2px 0 4px;
+  color: #ffd76a;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.hub-toy-summary__mult {
+  font-weight: 850;
+  color: #ffd76a;
+}

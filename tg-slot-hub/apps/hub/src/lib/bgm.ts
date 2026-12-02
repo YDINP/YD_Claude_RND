@@ -8,6 +8,7 @@
  */
 import type { SoundPreset } from '@tgslot/renderer'
 import { DEEPSEA } from './bgmDeepsea'
+import { TOYBOX } from './bgmToyBox'
 import { FORGE } from './bgmForge'
 import { GARDEN } from './bgmGarden'
 import { FROST } from './bgmFrost'
@@ -1021,4 +1022,5 @@ export const BGM_STYLES: Record<AudioPreset, BgmStyle> = {
   forge: FORGE,
   garden: GARDEN,
   frost: FROST,
+  toybox: TOYBOX,
 }

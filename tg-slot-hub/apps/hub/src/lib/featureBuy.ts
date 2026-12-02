@@ -47,6 +47,7 @@ export function featureBuyTriggerCount(math: GameMath, trigger: FeatureBuyTrigge
         math.frostRespin?.freeSpins.trigger ??
         math.growBoard?.bonus.trigger ??
         math.orderRound?.trigger ??
+        math.turnBox?.freeSpins.trigger ??
         null
       )
   }
