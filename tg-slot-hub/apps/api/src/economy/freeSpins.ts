@@ -28,6 +28,9 @@ function copyGardenCarry(garden: GardenCarry): GardenCarry {
  */
 export const FREE_SPINS_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
+/** 배수 유지 프리스핀(turning-toy-box) 배수 상한의 기본값. 라우트가 math.json 사다리(`ladder`)를 넘기면 그쪽을 쓴다. */
+export const TURN_BOX_MAX_MULTIPLIER = 10
+
 /** 엔진의 스핀 간 이월 상태 → 저장·응답용 shared 모양. 카드는 값 복사본으로 옮긴다. */
 export function toSharedCarry(carry: RoundCarry): SharedRoundCarry {
   return {
@@ -69,6 +72,17 @@ export function toSharedCarry(carry: RoundCarry): SharedRoundCarry {
             paid: carry.frost.paid,
             bestCount: carry.frost.bestCount,
             bonusTotal: carry.frost.bonusTotal,
+          },
+        }
+      : {}),
+    // 배수 유지 프리스핀(turning-toy-box)만. 빠뜨리면 프리스핀 사이 회전 수(배수)가 사라진다. 키 순서 고정.
+    ...(carry.turnBox
+      ? {
+          turnBox: {
+            turns: carry.turnBox.turns,
+            paid: carry.turnBox.paid,
+            laps: carry.turnBox.laps,
+            bestSpin: carry.turnBox.bestSpin,
           },
         }
       : {}),
@@ -141,7 +155,16 @@ export function wrapFreeSpinsState(previous: FreeSpinsState | null, input: FreeS
  */
 export function freeSpinsSummary(
   previous: FreeSpinsState | null,
-  input: { isFreeSpin: boolean; win: number; ended: boolean; features?: readonly FeatureTrigger[] }
+  input: {
+    isFreeSpin: boolean
+    win: number
+    ended: boolean
+    features?: readonly FeatureTrigger[]
+    /** 회전 연쇄 팩(turning-toy-box)만 읽는다: 마지막 스핀의 회전 수·한 바퀴 수. */
+    cascades?: readonly { wildDrop?: unknown }[] | undefined
+    /** 회전 연쇄 팩만: math.json 배수 사다리(`cascade.multiplierLadder`). 없으면 [1..10]으로 본다. */
+    ladder?: readonly number[] | undefined
+  }
 ): {
   total: number
   spins: number
@@ -152,6 +175,7 @@ export function freeSpinsSummary(
   bestSpin?: number
   garden?: { maxSize: number; bestSeed: number; bestSpinWin: number; topUp: number }
   frost?: { bestCount: number; auroraLevel: number; bonusTotal: number }
+  turnBox?: { turns: number; multiplier: number; laps: number; bestSpin: number }
 } | undefined {
   if (!input.ended || !input.isFreeSpin || !previous) return undefined
   const base = { total: previous.accumulatedWin + input.win, spins: previous.total }
@@ -192,6 +216,25 @@ export function freeSpinsSummary(
         bestCount: Math.max(frost.bestCount, chain?.count ?? 0),
         auroraLevel: chain?.auroraAfter ?? frost.level,
         bonusTotal: frost.bonusTotal + (chain?.bonus ?? 0),
+      },
+    }
+  }
+  const turnBox = previous.carry?.turnBox
+  if (turnBox) {
+    // 마지막 스핀은 nextState가 없어 carry가 사라졌다. 이전 carry에 이 스핀의 회전(단계 수)·열쇠를 더해 맞춘다.
+    // 다음 배수 = 사다리[min(turns, 끝)]. 사다리는 라우트가 math.json에서 넘긴다(없으면 [1..10]).
+    const steps = input.cascades ?? []
+    const turns = turnBox.turns + steps.length
+    return {
+      ...base,
+      turnBox: {
+        turns,
+        multiplier:
+          input.ladder !== undefined && input.ladder.length > 0
+            ? (input.ladder[Math.min(turns, input.ladder.length - 1)] ?? 1)
+            : Math.min(1 + turns, TURN_BOX_MAX_MULTIPLIER),
+        laps: turnBox.laps + steps.filter((step) => step.wildDrop !== undefined).length,
+        bestSpin: Math.max(turnBox.bestSpin, input.win),
       },
     }
   }

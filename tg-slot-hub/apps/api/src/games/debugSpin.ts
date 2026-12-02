@@ -80,6 +80,22 @@ export function isFrostPreset(preset: SpinDebugPreset): boolean {
   )
 }
 
+/** 스핀 지급이 총 베팅의 몇 배부터 «toyBig»으로 치는지(turning-toy-box). */
+export const TOY_BIG_MULTIPLIER = 20
+
+/** 장난감 상자 프리셋의 내부 탐색 상한(두 바퀴·큰 결과가 수백 판에 1번). 요청 값이 더 크면 그것을 쓴다. */
+export const TOY_MAX_TRIES = 50_000
+
+/** 이 프리셋은 회전 연쇄·배수 유지 프리스핀(turnBox)이 있는 팩에서만 만족될 수 있다. */
+export function isToyPreset(preset: SpinDebugPreset): boolean {
+  return preset === 'toyRound' || preset === 'toyLap' || preset === 'toyLap2' || preset === 'toyMax' || preset === 'toyBig'
+}
+
+/** 한 스핀에서 와일드(태엽 열쇠)가 떨어진 횟수. */
+function toyLaps(result: SpinResult): number {
+  return (result.cascades ?? []).filter((step) => step.wildDrop !== undefined).length
+}
+
 /** 스핀 결과의 얼림 피처. 없으면 undefined. */
 function frostOf(result: SpinResult): FrostChainTrigger | undefined {
   for (const feature of result.features) if (feature.type === 'frostChain') return feature
@@ -237,6 +253,20 @@ export function matchesDebugPreset(
       for (const row of result.grid) row.forEach((cell, reel) => { if (reel > 0 && reel < last && cell === scatter) inner += 1 })
       return inner === trigger - 1
     }
+    case 'toyRound':
+      return !isFreeSpin && math?.turnBox !== undefined && result.features.some((feature) => feature.type === 'freeSpins' && !feature.retrigger)
+    case 'toyLap':
+      return toyLaps(result) >= 1
+    case 'toyLap2':
+      return toyLaps(result) >= 2
+    case 'toyMax': {
+      // 프리스핀 중 이 스핀에서 배수가 ×10에 처음 닿는다: 첫 단계 배수(= 이전 회전 수 + 1) < 10, 이전 회전 수 + 단계 수 ≥ 9.
+      const steps = result.cascades ?? []
+      const first = steps[0]
+      return isFreeSpin && first?.turn !== undefined && first.multiplier < 10 && first.multiplier - 1 + steps.length >= 9
+    }
+    case 'toyBig':
+      return math?.turnBox !== undefined && result.totalWin >= TOY_BIG_MULTIPLIER * totalBet
     default: {
       const exhaustive: never = preset
       throw new Error(`[debugSpin] unknown preset: ${String(exhaustive)}`)
@@ -321,6 +351,8 @@ export function findDebugSeed(params: DebugSeedSearchParams): DebugSeedSearchRes
   const isFreeSpin = state !== undefined
   // 햇살·최저 보장은 프리스핀에서만 나온다. 유료 스핀에서 탐색해 봐야 CPU만 쓴다.
   if (!isFreeSpin && isGardenRoundOnlyPreset(preset)) return null
+  // 배수 ×10 도달은 프리스핀에서만, 진입은 유료 판에서만 나온다.
+  if ((!isFreeSpin && preset === 'toyMax') || (isFreeSpin && preset === 'toyRound')) return null
   const rare = preset === 'gardenGrow8' || preset === 'gardenBig' || preset === 'gardenSun'
   const maxTries =
     preset === 'coinRespinFull'
@@ -329,7 +361,9 @@ export function findDebugSeed(params: DebugSeedSearchParams): DebugSeedSearchRes
         ? Math.max(params.maxTries, FORGE_MAX_TRIES)
         : rare
           ? Math.max(params.maxTries, GARDEN_RARE_MAX_TRIES)
-          : params.maxTries
+          : isToyPreset(preset)
+            ? Math.max(params.maxTries, TOY_MAX_TRIES)
+            : params.maxTries
 
   for (let tries = 1; tries <= maxTries; tries += 1) {
     const seed = createRoundSeed()
