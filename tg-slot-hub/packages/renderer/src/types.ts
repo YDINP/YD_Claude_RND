@@ -1,6 +1,8 @@
 import type { CascadeStep, CoinCell, GameMath, GardenBounds, GardenSeed, GardenTrigger, GridPosition, MutationEvent, SymbolId, TreasureTier, WinLine } from '@tgslot/slot-engine'
 import type { RespinInput } from './respin.js'
 import type { FrostPlayInput } from './frost.js'
+import type { RevealInput } from './reveal.js'
+import type { CardFacesTheme } from './cardFace.js'
 import type { RendererDiagnostics } from './diagnostics.js'
 import type { FrameWindow } from './layout.js'
 import type { CelebrationSkin, FxMap, ReelBackdrop, SheetMap, ThemeTransitions } from './theme.js'
@@ -12,7 +14,7 @@ import type { SpinSpeed } from './timing.js'
 
 /** 테마가 선택적으로 선언할 수 있는 효과음 키. 파일이 없으면 키를 빼면 된다. */
 export type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
-export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost'
+export type SoundPreset = 'bell' | 'fruit' | 'western' | 'shrine' | 'clockwork' | 'candy' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'teahouse'
 
 /** 프레임 아트의 배치 정보. 값은 프레임 이미지 크기에 대한 분수다. */
 export interface FrameLayout {
@@ -83,6 +85,15 @@ export interface Theme {
    * 없는 키는 코드로 그린 대체 그림으로 동작한다.
    */
   props?: Record<string, string>
+  /**
+   * 카드 공개 모드(카드 판). 있으면 `spinTo(..., { reveal })`가 릴을 돌리지 않고 칸을 뒷면 → 앞면으로 차례로 뒤집는다.
+   * `back`은 대기 판·덮기에 쓰는 뒷면 심볼 id다. 없으면 기존 릴 경로 그대로다.
+   */
+  reveal?: { mode: 'flip'; back: SymbolId }
+  /** 카드 앞면 합성 재료(그림 키는 `props`의 키). 없으면 코드 폴백 앞면이다. */
+  cardFaces?: CardFacesTheme
+  /** 판 위쪽에 얹는 제목 그림 URL(투명 가로형). 렌더러는 그리지 않고 허브가 DOM으로 얹는다. */
+  titleLogo?: string
 }
 
 /**
@@ -164,7 +175,9 @@ export type RendererEvent =
       direction?: 'ltr' | 'rtl' | 'center'
       positions?: readonly (readonly [number, number])[]
       /** `WinLine.payKind`. 없으면 line/ways로 짐작한다. */
-      payKind?: 'line' | 'ways' | 'cluster' | 'anywhere'
+      payKind?: 'line' | 'ways' | 'cluster' | 'anywhere' | 'hand'
+      /** 카드 판 줄 번호(`WinLine.cardLine`). 카드 판에만 있다. */
+      cardLine?: number
       /** 연쇄 단계 인덱스(0부터). 연쇄 게임만. */
       cascade?: number
       /** 이 승리에 곱해진 사다리 배수. 연쇄 게임만. */
@@ -348,6 +361,27 @@ export type RendererEvent =
       palace: boolean
       quiet: boolean
     }
+  /**
+   * 카드 공개 모드 뒤집기. `cover`는 깔린 카드가 뒷면으로 엎어지는 물결이 시작된 순간(딜마다 한 번, `index` -1·`cell` -1),
+   * `face`는 칸 하나의 앞면이 드러난 순간(공개 순번 `index`, 칸 번호 `cell = row × reels + reel`)이다. `gold`는 덧그림(금테)이 함께 드러났나.
+   */
+  | { type: 'dealFlip'; phase: 'cover' | 'face'; index: number; cell: number; gold: boolean }
+  /** 허브가 넘긴 사건 표식(`RevealInput.marks`)이 시점에 닿았다. STOP으로 압축해도 빠짐없이 순서대로 나온다. */
+  | { type: 'dealMark'; key: string; afterIndex: number }
+  /**
+   * 기대 연출. `kind: 'scatter'`는 덧그림 감속 구간(시작 `durationMs`, 끝 `outcome`), `kind: 'line'`은 뒤집기 직전 줄 예고(`index`)다.
+   * 이미 공개된 칸으로만 정해진다. STOP으로 끊기면 `end`에 `outcome`이 없다.
+   */
+  | {
+      type: 'dealTease'
+      phase: 'start' | 'end'
+      kind: 'scatter' | 'line'
+      index?: number
+      durationMs?: number
+      outcome?: 'hit' | 'miss'
+    }
+  /** 마지막 카드 천천히 열기. `suit`는 큰 무늬가 드러난 순간, `rank`는 숫자가 드러난 순간이다. STOP이면 곧장 `end`. */
+  | { type: 'dealSqueeze'; phase: 'start' | 'suit' | 'rank' | 'end' }
 
 export interface RendererOptions {
   /** 캔버스를 붙일 DOM 요소. 크기는 이 요소의 클라이언트 박스를 따른다. */
@@ -432,6 +466,11 @@ export interface SpinToOptions {
    * 없거나 얼림 팩이 아니면 아무 일도 없다(기존 팩 경로 불변).
    */
   frost?: { freeSpin: boolean }
+  /**
+   * 카드 공개 모드(`theme.reveal`이 있는 팩)만. 릴을 돌리지 않고 이 판을 뒷면 → 앞면으로 차례로 뒤집는다.
+   * 순서·예고·표식은 허브가 정한다(렌더러는 카드 규칙을 모른다). 끝나면 화면은 `reveal.grid`와 같다.
+   */
+  reveal?: RevealInput
 }
 
 export interface ShowWinsOptions {

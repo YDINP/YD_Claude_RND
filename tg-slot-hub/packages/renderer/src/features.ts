@@ -40,7 +40,13 @@ export function findFreeSpins(features: readonly FeatureTrigger[] = []): FreeSpi
  */
 export function scatterPositions(features: readonly FeatureTrigger[] = []): GridPosition[] {
   const positions: GridPosition[] = []
+  // 카드 판: 스캐터(금테) 자리는 지급이 아니라 프리 딜을 열 때만 짚는다(금테 2장은 그냥 카드다).
+  const opensFeature = features.some(isFreeSpinsTrigger)
   for (const feature of features) {
+    if (feature.type === 'cardDeal') {
+      if (opensFeature) for (const [reel, row] of feature.gold) positions.push([reel, row])
+      continue
+    }
     if (!isScatterWinTrigger(feature)) continue
     for (const [reel, row] of feature.positions) positions.push([reel, row])
   }

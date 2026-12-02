@@ -40,6 +40,24 @@ export interface RendererDiagnostics {
    */
   /** 정원 장면의 지금 상태. 정원 팩만 있다. 스핀이 끝나면 `covers`·`glows`·`liveTweens`는 0으로 돌아와야 한다. */
   garden?: { covers: number; badges: number; glows: number; liveTweens: number; seeds: number }
+  /**
+   * 카드 공개 모드의 지금 상태. 카드 판에만 있다. `size`(카드 텍스처)는 상한 `max`(32) 아래, `held`는 칸 수(35) 이하,
+   * 딜이 끝나면 `ticking`·`squeeze`는 false다. 금테 덮개는 풀(`goldCreated` ≤ 25)에서 돌려 쓴다.
+   */
+  cards?: {
+    size: number
+    live: number
+    created: number
+    evicted: number
+    max: number
+    pixels: number
+    held: number
+    gold: number
+    goldPooled: number
+    goldCreated: number
+    ticking: boolean
+    squeeze: boolean
+  }
   respin?: {
     /** 지금 캐시에 든 코인 얼굴 장수. */
     coinFaces: number

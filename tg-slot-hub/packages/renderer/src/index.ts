@@ -313,3 +313,36 @@ export {
   isValidStopOrder,
   shapeScatterCounts,
 } from './stopOrder.js'
+export {
+  buildRevealPlan,
+  compressReveal,
+  flipPose,
+  revealOrder,
+  revealPace,
+  squeezeLift,
+  REVEAL_TIMINGS,
+  type RevealFlipPlan,
+  type RevealInput,
+  type RevealMark,
+  type RevealPace,
+  type RevealPlan,
+  type RevealPlanInput,
+  type RevealTease,
+  type RevealTiming,
+} from './reveal.js'
+export {
+  cardLayout,
+  coverCrop,
+  parseCardId,
+  suitColor,
+  suitShape,
+  DEFAULT_CARD_PAPER,
+  DEFAULT_SUIT_COLORS,
+  type CardFacesTheme,
+  type CardKind,
+  type CardLayout,
+  type CardSpec,
+  type CardSuit,
+  type SuitOp,
+} from './cardFace.js'
+export { RefCountLru, type RefCountLruStats } from './refCountLru.js'

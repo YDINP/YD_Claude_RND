@@ -231,6 +231,9 @@ import {
 } from '../stopOrder.js'
 import { drawDiamondBacking } from './diamondBacking.js'
 import { FrostScene } from './frostFx.js'
+import { CardFaceCache, type CardArt } from './cardFaceCache.js'
+import { CARD_DIM_TINT, DealScene } from './dealFx.js'
+import type { RevealInput } from '../reveal.js'
 
 /** 코인 리스핀 팩이 읽는 `theme.props` 키. 없는 키는 코드로 그린 대체 그림으로 동작한다. */
 const PROP_KEYS = ['coin-small', 'coin-medium', 'coin-large', 'treasure-top', 'tentacle'] as const
@@ -314,6 +317,11 @@ class PixiRenderer implements RendererCore {
   /** 오로라 막대 층(캔버스 좌표, 프레임 위). */
   private readonly frostTop = new Container()
   private frostScene: FrostScene | null = null
+  /** 카드 공개 모드(`theme.reveal`)만. 카드 앞면 텍스처 캐시와 뒤집기 무대. 그 밖의 팩은 null이고 기존 경로 그대로다. */
+  private readonly cardFaces: CardFaceCache | null
+  private readonly dealScene: DealScene | null
+  /** 칸이 지금 쥐고 있는 카드 텍스처(참조 수). 칸 심볼이 바뀌면 옛것을 놓고 새것을 쥔다. */
+  private readonly cardHeld = new Map<Cell, SymbolId>()
   private landedReels = new Set<number>()
   private frostRun = 0
   private frostSkipped = false
@@ -547,6 +555,7 @@ class PixiRenderer implements RendererCore {
     ownedTextures: TextureRegistry,
     props: PropTextures = {},
     gardenProps: GardenProps = { pot: null, seeds: [] },
+    cardArt: CardArt | null = null,
   ) {
     this.options = options
     this.strips = options.math.strips
@@ -670,6 +679,16 @@ class PixiRenderer implements RendererCore {
     )
     this.respinScene = this.buildRespinScene(props)
     this.frostScene = this.buildFrostScene()
+    const reveal = options.theme.reveal
+    if (reveal !== undefined) {
+      const cards = new CardFaceCache(cardArt ?? { faces: {}, joker: null, back: null }, options.theme.cardFaces, reveal.back, ownedTextures)
+      this.cardFaces = cards
+      this.dealScene = this.buildDealScene(reveal.back, cards)
+      this.contentLayer.addChildAt(this.dealScene.layer, this.contentLayer.getChildIndex(this.winGraphics))
+    } else {
+      this.cardFaces = null
+      this.dealScene = null
+    }
     this.applyLayout()
     this.observeResize()
     this.warmTransitionClips()
@@ -814,6 +833,10 @@ class PixiRenderer implements RendererCore {
     this.gardenScene?.layout()
     this.snapGardenCamera()
     this.frostScene?.layout()
+    // 카드 공개 모드: 칸 픽셀 크기가 바뀌었으면 카드 텍스처를 전부 놓고 아래 다시 그리기에서 새 크기로 쥔다.
+    // 천천히 열기 덧그림은 옛 크기 키로 쥐고 있으니 먼저 끝낸다(어차피 아래 layoutChanged가 공개를 압축한다).
+    this.dealScene?.cutSqueeze()
+    if (this.cardFaces?.setCellSize(this.layout.symbolSize, this.app.renderer.resolution) === true) this.cardHeld.clear()
 
     for (let reel = 0; reel < this.reels.length; reel += 1) {
       const view = this.reels[reel]
@@ -827,6 +850,7 @@ class PixiRenderer implements RendererCore {
       }
       this.renderReel(reel)
     }
+    this.dealScene?.layoutChanged()
 
     this.startAmbient()
     // `app.renderer.resize()`가 방금 드로잉 버퍼를 비웠다. 다음 rAF를 기다리지 않고 같은 호출 안에서
@@ -916,11 +940,30 @@ class PixiRenderer implements RendererCore {
 
   private setCellSymbol(cell: Cell, symbol: SymbolId, face: Texture | null = null): void {
     if (cell.symbol === symbol && cell.face === face) return
+    if (this.cardFaces !== null) {
+      this.setCardCell(cell, symbol)
+      return
+    }
     const texture = face ?? this.textures.get(symbol)
     if (texture !== undefined) cell.sprite.texture = texture
     cell.sprite.setSize(this.layout.symbolSize * SYMBOL_FILL_RATIO)
     cell.symbol = symbol
     cell.face = face
+  }
+
+  /** 카드 공개 모드: 칸에 카드 텍스처를 입힌다(칸 한 변을 그대로 채운다 — 카드 폭 0.86은 텍스처 안 여백). */
+  private setCardCell(cell: Cell, symbol: SymbolId): void {
+    const cards = this.cardFaces
+    if (cards === null) return
+    const held = this.cardHeld.get(cell)
+    if (held !== symbol) {
+      cell.sprite.texture = cards.acquire(symbol)
+      if (held !== undefined) cards.release(held)
+      this.cardHeld.set(cell, symbol)
+    }
+    cell.sprite.setSize(this.layout.symbolSize)
+    cell.symbol = symbol
+    cell.face = null
   }
 
   /** 릴 1개를 현재 위치로 다시 그린다. 위치의 소수부가 스크롤 오프셋이 된다. */
@@ -958,7 +1001,7 @@ class PixiRenderer implements RendererCore {
   // ------------------------------------------------------------------ 스핀
 
   spinTo(stops: number[], opts?: SpinToOptions): SpinHandle {
-    const done = this.runSpin(stops, opts)
+    const done = this.dealScene !== null && opts?.reveal !== undefined ? this.runReveal(opts.reveal) : this.runSpin(stops, opts)
     void done.catch(() => undefined)
     // runSpin은 첫 await 전에 토큰을 올린다. 그래서 여기서 이 스핀의 토큰을 붙잡을 수 있다.
     // 붙잡지 않으면 지난 스핀의 손잡이가 다음 스핀의 변형을 접어 버린다.
@@ -993,6 +1036,8 @@ class PixiRenderer implements RendererCore {
     this.activeGarden?.compress()
     // 코인 리스핀도 건너뛰지 않고 압축한다. 금액·순서는 그대로다.
     this.activeRespin?.compress()
+    // 카드 공개: 남은 카드를 행 물결로 당긴다(표식은 빠짐없이).
+    this.dealScene?.compress()
     if (this.activeReels.size === 0) return
     const plan = buildSkipPlan(this.options.math.reels)
 
@@ -1139,6 +1184,41 @@ class PixiRenderer implements RendererCore {
     }
 
     this.emit({ type: 'spinEnd' })
+  }
+
+  /**
+   * 카드 공개 모드 스핀. 릴을 돌리지 않고 판을 뒷면 → 앞면으로 차례로 뒤집는다(`DealScene`).
+   * 결과는 이미 서버가 정했다 — 순서·예고·표식은 표시 방식일 뿐이다. 끝나면 화면은 `reveal.grid`와 같다.
+   */
+  private async runReveal(reveal: RevealInput): Promise<void> {
+    const scene = this.dealScene
+    if (this.destroyed || scene === null) return
+    this.clearWins()
+    this.setSpinningIdle(false)
+    this.killSpinTimelines()
+    const token = (this.spinToken += 1)
+    await scene.play(reveal)
+    if (this.destroyed || token !== this.spinToken) return
+    const end: RendererEvent = { type: 'spinEnd' }
+    this.emit(end)
+  }
+
+  private buildDealScene(back: SymbolId, cards: CardFaceCache): DealScene {
+    return new DealScene({
+      reels: this.options.math.reels,
+      rows: this.options.math.rows,
+      back,
+      ticker: this.app.ticker,
+      layout: () => this.layout,
+      cellView: (reel, row) => this.reels[reel]?.cells[row + 1]?.view ?? null,
+      showGrid: (grid) => this.applyGridOverride(grid),
+      emit: (event) => this.emit(event),
+      gold: () => cards.goldTexture(),
+      acquireFace: (id) => cards.acquire(id),
+      releaseFace: (id) => cards.release(id),
+      speed: () => this.spinSpeed,
+      reducedMotion: this.options.reducedMotion,
+    })
   }
 
   /**
@@ -2407,14 +2487,20 @@ class PixiRenderer implements RendererCore {
         const cell = view.cells[k]
         if (cell === undefined) continue
         // 셀 인덱스 0은 위쪽 오버스캔이라 화면 행은 k - 1이다.
-        cell.view.alpha = lit.has(`${reel}:${k - 1}`) ? 1 : DIM_ALPHA
+        const on = lit.has(`${reel}:${k - 1}`)
+        // 카드 판은 알파로 낮추면 배경이 카드 위로 비친다 — 불투명하게 두고 색만 어둡게.
+        if (this.dealScene !== null) cell.view.tint = on ? 0xffffff : CARD_DIM_TINT
+        else cell.view.alpha = on ? 1 : DIM_ALPHA
       }
     }
   }
 
   private undim(): void {
     for (const view of this.reels) {
-      for (const cell of view.cells) cell.view.alpha = 1
+      for (const cell of view.cells) {
+        cell.view.alpha = 1
+        if (this.dealScene !== null) cell.view.tint = 0xffffff
+      }
     }
   }
 
@@ -3486,6 +3572,8 @@ class PixiRenderer implements RendererCore {
     if (to === 'base' && this.gardenView !== null) this.resetGardenView()
     if (to === 'base') this.releaseFreeSpinsBackground()
     else this.ensureFreeSpinsBackground()
+    // 카드 판: 모드가 갈리는 순간(커튼·전환 그림이 덮은 동안) 판을 전부 뒷면으로 — 판 사이에 남는 카드는 없다.
+    if (this.dealScene !== null && !this.dealScene.playing) this.dealScene.setBoard(null)
     // 화면이 갈리는 순간에 한 번만 불리는 콜백(코인 리스핀의 동굴 입장·퇴장). 멱등 호출에서 두 번 돌지 않는다.
     const hook = this.pendingSwapHook
     this.pendingSwapHook = null
@@ -3559,7 +3647,8 @@ class PixiRenderer implements RendererCore {
     for (const tween of this.idleTweens) tween.kill()
     this.idleTweens = []
 
-    if (!on || this.options.reducedMotion || this.destroyed) {
+    // 카드 판은 깔린 카드가 흔들리면 안 된다(유휴 모션 없음).
+    if (!on || this.options.reducedMotion || this.destroyed || this.dealScene !== null) {
       for (let reel = 0; reel < this.reels.length; reel += 1) {
         const view = this.reels[reel]
         if (view === undefined) continue
@@ -3677,6 +3766,10 @@ class PixiRenderer implements RendererCore {
     this.gardenScene?.destroy()
     this.releaseFreeSpinsBackground()
     this.frostScene?.destroy()
+    // 카드 판: 무대(금테 풀·천천히 열기 덧그림)를 앱보다 먼저 내리고 카드 텍스처 장부를 비운다.
+    this.dealScene?.destroy()
+    this.cardHeld.clear()
+    this.cardFaces?.clear()
     this.coinFaces.clear()
     this.stopAmbient()
     for (const tween of this.idleTweens) tween.kill()
@@ -3738,6 +3831,9 @@ class PixiRenderer implements RendererCore {
       ...(this.respinScene === null ? {} : { respin: this.respinScene.stats }),
       ...(this.gardenScene === null ? {} : { garden: this.gardenScene.stats }),
       ...(this.frostScene === null ? {} : { frost: this.frostScene.stats }),
+      ...(this.cardFaces === null || this.dealScene === null
+        ? {}
+        : { cards: { ...this.cardFaces.stats, held: this.cardHeld.size, ...this.dealScene.stats } }),
     }
   }
 }
@@ -3761,7 +3857,10 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
   app.canvas.style.touchAction = 'manipulation'
   options.container.appendChild(app.canvas)
 
-  const symbolIds = options.math.symbols.map((symbol) => symbol.id)
+  // 카드 판은 카드 앞면을 코드로 합성한다 — 심볼 그림이 있는 것만 받는다(53장 글자 폴백 텍스처를 만들지 않는다).
+  const symbolIds = options.math.symbols
+    .map((symbol) => symbol.id)
+    .filter((id) => options.theme.reveal === undefined || options.theme.symbols[id] !== undefined)
   const ownedTextures = new TextureRegistry()
   const [textures, backgroundTexture, frameTexture, freeSpinsTexture] = await Promise.all([
     loadSymbolTextures(options.theme, symbolIds, ownedTextures),
@@ -3789,6 +3888,26 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
     )
   }
 
+  // 카드 판: 인물(J·Q·K)·조커·뒷면 그림. 없거나 실패하면 코드 폴백 앞면으로 그린다.
+  let cardArt: CardArt | null = null
+  if (options.theme.reveal !== undefined) {
+    const faces = options.theme.cardFaces
+    const prop = (key: string | undefined): Promise<Texture | null> =>
+      loadImageTexture(key === undefined ? undefined : options.theme.props?.[key])
+    const [j, q, k, joker, back] = await Promise.all([
+      prop(faces?.faces?.J),
+      prop(faces?.faces?.Q),
+      prop(faces?.faces?.K),
+      prop(faces?.joker),
+      prop(faces?.back),
+    ])
+    cardArt = {
+      faces: { ...(j === null ? {} : { J: j }), ...(q === null ? {} : { Q: q }), ...(k === null ? {} : { K: k }) },
+      joker,
+      back,
+    }
+  }
+
   return new PixiRenderer(
     options,
     app,
@@ -3800,5 +3919,6 @@ export async function createPixiRendererCore(options: ResolvedRendererOptions): 
     ownedTextures,
     props,
     gardenProps,
+    cardArt,
   )
 }
