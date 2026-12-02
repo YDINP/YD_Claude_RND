@@ -19,7 +19,7 @@ export const GameManifestSchema = z.object({
   /** 페이라인 수 또는 ways 수. 클러스터 게임은 0이다. */
   lines: z.number().int().min(0),
   /** 로비 표기용 배당 방식. 있으면 math.json의 payModel과 같아야 한다. */
-  payModel: z.enum(['lines', 'ways', 'cluster', 'anywhere']).optional(),
+  payModel: z.enum(['lines', 'ways', 'cluster', 'anywhere', 'pegBoard']).optional(),
   betLevels: z.array(z.number().int().positive()).min(1),
   /** 기본 게임만의 목표 RTP. math.json의 rtpTarget과 같아야 한다. */
   rtpTarget: z.number().gt(0).max(1),
@@ -36,6 +36,10 @@ export const GameManifestSchema = z.object({
   sort: z.number().int().default(0),
   /** 정식 감사 기본 스핀 수. 파일럿 σ로 구한 n*를 1천만 단위로 올린 값. */
   auditSpins: z.number().int().positive().optional(),
+  /** 헤더용 짧은 제목. 없으면 name을 쓴다(공통 개선 레인과 같은 이름, 병합 때 합친다). */
+  shortName: z.object({ en: z.string().min(1), ko: z.string().min(1).optional() }).optional(),
+  /** 첫 피처 진입 때 보일 규칙 한 문장(공통 개선 레인과 같은 이름, 병합 때 합친다). */
+  featureIntro: z.object({ en: z.string().min(1), ko: z.string().min(1).optional() }).optional(),
 })
 
 export type GameManifest = z.infer<typeof GameManifestSchema>
@@ -69,5 +73,6 @@ export function toGameSummary(manifest: GameManifest): GameSummary {
     ...(manifest.payModel === 'anywhere' ? { payModel: 'anywhere' as const } : {}),
     ...(manifest.features.includes('growBoard') ? { growBoard: true } : {}),
     ...(manifest.reelHeights !== undefined ? { reelHeights: manifest.reelHeights } : {}),
+    ...(manifest.payModel === 'pegBoard' ? { pegBoard: true } : {}),
   }
 }

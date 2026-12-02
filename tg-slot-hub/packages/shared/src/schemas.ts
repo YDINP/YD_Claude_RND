@@ -87,6 +87,8 @@ export const GameSummarySchema = z.object({
   growBoard: z.boolean().optional(),
   /** 릴마다 높이가 다른 판(마름모 등)의 릴별 칸 수. 직사각 판은 없다 */
   reelHeights: z.array(z.number().int().min(1)).optional(),
+  /** 핀 판(릴 없음, marble-arcade) 팩이면 true. 로비 카드가 «5×1» 대신 핀 판 문구를 쓴다. 다른 팩은 키가 없다 */
+  pegBoard: z.boolean().optional(),
 })
 export type GameSummary = z.infer<typeof GameSummarySchema>
 
@@ -187,6 +189,13 @@ export const SpinDebugPresetSchema = z.enum([
   'frostBig',
   // 유료 판에서 바깥 릴 앞에 구슬이 진입 개수 −1개(바깥 릴 기대감 감속을 화면으로 확인)
   'frostTease',
+  // 핀 판 게임 전용(marble-arcade): 유료 판 구슬 폭포 진입 / 황금 핀 최대 개수(5개) 판 / 맨 위 핀 켜짐 /
+  // 구슬 하나가 바깥 칸(16배) / 폭포 중 스캐터로 판 추가(라운드 중에만)
+  'marbleFalls',
+  'marbleGold5',
+  'marbleTopPin',
+  'marbleEdge',
+  'marbleRetrigger',
 ])
 export type SpinDebugPreset = z.infer<typeof SpinDebugPresetSchema>
 
@@ -331,6 +340,8 @@ export const RoundCarrySchema = z.object({
   /** 자라는 정원 프리스핀만. 판 크기·성장 막대·씨앗 */
   garden: GardenCarrySchema.optional(),
   frost: FrostCarrySchema.optional(),
+  /** 구슬 폭포(marble-arcade)만. 켜진 황금 핀·폭포 누적 지급·가장 큰 구슬 */
+  marble: z.lazy(() => MarbleCarrySchema).optional(),
 })
 export type RoundCarry = z.infer<typeof RoundCarrySchema>
 
@@ -442,6 +453,14 @@ export const SpinResponseSchema = z.object({
           bestCount: z.number().int().min(0),
           auroraLevel: z.number().int().min(0),
           bonusTotal: z.number().int().min(0),
+        })
+        .optional(),
+      /** 구슬 폭포만. 끝났을 때 켜진 황금 핀 수 · 구슬 하나 최고 지급 코인 · 폭포 판 수 */
+      marble: z
+        .object({
+          litCount: z.number().int().min(0),
+          bestMarble: z.number().int().min(0),
+          drops: z.number().int().min(0),
         })
         .optional(),
     })
@@ -709,6 +728,53 @@ export const FrostChainFeatureSchema = z.object({
 })
 export type FrostChainFeature = z.infer<typeof FrostChainFeatureSchema>
 
+// ---- 핀 판 (marble-arcade) ----
+
+/** 구슬 1개. 경로 → 칸·닿은 핀은 엔진 `pegPath.ts`(`pathBin`·`pathPegs`)로만 계산한다 */
+export const MarbleRunSchema = z.object({
+  /** 스캐터(별 구슬)인가 */
+  star: z.boolean(),
+  /** rows비트 경로. 비트 r = 줄 r 방향(1 = 오른쪽) */
+  path: z.number().int().min(0),
+  /** 최종 칸 = popcount(path) */
+  bin: z.number().int().min(0),
+  /** 닿은 켜진 황금 핀의 줄 번호(오름차순) */
+  goldRows: z.array(z.number().int().min(0)).max(16),
+  /** 상한 적용 뒤 구슬 배수(1·2·4·…) */
+  multiplier: z.number().int().min(1),
+  /** 이 구슬 지급 코인 */
+  win: z.number().int().min(0),
+})
+export type MarbleRun = z.infer<typeof MarbleRunSchema>
+
+/**
+ * 핀 판 한 판(유료 판 또는 구슬 폭포 한 판) 전체. 매 판 하나 실린다. 서버가 판 시작 전에 정했고 허브는 재생만 한다.
+ * `win` = 구슬 `win` 합 = 그 판 `totalWin`
+ */
+export const MarbleDropFeatureSchema = z.object({
+  type: z.literal('marbleDrop'),
+  /** 판 시작 때 이미 켜져 있던 핀(폭포 이월분, 번호 오름차순). 유료 판은 [] */
+  litBefore: z.array(z.number().int().min(0)).max(64),
+  /** 이번 판에 새로 켠 핀(추첨 순서) */
+  litNew: z.array(z.number().int().min(0)).max(64),
+  marbles: z.array(MarbleRunSchema).max(16),
+  stars: z.number().int().min(0),
+  win: z.number().int().min(0),
+  falls: z.boolean(),
+})
+export type MarbleDropFeature = z.infer<typeof MarbleDropFeatureSchema>
+
+/** 구슬 폭포 라운드의 판 사이 상태. 서버 값만이 정본이다 */
+export const MarbleCarrySchema = z.object({
+  /** 켜져 있는 황금 핀(번호 오름차순) */
+  lit: z.array(z.number().int().min(0)).max(64),
+  /** 이 라운드 폭포 판 누적 지급 코인(진입 판 제외). 라운드 상한이 이 값을 본다 */
+  paid: z.number().int().min(0),
+  /** 폭포 판에서 구슬 하나가 받은 가장 큰 지급 코인 */
+  bestMarble: z.number().int().min(0),
+})
+export type MarbleCarry = z.infer<typeof MarbleCarrySchema>
+
 export const FeatureTriggerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('freeSpins'), spins: z.number().int().min(1), multiplier: z.number().min(1), retrigger: z.boolean() }),
   z.object({
@@ -765,6 +831,7 @@ export const FeatureTriggerSchema = z.discriminatedUnion('type', [
   GardenFeatureSchema,
   GardenTopUpFeatureSchema,
   FrostChainFeatureSchema,
+  MarbleDropFeatureSchema,
 ])
 export type FeatureTrigger = z.infer<typeof FeatureTriggerSchema>
 
