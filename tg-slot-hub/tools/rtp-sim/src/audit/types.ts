@@ -7,6 +7,7 @@ import type { RouletteReport } from './rouletteStats.js'
 import type { ForgeReport } from './forgeStats.js'
 import type { GardenReport } from './gardenStats.js'
 import type { FrostReport } from './frostStats.js'
+import type { TurnBoxReport } from './turnBoxStats.js'
 
 /** 심볼 또는 그룹 하나가 RTP에 기여하는 몫. */
 export interface ContributionRow {
@@ -191,6 +192,8 @@ export interface DistributionReport {
   garden?: GardenReport
   /** 얼려 두기 프리스핀 팩의 진입·얼림·보너스·오로라 통계. 없으면 없다. */
   frost?: FrostReport
+  /** 회전 연쇄·배수 유지 프리스핀 팩(turning-toy-box)의 회전·진입·라운드 통계. 없으면 없다. */
+  turnBox?: TurnBoxReport
 }
 
 /** 코인 리스핀 통계(표본). 비율의 분모는 따로 적지 않으면 리스핀 라운드 수다. */

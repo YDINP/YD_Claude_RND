@@ -164,6 +164,21 @@
     "searchMs": 0.71,
     "mathHash": "94db120577d61bc6"
   },
+  "turning-toy-box": {
+    "trigger": "freeSpins",
+    "price": 80.5,
+    "totalBet": 100,
+    "entries": 80000,
+    "continuations": 10,
+    "meanRoundWin": 76.1814,
+    "stdErr": 0.0799,
+    "meanTries": 202.4,
+    "meanEntryWin": 2.0758,
+    "buyRtp": 0.9464,
+    "rtpTarget": 0.945,
+    "searchMs": 1.95,
+    "mathHash": "650692c4e6c5558f"
+  },
   "volcano-forge": {
     "trigger": "freeSpins",
     "price": 81.5,

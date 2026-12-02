@@ -3,6 +3,7 @@ import { rouletteSections } from './rouletteStats.js'
 import { forgeSections } from './forgeStats.js'
 import { gardenSections } from './gardenStats.js'
 import { frostSections } from './frostStats.js'
+import { turnBoxSections } from './turnBoxStats.js'
 import type {
   AuditResult,
   BoardReport,
@@ -666,6 +667,26 @@ export function buildAuditMarkdown(result: AuditResult): string {
       ),
       '',
     )
+  } else if (features !== null && dist.turnBox !== undefined) {
+    // 배수 유지 프리스핀 팩은 진입·횟수가 `scatter.freeSpins`가 아니라 `turnBox.freeSpins`에 있다 — 표본 실측만 싣는다. 자세한 분포는 5-3.
+    const turn = dist.turnBox
+    sections.push(
+      '## 5-1. 스캐터와 프리스핀',
+      '',
+      '이 팩의 스캐터는 스핀이 끝난 판에서 세어 **배수 유지 프리스핀**을 연다. 진입·리트리거 값은 표본 실측이고, 회전·라운드 분포는 5-3에 있다.',
+      '',
+      table(
+        ['항목', '값'],
+        [
+          ['스캐터 심볼', features.scatterSymbol ?? '없음'],
+          ['프리스핀 진입 (표본)', `1/${triggerOdds(turn.entryRate)} (${pct(turn.entryRate)})`],
+          ['리트리거 (프리스핀 판당, 표본)', pct(turn.retriggerPerSpin)],
+          ['프리스핀 몫', `${pct(features.freeSpinsShare, 2)} of RTP`],
+          ['몬테카를로 프리스핀 수', num(mc.freeSpinsPlayed)],
+        ],
+      ),
+      '',
+    )
   } else if (features !== null && dist.frost !== undefined) {
     // 얼려 두기 프리스핀 팩은 진입·횟수가 `scatter.freeSpins`가 아니라 `frostRespin.freeSpins`에 있다 — 분석 값(0%)은 이 팩에 맞지 않아
     // 표본 실측만 싣는다. 자세한 분포는 5-3.
@@ -746,6 +767,7 @@ export function buildAuditMarkdown(result: AuditResult): string {
   if (dist.forge !== undefined) sections.push(...forgeSections(dist.forge))
   if (dist.garden !== undefined) sections.push(...gardenSections(dist.garden))
   if (dist.frost !== undefined) sections.push(...frostSections(dist.frost))
+  if (dist.turnBox !== undefined) sections.push(...turnBoxSections(dist.turnBox))
 
   if (dist.precision !== null) {
     const sigma = dist.precision.stdErr * Math.sqrt(dist.precision.spins)
