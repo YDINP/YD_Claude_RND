@@ -11,6 +11,7 @@ import { resolveGardenSpin } from './garden.js'
 import { evaluateWays, getBetPerWay } from './ways.js'
 import { MAX_FREE_SPINS_PER_ROUND } from './limits.js'
 import { resolveFrostSpin, spinFrost } from './frost.js'
+import { spinPegBoard } from './pegBoard.js'
 import { VOID_CELL } from './shape.js'
 import type {
   Bet,
@@ -65,7 +66,7 @@ export function buildGrid(math: GameMath, stops: number[]): SymbolId[][] {
  * 어느 쪽이든 `단위 x 단위 수 = 총 베팅액`이 성립하도록 스키마가 강제한다.
  */
 export function getBetUnit(math: GameMath, totalBet: number): number {
-  if (math.payModel === 'cluster' || math.payModel === 'anywhere') return totalBet
+  if (math.payModel === 'cluster' || math.payModel === 'anywhere' || math.payModel === 'pegBoard') return totalBet
   return math.payModel === 'ways' ? getBetPerWay(math, totalBet) : getBetPerLine(math, totalBet)
 }
 
@@ -92,6 +93,8 @@ export function spinUnchecked(
 ): SpinResult {
   // 얼려 두기 프리스핀 팩만. 프리스핀 판은 `frostRespin.freeStrips`로 멈추므로 정지 추첨부터 따로 간다.
   if (math.frostRespin !== undefined) return spinFrost(math, totalBet, rng, state)
+  // 핀 판 팩만(릴 없음). 황금 핀·구슬 경로를 뽑는 RNG 계약이 릴 정지와 달라 처음부터 따로 간다.
+  if (math.pegBoard !== undefined) return spinPegBoard(math, totalBet, rng, state)
   const betUnit = getBetUnit(math, totalBet)
   // RNG 소비 순서는 계약이다. 릴 정지를 전부 뽑은 **뒤에** 뮤테이션이 뽑는다.
   const stops: number[] = []

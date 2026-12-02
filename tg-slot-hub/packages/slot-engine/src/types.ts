@@ -82,6 +82,8 @@ export interface RoundCarry {
   /** 자라는 정원 프리스핀만. 판 크기·성장 막대·씨앗을 스핀 사이에 이어 간다. */
   garden?: GardenCarry
   frost?: FrostCarry
+  /** 구슬 폭포(핀 판)만. 켜진 황금 핀이 판 사이에 남는다. */
+  marble?: MarbleCarry
 }
 
 /**
@@ -389,6 +391,7 @@ export type FeatureTrigger =
   | GardenTrigger
   | GardenTopUpTrigger
   | FrostChainTrigger
+  | MarbleDropTrigger
 
 /** 뮤테이션이 바꾼 칸 하나. */
 export interface MutationCellChange {
@@ -552,4 +555,50 @@ export interface FrostCarry {
   bestCount: number
   /** 이 라운드 얼음 보너스 지급 합계 코인. */
   bonusTotal: number
+}
+
+/** 핀 판 구슬 1개의 결과. 경로 → 칸·닿은 핀 계산은 `pegPath.ts` 하나뿐이다. */
+export interface MarbleRun {
+  /** 스캐터(별 구슬)인가. 지급은 일반 구슬과 같다. */
+  star: boolean
+  /** 10비트(rows비트) 경로. 비트 r = 줄 r 방향(1 = 오른쪽). */
+  path: number
+  /** 최종 칸 = popcount(path). */
+  bin: number
+  /** 닿은 켜진 황금 핀의 줄 번호(오름차순). 길이 = 배수 단계 수(상한 전). */
+  goldRows: number[]
+  /** 상한 적용 뒤 구슬 배수(1·2·4·…). */
+  multiplier: number
+  /** 이 구슬 지급 코인(라운드 상한 반영). */
+  win: number
+}
+
+/** 핀 판 한 판(유료 판 또는 구슬 폭포 한 판)의 결과. 서버(엔진)가 판 시작 전에 전부 정한다. */
+export interface MarbleDropOutcome {
+  /** 판 시작 때 이미 켜져 있던 핀(폭포 이월분, 번호 오름차순). 유료 판은 []. */
+  litBefore: number[]
+  /** 이번 판에 새로 켠 핀(추첨 순서 그대로). */
+  litNew: number[]
+  marbles: MarbleRun[]
+  /** 이번 판 스캐터 수. */
+  stars: number
+  /** 상한 반영 뒤 이 판 지급 코인 = 구슬 `win` 합. */
+  win: number
+  /** 구슬 폭포 판인가. */
+  falls: boolean
+}
+
+/** 매 판(유료·폭포)이 하나 싣는 핀 판 기록. */
+export interface MarbleDropTrigger extends MarbleDropOutcome {
+  type: 'marbleDrop'
+}
+
+/** 구슬 폭포 라운드의 판 사이 상태. */
+export interface MarbleCarry {
+  /** 켜져 있는 황금 핀(번호 오름차순). */
+  lit: number[]
+  /** 이 라운드 폭포 판에서 지금까지 지급한 코인(진입 판 제외). 라운드 상한이 이 값을 본다. */
+  paid: number
+  /** 이 라운드 폭포 판에서 구슬 하나가 받은 가장 큰 지급 코인. */
+  bestMarble: number
 }
