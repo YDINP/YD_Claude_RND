@@ -2,7 +2,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { logError } from './log.js'
 import { findWorkspaceRoot } from './paths.js'
-import { checkTransitionClip, formatTransitionClipReport } from './transitionClipCheck.js'
+import {
+  NotAnimatedWebpError,
+  checkStillTransition,
+  checkTransitionClip,
+  formatStillTransitionReport,
+  formatTransitionClipReport,
+} from './transitionClipCheck.js'
 
 const USAGE = `사용법: pnpm --filter @tgslot/theme-gen check:clips [파일 또는 폴더...]
 
@@ -12,7 +18,8 @@ const USAGE = `사용법: pnpm --filter @tgslot/theme-gen check:clips [파일 �
   - 해상도 360x640, 길이 3.00초, loop=1
   - **정지 구간**: 프레임 하나가 200ms를 넘으면 실패.
     libwebp가 동일한 연속 프레임을 합치므로 긴 프레임 = 화면이 멈춰 있었다는 뜻이다.
-    전면 커튼이 멈추면 연출이 아니라 로딩 화면으로 읽힌다.`
+    전면 커튼이 멈추면 연출이 아니라 로딩 화면으로 읽힌다.
+  - 애니메이션이 아닌 정지 WebP는 «정지 그림 전환»으로 보고 세로 9:16·폭 540px 이상만 본다.`
 
 /** 모든 팩의 `theme/transitions` 아래 `.webp`를 모은다. 없으면 빈 배열. */
 function defaultTargets(root: string): string[] {
@@ -69,10 +76,20 @@ function main(): void {
   for (const target of targets) {
     const label = relative(root, target).replace(/\\/g, '/')
     try {
-      const report = checkTransitionClip(readFileSync(target))
-      console.log(formatTransitionClipReport(label, report))
-      for (const problem of report.problems) console.log(`    ${problem}`)
-      if (report.problems.length > 0) failed += 1
+      const buffer = readFileSync(target)
+      try {
+        const report = checkTransitionClip(buffer)
+        console.log(formatTransitionClipReport(label, report))
+        for (const problem of report.problems) console.log(`    ${problem}`)
+        if (report.problems.length > 0) failed += 1
+      } catch (error) {
+        // 프레임이 없는 정지 WebP는 정지 그림 전환 계약으로 다시 본다. 깨진 파일이면 여기서도 같은 오류가 난다.
+        if (!(error instanceof NotAnimatedWebpError) || !error.message.includes('정지 WebP')) throw error
+        const report = checkStillTransition(buffer)
+        console.log(formatStillTransitionReport(label, report))
+        for (const problem of report.problems) console.log(`    ${problem}`)
+        if (report.problems.length > 0) failed += 1
+      }
     } catch (error) {
       failed += 1
       console.log(`FAIL ${label}`)

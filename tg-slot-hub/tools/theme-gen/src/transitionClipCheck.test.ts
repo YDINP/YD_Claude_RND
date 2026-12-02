@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  checkStillTransition,
+  parseStillWebpSize,
   checkTransitionClip,
   findHolds,
   formatTransitionClipReport,
@@ -188,5 +190,38 @@ describe('formatTransitionClipReport', () => {
     expect(good).toContain('정지 0.0%')
     const bad = checkTransitionClip(buildWebp({ loopCount: 0 }))
     expect(formatTransitionClipReport('a/fs-exit.webp', bad)).toMatch(/^FAIL/)
+  })
+})
+
+/** VP8X 헤더만 있는 정지 WebP 한 장(크기 검사용 최소 바이트). */
+function stillWebp(width: number, height: number): Buffer {
+  const vp8x = Buffer.alloc(18)
+  vp8x.write('VP8X', 0, 'ascii')
+  vp8x.writeUInt32LE(10, 4)
+  vp8x.writeUIntLE(width - 1, 12, 3)
+  vp8x.writeUIntLE(height - 1, 15, 3)
+  const riff = Buffer.alloc(12)
+  riff.write('RIFF', 0, 'ascii')
+  riff.writeUInt32LE(4 + vp8x.length, 4)
+  riff.write('WEBP', 8, 'ascii')
+  return Buffer.concat([riff, vp8x])
+}
+
+describe('정지 그림 전환', () => {
+  it('정지 WebP의 크기를 읽는다', () => {
+    expect(parseStillWebpSize(stillWebp(720, 1280))).toEqual({ width: 720, height: 1280 })
+  })
+
+  it('세로 9:16이고 폭이 충분하면 통과한다', () => {
+    expect(checkStillTransition(stillWebp(720, 1280)).problems).toEqual([])
+  })
+
+  it('가로형이거나 작으면 실패한다', () => {
+    expect(checkStillTransition(stillWebp(1280, 720)).problems.some((p) => p.includes('9:16'))).toBe(true)
+    expect(checkStillTransition(stillWebp(360, 640)).problems.some((p) => p.includes('폭'))).toBe(true)
+  })
+
+  it('WebP가 아니면 던진다', () => {
+    expect(() => parseStillWebpSize(Buffer.from('not a webp file at all, really'))).toThrow()
   })
 })
