@@ -39,7 +39,10 @@ const { chromium } = await import(PW_CORE.startsWith('file:') ? PW_CORE : `file:
 const ALL_GAMES = [
   'classic-777', 'fruit-fiesta', 'royal-diamond-777', 'sheriff-sixgun', 'shiba-shrine', 'astral-clocktower', 'candy-cluster-pop',
   'kraken-cove', 'hanbok-night-market', 'idol-stage-live', 'volcano-forge', 'greenhouse-garden', 'aurora-ice-palace',
+  'marble-arcade', 'poker-tea-house', 'turning-toy-box',
 ]
+/** 라운드(프리스핀·구슬 폭포·프리 딜) 중 스핀 버튼 글자. 그 밖이면 유료 스핀 버튼이다(«스핀»·«떨어뜨리기»·«카드 받기»). */
+const ROUND_BUTTON = /^(프리스핀|구슬 폭포|프리 딜|라운드 스핀)/
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)
@@ -186,7 +189,7 @@ async function waitReady(prevDiag) {
     (prev) => {
       const fn = window.__tgslotDiag
       if (typeof fn !== 'function' || fn === prev) return false
-      const btn = [...document.querySelectorAll('button')].find((x) => /^(스핀|프리스핀)/.test(x.textContent?.trim() ?? ''))
+      const btn = document.querySelector('button.hub-game-screen__spin')
       return !!btn && !btn.disabled && !!document.querySelector('canvas')
     },
     prevDiag,
@@ -226,19 +229,21 @@ async function settle() {
   let readySince = null
   while (Date.now() - start < SPIN_TIMEOUT_MS) {
     if (crashed) return { ms: -1, sawCelebration }
-    const s = await page.evaluate(() => {
-      const buttons = [...document.querySelectorAll('button')]
-      const btn = buttons.find((x) => x.textContent?.trim() === '스핀')
-      const free = buttons.find((x) => /^프리스핀/.test(x.textContent?.trim() ?? ''))
+    const s = await page.evaluate((source) => {
+      const round = new RegExp(source)
+      const btn = document.querySelector('button.hub-game-screen__spin')
+      const inRound = !!btn && round.test(btn.textContent?.trim() ?? '')
+      // 도는 중(STOP)·응답 대기 모양은 아직 한가하지 않다.
+      const busy = !!btn && (btn.classList.contains('hub-game-screen__spin--stop') || btn.classList.contains('hub-game-screen__spin--waiting'))
       return {
-        ready: !!btn && !btn.disabled,
-        free: !!free && !free.disabled,
+        ready: !!btn && !btn.disabled && !inRound && !busy,
+        free: !!btn && !btn.disabled && inRound && !busy,
         cele: !!document.querySelector('.hub-win-overlay:not([data-prewarm])'),
         popup: !!document.querySelector('.hub-round-popup, [data-testid="roulette-summary"], .hub-modal-backdrop'),
         // 이어지는 말판·룰렛 화면(이전 실행이 남긴 라운드 복원 포함)은 스핀 버튼이 살아 있어도 아직 끝난 게 아니다.
         bonus: !!document.querySelector('.board-bonus, .hub-roulette'),
       }
-    }).catch(() => ({ ready: false, free: false, cele: false, popup: false, bonus: false }))
+    }, ROUND_BUTTON.source).catch(() => ({ ready: false, free: false, cele: false, popup: false, bonus: false }))
     if (s.cele) sawCelebration = true
     // 말판·룰렛은 커튼 뒤에 붙는다 — 한가한 상태가 1초 이어져야 끝난 것으로 본다.
     if (s.ready && !s.cele && !s.popup && !s.bonus) {
@@ -262,7 +267,7 @@ async function settle() {
     }
     // 큰 당첨 판이 프리스핀을 열었으면 라운드를 끝까지 돌린다(다음 게임에서 버튼이 «스핀»이어야 한다).
     if (s.free && !s.cele && !s.popup) {
-      await page.getByRole('button', { name: /^프리스핀/ }).first().click().catch(() => {})
+      await page.locator('button.hub-game-screen__spin').first().click().catch(() => {})
       await page.waitForTimeout(400)
       continue
     }
@@ -297,7 +302,7 @@ try {
         // 이어지는 프리스핀 라운드가 남아 있으면 먼저 끝낸다(라운드 중에는 빅윈 프리셋을 걸 수 없다).
         await settle()
         if (!(await arm('빅윈'))) errors.push(`arm failed ${game} loop ${loop} win ${win}`)
-        await page.getByRole('button', { name: '스핀', exact: true }).first().click()
+        await page.locator('button.hub-game-screen__spin').first().click()
         const result = await settle()
         if (crashed) break outer
         if (result.sawCelebration) cursor.bigWins += 1

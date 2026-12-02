@@ -230,11 +230,12 @@
   z-index: 2;
 }
 
-/* 첫 진입 규칙 한 줄(공통 개선 T2): 카운트·배지가 다 나온 뒤 배지 아래·힌트 위에 200ms 페이드 인. */
+/* 첫 진입 규칙 한 줄(공통 개선 T2): 카운트·배지가 다 나온 뒤 배지 아래·힌트 위에 200ms 페이드 인.
+   manifest 상한(ko 60자·en 130자)이 폭 280px에서 3~4줄이라 4줄까지 보인다(2줄이면 신작 문장이 «…»로 잘렸다). */
 .hub-round-popup__intro {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
   max-width: 280px;
   overflow: hidden;
   margin-top: var(--hub-space-sm);
