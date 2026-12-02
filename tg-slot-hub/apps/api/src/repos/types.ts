@@ -78,6 +78,8 @@ export interface FreeSpinsSummaryRecord {
   garden?: { maxSize: number; bestSeed: number; bestSpinWin: number; topUp: number }
   /** 얼려 두기 프리스핀만. */
   frost?: { bestCount: number; auroraLevel: number; bonusTotal: number }
+  /** 구슬 폭포만. */
+  marble?: { litCount: number; bestMarble: number; drops: number }
 }
 
 /** 저장된 스핀 1회. `grid`는 math.json + stops로 재구성하므로 저장하지 않는다. */

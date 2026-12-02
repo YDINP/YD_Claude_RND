@@ -16,7 +16,7 @@ import {
   toSharedWinLine,
 } from '../games/engineSpin.js'
 import { FeatureBuyNoMatchError, findFeatureBuyRound } from '../games/featureBuy.js'
-import { DebugNoMatchError, findDebugSeed, isForgePreset, isFrostPreset, isGardenPreset, isRoulettePreset } from '../games/debugSpin.js'
+import { DebugNoMatchError, findDebugSeed, isForgePreset, isFrostPreset, isGardenPreset, isMarblePreset, isRoulettePreset } from '../games/debugSpin.js'
 import type { ApiConfig } from '../config.js'
 import type { GameRegistry } from '../games/registry.js'
 import type { Repos } from '../repos/types.js'
@@ -148,6 +148,9 @@ export function createGamesRoute(deps: GamesRouteDeps): Hono<{ Variables: AuthVa
     if (debug !== undefined && isFrostPreset(debug.preset) && !pack.math.frostRespin) {
       return c.json({ error: 'This game has no freeze spins, so no frost outcome can be forced', code: 'DEBUG_NO_MATCH' }, 409)
     }
+    if (debug !== undefined && isMarblePreset(debug.preset) && !pack.math.pegBoard) {
+      return c.json({ error: 'This game has no peg board, so no marble outcome can be forced', code: 'DEBUG_NO_MATCH' }, 409)
+    }
 
     // 베팅 상한은 레벨로 해금된다. 유저는 미들웨어가 이미 읽어 컨텍스트에 실어 뒀고,
     // 저장된 level 컬럼이 아니라 xp에서 다시 계산한다 (/me가 보여주는 상한과 항상 같아야 한다).
@@ -263,8 +266,8 @@ export function createGamesRoute(deps: GamesRouteDeps): Hono<{ Variables: AuthVa
 
       // 뮤테이션이 있으면 평가 격자는 stops만으로 되살릴 수 없다. 저장해 둔 것을 쓰고,
       // 뮤테이션이 없거나 이 필드가 없던 시절의 라운드면 stops로 재구성한다.
-      const rebuiltGrid = buildGrid(pack.math, round.stops)
-      const gridBefore = round.gridBefore ?? rebuiltGrid
+      // 핀 판 팩의 stops는 구슬 경로라 릴로 되살릴 수 없다. 저장된 gridBefore가 있으면 재구성 자체를 하지 않는다.
+      const gridBefore = round.gridBefore ?? buildGrid(pack.math, round.stops)
       const grid = applyMutationsToGrid(gridBefore, round.mutations)
       // 연쇄 팩은 재실행하지 않고 저장된 단계로 조립한다. 최종 판은 첫 평가 그리드에서 접어 만든다.
       const cascades = round.cascades
