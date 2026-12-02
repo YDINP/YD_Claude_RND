@@ -62,6 +62,8 @@ export { GARDEN_GATES, GardenAccumulator, buildGardenReport, gardenGates, garden
 export type { GardenAccumulatorData, GardenReport } from './gardenStats.js'
 export { FrostAccumulator, buildFrostReport, frostGates, frostSections } from './frostStats.js'
 export type { FrostAccumulatorData, FrostReport } from './frostStats.js'
+export { CardAccumulator, buildCardReport, cardGates, cardSections } from './cardStats.js'
+export type { CardAccumulatorData, CardReport } from './cardStats.js'
 export { centerWaysAnalytic } from '../centerWaysAnalytic.js'
 export type { CenterWaysAnalytic } from '../centerWaysAnalytic.js'
 export {

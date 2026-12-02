@@ -3,6 +3,7 @@ import { rouletteSections } from './rouletteStats.js'
 import { forgeSections } from './forgeStats.js'
 import { gardenSections } from './gardenStats.js'
 import { frostSections } from './frostStats.js'
+import { cardSections } from './cardStats.js'
 import type {
   AuditResult,
   BoardReport,
@@ -469,12 +470,16 @@ export function buildAuditMarkdown(result: AuditResult): string {
             ? `ways (${num(dist.totalBet / dist.betPerLine)} 단위, 웨이당 베팅액 ${num(dist.betPerLine)})`
             : game.payModel === 'anywhere'
               ? 'anywhere (판 전체 같은 그림 개수, 배당 기준 = 총 베팅액)'
+              : game.payModel === 'cardLines'
+              ? 'cardLines (가로 5·세로 5·대각 2 = 12줄이 각자 포커 족보, 배당 기준 = 총 베팅액)'
               : game.payModel === 'cluster'
               ? 'cluster (직교 인접 클러스터, 배당 기준 = 총 베팅액)'
               : `lines (${game.lines}개)`,
         ],
         ['베팅 레벨', game.betLevels.map(num).join(', ')],
-        ['스트립 길이', `${game.stripLengths.join(' x ')} (조합 ${num(dist.combos)})`],
+        game.payModel === 'cardLines'
+          ? ['판 구성', '덱(53장 → 프리 딜 단계별 49~29장)에서 비복원 25장, 스트립 없음']
+          : ['스트립 길이', `${game.stripLengths.join(' x ')} (조합 ${num(dist.combos)})`],
         ['심볼 수', `${game.symbolCount}개`],
         ['심볼 그룹', groupLine],
         ['변동성', game.volatility],
@@ -666,6 +671,14 @@ export function buildAuditMarkdown(result: AuditResult): string {
       ),
       '',
     )
+  } else if (features !== null && dist.card !== undefined) {
+    // 카드 판은 스캐터 심볼이 없다(금테 = 카드와 무관한 칸 속성). 진입·프리 딜 값은 5-3의 정확값·표본.
+    sections.push(
+      '## 5-1. 스캐터(금테)와 프리 딜',
+      '',
+      `금테는 칸마다 독립(확률 정확값 기준 진입 1/${triggerOdds(dist.card.exact.entry)}). 프리 딜 몫 ${pct(dist.card.exact.feature, 2)}(정확). 단계·족보 분포는 5-3에 있다.`,
+      '',
+    )
   } else if (features !== null && dist.frost !== undefined) {
     // 얼려 두기 프리스핀 팩은 진입·횟수가 `scatter.freeSpins`가 아니라 `frostRespin.freeSpins`에 있다 — 분석 값(0%)은 이 팩에 맞지 않아
     // 표본 실측만 싣는다. 자세한 분포는 5-3.
@@ -746,6 +759,7 @@ export function buildAuditMarkdown(result: AuditResult): string {
   if (dist.forge !== undefined) sections.push(...forgeSections(dist.forge))
   if (dist.garden !== undefined) sections.push(...gardenSections(dist.garden))
   if (dist.frost !== undefined) sections.push(...frostSections(dist.frost))
+  if (dist.card !== undefined) sections.push(...cardSections(dist.card))
 
   if (dist.precision !== null) {
     const sigma = dist.precision.stdErr * Math.sqrt(dist.precision.spins)
