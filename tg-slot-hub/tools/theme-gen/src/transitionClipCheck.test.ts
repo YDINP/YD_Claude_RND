@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  checkStillTransition,
   checkTransitionClip,
   findHolds,
   formatTransitionClipReport,
@@ -188,5 +189,36 @@ describe('formatTransitionClipReport', () => {
     expect(good).toContain('정지 0.0%')
     const bad = checkTransitionClip(buildWebp({ loopCount: 0 }))
     expect(formatTransitionClipReport('a/fs-exit.webp', bad)).toMatch(/^FAIL/)
+  })
+})
+
+describe('정지 그림 전환 검사', () => {
+  /** VP8X 확장 헤더만 있는 정지 WebP(픽셀은 없다. 검사기는 크기와 용량만 본다). */
+  function stillWebp(width: number, height: number, extraBytes = 0): Buffer {
+    const vp8x = Buffer.alloc(10)
+    vp8x.writeUIntLE(width - 1, 4, 3)
+    vp8x.writeUIntLE(height - 1, 7, 3)
+    const body = Buffer.concat([chunk('VP8X', vp8x), chunk('VP8 ', Buffer.alloc(extraBytes))])
+    const riff = Buffer.alloc(12)
+    riff.write('RIFF', 0, 'ascii')
+    riff.writeUInt32LE(body.length + 4, 4)
+    riff.write('WEBP', 8, 'ascii')
+    return Buffer.concat([riff, body])
+  }
+
+  it('720x1280 · 180KB 이하면 통과한다', () => {
+    expect(checkStillTransition(stillWebp(720, 1280, 1000)).problems).toEqual([])
+  })
+
+  it('크기가 다르면 실패한다', () => {
+    expect(checkStillTransition(stillWebp(360, 640)).problems[0]).toContain('720x1280')
+  })
+
+  it('용량이 180KB를 넘으면 실패한다', () => {
+    expect(checkStillTransition(stillWebp(720, 1280, 200 * 1024)).problems[0]).toContain('180KB')
+  })
+
+  it('정지 WebP는 애니메이션 검사에서 NotAnimatedWebpError를 던진다(CLI가 정지 검사로 돌린다)', () => {
+    expect(() => checkTransitionClip(stillWebp(720, 1280))).toThrow(NotAnimatedWebpError)
   })
 })

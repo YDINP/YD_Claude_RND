@@ -2,7 +2,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { logError } from './log.js'
 import { findWorkspaceRoot } from './paths.js'
-import { checkTransitionClip, formatTransitionClipReport } from './transitionClipCheck.js'
+import {
+  checkStillTransition,
+  checkTransitionClip,
+  formatStillTransitionReport,
+  formatTransitionClipReport,
+  NotAnimatedWebpError,
+} from './transitionClipCheck.js'
 
 const USAGE = `사용법: pnpm --filter @tgslot/theme-gen check:clips [파일 또는 폴더...]
 
@@ -69,8 +75,19 @@ function main(): void {
   for (const target of targets) {
     const label = relative(root, target).replace(/\\/g, '/')
     try {
-      const report = checkTransitionClip(readFileSync(target))
-      console.log(formatTransitionClipReport(label, report))
+      const data = readFileSync(target)
+      let report: { problems: string[] }
+      try {
+        const clip = checkTransitionClip(data)
+        console.log(formatTransitionClipReport(label, clip))
+        report = clip
+      } catch (error) {
+        // 영상 없이 그림만 쓰는 팩의 정지 WebP는 정지 그림 규격으로 본다.
+        if (!(error instanceof NotAnimatedWebpError)) throw error
+        const still = checkStillTransition(data)
+        console.log(formatStillTransitionReport(label, still))
+        report = still
+      }
       for (const problem of report.problems) console.log(`    ${problem}`)
       if (report.problems.length > 0) failed += 1
     } catch (error) {

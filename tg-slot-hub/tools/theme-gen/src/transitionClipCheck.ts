@@ -204,3 +204,58 @@ export function formatTransitionClipReport(label: string, report: TransitionClip
     `최대 프레임 ${maxFrameDurationMs}ms, 정지 ${(holdRatio * 100).toFixed(1)}%`
   )
 }
+
+/** 정지 그림 전환(영상 없이 Codex 그림만 쓰는 팩)의 규격. 9:16 세로 전체를 덮는다. */
+export const STILL_TRANSITION_WIDTH = 720
+export const STILL_TRANSITION_HEIGHT = 1280
+/** 정지 전환 그림 한 장의 용량 상한(바이트). */
+export const STILL_TRANSITION_MAX_BYTES = 180 * 1024
+
+export interface StillTransitionReport {
+  width: number
+  height: number
+  bytes: number
+  problems: string[]
+}
+
+/** 정지 WebP(`VP8X` 확장·`VP8 ` 손실·`VP8L` 무손실)의 캔버스 크기를 읽는다. 알 수 없으면 null. */
+export function readStillWebpSize(buffer: Buffer): { width: number; height: number } | null {
+  if (buffer.length < FIRST_CHUNK_OFFSET + CHUNK_HEADER_BYTES) return null
+  if (buffer.toString('ascii', 0, 4) !== 'RIFF' || buffer.toString('ascii', 8, 12) !== 'WEBP') return null
+  const id = buffer.toString('ascii', FIRST_CHUNK_OFFSET, FIRST_CHUNK_OFFSET + 4)
+  const payload = FIRST_CHUNK_OFFSET + CHUNK_HEADER_BYTES
+  if (id === 'VP8X') {
+    return { width: buffer.readUIntLE(payload + VP8X_WIDTH_OFFSET, 3) + 1, height: buffer.readUIntLE(payload + VP8X_HEIGHT_OFFSET, 3) + 1 }
+  }
+  if (id === 'VP8 ') {
+    return { width: buffer.readUInt16LE(payload + 6) & 0x3fff, height: buffer.readUInt16LE(payload + 8) & 0x3fff }
+  }
+  if (id === 'VP8L') {
+    const bits = buffer.readUInt32LE(payload + 1)
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 }
+  }
+  return null
+}
+
+/**
+ * 정지 그림 전환 검사: 720x1280 · 180KB 이하. 움직임(확대·빛)은 렌더러 공용 옵션이 주므로 파일에는 요구하지 않는다.
+ * 애니메이션 WebP가 아닐 때(`NotAnimatedWebpError`)만 호출 측이 이쪽으로 돌린다.
+ */
+export function checkStillTransition(buffer: Buffer): StillTransitionReport {
+  const size = readStillWebpSize(buffer)
+  const problems: string[] = []
+  if (size === null) problems.push('WebP 크기를 읽을 수 없다')
+  else if (size.width !== STILL_TRANSITION_WIDTH || size.height !== STILL_TRANSITION_HEIGHT) {
+    problems.push(`해상도가 ${size.width}x${size.height}다. ${STILL_TRANSITION_WIDTH}x${STILL_TRANSITION_HEIGHT}여야 한다`)
+  }
+  if (buffer.length > STILL_TRANSITION_MAX_BYTES) {
+    problems.push(`용량이 ${Math.round(buffer.length / 1024)}KB다. ${STILL_TRANSITION_MAX_BYTES / 1024}KB 이하여야 한다`)
+  }
+  return { width: size?.width ?? 0, height: size?.height ?? 0, bytes: buffer.length, problems }
+}
+
+/** 정지 전환 한 줄 요약. */
+export function formatStillTransitionReport(label: string, report: StillTransitionReport): string {
+  const status = report.problems.length === 0 ? 'OK  ' : 'FAIL'
+  return `${status} ${label} — 정지 그림 ${report.width}x${report.height}, ${Math.round(report.bytes / 1024)}KB`
+}
