@@ -1066,11 +1066,11 @@ function kkwaengPhrase(c: AudioContext, at: number, vol: number): void {
 }
 
 const HANBOK_RECIPE: Recipe = {
-  loop: { hz: 640, ticks: 12, tonal: 0.45, alt: 0.55, len: 0.03, vol: 0.12 },
+  loop: { hz: 640, ticks: 12, tonal: 0.45, alt: 0.55, len: 0.03, vol: 0.048 },
   riser: { wave: 'sawtooth', from: 196, to: 392, pulseHz: 4, lp: 1000, vol: 0.065 },
   scale: HANBOK_SCALE,
   spinStart(c) {
-    run(c, gayageumVoice, HANBOK_SCALE, [0, 1, 2, 3, 4], 0.04, 0.08)
+    run(c, gayageumVoice, HANBOK_SCALE, [0, 1, 2, 3, 4], 0.04, 0.032)
   },
   reelStop(c, lift) {
     // 릴이 뒤로 갈수록 lift 가 0.06 씩 오른다. 마지막(다섯째) 릴만 궁편 «쿵»이 같이 울린다.
@@ -1141,7 +1141,7 @@ const HANBOK_RECIPE: Recipe = {
 }
 
 const WESTERN_RECIPE: Recipe = {
-  loop: { hz: 950, ticks: 12, tonal: 0.35, alt: 0.2, len: 0.026, vol: 0.2 },
+  loop: { hz: 950, ticks: 12, tonal: 0.35, alt: 0.2, len: 0.026, vol: 0.08 },
   riser: { wave: 'sawtooth', from: 110, to: 440, pulseHz: 7, lp: 1500, vol: 0.1 },
   scale: WESTERN_SCALE,
   anticipate(c, lift, bus) {
@@ -1181,8 +1181,8 @@ const WESTERN_RECIPE: Recipe = {
   },
   spinStart(c) {
     // 권총 약실이 돌아가는 철커덕 + 낮은 현 한 번
-    ;[0, 0.045, 0.09].forEach((at, i) => gearTick(c, at, 0.2, 0.55 + i * 0.05))
-    pluckVoice(c, 110, 0.02, 0.4)
+    ;[0, 0.045, 0.09].forEach((at, i) => gearTick(c, at, 0.08, 0.55 + i * 0.05))
+    pluckVoice(c, 110, 0.02, 0.16)
   },
   reelStop(c, lift) {
     // 부츠 뒤꿈치가 마룻바닥에 닿는 쿵 + 가죽 스침 + 박차 짤랑 한 번

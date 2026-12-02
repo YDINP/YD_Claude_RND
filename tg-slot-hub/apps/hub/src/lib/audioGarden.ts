@@ -139,7 +139,7 @@ export function createGardenAudio(kit: SynthKit): GardenAudio {
   // ── 기본 레시피(다른 프리셋과 같은 표) ─────────────────────
 
   const recipe: Recipe = {
-    loop: { hz: 1250, ticks: 12, tonal: 0.35, alt: 0.3, len: 0.02, vol: 0.1 },
+    loop: { hz: 1250, ticks: 12, tonal: 0.35, alt: 0.3, len: 0.02, vol: 0.045 },
     riser: { wave: 'triangle', from: 196, to: 523, pulseHz: 3, lp: 1400, vol: 0.12 },
     scale: S,
     anticipate(c, lift, bus) {
@@ -168,8 +168,8 @@ export function createGardenAudio(kit: SynthKit): GardenAudio {
       return [hum]
     },
     spinStart(c) {
-      rustle(c, 0, 0.16, 0.3)
-      ;[0.03, 0.09, 0.15, 0.22].forEach((at, i) => bamboo(c, S[i]! * 1.5, at, 0.16))
+      rustle(c, 0, 0.16, 0.135)
+      ;[0.03, 0.09, 0.15, 0.22].forEach((at, i) => bamboo(c, S[i]! * 1.5, at, 0.072))
     },
     reelStop(c, lift) {
       tone(c, { freq: 180 * lift, slideTo: 100 * lift, dur: 0.07, vol: 0.5, type: 'sine', attack: 0.003 })

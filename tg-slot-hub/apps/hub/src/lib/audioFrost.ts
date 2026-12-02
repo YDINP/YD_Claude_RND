@@ -189,18 +189,18 @@ export function createFrostAudio(kit: FrostKit): FrostAudio {
     },
     winSmall(c, rollup) {
       // 낮은 균열 한 번 + 바람결 + 느리게 울리는 낮은 결정 두 음. 높은 팅 2음(글로켄·유리 계열)과 갈린다.
-      crack(c, 0, 0.55, 0.45)
+      crack(c, 0, 0.35, 0.45)
       wind(c, 0.05, 0.4, 0.22, 900, 2600)
-      ping(c, S[1]!, 0.1, 0.4, 1.4)
-      ping(c, S[3]! * 1.414, 0.2, 0.34, 1.4)
-      glitter(c, Math.min(rollup, 1), 5, 0.07, 1800, 3800, 0.3)
+      ping(c, S[1]!, 0.1, 0.25, 1.4)
+      ping(c, S[3]! * 1.414, 0.2, 0.21, 1.4)
+      glitter(c, Math.min(rollup, 1), 5, 0.044, 1800, 3800, 0.3)
     },
     winBig(c, tier: Exclude<WinTier, 'none'>, rollup) {
       // 오로라 합창 패드가 길게 부풀고, 마루에서 얼음이 갈라지며 결정 화음이 내려앉는다. 등급이 오를수록 화음이 두꺼워진다.
       const crest = 0.7
       const notes = { big: 3, mega: 4, epic: 5, max: 5 }[tier]
-      swell(c, [82.41, 123.47, 164.81, 246.94], 0, crest + 0.3, 0.09)
-      crack(c, crest, 1, 1.3)
+      swell(c, [82.41, 123.47, 164.81, 246.94], 0, crest + 0.3, 0.11)
+      crack(c, crest, 1.25, 1.3)
       tone(c, { freq: 62, slideTo: 38, at: crest, dur: 0.9, vol: 0.4, type: 'sine', attack: 0.004 })
       noise(c, { at: crest, dur: 0.8, vol: 0.12, filter: 'lowpass', freq: 700, sweepTo: 180, q: 0.7 })
       ;[S[7]!, S[5]!, S[3]!, S[1]!, S[0]!].slice(0, notes).forEach((f, i) => crystal(c, f, crest + 0.04 + i * 0.07, 0.34))
