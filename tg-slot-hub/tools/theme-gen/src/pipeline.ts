@@ -15,7 +15,7 @@ import { removeFlatBackground } from './flatMatte.js'
 import { logAsset, logInfo, logWarn } from './log.js'
 import { readJsonOptional, writeBuffer, writeJson } from './paths.js'
 import { detectAlphaWindow } from './frameWindow.js'
-import { processFlat, processFrame, processSymbol } from './postProcess.js'
+import { processFlat, processFrame, processLogo, processSymbol } from './postProcess.js'
 import type { ImageProvider } from './provider/types.js'
 import { resolveAssetPrompt, type PromptAsset, type PromptsFile } from './schema.js'
 import { processSheet } from './spriteSheet.js'
@@ -129,6 +129,8 @@ function recordThemeUpdate(gameDir: string, asset: PromptAsset, outPath: string,
     themeUpdate.symbols = { ...(themeUpdate.symbols ?? {}), [asset.id]: relPath }
   } else if (asset.kind === 'frame') {
     themeUpdate.frame = relPath
+  } else if (asset.kind === 'logo') {
+    themeUpdate.titleLogo = relPath
   } else if (asset.kind === 'bg') {
     const themeKey = BG_ASSET_ID_TO_THEME_KEY[asset.id] ?? 'background'
     themeUpdate[themeKey] = relPath
@@ -180,6 +182,8 @@ async function writeAssetOutputs(gameDir: string, asset: PromptAsset, input: Buf
       [asset.symbol]: { ...(themeUpdate.sheets?.[asset.symbol] ?? {}), [animation]: relativeToThemeDir(gameDir, jsonPath) },
     }
     logInfo(`sheet: ${asset.id} → symbol=${asset.symbol} anim=${animation} frames=${json.count} (${json.frameW}x${json.frameH})`)
+  } else if (asset.kind === 'logo') {
+    writeBuffer(outPath, await processLogo(input, asset.outSize))
   } else {
     writeBuffer(outPath, await processFlat(input, asset.outSize))
   }

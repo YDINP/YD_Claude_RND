@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { processFlat, processFrame, processSymbol } from './postProcess.js'
+import { processFlat, processFrame, processLogo, processSymbol } from './postProcess.js'
 
 /** 40x40 투명 캔버스 안에 20x20 불투명 빨간 정사각형을 (10,15)에 둔 합성 PNG. */
 async function buildSyntheticSymbolPng(): Promise<Buffer> {
@@ -166,5 +166,23 @@ describe('processFrame', () => {
     // 번짐 조각은 (2,2)-(6,6)에 있었다. 그 안쪽 (3,3)이 투명해야 한다.
     const offset = (3 * info.width + 3) * 4 + 3
     expect(data[offset]).toBeLessThan(50)
+  })
+})
+
+describe('processLogo', () => {
+  it('투명 여백을 트림하고 폭을 outSize로 맞춘다', async () => {
+    const bar = await sharp({ create: { width: 300, height: 80, channels: 4, background: { r: 200, g: 160, b: 40, alpha: 255 } } })
+      .png()
+      .toBuffer()
+    const input = await sharp({ create: { width: 500, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: bar, left: 100, top: 110 }])
+      .png()
+      .toBuffer()
+    const out = await processLogo(input, 360)
+    const meta = await sharp(out).metadata()
+    expect(meta.width).toBe(360)
+    // 300x80 + 2% 여백 → 비율 약 3.6:1
+    expect(meta.height).toBeGreaterThan(90)
+    expect(meta.height).toBeLessThan(110)
   })
 })

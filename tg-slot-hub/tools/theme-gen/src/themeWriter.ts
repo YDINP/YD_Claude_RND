@@ -20,6 +20,8 @@ export interface ThemeUpdate {
   sheets?: Record<string, Record<string, string>>
   /** `art/fx.json`에서 그대로 옮겨 오는 심볼 승리 연출. 손으로 쓴 원본이 유일한 출처다. */
   fx?: FxMap
+  /** 릴 프레임 위 제목 그림. asset kind `logo`가 채운다. */
+  titleLogo?: string
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -57,6 +59,7 @@ function toThemePatch(update: ThemeUpdate): Record<string, unknown> {
   if (sheets !== undefined) patch.sheets = sheets
   const fx = nonEmpty(update.fx)
   if (fx !== undefined) patch.fx = fx
+  if (update.titleLogo !== undefined) patch.titleLogo = update.titleLogo
   return patch
 }
 

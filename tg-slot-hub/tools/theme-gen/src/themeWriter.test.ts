@@ -182,3 +182,12 @@ describe('mergeTheme — fx', () => {
     expect(merged.fx).toEqual({ wild: { win: [{ type: 'pulse' }] } })
   })
 })
+
+describe('mergeTheme — titleLogo', () => {
+  it('titleLogo를 쓰고 다른 키(titleLogoLayout·sound)는 그대로 둔다', () => {
+    const merged = mergeTheme({ titleLogoLayout: { cy: 0.1 }, sound: { preset: 'bell' } }, { titleLogo: 'title.webp' })
+    expect(merged.titleLogo).toBe('title.webp')
+    expect(merged.titleLogoLayout).toEqual({ cy: 0.1 })
+    expect(merged.sound).toEqual({ preset: 'bell' })
+  })
+})

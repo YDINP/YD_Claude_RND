@@ -101,3 +101,28 @@ export async function processFrame(input: Buffer, outSize: number): Promise<Proc
 
   return { buffer, window }
 }
+
+/** 제목 그림 가로세로비 허용 범위(가로 ÷ 세로). 렌더러 기본 폭·높이 상한(360×120)과 맞춘다. */
+export const LOGO_MIN_ASPECT = 3
+export const LOGO_MAX_ASPECT = 4
+
+/**
+ * `kind: "logo"` 후처리: 투명 여백을 트림하고 가장자리에 2% 숨 쉴 틈을 둔 뒤 폭 `outSize`로 맞춘다.
+ * 비율이 3:1~4:1을 벗어나면 경고만 남긴다(렌더러가 높이 상한으로 줄여 그린다).
+ */
+export async function processLogo(input: Buffer, outSize: number): Promise<Buffer> {
+  const trimmed = await trimSafely(input)
+  const meta = await sharp(trimmed).metadata()
+  const w = meta.width ?? outSize
+  const h = meta.height ?? outSize
+  const pad = Math.max(2, Math.round(w * 0.02))
+  const padded = await sharp(trimmed)
+    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer()
+  const aspect = (w + pad * 2) / (h + pad * 2)
+  if (aspect < LOGO_MIN_ASPECT || aspect > LOGO_MAX_ASPECT) {
+    logWarn(`logo: 가로세로비 ${aspect.toFixed(2)}:1 이 ${LOGO_MIN_ASPECT}~${LOGO_MAX_ASPECT}:1 밖이다`)
+  }
+  return sharp(padded).resize({ width: outSize }).webp({ quality: WEBP_QUALITY }).toBuffer()
+}
