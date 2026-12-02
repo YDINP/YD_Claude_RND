@@ -113,13 +113,14 @@ describe('피처 구매 API — POST /games/:id/spin { buyFeature: true }', () =
   })
 
   it('그 판 안에서 끝나는 보너스(코인 리스핀·말판·룰렛)도 진입 판으로 산다', async () => {
-    const h = await setup()
     const cases: [string, string][] = [
       ['kraken-cove', 'coinRespin'],
       ['hanbok-night-market', 'boardBonus'],
       ['idol-stage-live', 'stageRoulette'],
     ]
     for (const [gameId, type] of cases) {
+      // 사례마다 새 지갑: 세 번 연달아 사면 앞 판 당첨(무작위)에 따라 잔액이 모자라 402가 날 수 있다.
+      const h = await setup()
       const res = await buy(h, gameId, `buy-${gameId}`)
       expect(res.status).toBe(200)
       const body = SpinResponseSchema.parse(await res.json())
