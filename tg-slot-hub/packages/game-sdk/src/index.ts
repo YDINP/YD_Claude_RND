@@ -82,6 +82,10 @@ export {
   type StagePropPreset,
   type StagePropShape,
   type TitleLogoLayout,
+  CardFacesSchema,
+  RevealModeSchema,
+  type CardFaces,
+  type RevealMode,
 } from './theme.js'
 
 export {

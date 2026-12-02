@@ -16,7 +16,7 @@ import {
   toSharedWinLine,
 } from '../games/engineSpin.js'
 import { FeatureBuyNoMatchError, findFeatureBuyRound } from '../games/featureBuy.js'
-import { DebugNoMatchError, findDebugSeed, isForgePreset, isFrostPreset, isGardenPreset, isMarblePreset, isRoulettePreset } from '../games/debugSpin.js'
+import { DebugNoMatchError, findDebugSeed, isCardDealPreset, isForgePreset, isFrostPreset, isGardenPreset, isMarblePreset, isRoulettePreset } from '../games/debugSpin.js'
 import type { ApiConfig } from '../config.js'
 import type { GameRegistry } from '../games/registry.js'
 import type { Repos } from '../repos/types.js'
@@ -150,6 +150,9 @@ export function createGamesRoute(deps: GamesRouteDeps): Hono<{ Variables: AuthVa
     }
     if (debug !== undefined && isMarblePreset(debug.preset) && !pack.math.pegBoard) {
       return c.json({ error: 'This game has no peg board, so no marble outcome can be forced', code: 'DEBUG_NO_MATCH' }, 409)
+    }
+    if (debug !== undefined && isCardDealPreset(debug.preset) && !pack.math.cardDeal) {
+      return c.json({ error: 'This game has no card deal, so no deal outcome can be forced', code: 'DEBUG_NO_MATCH' }, 409)
     }
 
     // 베팅 상한은 레벨로 해금된다. 유저는 미들웨어가 이미 읽어 컨텍스트에 실어 뒀고,

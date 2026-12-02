@@ -66,6 +66,8 @@ export { PegBoardAccumulator, buildPegBoardReport, pegBoardGates, pegBoardSectio
 export type { PegBoardAccumulatorData, PegBoardReport } from './pegBoardStats.js'
 export { pegBoardExact } from '../pegBoardExact.js'
 export type { PegBoardExact } from '../pegBoardExact.js'
+export { CardAccumulator, buildCardReport, cardGates, cardSections } from './cardStats.js'
+export type { CardAccumulatorData, CardReport } from './cardStats.js'
 export { centerWaysAnalytic } from '../centerWaysAnalytic.js'
 export type { CenterWaysAnalytic } from '../centerWaysAnalytic.js'
 export {

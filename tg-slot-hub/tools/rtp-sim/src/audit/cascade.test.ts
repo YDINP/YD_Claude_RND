@@ -10,6 +10,7 @@ import {
   parseGameMath,
   resolveSpin,
   spinUnchecked,
+  spinCardDeal,
 } from '@tgslot/slot-engine'
 import type { GameMath, Rng, RoundState, SpinResult } from '@tgslot/slot-engine'
 import { gamesDir, listGamePackDirs, readJson } from '../paths.js'
@@ -43,6 +44,8 @@ const candy = load('candy-cluster-pop')
 function legacyDraw(math: GameMath, totalBet: number, rng: Rng, state?: RoundState): SpinResult {
   // 핀 판 팩은 릴 정지가 없어 옛 조립이 없다. 엔진 진입점 그대로(RNG 계약은 slot-engine pegBoard.test가 고정한다).
   if (math.pegBoard !== undefined) return spinUnchecked(math, totalBet, rng, state)
+  // 카드 판은 릴 조립이 없던 팩이다(덱에서 25장을 깐다). 옛 조립이라는 것이 없어 엔진 딜 그대로 비교한다.
+  if (math.cardDeal !== undefined) return spinCardDeal(math, totalBet, rng, state)
   // 얼림 팩만 프리스핀 판이 freeStrips로 멈춘다. 다른 팩은 frostReelStrips가 math.strips 그대로다.
   const strips = frostReelStrips(math, state !== undefined)
   const stops = strips.map((strip) => rng.nextInt(strip.length))

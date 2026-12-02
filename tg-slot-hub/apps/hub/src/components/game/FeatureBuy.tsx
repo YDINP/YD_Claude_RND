@@ -37,18 +37,18 @@ export interface FeatureBuyProps {
   trigger: FeatureBuyTrigger
   /** 구매 판에 떨어지는 스캐터(코인 리스핀은 코인) 최소 개수 */
   triggerCount: number | null
+  /** «무엇으로 시작하는지» 문구 키를 바꿀 때(카드 판 «스캐터 3장이 깔린 판», 핀 판 «구슬 폭포가 바로 열려요»). 없으면 `FEATURE_BUY_WHAT_KEY[trigger]`. */
+  whatKey?: TranslationKey | undefined
   bet: number
   cost: number
   balance: number
   block: FeatureBuyBlock | null
   onBuy: () => void
-  /** 설명 문구 키를 게임 쪽에서 바꿀 때(핀 판: «구슬 폭포가 바로 열려요»). 없으면 트리거 기본 문구. */
-  whatKey?: TranslationKey
 }
 
 const fmt = (n: number): string => n.toLocaleString('en-US')
 
-export function FeatureBuy({ price, trigger, triggerCount, bet, cost, balance, block, onBuy, whatKey }: FeatureBuyProps): ReactNode {
+export function FeatureBuy({ price, trigger, triggerCount, whatKey, bet, cost, balance, block, onBuy }: FeatureBuyProps): ReactNode {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState<FeatureBuyBlock | null>(null)

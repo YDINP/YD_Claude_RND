@@ -69,6 +69,13 @@ const PRESET_LABEL_KEY: Record<DebugPreset, TranslationKey> = {
   marbleTopPin: 'marbleDebugTopPin',
   marbleEdge: 'marbleDebugEdge',
   marbleRetrigger: 'marbleDebugRetrigger',
+  dealRound: 'teahouseDebugRound',
+  dealTease: 'teahouseDebugTease',
+  dealSqueeze: 'teahouseDebugSqueeze',
+  dealQuads: 'teahouseDebugQuads',
+  dealJoker: 'teahouseDebugJoker',
+  dealRetrigger: 'teahouseDebugRetrigger',
+  dealBig: 'teahouseDebugBig',
 }
 
 interface DebugPanelProps {
@@ -249,6 +256,11 @@ export function DebugPanel({
           {diagnostics.pegBoard && (
             <p className="hub-debug-panel__state-line">
               {`pegBoard: marbles ${diagnostics.pegBoard.marblesLive}/${diagnostics.pegBoard.marblesCreated} · texts ${diagnostics.pegBoard.textsLive}/${diagnostics.pegBoard.textsCreated} · medals ${diagnostics.pegBoard.medalsLive} · tweens ${diagnostics.pegBoard.liveTweens} · lit ${diagnostics.pegBoard.lit}`}
+            </p>
+          )}
+          {diagnostics.cards && (
+            <p className="hub-debug-panel__state-line" data-testid="debug-cards">
+              {`cards: tex ${diagnostics.cards.size}/${diagnostics.cards.max} · live ${diagnostics.cards.live} · held ${diagnostics.cards.held} · evicted ${diagnostics.cards.evicted} · gold ${diagnostics.cards.gold}+${diagnostics.cards.goldPooled} (made ${diagnostics.cards.goldCreated}) · ticking ${diagnostics.cards.ticking} · squeeze ${diagnostics.cards.squeeze}`}
             </p>
           )}
         </section>

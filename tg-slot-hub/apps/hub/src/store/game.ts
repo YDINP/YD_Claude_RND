@@ -3,7 +3,7 @@
  * 서버 권위 원칙: 스핀 결과와 잔액은 항상 서버 응답 값으로 덮어쓴다.
  */
 import { create } from 'zustand'
-import { parseGameMath, type GameMath } from '@tgslot/slot-engine'
+import { parseGameMath, type CardDealConfig, type GameMath } from '@tgslot/slot-engine'
 import type {
   SpinRequest,
   SpinResponse,
@@ -56,6 +56,7 @@ import {
 import { celebrationTier } from '../components/game/winTiers'
 import { clearRespinReplay, hasCoinRespin, saveRespinReplay } from '../lib/respinReplay'
 import { findFrostChain, frostHoldCoins, frostPlayInput } from '../game/frostFlow'
+import { DEAL_ENTRY_POPUP_MS, DEAL_SUMMARY_POPUP_MS, dealRevealInput, type DealRevealInput } from '../lib/dealDirector'
 import {
   findRouletteFeature,
   rouletteRendererMode,
@@ -284,6 +285,8 @@ export interface SpinToOptionsLike {
   cascadePace?: number
   /** 핀 판 팩: 이번 판 `marbleDrop` 피처(서버가 정한 황금 핀·구슬 경로). 렌더러는 재생만 한다. */
   pegDrop?: Omit<Extract<FeatureTrigger, { type: 'marbleDrop' }>, 'type'>
+  /** 카드 판: 릴을 돌리지 않고 이 판을 차례로 뒤집는다(순서·예고·표식은 `dealRevealInput`이 응답으로 정한다). */
+  reveal?: DealRevealInput
 }
 
 export interface SpinRenderer {
@@ -408,8 +411,10 @@ function writeStoredBetAmount(gameId: string, bet: number): void {
  */
 export function buildSpinToOptions(
   result: SpinResponse,
-  math?: { frostRespin?: unknown } | null,
+  math?: { frostRespin?: unknown; cardDeal?: CardDealConfig | undefined } | null,
 ): SpinToOptionsLike | undefined {
+  // 카드 판: 릴 대신 카드 공개. 결과는 응답 그대로이고 연출 계획만 붙인다.
+  if (math?.cardDeal !== undefined) return { reveal: dealRevealInput(result, math.cardDeal) }
   const frostPack = math?.frostRespin !== undefined
   const hasGridBefore = result.gridBefore !== undefined
   const hasMutations = result.mutations.length > 0
@@ -868,13 +873,16 @@ function applyRoundFlow(event: RoundFlowEvent, get: StoreGet, set: StoreSet): vo
 
   for (const effect of effects) {
     switch (effect.type) {
-      case 'armPopupTimeout':
+      case 'armPopupTimeout': {
         clearPopupTimeout()
+        // 카드 판 프리 딜 진입·결과 팝업만 짧게 닫는다(기획서 §7). 그 밖은 공용 안전장치 그대로.
+        const cardPopup = get().math?.cardDeal !== undefined && state.kind === 'popup' ? state.popup.kind : null
         popupTimeoutId = setTimeout(() => {
           popupTimeoutId = null
           get().dismissRoundPopup()
-        }, ROUND_POPUP_AUTO_CLOSE_MS)
+        }, cardPopup === 'freeSpinsEntry' ? DEAL_ENTRY_POPUP_MS : cardPopup === 'freeSpinsExit' ? DEAL_SUMMARY_POPUP_MS : ROUND_POPUP_AUTO_CLOSE_MS)
         break
+      }
       case 'clearPopupTimeout':
         clearPopupTimeout()
         break

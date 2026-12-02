@@ -34,13 +34,15 @@ export interface WinLine {
   win: number
   positions: GridPosition[]
   /** 지급 종류. 없으면 `line === -1`이면 ways, 아니면 line이다 (기존 팩은 싣지 않는다). `anywhere`는 위치 무관(판 전체 개수). */
-  payKind?: 'line' | 'ways' | 'cluster' | 'anywhere'
+  payKind?: 'line' | 'ways' | 'cluster' | 'anywhere' | 'hand'
   /** 연쇄 단계 인덱스 (0부터). 연쇄 게임만. */
   cascade?: number
   /** 이 승리에 곱해진 사다리 배수. 연쇄 게임만. */
   ladder?: number
   /** 자라는 정원(growBoard) 팩만. 이 클러스터에 곱해진 씨앗 배율(씨앗 값의 합). 씨앗이 없으면 키가 없다. */
   seed?: number
+  /** 카드 판(cardDeal) 팩만. 이 당첨 줄 번호 0..11(가로 0~4 · 세로 5~9 · 대각 ↘ 10 · ↙ 11). `payKind: 'hand'`와 함께 온다. */
+  cardLine?: number
 }
 
 /** 주문 카드 종류. popSymbol은 스핀 사이 누적, 나머지 둘은 한 스핀 안에서 판정한다. */
@@ -84,6 +86,8 @@ export interface RoundCarry {
   frost?: FrostCarry
   /** 구슬 폭포(핀 판)만. 켜진 황금 핀이 판 사이에 남는다. */
   marble?: MarbleCarry
+  /** 카드 판 프리 딜만. 끝낸 딜 수(→ 다음 단계)와 라운드 누적. */
+  deal?: DealCarry
 }
 
 /**
@@ -392,6 +396,7 @@ export type FeatureTrigger =
   | GardenTopUpTrigger
   | FrostChainTrigger
   | MarbleDropTrigger
+  | CardDealTrigger
 
 /** 뮤테이션이 바꾼 칸 하나. */
 export interface MutationCellChange {
@@ -601,4 +606,60 @@ export interface MarbleCarry {
   paid: number
   /** 이 라운드 폭포 판에서 구슬 하나가 받은 가장 큰 지급 코인. */
   bestMarble: number
+}
+
+/** 포커 족보(카드 판). 좋은 것부터 five → high. `twoPair`·`pair`·`high`는 «상 없음»(지급 0). */
+export type HandRank =
+  | 'five'
+  | 'royal'
+  | 'straightFlush'
+  | 'quads'
+  | 'fullHouse'
+  | 'flush'
+  | 'straight'
+  | 'trips'
+  | 'twoPair'
+  | 'pair'
+  | 'high'
+
+/**
+ * 카드 판(poker-tea-house) 딜 한 번의 결과. 이 팩의 모든 딜(유료·프리 딜)에 하나씩 실린다.
+ * 카드는 응답 `grid`(행 우선 칸 0..24)에 있고, 여기는 판정 결과와 단계 정보다.
+ */
+export interface CardDealTrigger {
+  type: 'cardDeal'
+  /** 0 = 기본 덱(유료 딜), 1..6 = 프리 딜 단계. */
+  stage: number
+  /** 이 딜 덱의 최저 숫자(2..8). A 낮은 스트레이트 기준. */
+  lowRank: number
+  /** 이 딜 덱 장수(53, 49, …, 29). */
+  deckSize: number
+  /** 딜 배수(유료 딜 1). 줄 지급 = 배당 × 이 값 × 총 베팅. */
+  multiplier: number
+  /** 프리 딜 번호(0부터, 리트리거 딜 포함). 유료 딜은 null. */
+  dealIndex: number | null
+  /** 금테(스캐터) 칸 [reel, row]. 칸 번호 순. */
+  gold: GridPosition[]
+  /** 12줄 족보(줄 번호 순, 상 없음 포함). */
+  hands: HandRank[]
+  /** 줄마다 조커가 대신한 카드 id. 조커가 없는 줄은 null. */
+  jokerAs: (SymbolId | null)[]
+  /** 이번 딜 줄 지급 합(상한 반영 코인). `totalWin`과 같다. */
+  dealWin: number
+}
+
+/** 프리 딜 라운드의 딜 사이 상태. 판은 딜 사이에 안 남는다. */
+export interface DealCarry {
+  /** 지금까지 끝낸 프리 딜 수. 다음 딜 단계 = min(dealt, 단계 수 − 1) + 1. */
+  dealt: number
+  /** 프리 딜에서 지금까지 지급한 코인(진입 딜 제외). 라운드 지급 상한이 이 값을 본다. */
+  paid: number
+  /** 프리 딜 한 번의 최고 지급 코인. */
+  bestDeal: number
+  /** `bestDeal`이 나온 프리 딜 번호(0부터). 아직 지급이 없으면 null. */
+  bestDealIndex: number | null
+  /** 프리 딜에서 나온 가장 좋은 상 족보(지급 있는 족보만). 없으면 null. */
+  bestHand: HandRank | null
+  /** 프리 딜에서 상이 난 줄 수 합계. */
+  paidLines: number
 }

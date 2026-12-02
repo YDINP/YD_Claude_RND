@@ -27,7 +27,7 @@ export const DEBUG_PRESETS: readonly DebugPreset[] = [
  * - 라운드(프리스핀·주문 카드 라운드)가 이미 도는 중이면 진입 프리셋(`freeSpins`·`orderRound`)은 맞출 수 없다.
  */
 export function presetsFor(
-  math: Pick<GameMath, 'cascade' | 'orderRound' | 'scatter' | 'gamble' | 'coinRespin' | 'boardBonus'> & Partial<Pick<GameMath, 'stageRoulette' | 'forgeRail' | 'growBoard' | 'frostRespin' | 'pegBoard'>> | null,
+  math: Pick<GameMath, 'cascade' | 'orderRound' | 'scatter' | 'gamble' | 'coinRespin' | 'boardBonus'> & Partial<Pick<GameMath, 'stageRoulette' | 'forgeRail' | 'growBoard' | 'frostRespin' | 'pegBoard' | 'cardDeal'>> | null,
   options: { inRound?: boolean } = {},
 ): readonly DebugPreset[] {
   if (math === null) return DEBUG_PRESETS
@@ -57,6 +57,8 @@ export function presetsFor(
     ...(math.frostRespin !== undefined ? (inRound ? FROST_ROUND_PRESETS : (['frostRound', 'frostTease'] as const)) : []),
     // 핀 판 팩: 라운드 밖에서는 진입·황금 핀 5개, 라운드 중에는 리트리거. 맨 위 핀·16배 칸은 둘 다.
     ...(math.pegBoard !== undefined ? (inRound ? MARBLE_ROUND_PRESETS : MARBLE_PAID_PRESETS) : []),
+    // 카드 판 팩: 라운드 밖 5종(진입·금테 2장·쪼기·포카드·조커), 프리 딜 중 2종(추가 딜·큰 딜). 서버도 단계가 안 맞으면 409.
+    ...(math.cardDeal !== undefined ? (inRound ? CARD_DEAL_ROUND_PRESETS : CARD_DEAL_PAID_PRESETS) : []),
   ]
 }
 
@@ -73,6 +75,9 @@ export const FROST_ROUND_PRESETS = ['frostChain12', 'auroraUp', 'frostFull', 'fr
 /** 핀 판 팩 전용 프리셋. 서버도 pegBoard가 없는 게임에는 409. */
 export const MARBLE_PAID_PRESETS = ['marbleFalls', 'marbleGold5', 'marbleTopPin', 'marbleEdge'] as const
 export const MARBLE_ROUND_PRESETS = ['marbleRetrigger', 'marbleTopPin', 'marbleEdge'] as const
+/** 카드 판 팩 전용 프리셋. 서버가 탐색 상한을 50,000으로 올린다. */
+export const CARD_DEAL_PAID_PRESETS = ['dealRound', 'dealTease', 'dealSqueeze', 'dealQuads', 'dealJoker'] as const
+export const CARD_DEAL_ROUND_PRESETS = ['dealRetrigger', 'dealBig'] as const
 
 /** 무대 룰렛 팩 전용 프리셋. 서버도 룰렛이 없는 게임에는 409. */
 export const STAGE_ROULETTE_PRESETS = ['roulette', 'rouletteInner', 'roulette4', 'rouletteGrand', 'rouletteBig'] as const
@@ -80,7 +85,7 @@ export const STAGE_ROULETTE_PRESETS = ['roulette', 'rouletteInner', 'roulette4',
 /** 서버 시드 탐색 횟수. 드문 룰렛 프리셋(1/1,000~1/5,500)은 스키마 상한 20000을 쓴다. */
 export function debugMaxTries(preset: DebugPreset): number {
   return preset === 'rouletteInner' || preset === 'roulette4' || preset === 'rouletteGrand' || preset === 'rouletteBig' ||
-    preset === 'frostFull' || preset === 'frostBig'
+    preset === 'frostFull' || preset === 'frostBig' || preset === 'dealRetrigger' || preset === 'dealBig'
     ? 20000
     : 5000
 }

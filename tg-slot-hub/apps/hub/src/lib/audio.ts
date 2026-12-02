@@ -14,6 +14,7 @@ import { createForgeAudio } from './audioForge'
 import { createGardenAudio, type BloomTier } from './audioGarden'
 import { createFrostAudio, type FrostBonusTier } from './audioFrost'
 import { createArcadeAudio, type ArcadeLandTier } from './audioArcade'
+import { createTeahouseAudio, type TeahouseHandTier } from './audioTeahouse'
 
 type SfxKey = 'spin' | 'stop' | 'win' | 'bigwin'
 
@@ -878,6 +879,8 @@ const frost = createFrostAudio({ tone, noise, live, duck: (seconds) => duckBgmFo
 
 /** marble-arcade: 8비트 펄스 블립·동전·스프링·메달. 레시피와 핀 판 전용 소리는 `audioArcade.ts`에 있다. */
 const arcade = createArcadeAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds) })
+/** poker-tea-house: 종이 카드·도자기 찻잔·주전자 김·피아노. 레시피와 카드 판 전용 소리는 `audioTeahouse.ts`에 있다. */
+const teahouse = createTeahouseAudio({ tone, noise, live, duck: (seconds) => duckBgmFor(seconds), noiseLoop })
 // ── 한복 야시장 (hanbok-night-market) ─────────────────────
 // 평조 오음(G A B D E) 한 옥타브 반. 가야금(명주실 줄)·해금(활)·대금(숨)·장구·꽹과리·징으로 만든다.
 // shrine 의 고토는 미야코부시 음계의 날카로운 뜯는 현이었다 — 여기는 장조 오음의 부드러운 현이고,
@@ -1750,6 +1753,7 @@ const RECIPES: Record<AudioPreset, Recipe> = {
   garden: garden.recipe,
   frost: frost.recipe,
   arcade: arcade.recipe,
+  teahouse: teahouse.recipe,
   hanbok: HANBOK_RECIPE,
   idol: IDOL_RECIPE,
   forge: forge.recipe,
@@ -2263,6 +2267,54 @@ export function playArcadeLand(tier: ArcadeLandTier): void {
 export function playArcadeFallsFanfare(): void {
   const c = live()
   if (c) arcade.cues.fallsFanfare(c)
+}
+
+// ── 카드 판 (poker-tea-house) ──────────────────────────────
+// 음색은 `audioTeahouse.ts`의 teahouse 프리셋이다. 언제 어느 소리를 낼지는 `teahouseCues.ts`.
+
+export function playTeahouseRipple(): void {
+  const c = live()
+  if (c) teahouse.cues.ripple(c)
+}
+
+export function playTeahouseFlip(cell: number, gold: boolean): void {
+  const c = live()
+  if (c) teahouse.cues.flip(c, cell, gold)
+}
+
+export function playTeahouseHand(tier: TeahouseHandTier): void {
+  const c = live()
+  if (c) teahouse.cues.hand(c, tier)
+}
+
+export function playTeahouseLineTease(): void {
+  const c = live()
+  if (c) teahouse.cues.lineTease(c)
+}
+
+export function playTeahouseSqueeze(phase: 'start' | 'suit' | 'rank' | 'end', durationMs?: number): void {
+  const c = live()
+  if (c) teahouse.cues.squeeze(c, phase, durationMs)
+}
+
+export function playTeahouseSteam(): void {
+  const c = live()
+  if (c) teahouse.cues.steam(c)
+}
+
+export function playTeahouseDeckThin(): void {
+  const c = live()
+  if (c) teahouse.cues.deckThin(c)
+}
+
+export function playTeahouseLadder(step: number): void {
+  const c = live()
+  if (c) teahouse.cues.ladder(c, step)
+}
+
+export function playTeahouseRetrigger(): void {
+  const c = live()
+  if (c) teahouse.cues.retrigger(c)
 }
 
 // ── 무대 룰렛 (idol-stage-live) ────────────────────────────

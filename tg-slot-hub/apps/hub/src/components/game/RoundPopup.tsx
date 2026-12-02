@@ -34,6 +34,7 @@ import {
 import type { ResolvedCelebrationSkin } from '@tgslot/renderer'
 import type { CompletedOrder } from '../../game/orders'
 import { FrostSummary, type FrostSummaryData } from './FrostSummary'
+import { DealSummary, type DealSummaryData } from './DealSummary'
 import './RoundPopup.css'
 
 const TITLE_ID = 'hub-round-popup-title'
@@ -66,6 +67,10 @@ interface RoundPopupViewProps {
   marble?: MarbleSummaryData
   /** 핀 판 팩: 진입 팝업 제목·단위를 «구슬 폭포! N판»으로 쓴다. */
   pegBoard?: boolean
+  /** 카드 판 프리 딜 라운드 결과. 종료 팝업에만 그린다. */
+  deal?: DealSummaryData
+  /** 카드 판이면 «프리스핀» 대신 «프리 딜» 말로 쓴다(진입·종료 둘 다). */
+  cardDeals?: boolean
 }
 
 export function RoundPopupView({
@@ -82,6 +87,8 @@ export function RoundPopupView({
   onIntroShown,
   marble,
   pegBoard = false,
+  deal,
+  cardDeals = false,
 }: RoundPopupViewProps): ReactNode {
   const t = useT()
   // 스토어의 reducedMotion은 초기값 자체가 OS의 prefers-reduced-motion을 반영한다(store/settings.ts) —
@@ -131,10 +138,10 @@ export function RoundPopupView({
       entry
         ? multiplier > 1
           ? t('freeSpinsPopupSpinsWithMultiplier', { spins: target, multiplier })
-          : t('freeSpinsPopupSpins', { spins: target })
+          : t(cardDeals ? 'teahousePopupDeals' : 'freeSpinsPopupSpins', { spins: target })
         : t('freeSpinsPopupTotal', { amount: target.toLocaleString('en-US') }),
     )
-  }, [roll.phase, entry, multiplier, target, t])
+  }, [roll.phase, entry, multiplier, target, t, cardDeals])
 
   // 마운트 때 한 번 정해 둔다 — «봤음» 기록으로 prop이 사라져도 이 팝업이 떠 있는 동안은 문장이 남는다.
   const introLineRef = useRef(introLine)
@@ -165,10 +172,15 @@ export function RoundPopupView({
     marble !== undefined
       ? t('marbleFallsComplete')
       : freeSpinsPlayed !== undefined && freeSpinsPlayed > 0
-      ? t(popup.kind === 'freeSpinsExit' && popup.orders !== undefined ? 'orderRoundPopupSpins' : 'freeSpinsPopupSpins', {
-          spins: freeSpinsPlayed,
-        })
-      : t('freeSpinsComplete')
+      ? t(
+          cardDeals
+            ? 'teahousePopupDeals'
+            : popup.kind === 'freeSpinsExit' && popup.orders !== undefined
+              ? 'orderRoundPopupSpins'
+              : 'freeSpinsPopupSpins',
+          { spins: freeSpinsPlayed },
+        )
+      : t(cardDeals ? 'teahousePopupComplete' : 'freeSpinsComplete')
   const summary = noWin ? `${t('freeSpinsEndNoWin')} · ${playedText}` : playedText
 
   const cardClass = [
@@ -233,12 +245,12 @@ export function RoundPopupView({
             entry
               ? pegBoard
                 ? t('marbleFallsPopupTitle')
-                : t(popup.kind === 'freeSpinsEntry' && popup.order ? 'orderRoundPopupTitle' : 'freeSpinsPopupTitle')
+                : t(cardDeals ? 'teahousePopupTitle' : popup.kind === 'freeSpinsEntry' && popup.order ? 'orderRoundPopupTitle' : 'freeSpinsPopupTitle')
               : noWin
-                ? t('freeSpinsComplete')
+                ? t(cardDeals ? 'teahousePopupComplete' : 'freeSpinsComplete')
                 : t('winTierPlain')
           }
-          unit={entry ? t(pegBoard ? 'marbleFallsPopupUnit' : 'freeSpinsPopupCountUnit') : undefined}
+          unit={entry ? t(pegBoard ? 'marbleFallsPopupUnit' : cardDeals ? 'teahousePopupUnit' : 'freeSpinsPopupCountUnit') : undefined}
           titleId={TITLE_ID}
           reducedMotion={reducedMotion}
         >
@@ -255,7 +267,7 @@ export function RoundPopupView({
           {introVisible && <span className="hub-round-popup__intro">{introLineRef.current}</span>}
 
           {/* 화로·정원·얼림 요약은 자기 «베팅의 ×N» 줄을 이미 보인다 — 같은 줄을 두 번 쓰지 않는다. */}
-          {!entry && showMultiple && !(popup.kind === 'freeSpinsExit' && (popup.forge !== undefined || popup.garden !== undefined)) && frost === undefined && (
+          {!entry && showMultiple && !(popup.kind === 'freeSpinsExit' && (popup.forge !== undefined || popup.garden !== undefined)) && frost === undefined && deal === undefined && (
             <span className="hub-round-popup__multiple">{t('winBandMultiple', { x: multipleText })}</span>
           )}
 
@@ -331,6 +343,7 @@ export function RoundPopupView({
 
           {!entry && frost !== undefined && <FrostSummary data={frost} />}
           {!entry && marble !== undefined && <MarbleSummary data={marble} />}
+          {!entry && deal !== undefined && <DealSummary data={deal} />}
 
           {/* 탭의 뜻이 단계마다 다르니 힌트도 그대로 따라간다 — 굴러가는 중에 "닫혀요"라고
               써 두면 탭했는데 안 닫히는 화면이 된다. */}

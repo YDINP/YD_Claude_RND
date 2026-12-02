@@ -134,6 +134,21 @@
     "searchMs": 0.82,
     "mathHash": "bb9c2935b162a714"
   },
+  "poker-tea-house": {
+    "trigger": "freeSpins",
+    "price": 55.2,
+    "totalBet": 100,
+    "entries": 60000,
+    "continuations": 10,
+    "meanRoundWin": 52.1621,
+    "stdErr": 0.0774,
+    "meanTries": 174.7,
+    "meanEntryWin": 0.6393,
+    "buyRtp": 0.945,
+    "rtpTarget": 0.945,
+    "searchMs": 1.11,
+    "mathHash": "fae6e8fa8fc52d54"
+  },
   "royal-diamond-777": {
     "trigger": "freeSpins",
     "price": 17.7,

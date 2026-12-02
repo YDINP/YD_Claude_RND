@@ -322,3 +322,36 @@ export { StagePropSchema, TitleLogoLayoutSchema, type StageProp, type TitleLogoL
 // 핀 판(marble-arcade) 순수 계획 — 허브 디렉터·테스트가 시각표를 같은 함수로 읽는다.
 export { buildDropPlan, dropTimingProfile, type DropPlan } from './pegBoard/dropPlan.js'
 export { pegBoardLayout } from './pegBoard/layout.js'
+export {
+  buildRevealPlan,
+  compressReveal,
+  flipPose,
+  revealOrder,
+  revealPace,
+  squeezeLift,
+  REVEAL_TIMINGS,
+  type RevealFlipPlan,
+  type RevealInput,
+  type RevealMark,
+  type RevealPace,
+  type RevealPlan,
+  type RevealPlanInput,
+  type RevealTease,
+  type RevealTiming,
+} from './reveal.js'
+export {
+  cardLayout,
+  coverCrop,
+  parseCardId,
+  suitColor,
+  suitShape,
+  DEFAULT_CARD_PAPER,
+  DEFAULT_SUIT_COLORS,
+  type CardFacesTheme,
+  type CardKind,
+  type CardLayout,
+  type CardSpec,
+  type CardSuit,
+  type SuitOp,
+} from './cardFace.js'
+export { RefCountLru, type RefCountLruStats } from './refCountLru.js'

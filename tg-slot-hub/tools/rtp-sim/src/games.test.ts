@@ -2,7 +2,7 @@ import { basename, join } from 'node:path'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { afterAll, describe, expect, it } from 'vitest'
-import { computeExactRtp, expectedFreeSpinsPerTrigger, isAnalytic, parseGameMath } from '@tgslot/slot-engine'
+import { CARD_LINE_COUNT, computeExactRtp, expectedFreeSpinsPerTrigger, isAnalytic, parseGameMath } from '@tgslot/slot-engine'
 import type { GameMath } from '@tgslot/slot-engine'
 import { parseGameManifest } from '@tgslot/game-sdk'
 import { listArtOnlyDirs, listGameDirs, listGamePackDirs, readJson } from './paths.js'
@@ -257,7 +257,9 @@ describe('games/* 수학 모델 게이트', () => {
       expect(manifest.reels).toBe(math.reels)
       expect(manifest.rows).toBe(math.rows)
       // ways 게임은 페이라인이 없다. manifest의 lines에는 경로 수를 적는다.
-      const expectedLines = math.payModel === 'ways' ? (math.ways?.base ?? 0) : math.paylines.length
+      // 카드 판(cardLines)은 줄 12개 고정이다(paylines 없음).
+      const expectedLines =
+        math.payModel === 'ways' ? (math.ways?.base ?? 0) : math.payModel === 'cardLines' ? CARD_LINE_COUNT : math.paylines.length
       expect(manifest.lines).toBe(expectedLines)
       expect(manifest.betLevels).toEqual(math.betLevels)
       expect(manifest.rtpTarget).toBe(math.rtpTarget)

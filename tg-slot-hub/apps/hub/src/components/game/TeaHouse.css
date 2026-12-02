@@ -1,0 +1,353 @@
+/* 카드 판(poker-tea-house) 화면 층 — 판 위·아래 빈 자리에 겹쳐 얹는 DOM 띠. 캔버스 크기는 바꾸지 않는다. */
+
+.hub-teahouse {
+  --teahouse-navy: #1a2233;
+  --teahouse-walnut: #6b4428;
+  --teahouse-cream: #f3e6cc;
+  --teahouse-amber: #e0a64b;
+  --teahouse-pine: #1f4a3a;
+  --teahouse-crimson: #c8323c;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  font-size: clamp(11px, 2.9vw, 12.5px);
+}
+
+/* 전환 그림이 판을 덮는 동안 띠·제목을 숨긴다. */
+.hub-teahouse {
+  transition: opacity 160ms ease-out;
+}
+.hub-teahouse[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+
+/* ---- 족보 띠 ---- */
+.hub-teahouse-band {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgb(26 34 51 / 0.9), rgb(18 24 38 / 0.92));
+  border: 1px solid color-mix(in srgb, var(--teahouse-walnut) 70%, var(--teahouse-amber));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(243 230 204 / 0.08);
+  color: var(--teahouse-cream);
+  line-height: 1.15;
+}
+
+.hub-teahouse-band__row {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.hub-teahouse-band__cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 0 0.42em;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: rgb(243 230 204 / 0.06);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.hub-teahouse-band__name {
+  letter-spacing: -0.02em;
+}
+
+.hub-teahouse-band__pay {
+  color: var(--teahouse-amber);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-teahouse-band__cell[data-lit='true'] {
+  background: linear-gradient(180deg, #f6d27e, var(--teahouse-amber));
+  color: var(--teahouse-navy);
+  box-shadow: 0 0 0 1px rgb(255 240 200 / 0.6), 0 0 10px rgb(224 166 75 / 0.55);
+}
+
+.hub-teahouse-band__cell[data-lit='true'] .hub-teahouse-band__pay {
+  color: var(--teahouse-crimson);
+}
+
+.hub-teahouse-band__cell[data-hand='trips'][data-lit='true'] {
+  background: rgb(224 166 75 / 0.32);
+  color: var(--teahouse-cream);
+  box-shadow: none;
+}
+
+.hub-teahouse-band__cell[data-hand='trips'][data-lit='true'] .hub-teahouse-band__pay {
+  color: #ffe1a3;
+}
+
+.hub-teahouse-band__cell[data-pop='true'] {
+  animation: hub-teahouse-pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hub-teahouse-band__count {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--teahouse-crimson);
+  color: #fff;
+  font-size: 0.82em;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.hub-teahouse-band__deal {
+  position: absolute;
+  right: 2px;
+  top: -24px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--teahouse-pine);
+  border: 1px solid var(--teahouse-amber);
+  color: var(--teahouse-cream);
+  font-weight: 800;
+}
+
+.hub-teahouse-band__deal[data-big='true'] {
+  background: var(--teahouse-crimson);
+}
+
+.hub-teahouse-band--compact {
+  padding: 2px 3px;
+}
+
+/* ---- 받침 띠 ---- */
+.hub-teahouse-foot {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+  color: var(--teahouse-cream);
+}
+
+.hub-teahouse-guide {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: rgb(26 34 51 / 0.82);
+  border: 1px solid color-mix(in srgb, var(--teahouse-walnut) 70%, var(--teahouse-amber));
+  text-align: center;
+  line-height: 1.3;
+  transition: background-color 200ms ease;
+}
+
+.hub-teahouse-guide__mark {
+  color: var(--teahouse-amber);
+  margin-right: 0.35em;
+}
+
+.hub-teahouse-guide[data-tease='true'] {
+  border-color: var(--teahouse-amber);
+  box-shadow: 0 0 10px rgb(224 166 75 / 0.45);
+}
+
+.hub-teahouse-guide[data-hit='true'] {
+  background: linear-gradient(180deg, #f6d27e, var(--teahouse-amber));
+  color: var(--teahouse-navy);
+  font-weight: 800;
+  animation: hub-teahouse-pop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hub-teahouse-foot--deck {
+  padding: 4px 6px;
+  border-radius: 9px;
+  /* 불투명 — 반투명이면 프레임 아래 찻잔·덱 더미 소품이 비쳐 탁해 보인다. */
+  background: rgb(26 34 51);
+  border: 1px solid color-mix(in srgb, var(--teahouse-walnut) 70%, var(--teahouse-amber));
+}
+
+.hub-teahouse-deck__chips {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-teahouse-deck__chip {
+  min-width: 1.6em;
+  padding: 1px 0;
+  border-radius: 4px;
+  background: #fbf5e8;
+  color: var(--teahouse-navy);
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 360ms ease, transform 360ms ease, background-color 360ms ease;
+}
+
+.hub-teahouse-deck__chip[data-gone='true'] {
+  opacity: 0.22;
+  transform: translateY(-3px) scale(0.84);
+  background: #8d8473;
+  text-decoration: line-through;
+}
+
+.hub-teahouse-deck__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hub-teahouse-deck__count b {
+  color: var(--teahouse-amber);
+}
+
+.hub-teahouse-deck__ladder {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-teahouse-deck__step {
+  padding: 0 6px;
+  border-radius: 9px;
+  border: 1px solid rgb(243 230 204 / 0.28);
+  font-weight: 700;
+  opacity: 0.7;
+  transition: background-color 240ms ease, opacity 240ms ease;
+}
+
+.hub-teahouse-deck__step[data-past='true'] {
+  opacity: 0.35;
+}
+
+.hub-teahouse-deck__step[data-next='true'] {
+  opacity: 1;
+  border-color: var(--teahouse-amber);
+}
+
+.hub-teahouse-deck__step[data-on='true'] {
+  opacity: 1;
+  background: var(--teahouse-amber);
+  color: var(--teahouse-navy);
+  border-color: #ffe7b0;
+  animation: hub-teahouse-pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hub-teahouse-deck__step[data-on='true'][data-big='true'] {
+  background: var(--teahouse-crimson);
+  color: #fff;
+  animation: hub-teahouse-pop-big 520ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.hub-teahouse-deck__noprize {
+  font-size: 0.86em;
+  opacity: 0.75;
+}
+
+@keyframes hub-teahouse-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hub-teahouse-pop-big {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28);
+  }
+  65% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hub-teahouse--still *,
+.hub-teahouse--still *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-teahouse * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* WinStrip 줄 그림 */
+.hub-line-glyph {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 5px;
+  color: var(--hub-accent, #e0a64b);
+}
+
+/* 공용 배너(프리 딜 추가·잭팟)는 카드 판에서 제목 그림과 같은 자리에 뜬다 — 미션 토스트(z 34)보다 위 층에 둔다(1.6초 동안만). */
+.hub-game-screen__stage:has(> .hub-teahouse) > .hub-game-screen__banners {
+  z-index: 35;
+}
+
+/* 프리 딜 추가 딱지 — 덱 띠 오른쪽 위로 튀어 오른다. */
+.hub-teahouse-foot--deck {
+  overflow: visible;
+}
+
+.hub-teahouse-deck__bonus {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+  padding: 1px 9px;
+  border-radius: 10px;
+  background: var(--teahouse-crimson);
+  border: 1px solid #ffe7b0;
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgb(224 166 75 / 0.7);
+  animation: hub-teahouse-bonus 1500ms ease-out both;
+}
+
+@keyframes hub-teahouse-bonus {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1.18);
+  }
+  40% {
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

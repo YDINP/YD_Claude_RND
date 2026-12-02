@@ -7,7 +7,7 @@ import type { TranslationKey } from '../i18n/en'
 import type { RoundPopup } from './roundFlow'
 import { floorMultipleLabel } from '../components/game/winTiers'
 
-export type RoundTotalKind = 'freeSpins' | 'order' | 'forge' | 'garden' | 'frost' | 'coinRespin' | 'pegBoard'
+export type RoundTotalKind = 'freeSpins' | 'order' | 'forge' | 'garden' | 'frost' | 'coinRespin' | 'pegBoard' | 'cardDeal'
 
 export interface RoundTotal {
   kind: RoundTotalKind
@@ -27,8 +27,10 @@ export function freeSpinsRoundKind(math: {
   growBoard?: unknown
   frostRespin?: unknown
   pegBoard?: unknown
+  cardDeal?: unknown
 } | null | undefined): RoundTotalKind {
   if (math?.pegBoard !== undefined) return 'pegBoard'
+  if (math?.cardDeal !== undefined) return 'cardDeal'
   if (math?.frostRespin !== undefined) return 'frost'
   if (math?.orderRound !== undefined) return 'order'
   if (math?.forgeRail !== undefined) return 'forge'
@@ -57,6 +59,7 @@ export function buildRoundTotal(kind: RoundTotalKind, amount: number, spins?: nu
 
 export function roundTotalLabelKey(total: RoundTotal): TranslationKey {
   if (total.kind === 'pegBoard') return 'marbleFallsRoundTotal'
+  if (total.kind === 'cardDeal') return 'teahouseRoundTotalLabel'
   return total.kind === 'coinRespin' ? 'coinRespinTotalLabel' : 'roundTotalLabel'
 }
 
@@ -68,6 +71,7 @@ const NAME_KEY: Record<RoundTotalKind, TranslationKey> = {
   frost: 'roundTotalNameFrost',
   coinRespin: 'roundTotalNameCoinRespin',
   pegBoard: 'roundTotalNameMarbleFalls',
+  cardDeal: 'roundTotalNameFreeDeals',
 }
 
 /** 패널 아래 줄: «{피처} n회 · 베팅의 x배». 베팅 미만이면 배수를 뺀다. */
@@ -75,7 +79,7 @@ export function roundTotalLineOf(total: RoundTotal, t: Translate): string {
   const feature = t(NAME_KEY[total.kind])
   const head =
     total.spins !== undefined
-      ? t(total.kind === 'pegBoard' ? 'roundTotalDrops' : 'roundTotalSpins', { feature, n: total.spins })
+      ? t(total.kind === 'pegBoard' ? 'roundTotalDrops' : total.kind === 'cardDeal' ? 'roundTotalDeals' : 'roundTotalSpins', { feature, n: total.spins })
       : total.kind === 'coinRespin'
         ? feature
         : t('roundTotalEnded', { feature })

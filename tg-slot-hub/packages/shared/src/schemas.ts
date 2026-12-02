@@ -81,8 +81,8 @@ export const GameSummarySchema = z.object({
   minBet: z.number().int().min(1),
   maxBet: z.number().int().min(1),
   sort: z.number().int().default(0),
-  /** 위치 무관 지불 게임만 실린다(로비 카드가 «클러스터»로 오해하지 않게). 없으면 lines로 짐작한다 */
-  payModel: z.literal('anywhere').optional(),
+  /** 위치 무관 지불 게임만 실린다(로비 카드가 «클러스터»로 오해하지 않게). 없으면 lines로 짐작한다. 카드 판은 'cardLines' */
+  payModel: z.enum(['anywhere', 'cardLines']).optional(),
   /** 자라는 정원(growBoard) 팩이면 true. 로비 카드가 «8×8» 대신 «자라는 정원» 문구를 쓴다. 다른 팩은 키가 없다 */
   growBoard: z.boolean().optional(),
   /** 릴마다 높이가 다른 판(마름모 등)의 릴별 칸 수. 직사각 판은 없다 */
@@ -200,6 +200,15 @@ export const SpinDebugPresetSchema = z.enum([
   'marbleTopPin',
   'marbleEdge',
   'marbleRetrigger',
+  // 카드 판 전용(poker-tea-house). 라운드 밖: 프리 딜 진입 / 금테 정확히 2장(진입 없음) / 마지막 카드 쪼기 발생 /
+  // 포카드 이상 줄 / 조커가 낀 상 난 줄. 라운드 중: 프리 딜 추가(금테 3장) / 딜 지급이 총 베팅 20배 이상
+  'dealRound',
+  'dealTease',
+  'dealSqueeze',
+  'dealQuads',
+  'dealJoker',
+  'dealRetrigger',
+  'dealBig',
 ])
 export type SpinDebugPreset = z.infer<typeof SpinDebugPresetSchema>
 
@@ -252,13 +261,15 @@ const WinLineObjectSchema = z
     /** [reel, row] 좌표 목록 */
     positions: z.array(GridPositionSchema),
     /** 지급 종류. 파싱하면 항상 채워진다(없던 라운드는 line/ways에서 되짚는다). `anywhere`는 위치 무관(판 전체 개수) */
-    payKind: z.enum(['line', 'ways', 'cluster', 'anywhere']).optional(),
+    payKind: z.enum(['line', 'ways', 'cluster', 'anywhere', 'hand']).optional(),
     /** 연쇄 단계 인덱스(0부터). 연쇄 게임만 */
     cascade: z.number().int().min(0).optional(),
     /** 이 승리에 곱해진 사다리 배수. 연쇄 게임만 */
     ladder: z.number().int().min(1).optional(),
     /** 자라는 정원만. 이 클러스터에 곱해진 씨앗 배율(씨앗 값의 합). 씨앗이 없으면 키가 없다 */
     seed: z.number().int().min(1).optional(),
+    /** 카드 판만(`payKind: 'hand'`). 당첨 줄 번호 0..11(가로 0~4 · 세로 5~9 · 대각 ↘ 10 · ↙ 11). `symbol`은 족보 이름 */
+    cardLine: z.number().int().min(0).max(11).optional(),
   })
   .refine((v) => (v.line === -1) === (v.payKind !== 'line'), {
     message: 'line이 -1이면 ways·클러스터 당첨이고, 라인 당첨이면 line은 0 이상이어야 한다',
@@ -338,6 +349,27 @@ export const ForgeCarrySchema = z.object({
 })
 export type ForgeCarry = z.infer<typeof ForgeCarrySchema>
 
+/** 포커 족보(카드 판). 좋은 것부터. `twoPair`·`pair`·`high`는 «상 없음»(지급 0) */
+export const HandRankSchema = z.enum(['five', 'royal', 'straightFlush', 'quads', 'fullHouse', 'flush', 'straight', 'trips', 'twoPair', 'pair', 'high'])
+export type HandRank = z.infer<typeof HandRankSchema>
+
+/** 카드 판 프리 딜 라운드의 딜 사이 상태(poker-tea-house). 서버 값만이 정본이다 */
+export const DealCarrySchema = z.object({
+  /** 지금까지 끝낸 프리 딜 수. 다음 딜 단계 = min(dealt, 단계 수 − 1) + 1 */
+  dealt: z.number().int().min(0),
+  /** 프리 딜에서 지금까지 지급한 코인(진입 딜 제외). 라운드 상한이 이 값을 본다 */
+  paid: z.number().int().min(0),
+  /** 프리 딜 한 번 최고 지급 코인 */
+  bestDeal: z.number().int().min(0),
+  /** `bestDeal`이 나온 프리 딜 번호(0부터). 아직 지급이 없으면 null */
+  bestDealIndex: z.number().int().min(0).nullable(),
+  /** 프리 딜에서 나온 가장 좋은 상 족보. 없으면 null */
+  bestHand: HandRankSchema.nullable(),
+  /** 프리 딜에서 상 난 줄 수 합계 */
+  paidLines: z.number().int().min(0),
+})
+export type DealCarry = z.infer<typeof DealCarrySchema>
+
 export const RoundCarrySchema = z.object({
   orders: OrderRoundCarrySchema.optional(),
   forge: ForgeCarrySchema.optional(),
@@ -346,6 +378,8 @@ export const RoundCarrySchema = z.object({
   frost: FrostCarrySchema.optional(),
   /** 구슬 폭포(marble-arcade)만. 켜진 황금 핀·폭포 누적 지급·가장 큰 구슬 */
   marble: z.lazy(() => MarbleCarrySchema).optional(),
+  /** 카드 판 프리 딜만. 끝낸 딜 수(→ 다음 단계)와 라운드 누적 */
+  deal: DealCarrySchema.optional(),
 })
 export type RoundCarry = z.infer<typeof RoundCarrySchema>
 
@@ -465,6 +499,15 @@ export const SpinResponseSchema = z.object({
           litCount: z.number().int().min(0),
           bestMarble: z.number().int().min(0),
           drops: z.number().int().min(0),
+        })
+        .optional(),
+      /** 카드 판 프리 딜만. 프리 딜 한 번 최고 지급 코인 · 그 딜 번호(0부터) · 가장 좋은 상 족보 · 상 난 줄 수 합계 */
+      deal: z
+        .object({
+          bestDeal: z.number().int().min(0),
+          bestDealIndex: z.number().int().min(0).nullable(),
+          bestHand: HandRankSchema.nullable(),
+          paidLines: z.number().int().min(0),
         })
         .optional(),
     })
@@ -778,6 +821,32 @@ export const MarbleCarrySchema = z.object({
   bestMarble: z.number().int().min(0),
 })
 export type MarbleCarry = z.infer<typeof MarbleCarrySchema>
+// ---- 카드 판 (poker-tea-house) ----
+
+/**
+ * 카드 판 딜 한 번(이 팩의 모든 딜에 하나씩 실린다). 카드 25장은 응답 `grid`(행 우선 칸 0..24)에 있고,
+ * 여기는 엔진 판정 결과다. `dealWin`이 `totalWin`과 같다. 허브는 그리기만 한다(서버 권위)
+ */
+export const CardDealFeatureSchema = z.object({
+  type: z.literal('cardDeal'),
+  /** 0 = 기본 덱(유료 딜), 1..6 = 프리 딜 단계 */
+  stage: z.number().int().min(0),
+  /** 덱의 최저 숫자(2..8). A 낮은 스트레이트 기준 */
+  lowRank: z.number().int().min(2).max(14),
+  deckSize: z.number().int().min(25).max(53),
+  /** 딜 배수(유료 딜 1) */
+  multiplier: z.number().int().min(1),
+  /** 프리 딜 번호(0부터). 유료 딜은 null */
+  dealIndex: z.number().int().min(0).nullable(),
+  /** 금테(스캐터) 칸 [reel, row], 칸 번호 순 */
+  gold: z.array(GridPositionSchema).max(25),
+  /** 12줄 족보(줄 번호 순, 상 없음 포함) */
+  hands: z.array(HandRankSchema).length(12),
+  /** 줄마다 조커가 대신한 카드 id. 조커 없는 줄은 null */
+  jokerAs: z.array(z.string().nullable()).length(12),
+  dealWin: z.number().int().min(0),
+})
+export type CardDealFeature = z.infer<typeof CardDealFeatureSchema>
 
 export const FeatureTriggerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('freeSpins'), spins: z.number().int().min(1), multiplier: z.number().min(1), retrigger: z.boolean() }),
@@ -836,6 +905,7 @@ export const FeatureTriggerSchema = z.discriminatedUnion('type', [
   GardenTopUpFeatureSchema,
   FrostChainFeatureSchema,
   MarbleDropFeatureSchema,
+  CardDealFeatureSchema,
 ])
 export type FeatureTrigger = z.infer<typeof FeatureTriggerSchema>
 

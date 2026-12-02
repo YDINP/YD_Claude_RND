@@ -98,7 +98,8 @@ export function parseTheme(json: unknown, baseUrl: string, options: ParseThemeOp
   }
   const file = parsed.data
 
-  const required = options.require?.symbols ?? []
+  // 카드 공개 모드(카드 판)는 카드 앞면을 코드로 합성한다 — 카드 심볼마다 그림을 요구하지 않는다.
+  const required = file.reveal !== undefined ? [] : (options.require?.symbols ?? [])
   const missing = required.map((s) => s.id).filter((id) => file.symbols[id] === undefined)
   if (missing.length > 0) {
     throw new ThemeError(`theme.json에 심볼 이미지가 없다: ${missing.join(', ')}`)
@@ -173,6 +174,8 @@ export function parseTheme(json: unknown, baseUrl: string, options: ParseThemeOp
   if (file.titleLogo !== undefined) theme.titleLogo = resolveAssetUrl(baseUrl, file.titleLogo)
   if (file.titleLogoLayout !== undefined) theme.titleLogoLayout = { ...file.titleLogoLayout }
   if (file.stageProp !== undefined) theme.stageProp = file.stageProp
+  if (file.reveal !== undefined) theme.reveal = { mode: file.reveal.mode, back: file.reveal.back }
+  if (file.cardFaces !== undefined) theme.cardFaces = file.cardFaces
   return theme
 }
 

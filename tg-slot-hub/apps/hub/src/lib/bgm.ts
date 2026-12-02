@@ -12,6 +12,7 @@ import { FORGE } from './bgmForge'
 import { GARDEN } from './bgmGarden'
 import { FROST } from './bgmFrost'
 import { ARCADE } from './bgmArcade'
+import { TEAHOUSE } from './bgmTeahouse'
 
 /**
  * 허브 오디오가 아는 소리 세트. 공용 `SoundPreset`에 `royal`이 들어오면 이 유니언은 그대로 `SoundPreset`과 같아진다.
@@ -1023,4 +1024,5 @@ export const BGM_STYLES: Record<AudioPreset, BgmStyle> = {
   garden: GARDEN,
   frost: FROST,
   arcade: ARCADE,
+  teahouse: TEAHOUSE,
 }

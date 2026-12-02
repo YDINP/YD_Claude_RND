@@ -399,6 +399,8 @@ export function isAnalytic(math: GameMath): boolean {
   if (math.reelHeights !== undefined || math.frostRespin !== undefined || math.ways?.from === 'center') return false
   // 핀 판은 릴이 없다. 기본 게임 정확식은 rtp-sim pegBoardExact가 따로 맡는다.
   if (math.pegBoard !== undefined) return false
+  // 카드 판은 릴이 없다(덱 비복원 추첨). 정확 계산은 rtp-sim cardDealAnalytic이 맡는다.
+  if (math.cardDeal !== undefined) return false
   const mutations = math.mutations ?? []
   if (mutations.length === 0) return true
   // 미스터리만 있으면 공개 조건부화로 닫힌 식이 된다. ways와 섞이면 창 분포까지 바뀌어 어렵다.

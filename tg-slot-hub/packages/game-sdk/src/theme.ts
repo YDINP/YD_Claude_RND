@@ -33,7 +33,7 @@ export const SfxSchema = z.object({
 })
 
 /** 효과음 합성 프리셋. 허브 `audio.ts`의 레시피 표 키와 같아야 한다. */
-export const SOUND_PRESETS = ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost', 'royal', 'arcade'] as const
+export const SOUND_PRESETS = ['bell', 'fruit', 'western', 'shrine', 'clockwork', 'candy', 'deepsea', 'hanbok', 'idol', 'forge', 'garden', 'frost', 'royal', 'arcade', 'teahouse'] as const
 export type SoundPreset = (typeof SOUND_PRESETS)[number]
 
 /** 게임별 소리 세트. 없으면 허브 기본(`bell`). `sfx` URL이 있으면 그 키만 파일이 대신한다. */
@@ -364,6 +364,32 @@ export const CelebrationSkinSchema = z.object({
 })
 export type CelebrationSkin = z.infer<typeof CelebrationSkinSchema>
 
+/** 카드 공개 모드. `back`은 대기 판·덮기에 쓰는 카드 뒷면 심볼 id다. */
+export const RevealModeSchema = z.object({
+  mode: z.literal('flip'),
+  back: z.string().min(1),
+})
+export type RevealMode = z.infer<typeof RevealModeSchema>
+
+/** 카드 무늬 4색. 키는 엔진 무늬 글자(S·H·D·C). */
+const SuitColorsSchema = z
+  .object({ S: ColorSchema, H: ColorSchema, D: ColorSchema, C: ColorSchema })
+  .partial()
+
+/**
+ * 카드 앞면 합성 재료. 값은 전부 `props`의 키(그림 경로가 아니다).
+ * 숫자·무늬는 코드가 그리고, 인물(J·Q·K)·조커·뒷면만 그림을 쓴다. 빠진 그림은 코드 폴백으로 그린다.
+ */
+export const CardFacesSchema = z.object({
+  faces: z.object({ J: z.string().min(1), Q: z.string().min(1), K: z.string().min(1) }).partial().optional(),
+  joker: z.string().min(1).optional(),
+  back: z.string().min(1).optional(),
+  suitColors: SuitColorsSchema.optional(),
+  /** 카드 바탕색. */
+  paper: ColorSchema.optional(),
+})
+export type CardFaces = z.infer<typeof CardFacesSchema>
+
 /**
  * 릴 프레임 위 게임 제목 그림의 배치. 전부 선택이고 빠진 값은 렌더러 기본값이다.
  * 판(심볼) 크기는 바꾸지 않는다 — 이미 정해진 프레임 배치 위에 얹을 뿐이다.
@@ -461,6 +487,10 @@ export const ThemeFileSchema = z.object({
   titleLogoLayout: TitleLogoLayoutSchema.optional(),
   /** 대기 화면 무대 소품 루프. 없으면 배경 반짝임만 돈다. */
   stageProp: StagePropSchema.optional(),
+  /** 카드 공개 모드(카드 판). 있으면 릴을 돌리지 않고 칸이 뒷면 → 앞면으로 차례로 뒤집힌다. */
+  reveal: RevealModeSchema.optional(),
+  /** 카드 앞면 합성 재료(카드 판). 그림 키는 `props`의 키다. 없으면 코드 폴백 앞면으로 그린다. */
+  cardFaces: CardFacesSchema.optional(),
 })
 export type ThemeFile = z.infer<typeof ThemeFileSchema>
 

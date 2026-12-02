@@ -1,0 +1,116 @@
+{
+  "game": "poker-tea-house",
+  "concept": "Rainy-night alley tea house, wood/felt/ceramic 3D toy miniature. Card faces (digits, suits, gold border, peel) are drawn in code; only face cards J fox / Q cat / K bear, joker teapot spirit, card back, frame, two backgrounds, thumbnail, title sign and two still transition pictures are generated. No sprite sheets (face cards are shared by four cards).",
+  "stylePrefix": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — ",
+  "negative": "photorealistic photography, real animal fur photo, glossy glass reflections, diagonal light streak across the image, text, letters, numbers, playing card indices, suit symbols, watermark, signature, people, human hands, skulls, scary faces, busy cluttered background, cheap clip-art look",
+  "assets": [
+    {
+      "id": "frame",
+      "kind": "frame",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/frame.webp",
+      "outSize": 1080,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — a cozy tea-house table frame seen front-on, full-bleed vertical artwork: a low flat walnut-wood marquee across the top (y 0% to 17%) with two tiny paper lanterns at the far corners and NOTHING in the middle of the marquee (the middle stays empty, plain dark walnut wood), thin walnut side rails at most 1.5% of the width, and a short base (y 83% to 100%) made entirely of solid walnut wood planks, the table edge, with a small teacup and a small card deck (card backs only) standing on it at the far corners and the middle plainly empty wood, NO felt and NO green anywhere in the base or marquee. The reel window is a perfectly square opening from x 2% to 98% and y 18% to 82%, filled edge to edge with a flat solid #00FF00 chroma-key rectangle, NO bevel, NO gradient, nothing drawn inside, bordered only by a hairline amber rim just outside the green. The only green in the whole image is the window rectangle; everything else is warm walnut wood (#6b4428), amber, cream and crimson. Symmetrical, centered, no characters. Put all decorative bulk in the marquee and the base, never at the sides. No text, no letters, no numbers, no card indices, no suit symbols anywhere. No diagonal light streaks."
+    },
+    {
+      "id": "card-back",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/props/card-back.webp",
+      "outSize": 384,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — flat symmetrical playing-card back design filling the whole image edge to edge, deep pine-green felt texture with a repeating amber tea-leaf damask pattern and a thin cream border inset slightly, perfectly centered, identical when turned upside down, flat front-on view not tilted. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "face-j",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/props/face-j.webp",
+      "outSize": 384,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — head-and-shoulders portrait of a cheerful fox tea clerk with a small cream apron and a tiny round tea tray, orange-russet fur, big round head like a toy doll, facing forward, perfectly centered, the head in the upper 40% of the frame, plain flat warm cream (#f3e6cc) backdrop edge to edge, no border, no frame, no card shape. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "face-q",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/props/face-q.webp",
+      "outSize": 384,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — head-and-shoulders portrait of a calm elegant cat tea-house owner with round reading glasses and a crimson shawl, grey-cream fur, big round head like a toy doll, facing forward, perfectly centered, the head in the upper 40% of the frame, plain flat warm cream (#f3e6cc) backdrop edge to edge, no border, no frame, no card shape. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "face-k",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/props/face-k.webp",
+      "outSize": 384,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — head-and-shoulders portrait of a big friendly brown bear cook with a tall white chef hat and a walnut-wood ladle, big round head like a toy doll, facing forward, perfectly centered, the head in the upper 40% of the frame, plain flat warm cream (#f3e6cc) backdrop edge to edge, no border, no frame, no card shape. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "joker",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/props/joker.webp",
+      "outSize": 384,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — close-up of ONE single object only: a small round glazed cream-and-green ceramic teapot spirit with a happy smiling face on its belly, a curl of steam shaped like a star puffing from its spout, floating alone in the exact center of the frame and filling about 70% of the width, on a completely empty plain flat warm cream (#f3e6cc) backdrop edge to edge. Nothing else in the picture: no tea house, no shelves, no lantern, no plants, no table, no street, no scenery, no border, no frame, no card shape. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "bg",
+      "kind": "bg",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg.webp",
+      "outSize": 1080,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — front-on atmospheric scene, full-bleed portrait background: inside a small tea house at night, rain streaking softly down a big round window, warm amber lanterns, wooden shelves with teapots, low saturation behind the board, deep pine-green and night navy toward the bottom corners. Desaturated and soft, mid-to-low contrast, a gentle radial vignette darkening the corners so the board and UI read clearly in front of it, calm uncluttered composition, no characters, no animals, no readable text, no diagonal light beams, no light streaks."
+    },
+    {
+      "id": "bgFreeSpins",
+      "kind": "bg",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/bg-freespins.webp",
+      "outSize": 1080,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — front-on atmospheric scene, full-bleed portrait background: the same tea house late at night with every paper lantern lit, steam rising from many teacups, a tall stack of card backs on the counter, warmer and brighter amber glow than the calm scene, mid-to-low contrast, a gentle radial vignette darkening the corners so the board and UI read clearly in front of it, no characters, no animals, no readable text, no diagonal light beams, no light streaks."
+    },
+    {
+      "id": "title-logo",
+      "kind": "thumb",
+      "size": "1536x1024",
+      "transparent": true,
+      "out": "theme/title-logo.webp",
+      "outSize": 1200,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — a horizontal hanging wooden shop signboard for a cozy tea house, rounded walnut-wood plank with a soft lacquer finish, centered. On the plank, the Korean title \"포커 카드 찻집\" written exactly with these six characters and two spaces: 포 커 (space) 카 드 (space) 찻 집, in very bold thick cream-colored brush-style Korean lettering with a thin lantern-amber outline and a soft navy drop shadow, perfectly legible, no extra characters. A tiny glazed teacup ornament at the left end and three fanned pine-green card backs at the right end, backs only. Wide banner proportion about 4 to 1, nothing outside the signboard. Isolated on a flat solid #00FF00 chroma-key green background (the object itself must contain no green-screen colour spill)."
+    },
+    {
+      "id": "fs-enter",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/fs-enter.webp",
+      "outSize": 1024,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — A full-bleed vertical game transition illustration. Dozens of playing card backs with a deep pine-green tea-leaf damask pattern and thin cream borders burst outward from the center in a wide layered fan and cover the entire frame edge to edge, corner to corner, overlapping in many layers so no background shows; a few cards near the upper center are caught mid-flight, slightly tilted, and warm lantern-amber light (#e0a64b) glows through the small gaps between the cards. Only the plain card backs are visible, never any card faces. The main subject stays inside the central 70% of the width. Warm soft top-left light. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "fs-exit",
+      "kind": "thumb",
+      "size": "1024x1536",
+      "transparent": false,
+      "out": "theme/transitions/fs-exit.webp",
+      "outSize": 1024,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — A full-bleed vertical game transition illustration. A close view of a tea-house table: one neat stacked deck of playing card backs with a deep pine-green tea-leaf damask pattern rests on the pine-green felt in the lower center, the top card slightly offset, beside a glazed ceramic teacup with soft steam rising; behind them a big round wooden window shows a quiet back alley just after the rain, wet eaves dripping, warm paper lanterns reflected in the droplets. The whole frame is filled with the scene edge to edge, no empty border. Only the plain card backs are visible, never any card faces. The main subject stays inside the central 70% of the width. Warm soft top-left light with a faint cool rain-blue rim. No text, no letters, no numbers, no card indices, no suit symbols anywhere."
+    },
+    {
+      "id": "thumb",
+      "kind": "thumb",
+      "size": "1536x1024",
+      "transparent": false,
+      "out": "thumb.webp",
+      "outSize": 640,
+      "prompt": "Cozy miniature 3D toy render of a rainy-night back-alley tea house, lacquered warm wood, soft deep pine-green felt (#1f4a3a) and glazed ceramic textures, matte not glossy, rounded chunky shapes with a bold simple silhouette that reads at 48px, soft warm lantern key light from top-left with a faint cool rain-blue rim, color story of pine green (#1f4a3a), lantern amber (#e0a64b), cream (#f3e6cc), walnut brown (#6b4428) and crimson (#c8323c) accents on night navy (#1a2233), no diagonal light streaks, no lens flare, no baked-in drop shadow, premium casual mobile game art — a 5x5 spread of cream playing cards on pine-green felt with a cheerful fox clerk card flipping over in the center and one glowing gold-framed card, teacup steam, warm lantern light, bright and eye-catching and readable even as a small lobby list thumbnail, card faces may show simple big pips only, no letters, no clutter, no diagonal light streaks."
+    }
+  ]
+}

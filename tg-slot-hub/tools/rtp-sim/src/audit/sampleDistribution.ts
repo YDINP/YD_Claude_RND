@@ -7,6 +7,8 @@ import { FrostAccumulator, buildFrostReport } from './frostStats.js'
 import type { FrostAccumulatorData } from './frostStats.js'
 import { PegBoardAccumulator, buildPegBoardReport } from './pegBoardStats.js'
 import type { PegBoardAccumulatorData } from './pegBoardStats.js'
+import { CardAccumulator, buildCardReport } from './cardStats.js'
+import type { CardAccumulatorData } from './cardStats.js'
 import type { CoinRespinAccumulatorData } from './coinRespinStats.js'
 import { BoardAccumulator, buildBoardReport } from './boardStats.js'
 import type { BoardAccumulatorData } from './boardStats.js'
@@ -97,6 +99,8 @@ export interface SampleState {
   frost?: FrostAccumulatorData | null
   /** 핀 판 팩만. 없던 시절 상태와 섞여도 되게 선택 필드다. */
   pegBoard?: PegBoardAccumulatorData | null
+  /** 카드 판 팩만. 없던 시절 상태와 섞여도 되게 선택 필드다. */
+  card?: CardAccumulatorData | null
   bucketCounts: number[]
   bucketMultiplier: number[]
   hits: number
@@ -157,6 +161,7 @@ export function collectSample(math: GameMath, totalBet: number, options: SampleO
   const garden = math.growBoard === undefined ? null : new GardenAccumulator(math)
   const frost = math.frostRespin === undefined ? null : new FrostAccumulator(math)
   const pegBoard = math.pegBoard === undefined ? null : new PegBoardAccumulator(math)
+  const card = math.cardDeal === undefined ? null : new CardAccumulator(math)
   const bucketCounts = new Array<number>(HISTOGRAM_BUCKETS.length).fill(0)
   const bucketMultiplier = new Array<number>(HISTOGRAM_BUCKETS.length).fill(0)
 
@@ -203,6 +208,7 @@ export function collectSample(math: GameMath, totalBet: number, options: SampleO
     garden?.observe(round, totalBet, math)
     frost?.observe(round, totalBet)
     pegBoard?.observe(round, totalBet)
+    card?.observe(round, totalBet)
     if (round.length > 1) triggers += 1
 
     if (roundWin > 0) {
@@ -234,6 +240,7 @@ export function collectSample(math: GameMath, totalBet: number, options: SampleO
     garden,
     frost,
     pegBoard,
+    card,
     bucketCounts,
     bucketMultiplier,
     hits,
@@ -294,6 +301,7 @@ export function mergeSampleStates(math: GameMath, parts: readonly SampleState[],
   const garden = math.growBoard === undefined ? null : new GardenAccumulator(math)
   const frost = math.frostRespin === undefined ? null : new FrostAccumulator(math)
   const pegBoard = math.pegBoard === undefined ? null : new PegBoardAccumulator(math)
+  const card = math.cardDeal === undefined ? null : new CardAccumulator(math)
   const merged: SampleState = {
     totalBet: first.totalBet,
     spins: 0,
@@ -308,6 +316,7 @@ export function mergeSampleStates(math: GameMath, parts: readonly SampleState[],
     garden,
     frost,
     pegBoard,
+    card,
     bucketCounts: new Array<number>(HISTOGRAM_BUCKETS.length).fill(0),
     bucketMultiplier: new Array<number>(HISTOGRAM_BUCKETS.length).fill(0),
     hits: 0,
@@ -331,6 +340,7 @@ export function mergeSampleStates(math: GameMath, parts: readonly SampleState[],
     if (part.garden != null) garden?.absorb(part.garden)
     if (part.frost != null) frost?.absorb(part.frost)
     if (part.pegBoard != null) pegBoard?.absorb(part.pegBoard)
+    if (part.card != null) card?.absorb(part.card)
     part.bucketCounts.forEach((count, index) => {
       merged.bucketCounts[index] = (merged.bucketCounts[index] ?? 0) + count
     })
@@ -423,6 +433,7 @@ export function finishSample(math: GameMath, state: SampleState): DistributionRe
   if (state.forge != null) report.forge = buildForgeReport(state.forge, totalBet)
   if (state.frost != null) report.frost = buildFrostReport(math, state.frost, totalBet)
   if (state.pegBoard != null) report.pegBoard = buildPegBoardReport(math, state.pegBoard, totalBet)
+  if (state.card != null) report.card = buildCardReport(math, state.card, totalBet)
   return report
 }
 
