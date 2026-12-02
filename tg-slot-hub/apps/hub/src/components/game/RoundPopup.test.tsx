@@ -35,6 +35,14 @@ describe('RoundPopupView', () => {
     expect(screen.queryByText('×1')).not.toBeInTheDocument()
   })
 
+  it('핀 판 팩은 진입 팝업이 «구슬 폭포! N판»이다(프리스핀 문구가 아니다)', () => {
+    render(<RoundPopupView popup={{ ...ENTRY, spins: 6 }} onDismiss={() => {}} pegBoard />)
+
+    expect(screen.getByText('MARBLE FALLS!')).toBeInTheDocument()
+    expect(screen.getByText('DROPS')).toBeInTheDocument()
+    expect(screen.queryByText('FREE SPINS!')).not.toBeInTheDocument()
+  })
+
   it('pops the ×N badge in only after the count-up, and only when the multiplier is above 1', async () => {
     render(<RoundPopupView popup={{ ...ENTRY, multiplier: 2 }} onDismiss={() => {}} />)
 

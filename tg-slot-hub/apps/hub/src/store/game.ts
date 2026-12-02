@@ -243,6 +243,8 @@ export interface SpinToOptionsLike {
   garden?: Extract<FeatureTrigger, { type: 'garden' }>
   /** 얼림 팩: 프리스핀 판이면 정지 위치가 `freeStrips` 기준이다. 렌더러가 릴 스트립을 갈아 끼운다. */
   frost?: { freeSpin: boolean }
+  /** 핀 판 팩: 이번 판 `marbleDrop` 피처(서버가 정한 황금 핀·구슬 경로). 렌더러는 재생만 한다. */
+  pegDrop?: Omit<Extract<FeatureTrigger, { type: 'marbleDrop' }>, 'type'>
 }
 
 export interface SpinRenderer {
@@ -314,6 +316,8 @@ export interface SpinRenderer {
   setSpinSpeed?(speed: 'normal' | 'quick' | 'turbo'): void
   /** 그리기 루프를 멈추거나 다시 돌린다. 말판 화면이 캔버스를 통째로 덮는 동안 GPU를 쉬게 한다. */
   setPaused?(paused: boolean): void
+  /** 핀 판 팩만: 켜진 황금 핀을 서버 값(`carry.marble.lit`)으로 맞춘다(새로고침 복원). */
+  setPegBoardView?(view: { lit: readonly number[] } | null): void
 }
 
 /** FreeSpinsState(허브/서버 형태)를 렌더러의 setMode가 받는 최소 형태로 줄인다. GameScreen도 재사용한다. */
@@ -372,6 +376,12 @@ export function buildSpinToOptions(
   const coinBoard = result.features.find((feature) => feature.type === 'coinBoard')
   const coinRespin = result.features.find((feature) => feature.type === 'coinRespin')
   const garden = result.features.find((feature) => feature.type === 'garden')
+  const marbleDrop = result.features.find((feature) => feature.type === 'marbleDrop')
+  if (marbleDrop?.type === 'marbleDrop') {
+    // 핀 판: 정지 위치(stops)는 구슬 경로라 릴로 되짚지 않는다. 판 기록을 그대로 넘긴다.
+    const { type: _type, ...pegDrop } = marbleDrop
+    return { pegDrop }
+  }
   if (
     !result.isFreeSpin &&
     !hasGridBefore &&
@@ -928,6 +938,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
             // 새로고침·재진입으로 이어지는 프리스핀이면 여기서 배경·테두리를 곧장(커튼·클립 없이) 맞춘다.
             if (state.freeSpins !== null) {
               get().renderer?.setMode?.({ freeSpins: toRendererFreeSpinsMode(state.freeSpins), immediate: true })
+              // 구슬 폭포: 켜진 황금 핀(서버 carry)까지 그대로 되살린다.
+              const marble = state.freeSpins.carry?.marble
+              if (marble !== undefined) get().renderer?.setPegBoardView?.({ lit: marble.lit })
             }
           }
         } catch (stateErr) {

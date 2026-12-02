@@ -379,7 +379,7 @@ const bassPartials =
   (k, t, m, v, _d, out) =>
     partials(k, t, mtof(m), v, out, list, 0.008)
 
-const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost'>, Kit> = {
+const BASE_KITS: Record<Exclude<AudioPreset, 'candy' | 'royal' | 'deepsea' | 'hanbok' | 'idol' | 'forge' | 'garden' | 'frost' | 'arcade'>, Kit> = {
   bell: {
     gain: 1.07,
     mix: {
@@ -1308,7 +1308,106 @@ const FROST_KIT: Kit = {
   },
 }
 
-const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT }
+// ── marble-arcade (arcade) ────────────────────────────────
+
+const pulseWaves = new WeakMap<BaseAudioContext, Map<number, PeriodicWave>>()
+
+/** 듀티 `duty`(0~1) 펄스파. 사각파(0.5)보다 코맹맹이고 가는 8비트 리드 소리. */
+function pulseWave(c: BaseAudioContext, duty: number): PeriodicWave {
+  let byDuty = pulseWaves.get(c)
+  if (!byDuty) {
+    byDuty = new Map()
+    pulseWaves.set(c, byDuty)
+  }
+  const cached = byDuty.get(duty)
+  if (cached) return cached
+  const n = 48
+  const real = new Float32Array(n + 1)
+  const imag = new Float32Array(n + 1)
+  for (let h = 1; h <= n; h++) {
+    real[h] = (2 / (h * Math.PI)) * Math.sin(2 * Math.PI * h * duty)
+    imag[h] = (2 / (h * Math.PI)) * (1 - Math.cos(2 * Math.PI * h * duty))
+  }
+  const wave = c.createPeriodicWave(real, imag)
+  byDuty.set(duty, wave)
+  return wave
+}
+
+/** 8비트 펄스 한 음: 곧게 켜졌다 끝에서 뚝 끊긴다. `hold`는 길이 비율, `tau`는 몸통 감쇠. */
+function chipPulse(k: Tools, t: number, midi: number, vel: number, dur: number, out: AudioNode, duty: number, tau: number, cutoff = 4200): void {
+  const f = mtof(midi)
+  const o = k.c.createOscillator()
+  o.setPeriodicWave(pulseWave(k.c, duty))
+  o.frequency.value = f
+  const lp = k.c.createBiquadFilter()
+  lp.type = 'lowpass'
+  lp.frequency.value = Math.min(cutoff, f * 6)
+  lp.Q.value = 0.5
+  const g = k.c.createGain()
+  const hold = t + Math.max(0.05, dur * 0.9)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(vel, t + 0.003)
+  g.gain.setTargetAtTime(vel * 0.6, t + 0.003, tau)
+  g.gain.setValueAtTime(vel * 0.6, hold)
+  g.gain.linearRampToValueAtTime(0, hold + 0.02)
+  const end = hold + 0.03
+  o.connect(lp).connect(g).connect(out)
+  o.start(t)
+  o.stop(end)
+  k.track(end)
+}
+
+/** 8비트 삼각파 베이스: 통통 튀고 짧다. */
+function chipBass(k: Tools, t: number, midi: number, vel: number, dur: number, out: AudioNode): void {
+  const o = k.c.createOscillator()
+  o.type = 'triangle'
+  o.frequency.value = mtof(midi)
+  const g = k.c.createGain()
+  const hold = t + Math.max(0.06, Math.min(dur, 0.3))
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(vel, t + 0.003)
+  g.gain.setTargetAtTime(vel * 0.5, t + 0.003, 0.09)
+  g.gain.setValueAtTime(vel * 0.5, hold)
+  g.gain.linearRampToValueAtTime(0, hold + 0.02)
+  const end = hold + 0.03
+  o.connect(g).connect(out)
+  o.start(t)
+  o.stop(end)
+  k.track(end)
+}
+
+/** 오락실 캐비닛 속 칩튠: 25% 펄스 리드가 아르페지오 위를 달리고 삼각파 베이스가 받친다. 구슬 폭포에서는 12.5% 대선율이 한 옥타브 위에서 얹힌다. */
+const ARCADE_KIT: Kit = {
+  gain: 1.6,
+  mix: {
+    pad: [0.03, 0.1],
+    keys: [0.1, 0.1],
+    arp: [0.12, 0.12],
+    lead: [0.18, 0.12],
+    counter: [0.12, 0.1],
+    bass: [0.26, 0.02],
+    kick: [0.26, 0.02],
+    snare: [0.2, 0.04],
+    hat: [0.07, 0.04],
+  },
+  padCutoff: [900, 2200],
+  voices: {
+    pad: (k, t, m, v, d, out) => pad(k, t, mtof(m), v, d, out, { types: ['triangle', 'triangle'], detune: 4, attack: 0.25, release: 0.4 }),
+    keys: (k, t, m, v, d, out) => chipPulse(k, t, m, v, Math.min(d, 0.25), out, 0.5, 0.05, 3000),
+    arp: (k, t, m, v, d, out) => chipPulse(k, t, m, v, Math.min(d, 0.2), out, 0.5, 0.035, 3600),
+    lead: (k, t, m, v, d, out) => chipPulse(k, t, m, v, d, out, 0.25, 0.2, 4600),
+    counter: (k, t, m, v, d, out) => chipPulse(k, t, m, v, Math.min(d, 0.22), out, 0.125, 0.05, 4400),
+    bass: (k, t, m, v, d, out) => chipBass(k, t, m, v, d, out),
+    kick: (k, t, _m, v, _d, out) => drum(k, t, 170, 46, v, out, 0.05, 'triangle'),
+    snare: (k, t, _m, v, _d, out) => {
+      hiss(k, t, v, out, { type: 'bandpass', freq: 2400, q: 0.7, attack: 0.001, tau: 0.05 })
+      drum(k, t, 220, 130, v * 0.5, out, 0.03, 'triangle')
+    },
+    hat: (k, t, _m, v, _d, out) => hiss(k, t, v, out, { type: 'highpass', freq: 9500, q: 0.7, attack: 0.001, tau: 0.011 }),
+  },
+}
+
+const KITS: Record<AudioPreset, Kit> = { ...BASE_KITS, candy: CANDY_KIT, royal: ROYAL_KIT, deepsea: DEEPSEA_KIT, hanbok: HANBOK_KIT, idol: IDOL_KIT, forge: FORGE_KIT, garden: GARDEN_KIT, frost: FROST_KIT, arcade: ARCADE_KIT }
 
 // ── 조립 ──────────────────────────────────────────────────
 

@@ -64,6 +64,11 @@ const PRESET_LABEL_KEY: Record<DebugPreset, TranslationKey> = {
   frostFull: 'auroraDebugFull',
   frostBig: 'auroraDebugBig',
   frostTease: 'auroraDebugTease',
+  marbleFalls: 'marbleDebugFalls',
+  marbleGold5: 'marbleDebugGold5',
+  marbleTopPin: 'marbleDebugTopPin',
+  marbleEdge: 'marbleDebugEdge',
+  marbleRetrigger: 'marbleDebugRetrigger',
 }
 
 interface DebugPanelProps {
@@ -239,6 +244,11 @@ export function DebugPanel({
           {diagnostics.frost && (
             <p className="hub-debug-panel__state-line">
               {`frost: caps ${diagnostics.frost.caps} · pooled ${diagnostics.frost.pooled} · tweens ${diagnostics.frost.tweens} · shards ${diagnostics.frost.shardSets}`}
+            </p>
+          )}
+          {diagnostics.pegBoard && (
+            <p className="hub-debug-panel__state-line">
+              {`pegBoard: marbles ${diagnostics.pegBoard.marblesLive}/${diagnostics.pegBoard.marblesCreated} · texts ${diagnostics.pegBoard.textsLive}/${diagnostics.pegBoard.textsCreated} · medals ${diagnostics.pegBoard.medalsLive} · tweens ${diagnostics.pegBoard.liveTweens} · lit ${diagnostics.pegBoard.lit}`}
             </p>
           )}
         </section>
