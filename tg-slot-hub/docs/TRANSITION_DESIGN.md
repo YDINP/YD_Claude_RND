@@ -1674,3 +1674,36 @@ ffmpeg -ss 0.3 -t 3.0 -i aurora-exit.mp4  -an -vf "fps=16,scale=360:640:flags=la
 ```
 
 **눈 확인.** 개발 스택(API 8930 / 허브 5330, 저장소 밖 QA 복사본 + 실제 테마)에서 390×844 로 진입·종료를 찍었다. 진입: 라운드 팝업을 누르면 서리가 판을 덮고(오로라가 비침) → 완전히 덮임 → 페이드로 프리스핀 판. 종료: 얼음판 → 빛 → 금 → 조각이 날아감 → 오로라 하늘 → 기본 판. 두 전환 모두 막히거나 첫 프레임에 멈추지 않았고 콘솔 오류는 없었다. 텔레그램 iOS 확인은 여전히 못 했다(§5-2 경고).
+
+## poker-tea-house «그림 전환» (정지 그림 2장, 2026-12-02)
+
+사용자 지시(2026-12-02): 이번 신작 전환은 영상 생성 없이 **그림으로만** 만든다. poker-tea-house 는 첫 «그림 전환» 팩이다. 기존 13종의 영상 클립은 그대로다.
+
+### 산출물과 연결
+
+| 전환 | 파일 | 크기·용량 | theme.json `transitions` |
+|---|---|---|---|
+| 프리 딜 진입 | `games/poker-tea-house/theme/transitions/fs-enter.webp` | 720×1280, 100 KB | `freeSpinsEnter { src, opaqueMs: 0, durationMs: 1800 }` |
+| 프리 딜 종료 | `games/poker-tea-house/theme/transitions/fs-exit.webp` | 720×1280, 93 KB | `freeSpinsExit { src, opaqueMs: 0, durationMs: 1400 }` |
+
+그림은 Codex 로 그린 정지 장면(세로 9:16, 글자 없음)이고 가운데 9:16 으로 잘라 webp 로 변환했다. 기존 필드(`src`·`durationMs`·`opaqueMs`)만 쓴다 — 렌더러·스키마 변경은 없다. 움직임(확대·빛)을 주는 공용 옵션은 공통 개선 레인 B 가 만든다.
+
+### 검사기(`check:clips`)에 정지 그림 허용 추가
+
+영상 계약(5-1: 360×640·3.00초·loop=1·정지 구간)은 애니메이션 WebP 용이라 정지 webp 는 «ANMF 프레임이 없다»로 실패했다. 추가만 했다:
+
+- 새 파일 `tools/theme-gen/src/stillTransitionCheck.ts` — 정지 webp(VP8·VP8L·VP8X, 애니메이션 플래그 없음)는 **세로 9:16(±1%)·가로 360 px 이상·400 KB 이하**만 본다. 테스트 `stillTransitionCheck.test.ts` 4개.
+- `clipCheckCli.ts` — 파일이 정지 webp 면 새 검사기로, 애니메이션 webp 면 기존 검사기로 보낸다. 기존 24개 클립 판정은 그대로다(전체 `전환 클립 26개: 실패 0`).
+
+```
+OK   games/poker-tea-house/theme/transitions/fs-enter.webp — 정지 그림 720x1280, 100KB
+OK   games/poker-tea-house/theme/transitions/fs-exit.webp — 정지 그림 720x1280, 93KB
+```
+
+### 브라우저 확인 (헤드리스 Chrome, 390×844·430×932)
+
+- 진입: 프리 딜 안내 팝업을 닫으면 세로 전체를 덮는 찻집 카드 무늬 그림이 덮였다가 프리 딜 판이 나온다(`D:/park/tgslot-wt/_qa/new-b-sound/tea/shots/entry-contact.png`, 마지막 칸).
+- 종료: 6번째 딜 뒤 요약 팝업 → 기본 판 복귀 흐름이 오류 없이 이어진다(`round-contact*.png`). 종료 그림은 진입 그림과 달리 따로 캡처해 눈으로 보지 못했다.
+- 타이틀 그림: 판 위쪽에 간판 «포커 카드 찻집»이 철자대로 얹힌다(임시 배치, 공용 배치는 레인 B 와 병합).
+- 큰 당첨: ×28.5 요약에서 카드·꽃잎 모양 파티클이 이 게임 팔레트로 나온다.
+- 한계: 정지 그림이라 영상 커튼보다 단조롭다. 확대·빛 같은 살짝 움직임은 레인 B 공용 옵션이 생기면 이 두 그림에 켜면 된다.

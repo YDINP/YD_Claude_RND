@@ -1058,3 +1058,88 @@ z 는 의도 문구 중 높은 쪽. 짧은 원샷(<0.5 s)은 태거가 약하다
 
 - 스템·믹스: `D:/park/tgslot-wt/_qa/new-c-sound/wav/frost_<spin|reelstop|reelstops|winsmall|winbig|feature|mutation|riser|rollup>.wav`, 얼림 전용 `cue_frost_<frostcrack|frostland3|frostland19|frostlands|frostturn|frostgauge|bonuslow|bonusmid|bonushigh|aurora|palace|thaw>.wav`, BGM `bgm_frost_{base,free}.wav`, 믹스 `mix_frost_{mix,sfx,duck}.wav`
 - 하네스·분석: `.../new-c-sound/{setup.js,run.mjs,build.mjs,analyze.py,intent_frost.py,mixcheck.py}`
+
+## poker-tea-house 사운드 (`teahouse` 프리셋) — 2026-12-02
+
+`teahouse` 프리셋의 기본 레시피, 카드 판 전용 소리 12종, 전용 BGM(base·free)을 earshot 으로 듣고 잰 기록. 방법: 실제 `audio.ts`·`bgm.ts`·`bgmVoices.ts`를 esbuild 로 묶어 헤드리스 Chrome 의 OfflineAudioContext + 가상 시계로 렌더하고, 기존 13개 프리셋(bell·fruit·western·shrine·clockwork·candy·royal·deepsea·hanbok·idol·forge·garden·frost)도 같은 방식으로 다시 렌더해 `earshot compare`(CLAP 코사인)·`measure`·`match`로 비교했다.
+**수치는 참고값이고 최종 귀 판정은 사용자 몫이다.** 코드는 `apps/hub/src/lib/audioTeahouse.ts`(레시피·카드 판 전용 소리), `bgmTeahouse.ts`(악보), `bgmVoices.ts`의 `TEAHOUSE_KIT`(악기), `teahouseCues.ts`(렌더러 이벤트 → 소리 표)다. `audio.ts`는 import 한 줄·`teahouse` 인스턴스 한 줄·`RECIPES.teahouse` 한 줄·위임 export 9개만 더했고, 열거 `sound.preset`에 `teahouse`를 더했다(game-sdk `SOUND_PRESETS`, renderer `SoundPreset`, 테스트 2곳).
+
+### 소리 설계 (비 오는 오후의 찻집: 종이 카드·도자기 찻잔·주전자 김·느린 피아노)
+
+얼굴 소리는 마지막 카드 **«쪼기»**(종이 긁힘 → 무늬 «틱» → 정적)와 **도자기 «팅»**이다. 찻잔은 비정수 배음 비(1·2.32·4.25배)라 정수 배음 종·글로켄·유리(clockwork)와 갈리고, 결정(frost, 1.414·2.236배)과도 다른 비다. 음계는 D♭ 장조 펜타토닉 D♭4~A♭5.
+
+| 이벤트(렌더러) | 소리 |
+|---|---|
+| `dealFlip cover` (딜 시작) | 카드 리플 «촤르륵»(잡음 틱 12개, 12 ms 간격, 끝으로 갈수록 낮게) |
+| `dealFlip face` (칸 공개, 25번) | 종이 «탁»(2.8 kHz 대역 잡음 30 ms + 180 Hz 몸통 20 ms). 칸 번호로 고정된 ±3% 음높이 흔들림. 금테면 뚜껑 «딸깍» + 높은 반짝 2음 |
+| `dealMark` 트리플 이하 | 소리 없음(베팅 미만, 족보 띠 점등만) |
+| `dealMark` 스트레이트·플러시·풀하우스 | 찻잔 «팅» 3음 상행 |
+| `dealMark` 포카드·스트레이트 플러시·로열·파이브카드 | 찻잔 4음 + 낮은 피아노 2음 |
+| `dealTease line` | 펠트 «스윽»(로우패스 잡음 800 → 300 Hz) |
+| `dealTease scatter` | 공용 기대 소리(상승음·심장박동·적중음). 기대감(`anticipate`)은 빗소리 부풂 + 낮은 피아노 음 두 개 |
+| `dealSqueeze start / suit / rank` | 종이 긁힘 0.65 s(밝아짐) → 무늬 «틱» + 배경음 0.45 s 덕킹 → 숫자 찻잔 한 음 |
+| 피처 진입(`playFeature`) | 주전자 김 «피이—»(900 → 1,800 Hz 사인 글라이드 + 숨소리) + 패드 + 찻잔 화음. 재발동도 같은 함수를 부른다 |
+| 덱 얇아짐·배수 사다리·진입 김·재트리거(통합 QA에서 배선) | `playTeahouseDeckThin`·`playTeahouseLadder(step)`·`playTeahouseSteam`은 `TeaHouseLayer`의 덱 띠 값이 바뀔 때(빠진 숫자 수 증가 → 얇아짐, 사다리 칸 상승 → 사다리, 프리 딜 띠가 처음 뜰 때 → 김, 새로고침 복원 첫 마운트는 무음), `playTeahouseRetrigger`는 GameScreen 재발동 분기(카드 판만) |
+
+기본 레시피: 스핀 시작 = 카드 리플, 릴 정지 = 종이 «탁», 작은 당첨 = 종이 «탁» + 낮은 피아노 2음 + 찻잔 한 음, 큰 당첨 = 카드 섞는 소리 → 패드·피아노 화음 → 찻잔 아르페지오(등급마다 4/5/6/7음), 변형(금테) = 뚜껑 «딸깍» + 김, 롤업 틱 = 종이 틱(높이는 진행률), 마감 = 피아노 + 찻잔 화음.
+
+### 효과음 구분 (같은 이벤트끼리 CLAP 코사인, teahouse vs 기존 13개, 높을수록 비슷, 목표 ≤ 0.90)
+
+| 이벤트 | 최댓값 (상대) | 이벤트 | 최댓값 (상대) |
+|---|---|---|---|
+| 스핀 시작 | 0.79 (frost) | 큰 당첨 | **0.90** (frost) |
+| 릴 정지 | 0.73 (hanbok) | 피처 | 0.88 (deepsea) |
+| 릴 5개 연속 | 0.59 (forge) | 변형 | 0.80 (garden) |
+| 작은 당첨 | 0.87 (hanbok) | 기대감 | 0.82 (frost) |
+| 롤업 | 0.85 (royal) | | |
+
+전부 0.90 이하이고 큰 당첨이 경계다. 첫 렌더는 작은 당첨 hanbok 0.94, 변형 deepsea 0.94, 롤업 bell 0.92, 기대감 frost 0.90 이었다 — 높은 «팅» 2음 구조를 «종이 탁 + 낮은 피아노 + 찻잔 1음», «뚜껑 딸깍 + 증기 + 찻잔 1음», «종이 틱», «빗소리 도닥임 + 낮은 피아노 음»으로 바꿔 내렸다.
+
+### 레벨 (효과음 단독 스템, LUFS / dBTP)
+
+| 이벤트 | 스핀 | 릴 정지 | 작은 당첨 | 큰 당첨 | 피처 | 변형 | 기대감 | 롤업 |
+|---|---|---|---|---|---|---|---|---|
+| teahouse | −40.7 / −13.3 | −30.5 / −8.2 | −24.2 / −11.5 | −20.3 / −7.6 | −22.0 / −7.4 | −29.0 / −6.1 | −25.2 / −12.9 | −28.1 / −11.1 |
+
+큰 당첨·피처는 기존 프리셋 범위(큰 당첨 −19~−24) 안이다. 스핀 시작·릴 정지·변형은 짧은 원샷이라 통합 라우드니스가 낮게 나온다(frost 스핀 −42 와 비슷).
+
+카드 판 전용 소리(스템 `cue_teahouse_*`): 리플 −38.8 / −17.5, 뒤집기 한 장 −40.0 / −17.4, **25장 연속 뒤집기 2.4 s −28.0 / −12.4(밝기 2.3 kHz, 감쇠 313 ms)**, 금테 −26.3 / −11.4, 족보 낮음 −22.2 / −9.6, 족보 높음 −19.2 / −7.7, 줄 예고 −40.9 / −20.3, 쪼기 전체 −32.4 / −14.7, 진입 김 −26.5 / −11.3, 덱 얇아짐 −38.1 / −19.1, 사다리 1~7 −25.9 / −12.6, 재트리거 −21.9 / −10.0. 25장 연속 구간의 피크가 −12 dBTP 로 눌려 있고 고역이 날카롭지 않게 설계했지만, 피로도 판정은 귀로 해야 한다.
+
+### 배경음 (66 bpm, D♭ 장조, 피아노 트리오 + 브러시 + 빗소리 층, 기본 꺼짐)
+
+| 항목 | teahouse | 비고 |
+|---|---|---|
+| 기본(base) LUFS / dBTP | **−31.8** / −15.6 | 목표 −30~−32 충족 |
+| 프리 딜(free) LUFS / dBTP | **−30.2** / −15.9 | 82 bpm(×1.25), 같은 조, 브러시 → 라이드, 높은 피아노 대선율 |
+| 밝기 / 중심 주파수 | base 979 / 350 Hz → free 1320 / 534 Hz | |
+| 기존 BGM 26곡과 CLAP 코사인 최댓값 | base 0.847 (shrine_base), free 0.871 (shrine_base) | **목표 ≤ 0.88 충족** |
+| base ↔ free | 0.91 | |
+| “calm slow piano ballad with soft rain” | z +2.03 (base) / +2.11 (free), weak | “happy upbeat cheerful” z +1.03 / +1.62 (no match) |
+
+기존 곡 빠르기(62·72·80·84·88·92·96·104·108·128)와 겹치지 않는다(66). `bpm` 필드는 earshot 이 읽지 못한다(설계값). 첫 악기(해머 FM 피아노 + 사인 베이스)는 deepsea 와 base 0.925 / free 0.947 로 너무 닮아, 배음 6개가 제각기 사그라드는 피아노 + 해머 잡음 + 줄 뜯는 베이스 + 넓은 대역 빗소리로 바꿔 내렸다. 악보는 `bgmTeahouse.ts`. 판독기는 «jazz piano trio»도 못 읽었다(z 1.1~1.4, no match) — 귀로 확인해야 한다.
+
+### 믹스 (BGM 40% 기본 음량, 30초 장면)
+
+믹스 −27.9 LUFS, true peak −6.8 dBTP, 클리핑 0.
+
+| 구간 | 릴 정지 | 작은 당첨 | 기대감 | 큰 당첨 | 피처 |
+|---|---|---|---|---|---|
+| SFX − BGM (dB) | +3.4 | +8.8 | +13.5 | +17.3 | +24.8 |
+| BGM 덕킹 | −0.1 | 0.0 | −5.1 | −5.3 | −13.1 |
+
+릴 정지 구간의 +3.4 dB 는 공용 장면 렌더에 넣은 이벤트라서다(카드 판은 릴 정지를 쓰지 않는다).
+
+### 귀로 확인할 것 (earshot 이 못 가르는 것)
+
+- «쪼기»(종이 긁힘 → 틱 → 정적) 흐름이 긴장으로 들리는지, 덕킹 0.45 s 가 «정적»으로 느껴지는지.
+- 찻잔 «팅»이 도자기로 들리는지(맑은 종·유리와 구별되는지), 25번 연속 «탁»이 거슬리지 않는지.
+- 빗소리 층이 피아노를 가리지 않는지, 기대감 빗소리 부풂이 공용 심장박동 층과 어울리는지.
+- 덱 얇아짐·사다리 상승·진입 김·재트리거 소리는 통합 QA(2026-12-02)에서 배선했다(위 표). 새 레시피가 아니라 earshot 재측정은 없고, 귀 판정 목록에 더한다.
+- 2차 통합 QA(2026-12-02) 버그 수정: 큰 당첨 레시피의 `riffle(c, 0, 0.7, 28)`에서 틱 주파수 `5000 − i×220`이 i ≥ 23에서 음수가 돼 큰 당첨마다 콘솔에 BiquadFilter 경고 5개가 뜨고 마지막 틱 5개가 무음이었다 → 대역 하한 800 Hz(`Math.max`). i ≤ 19 틱은 그대로라 앞쪽 소리는 같다.
+- 플레이어 리뷰 참고 수치: 25장 연속 뒤집기 스템을 earshot `match`로 재면 «종이 카드를 펠트에 까는 소리» z −1.1(no match), «success chime» z +2.9, «8-bit sound effect» z +3.4로 읽혔다. 카드당 180 Hz 사인 «쿵»이 음정감을 만드는 것으로 보인다 — 종이 느낌을 원하면 잡음 비중을 늘리는 쪽. 귀 판정 뒤 손볼 후보로 남긴다(이번에 레시피는 바꾸지 않았다).
+- 최종 귀 판정은 사용자 몫이다.
+
+### 파일
+
+- 스템·믹스: `D:/park/tgslot-wt/_qa/new-b-sound/tea/wav/<프리셋>_<spin|reelstop|reelstops|winsmall|winbig|feature|mutation|riser|rollup>.wav`, 카드 판 전용 `cue_teahouse_<tearipple|teaflip|teaflips|teagold|teahandlow|teahandhigh|teatease|teasqueeze|teasteam|teathin|tealadder|tearetrig>.wav`, BGM `bgm_<프리셋>_{base,free}.wav`, 믹스 `mix_teahouse_{mix,sfx,duck}.wav`
+- 하네스·분석: `.../new-b-sound/tea/{setup.js,run.mjs,build.mjs,cmp.py,bgmcmp.py,mix.py,qa.mjs}`. 브라우저 확인 스크린샷: `.../tea/shots/{entry,round}-contact*.png`
