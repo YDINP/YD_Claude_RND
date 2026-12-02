@@ -34,7 +34,7 @@ function inferTrigger(math: GameMath): FeatureBuyTrigger | null {
   if (math.boardBonus) return 'boardBonus'
   if (math.stageRoulette) return 'stageRoulette'
   if (math.orderRound) return 'orderRound'
-  if (math.scatter?.freeSpins || math.growBoard || math.frostRespin) return 'freeSpins'
+  if (math.scatter?.freeSpins || math.growBoard || math.frostRespin || math.pegBoard) return 'freeSpins'
   return null
 }
 
