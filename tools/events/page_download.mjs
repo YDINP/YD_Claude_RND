@@ -5,7 +5,7 @@ export default async (ctx) => {
   try {
     await p.goto(process.env.URL, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(2500);
     const dl = p.waitForEvent('download', { timeout: 30000 });
-    await p.locator('a').filter({ hasText: process.env.LINK }).first().click();
+    await p.locator('a, button').filter({ hasText: process.env.LINK }).first().click();  // 버튼형 첨부(onclick)도 받음
     const d = await dl; await d.saveAs(process.env.OUT);
     return 'saved ' + d.suggestedFilename();
   } finally { await p.close().catch(() => {}); }
