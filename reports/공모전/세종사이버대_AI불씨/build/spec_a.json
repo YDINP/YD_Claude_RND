@@ -1,0 +1,29 @@
+{
+ "size": "1024x1536",
+ "style": "Korean webtoon panel, hand-painted watercolor wash over clean brush ink lines, visible cold-press paper grain, soft muted palette (warm ochre, faded teal, dusty rose, lavender), natural soft light, matte finish, cinematic but quiet composition. Same character designs as the reference sheet (grandmother: short permed grey hair, lavender cardigan, flower blouse, beaded glasses chain; granddaughter: low black ponytail, navy hoodie; grandson: buzz cut, ROK army digital camouflage). No glossy shading, no airbrush skin, no 3D render look, no anime sparkle eyes. ABSOLUTELY NO text, letters, numbers, hangul or writing anywhere (screens, paper, boards and signs must be blank or show only abstract marks). No speech bubbles. Correct anatomy, five fingers per hand.",
+ "refs": [
+  "ref_sheet.png"
+ ],
+ "images": [
+  {
+   "id": "01",
+   "en": "Inside a small community-center literacy classroom for elderly people, morning light from windows. A green chalkboard at the front with a few abstract chalk strokes (no readable letters). Several elderly students at desks seen from behind slightly blurred. In the front row the grandmother sits upright, gripping a very short worn pencil tightly in her right hand over a blank notebook, nervous but determined expression, glasses on. Leave the upper fifth of the frame calm (wall and board) for a caption."
+  },
+  {
+   "id": "02",
+   "en": "Cozy old apartment living room, low wooden table, afternoon light. The granddaughter sits on the floor next to the grandmother and reads aloud from the grandmother's smartphone, holding it so both can see; the phone screen faces away from the viewer. A framed photo of the grandson in army uniform stands on a cabinet behind them. Grandmother leans in, listening intently. Leave space at the top for a speech bubble."
+  },
+  {
+   "id": "03",
+   "en": "Medium close-up: the granddaughter holds the grandmother's smartphone toward her and points with her index finger at the phone, explaining cheerfully; the screen shows only a plain round microphone icon shape on a blank screen (no letters). The grandmother looks at the phone, slightly unsure. Leave space at the top for a speech bubble."
+  },
+  {
+   "id": "04",
+   "en": "Close-up of the grandmother gently pushing the smartphone back toward the granddaughter with her wrinkled hand, palm down, while smiling with quiet firmness, eyes kind but stubborn. Granddaughter partially visible at the frame edge, surprised. Warm light. Leave space at the top for a speech bubble."
+  },
+  {
+   "id": "05",
+   "en": "Night. A small kitchen table under a single fluorescent ceiling lamp, the rest of the room dark. The grandmother, wearing her reading glasses, bends over a torn-off wall-calendar page turned to its blank white back, writing slowly with a short pencil. Several blank torn calendar pages, an eraser and a cup of barley tea on the table. The writing on the paper is only faint illegible pencil scribbles. View from the side, slightly above."
+  }
+ ]
+}

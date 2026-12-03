@@ -1,0 +1,29 @@
+{
+ "size": "1024x1536",
+ "style": "Korean webtoon panel, hand-painted watercolor wash over clean brush ink lines, visible cold-press paper grain, soft muted palette (warm ochre, faded teal, dusty rose, lavender), natural soft light, matte finish, cinematic but quiet composition. Same character designs as the reference sheet (grandmother: short permed grey hair, lavender cardigan, flower blouse, beaded glasses chain; granddaughter: low black ponytail, navy hoodie; grandson: buzz cut, ROK army digital camouflage). No glossy shading, no airbrush skin, no 3D render look, no anime sparkle eyes. ABSOLUTELY NO text, letters, numbers, hangul or writing anywhere (screens, paper, boards and signs must be blank or show only abstract marks). No speech bubbles. Correct anatomy, five fingers per hand.",
+ "refs": [
+  "ref_sheet.png"
+ ],
+ "images": [
+  {
+   "id": "06",
+   "en": "Extreme close-up of the grandmother's wrinkled hand rubbing a small pink eraser on the blank back of a calendar page, eraser crumbs scattered, a short pencil lying beside, faint illegible pencil marks only. Soft fluorescent night light."
+  },
+  {
+   "id": "07",
+   "en": "Early dawn, bluish light through a window. Close-up of the grandmother sitting on the edge of a bed, holding a smartphone in her left hand and pressing the keyboard with a single right index finger, very carefully, glasses low on her nose. The screen shows only a blank keyboard area with abstract shapes (no letters)."
+  },
+  {
+   "id": "08",
+   "en": "Overhead close-up of a smartphone lying on a knitted lavender cardigan on a blanket; the screen is a plain messaging app layout with one empty message bubble shape (blank, no text) and a blank header area. Morning light, soft shadows. Nothing else written anywhere."
+  },
+  {
+   "id": "09",
+   "en": "Night inside a Korean army barracks room with rows of simple beds and grey lockers (no text on lockers). The grandson sits on his bunk in a grey army t-shirt and camouflage trousers, head bowed over his phone, one hand covering his mouth, eyes wet, holding back tears. In the background a fellow soldier lies reading, out of focus. Dim warm light. Phone screen faces away. Leave space at the top for a text-message graphic."
+  },
+  {
+   "id": "10",
+   "en": "Bright morning. The grandmother sits at the kitchen table by a window with sunlight streaming in, writing carefully on the blank back of a calendar page with a short pencil, a gentle proud smile, glasses on. On the windowsill a small potted plant. The paper shows only faint illegible pencil marks. Leave the bottom fifth of the frame calm (table surface) for a caption."
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+[
+  {
+    "service": "OpenAI ChatGPT (Codex CLI 내장 image_gen)",
+    "model": "gpt-5.6-sol",
+    "thread_id": "01a23c5e-b481-7761-997b-ec24beb1fe28",
+    "tag": "r1",
+    "style": "Korean webtoon illustration with hand-painted watercolor wash over clean brush ink lines, visible cold-press paper grain, soft muted palette (warm ochre, faded teal, dusty rose), gentle natural daylight, matte finish. No glossy shading, no airbrush skin, no 3D render look, no anime sparkle eyes, no text, no letters, no watermark.",
+    "started": "2026-12-03T23:46:06+09:00",
+    "finished": "2026-12-03T23:48:29+09:00",
+    "runs": [
+      {
+        "id": "sheet",
+        "file": "raw\\r1_sheet.png",
+        "prompt": "Character reference sheet on a plain off-white background, three people standing side by side, full body, front view, each clearly separated: (1) LEFT: a 73-year-old Korean grandmother from a rural town, short permed grey hair, small stature, slightly hunched, deep smile lines and sun-tanned skin, rough working hands, wearing a lavender knitted cardigan over a flower-patterned blouse and dark grey loose trousers, plastic reading glasses hanging on a beaded chain; (2) MIDDLE: her granddaughter, a 17-year-old Korean high school girl, straight black hair in a low ponytail, navy school hoodie and jeans, holding a smartphone; (3) RIGHT: her grandson, a 21-year-old Korean army private, very short buzz-cut hair, kind tired eyes, wearing a Republic of Korea Army digital-pattern camouflage uniform without any visible text or name tag. Neutral friendly expressions. Correct anatomy, five fingers on each hand.",
+        "refs": []
+      }
+    ]
+  },
+  {
+    "service": "OpenAI ChatGPT (Codex CLI 내장 image_gen)",
+    "model": "gpt-5.6-sol",
+    "thread_id": "01a23c61-4f77-7e31-9706-2589ad730030",
+    "tag": "r2",
+    "style": "Korean webtoon panel, hand-painted watercolor wash over clean brush ink lines, visible cold-press paper grain, soft muted palette (warm ochre, faded teal, dusty rose, lavender), natural soft light, matte finish, cinematic but quiet composition. Same character designs as the reference sheet (grandmother: short permed grey hair, lavender cardigan, flower blouse, beaded glasses chain; granddaughter: low black ponytail, navy hoodie; grandson: buzz cut, ROK army digital camouflage). No glossy shading, no airbrush skin, no 3D render look, no anime sparkle eyes. ABSOLUTELY NO text, letters, numbers, hangul or writing anywhere (screens, paper, boards and signs must be blank or show only abstract marks). No speech bubbles. Correct anatomy, five fingers per hand.",
+    "started": "2026-12-03T23:48:59+09:00",
+    "finished": "2026-12-03T23:55:55+09:00",
+    "runs": [
+      {
+        "id": "01",
+        "file": "raw\\r2_01.png",
+        "prompt": "Inside a small community-center literacy classroom for elderly people, morning light from windows. A green chalkboard at the front with a few abstract chalk strokes (no readable letters). Several elderly students at desks seen from behind slightly blurred. In the front row the grandmother sits upright, gripping a very short worn pencil tightly in her right hand over a blank notebook, nervous but determined expression, glasses on. Leave the upper fifth of the frame calm (wall and board) for a caption.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "02",
+        "file": "raw\\r2_02.png",
+        "prompt": "Cozy old apartment living room, low wooden table, afternoon light. The granddaughter sits on the floor next to the grandmother and reads aloud from the grandmother's smartphone, holding it so both can see; the phone screen faces away from the viewer. A framed photo of the grandson in army uniform stands on a cabinet behind them. Grandmother leans in, listening intently. Leave space at the top for a speech bubble.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "03",
+        "file": "raw\\r2_03.png",
+        "prompt": "Medium close-up: the granddaughter holds the grandmother's smartphone toward her and points with her index finger at the phone, explaining cheerfully; the screen shows only a plain round microphone icon shape on a blank screen (no letters). The grandmother looks at the phone, slightly unsure. Leave space at the top for a speech bubble.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "04",
+        "file": "raw\\r2_04.png",
+        "prompt": "Close-up of the grandmother gently pushing the smartphone back toward the granddaughter with her wrinkled hand, palm down, while smiling with quiet firmness, eyes kind but stubborn. Granddaughter partially visible at the frame edge, surprised. Warm light. Leave space at the top for a speech bubble.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "05",
+        "file": "raw\\r2_05.png",
+        "prompt": "Night. A small kitchen table under a single fluorescent ceiling lamp, the rest of the room dark. The grandmother, wearing her reading glasses, bends over a torn-off wall-calendar page turned to its blank white back, writing slowly with a short pencil. Several blank torn calendar pages, an eraser and a cup of barley tea on the table. The writing on the paper is only faint illegible pencil scribbles. View from the side, slightly above.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      }
+    ]
+  },
+  {
+    "service": "OpenAI ChatGPT (Codex CLI 내장 image_gen)",
+    "model": "gpt-5.6-sol",
+    "thread_id": "01a23c67-a986-7292-893b-ca92fee42088",
+    "tag": "r2b",
+    "style": "Korean webtoon panel, hand-painted watercolor wash over clean brush ink lines, visible cold-press paper grain, soft muted palette (warm ochre, faded teal, dusty rose, lavender), natural soft light, matte finish, cinematic but quiet composition. Same character designs as the reference sheet (grandmother: short permed grey hair, lavender cardigan, flower blouse, beaded glasses chain; granddaughter: low black ponytail, navy hoodie; grandson: buzz cut, ROK army digital camouflage). No glossy shading, no airbrush skin, no 3D render look, no anime sparkle eyes. ABSOLUTELY NO text, letters, numbers, hangul or writing anywhere (screens, paper, boards and signs must be blank or show only abstract marks). No speech bubbles. Correct anatomy, five fingers per hand.",
+    "started": "2026-12-03T23:55:56+09:00",
+    "finished": "2026-12-04T00:00:13+09:00",
+    "runs": [
+      {
+        "id": "06",
+        "file": "raw\\r2b_06.png",
+        "prompt": "Extreme close-up of the grandmother's wrinkled hand rubbing a small pink eraser on the blank back of a calendar page, eraser crumbs scattered, a short pencil lying beside, faint illegible pencil marks only. Soft fluorescent night light.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "07",
+        "file": "raw\\r2b_07.png",
+        "prompt": "Early dawn, bluish light through a window. Close-up of the grandmother sitting on the edge of a bed, holding a smartphone in her left hand and pressing the keyboard with a single right index finger, very carefully, glasses low on her nose. The screen shows only a blank keyboard area with abstract shapes (no letters).",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "08",
+        "file": "raw\\r2b_08.png",
+        "prompt": "Overhead close-up of a smartphone lying on a knitted lavender cardigan on a blanket; the screen is a plain messaging app layout with one empty message bubble shape (blank, no text) and a blank header area. Morning light, soft shadows. Nothing else written anywhere.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "09",
+        "file": "raw\\r2b_09.png",
+        "prompt": "Night inside a Korean army barracks room with rows of simple beds and grey lockers (no text on lockers). The grandson sits on his bunk in a grey army t-shirt and camouflage trousers, head bowed over his phone, one hand covering his mouth, eyes wet, holding back tears. In the background a fellow soldier lies reading, out of focus. Dim warm light. Phone screen faces away. Leave space at the top for a text-message graphic.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      },
+      {
+        "id": "10",
+        "file": "raw\\r2b_10.png",
+        "prompt": "Bright morning. The grandmother sits at the kitchen table by a window with sunlight streaming in, writing carefully on the blank back of a calendar page with a short pencil, a gentle proud smile, glasses on. On the windowsill a small potted plant. The paper shows only faint illegible pencil marks. Leave the bottom fifth of the frame calm (table surface) for a caption.",
+        "refs": [
+          "ref_sheet.png"
+        ]
+      }
+    ]
+  }
+]
