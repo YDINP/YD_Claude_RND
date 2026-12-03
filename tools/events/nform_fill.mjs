@@ -38,6 +38,7 @@ export default async (ctx) => {
         else if (f.type === 'tel') { v = I.phone; label = '연락처'; }
         else if (f.type === 'email') { v = I.email; label = '이메일'; }
         else if (/이름|성명/.test(f.q)) { v = I.name; label = '이름'; }
+        else if (/연락처|전화|휴대/.test(f.q)) { v = I.phone; label = '연락처'; }  // type=text 로 된 전화 칸
         if (v == null) continue;
         await el.fill(v); log.push(`p${page} text ${label.slice(0, 20)} (${v.length}자)`);
       }
@@ -56,6 +57,7 @@ export default async (ctx) => {
         if (missing.length) log.push('MISSING ' + missing.join(', '));
         if (process.env.GO !== '1') {
           if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+          if (process.env.PEEK) log.push('PAGE ' + mask((await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ')).slice(0, 1500));  // 마지막 쪽 문항 확인용(입력값은 가림)
           log.push(`READY p${page} (제출 안 함)`); return log.join('\n');
         }
         if (missing.length) { log.push('STOP 빠진 답이 있어 제출 안 함'); return log.join('\n'); }
