@@ -3,7 +3,9 @@
  *
  * - 게임 팩: 빌드할 때 games/<id>의 json을 묶어 넣고 game-sdk 스키마 검증(inspectGamePack)을 거친다.
  * - 저장소: in-memory 레포를 localStorage에 통째로 스냅숏해 새로고침해도 코인이 남는다.
- * - 로그인: 텔레그램 밖이므로 dev mock 로그인만 연다. 결과 강제(debug spin)는 열지 않는다.
+ * - 로그인: 텔레그램 밖이므로 dev mock 로그인만 연다.
+ * - 결과 강제(debug spin)는 연다. 서버가 이 탭 안에서만 돌고 코인도 이 브라우저에만 있어 지킬 것이 없다.
+ *   디버그 패널(`?debug=1` 또는 게임 제목 5번 탭)에서 프리셋을 골랐을 때만 요청에 실린다.
  * 실제 돈은 오가지 않는다. 가상 코인만 쓴다.
  */
 import { createApp } from '../../../api/src/app'
@@ -107,7 +109,7 @@ const config: ApiConfig = {
   jwtSecret: 'tgslot-browser-demo-secret-not-for-production',
   port: 0,
   allowDevAuth: true,
-  allowDebugSpin: false,
+  allowDebugSpin: true,
   corsOrigin: '*',
   spinLockTimeoutMs: 10_000,
 }

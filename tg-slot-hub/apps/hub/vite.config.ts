@@ -38,13 +38,25 @@ export default defineConfig(({ mode }) => {
     ? {
         'import.meta.env.VITE_BROWSER_DEMO': JSON.stringify('true'),
         'import.meta.env.VITE_DEV_MOCK_TMA': JSON.stringify('true'),
-        // apps/api 라우트가 인라인으로 읽는다. 체험판은 결과 강제(debug spin)를 열지 않도록 production으로 둔다.
+        // 의존성(React 등)은 production 빌드로 둔다. apps/api 쪽 결과 강제 분기만 아래 플러그인이 살린다.
         'process.env.NODE_ENV': JSON.stringify('production'),
       }
     : {}
+  // 체험판은 서버가 이 탭 안에서만 돌고 코인도 이 브라우저에만 있어 지킬 것이 없다. 그래서 디버그 패널
+  // 프리셋(결과 강제)을 쓸 수 있게 apps/api 소스의 NODE_ENV 인라인 검사만 development로 바꾼다.
+  // 실서버 빌드(apps/api tsup)는 이 설정을 거치지 않으므로 그쪽 바이너리에는 강제 코드가 여전히 없다.
+  const demoApiDebugPlugin = {
+    name: 'tgslot-demo-api-debug',
+    enforce: 'pre' as const,
+    transform(code: string, id: string) {
+      if (!id.replace(/\\/g, '/').includes('/apps/api/src/')) return null
+      if (!code.includes('process.env.NODE_ENV')) return null
+      return { code: code.replaceAll('process.env.NODE_ENV', JSON.stringify('development')), map: null }
+    },
+  }
 
   return {
-    plugins: [react(), gamesAssetsPlugin()],
+    plugins: [react(), gamesAssetsPlugin(), ...(isBrowserDemo ? [demoApiDebugPlugin] : [])],
     resolve: { alias: demoAliases },
     server: {
       port: 5173,
