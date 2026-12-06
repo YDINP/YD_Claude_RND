@@ -125,7 +125,14 @@
     "info:living-expense-account": "1578209546277752853",
     "info:rent-tax-credit": "1578209548471369729",
     "hotdeal:20261204": "1578211070991016039",
-    "hotdeal:20261204:thread": "1578211070991016039"
+    "hotdeal:20261204:thread": "1578211070991016039",
+    "hotdeal:20261206": "1578935243019133045",
+    "hotdeal:20261206:thread": "1578935243019133045",
+    "info:holiday-clinic-finder": "1578935500608241666",
+    "info:used-trade-fraud": "1578935505259855886",
+    "info:first-meeting-voucher": "1578935507398950943",
+    "info:wage-arrears-support": "1578935510343221449",
+    "info:eprivacy-clean": "1578935512151097486"
   },
   "channels": {
     "category": "1571853801588137984",
