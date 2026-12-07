@@ -7,6 +7,7 @@
 ## 1. 핫딜 수집 → `reports/핫딜_TOP50_<오늘>.md`
 - 어제 파일(`reports/핫딜_TOP50_<어제>.md`)과 **같은 형식·같은 방법**(WebFetch, 로그인·캡차 없음)으로 최근 24시간 글을 모은다.
   사이트: 펨코 hotdeal · 루리웹 1020 · 퀘이사존 qb_saleinfo · 딜바다 · 뽐뿌 · 클리앙 알뜰구매 (막힌 곳은 "접근 결과" 표에 기록하고 넘어감)
+  수집기: `node tools/discord-life/collect-hotdeal.mjs --out <스크래치>/hot.json` (목록만 JSON으로). **펨코는 반복 조회하면 HTTP 430으로 한 시간 가까이 막히니 하루 한 번만** — 다시 돌릴 땐 `--sites ruliweb,quasarzone,clien,ppomppu,dealbada`
 - 종료 표시 글 제외, 같은 상품은 한 줄로 합치고 출처를 메모에 병기, 추천 많은 순.
 - 어제와 겹치는 글은 추천이 늘어난 경우만.
 
