@@ -1,0 +1,93 @@
+"""Goblin Miner 보조(떠 있는 창, 고양이 자리): 튜토리얼 손가락 끝 탭, 그 외엔 «고블린 고용» 버튼이 켜져 있으면 탭,
+같은 레벨 고블린 합치기는 화면 숫자 판독 없이 일단 손가락 안내만 따른다.
+창 포커스를 잃으면 게임이 멈춰서 할 일이 없을 땐 빈 바위를 눌러 포커스를 되찾는다. 화면 60초 그대로면 STALL.
+usage: t2.sh python ssalmeok/rewards/tablet2/gmbot.py <분> [간격초] [x0 y0]"""
+import os, subprocess, sys, time, numpy as np, cv2
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freecash", "scripts"))
+from livegrab import grab as _grab
+LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
+
+# HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
+import random as _r
+_orig_sleep = time.sleep
+_last_tap = [0.0]
+_next_rest = [time.time() + _r.uniform(7200, 10800)]
+def _hsleep(s):
+    k = 2.0 if 2 <= time.localtime().tm_hour < 7 else 1.0
+    _orig_sleep(max(0.0, s * k * _r.uniform(0.7, 1.3)))
+    if time.time() > _next_rest[0]:
+        r = _r.uniform(300, 900); print(time.strftime("%H:%M:%S"), "rest", int(r), flush=True)
+        _orig_sleep(r); _next_rest[0] = time.time() + _r.uniform(7200, 10800)
+time.sleep = _hsleep
+_orig_run = subprocess.run
+def _hrun(cmd, *a, **k):
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
+    if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
+        gap = time.time() - _last_tap[0]
+        if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
+        _last_tap[0] = time.time()
+    return _orig_run(cmd, *a, **k)
+
+mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
+gap = float(sys.argv[2]) if len(sys.argv) > 2 else 4
+X0, Y0 = (int(v) for v in sys.argv[3:5]) if len(sys.argv) > 4 else (1940, 200)
+W, H = 880, 1440
+HAND = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_hand.png"), np.uint8), 1)
+HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
+FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
+
+
+def tap(x, y):
+    subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
+
+
+def coin(win):   # 장애물 부순 자리에 떨어진 금화(동그란 노란 덩어리 40~75px) → 눌러서 줍기
+    m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (18, 170, 200), (32, 255, 255))
+    m[:150] = 0; m[1000:] = 0
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 40 <= w <= 75 and 40 <= h <= 75 and abs(w - h) < 20 and a > 1200:
+            return int(x + w / 2), int(y + h / 2)
+    return None
+
+
+end = time.time() + mins * 60
+prev, still, n, trail = None, 0, 0, []
+while time.time() < end:
+    img = _grab(LIVE)
+    if img is None or img.shape[1] < img.shape[0]:
+        time.sleep(gap); continue
+    win = img[Y0:Y0 + H, X0:X0 + W]
+    _, score, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED))
+    if score > 0.7:
+        tip = (loc[0] + 52, loc[1] + 175)
+        trail = [p for p in trail if time.time() - p[2] < 8] + [(tip[0], tip[1], time.time())]
+        far = max(trail, key=lambda p: abs(p[0] - trail[0][0]) + abs(p[1] - trail[0][1]))
+        if abs(far[0] - trail[0][0]) + abs(far[1] - trail[0][1]) > 80:   # 손가락이 움직임 = 끌어다 놓기 안내
+            subprocess.run(["adb", "shell", "input", "swipe", str(X0 + trail[0][0]), str(Y0 + trail[0][1] - 30),
+                            str(X0 + far[0]), str(Y0 + far[1] - 30), "900"], capture_output=True)
+            trail = []; print(time.strftime("%H:%M:%S"), "drag", flush=True)
+        else:
+            tap(*tip)
+        n += 1
+        print(time.strftime("%H:%M:%S"), "hand", n, round(float(score), 2), flush=True)
+    elif coin(win):
+        x, y = coin(win); tap(x, y); print(time.strftime("%H:%M:%S"), "coin", flush=True)
+    else:
+        b = win[HIRE[1] - 20:HIRE[1] + 20, HIRE[0] - 80:HIRE[0] + 80].reshape(-1, 3).mean(0)
+        if b[1] > 170 and b[1] - b[0] > 80:          # 연두색 = 고용 가능
+            tap(*HIRE); print(time.strftime("%H:%M:%S"), "hire", flush=True)
+        else:
+            tap(*FOCUS)   # 이 게임은 창 포커스를 잃으면 멈춤 → 오른쪽 아래 바위(빈 곳)를 눌러 포커스 되찾기
+    small = cv2.resize(win, (88, 144)).astype(np.int16)
+    if prev is not None and np.abs(small - prev).mean() < 1.5:
+        still += 1
+        if still * gap >= 60:
+            print(time.strftime("%H:%M:%S"), "STALL", flush=True); still = 0
+    else:
+        still = 0
+    prev = small
+    time.sleep(gap)
+print("done", n)

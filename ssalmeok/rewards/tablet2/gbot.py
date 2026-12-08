@@ -25,6 +25,7 @@ def _hsleep(s):
 time.sleep = _hsleep
 _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
@@ -143,7 +144,7 @@ while time.time() < end:
             small = cv2.resize(img[gy1:gy2, gx1:gx2], (64, 96)).astype(int)
             if prev is not None and abs(small - prev).mean() < 3:
                 still += 1
-                if still * gap >= 300:
+                if still * gap >= 60:
                     print(time.strftime("%H:%M:%S"), "STALL", flush=True)
                     still = 0
             else:

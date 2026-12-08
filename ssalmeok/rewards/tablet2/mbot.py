@@ -22,6 +22,7 @@ def _hsleep(s):
 time.sleep = _hsleep
 _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
@@ -48,8 +49,11 @@ def adb(*a, out=False):
 
 end = time.time() + mins * 60
 n = 0
+last_ok = time.time()
 while time.time() < end:
     img = _grab(LIVE)
+    if time.time() - last_ok >= 60:
+        print(time.strftime("%H:%M:%S"), "STALL no-quest 60s", flush=True); last_ok = time.time()
     if img is not None and img.shape[1] > img.shape[0]:
         ay, ax = y0 + AUTO_AT[1], x0 + AUTO_AT[0]
         sub = img[ay - 30:ay + AUTO.shape[0] + 30, ax - 30:ax + AUTO.shape[1] + 30]
@@ -58,6 +62,7 @@ while time.time() < end:
             time.sleep(4)
             adb("shell", "input", "tap", str(x0 + BACK_TAP[0]), str(y0 + BACK_TAP[1]))
             print(time.strftime("%H:%M:%S"), "auto enhance", flush=True)
+            last_ok = time.time()
             time.sleep(gap)
             continue
         y, x = y0 + ICON[1], x0 + ICON[0]
@@ -68,5 +73,6 @@ while time.time() < end:
                 adb("shell", "input", "tap", str(x0 + TAP[0]), str(y0 + TAP[1]))
                 n += 1
                 print(time.strftime("%H:%M:%S"), "quest tap", n, round(float(score), 2), flush=True)
+                last_ok = time.time()
     time.sleep(gap)
 print("done", n)

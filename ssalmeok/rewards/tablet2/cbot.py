@@ -1,5 +1,5 @@
 """고양이 마법학교 보조(떠 있는 창): 튜토리얼 손가락이 보이면 손끝을 탭, 대사 말풍선이 떠 있으면 탭해 넘김,
-2분마다 «받기»(수업료 모으기) 탭. 화면이 5분 안 바뀌면 STALL 로그.
+2분마다 «받기»(수업료 모으기) 탭. 화면이 60초 안 바뀌면 STALL 로그.
 usage: t2.sh python ssalmeok/rewards/tablet2/cbot.py <분> [간격초] [x0 y0 x1 y1]  (창 게임 화면 영역, 스크린샷 픽셀)"""
 import os, subprocess, sys, time, numpy as np, cv2
 
@@ -22,6 +22,7 @@ def _hsleep(s):
 time.sleep = _hsleep
 _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
@@ -64,6 +65,10 @@ def tap(x, y):
 
 
 end = time.time() + mins * 60
+def panel_open(im):   # 교실 패널(크림색 아래 절반)이 열려 있으면 미션 탭이 업그레이드 버튼에 떨어져 골드가 샌다
+    if im is None: return False
+    px = [im[Y0 + y, X0 + x].astype(int) for y in (1000, 1250) for x in (40, 800)]
+    return all(abs(p[0] - 210) < 12 and abs(p[1] - 239) < 12 and abs(p[2] - 254) < 12 for p in px)
 last_collect, prev, still = 0, None, 0
 dark_n = 0
 while time.time() < end:
@@ -71,6 +76,8 @@ while time.time() < end:
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y1, X0:X1]
+    if panel_open(img):
+        tap(X0 + 420, Y0 + 356); print(time.strftime("%H:%M:%S"), "close panel", flush=True); time.sleep(gap); continue
     m = cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED)
     _, score, _, loc = cv2.minMaxLoc(m)
     bx0, by0, bx1, by1 = BUBBLE
@@ -114,6 +121,7 @@ while time.time() < end:
         last_collect = time.time()
         tap(*COLLECT)
         time.sleep(2)
+        if panel_open(_grab(LIVE)): tap(X0 + 420, Y0 + 356); time.sleep(1.5)
         for xy in MISSION:
             tap(*xy); time.sleep(2)
         # 명성: 교실 패널 열고 업그레이드(골드만, 회색 버튼은 무반응) → 닫기
@@ -128,7 +136,7 @@ while time.time() < end:
     small = cv2.resize(win, (48, 76)).astype(int)
     if prev is not None and abs(small - prev).mean() < 3:
         still += 1
-        if still * gap >= 300:
+        if still * gap >= 60:
             print(time.strftime("%H:%M:%S"), "STALL", flush=True); still = 0
     else:
         still = 0
