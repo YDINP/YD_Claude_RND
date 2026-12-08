@@ -2,7 +2,7 @@
 # 좌표는 전체 화면(세로 게임, 내용 x 738~2208) 기준. 2분마다 스테이지 글자를 OCR 로 읽어 기록(속도 측정용).
 # 사용: python slbot.py <초>
 import subprocess, time, sys, os
-import cv2, numpy as np
+import cv2, re, numpy as np
 ADB = 'adb'
 # 작은 이동식 창이면 SL_WIN="x y w h"(예 "5 1180 401 650"). 게임 UI 가 창 비율대로 늘어나므로 전체 화면(738~2208 × 0~1840) 상대 위치로 환산
 _W = [int(v) for v in os.environ.get('SL_WIN', '738 0 1470 1840').split()]
@@ -59,16 +59,38 @@ def pinkx(img):
             return int(c[i][0]), int(c[i][1])
     return None
 
-def green_btn(img):
-    # 결과·획득 창의 큰 초록 버튼(확인 등) — 화면 아래 절반에서 가장 큰 초록 덩어리
+def paid(img, x, y, w, hh, ocr):
+    # 초록 버튼 안 글자가 가격(₩17,000 등)이면 결제 버튼 — 절대 누르지 않음(12/9 04:42 방치 보상 창 «광고 평생 스킵 ₩17,000» 결제 시트가 열린 사건)
+    crop = img[max(0, y - 4):y + hh + 4, max(0, x - 4):x + w + 4]
+    if crop.size == 0: return True
+    big = cv2.resize(crop, None, fx=3, fy=3) if crop.shape[1] < 300 else crop
+    t = ' '.join(ocr.readtext(big, detail=0)) if ocr else ''
+    return bool(re.search(r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}', t))
+
+def safe_tap(img, x, y, ocr, why=''):
+    # 누를 자리 주변에 가격(₩·17,000 등)이 보이면 결제 배너·버튼 → 누르지 않음
+    if img is not None and ocr is not None:
+        ry = max(30, int(110 * SC))
+        crop = img[max(0, y - ry):y + ry, _W[0]:_W[0] + _W[2]]  # 가로는 창 전체(가격이 배너 오른쪽 끝에 있음)
+        big = cv2.resize(crop, None, fx=3, fy=3) if crop.shape[1] < 300 else crop
+        t = ' '.join(ocr.readtext(big, detail=0))
+        if re.search(r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}', t):
+            log('SKIP paid area', why, (x, y), t[:40]); return False
+    tap(x, y); return True
+
+def green_btn(img, ocr=None):
+    # 결과·획득 창의 큰 초록 버튼(확인 등) — 화면 아래 절반에서 가장 큰 초록 덩어리. 가격이 적힌 버튼은 제외
     g = ((img[..., 1] > 150) & (img[..., 0] < 120) & (img[..., 2] < 150)).astype(np.uint8) * 255
     g[:, :_W[0]] = 0; g[:, _W[0] + _W[2]:] = 0; g[:_W[1] + _W[3] // 2] = 0; g[_W[1] + _W[3]:] = 0
     n, _, st, c = cv2.connectedComponentsWithStats(g)
-    best = None
+    cands = []
     for i in range(1, n):
         x, y, w, hh, area = st[i]
-        if w > 200 * SC and 60 * SC < hh < 200 * SC and (best is None or area > best[0]): best = (area, c[i])
-    return (int(best[1][0]), int(best[1][1])) if best else None
+        if w > 200 * SC and 60 * SC < hh < 200 * SC: cands.append((area, c[i], (x, y, w, hh)))
+    for area, cc, (x, y, w, hh) in sorted(cands, key=lambda t: -t[0]):
+        if ocr is None or paid(img, x, y, w, hh, ocr): continue  # OCR 없으면 누르지 않음
+        return (int(cc[0]), int(cc[1]))
+    return None
 
 def is_main(img):
     # 메인 화면 = 공격력·체력 «강화» 초록 버튼이 보임(상점·소환 창에선 ₩ 유료 버튼이 근처라 평소 탭 금지)
@@ -99,11 +121,11 @@ def main(dur):
         if img is not None and not is_main(img):
             off += 1
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
-            gb = green_btn(img)
+            gb = green_btn(img, ocr)
             if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
-            if px: tap(*px); log('close pink X', px); time.sleep(3); continue
-            tap(*(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3]); log('not main screen', off); time.sleep(3); continue
+            if px and safe_tap(img, *px, ocr, 'pinkx'): log('close pink X', px); time.sleep(3); continue
+            safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
         tap(*M(1470, 222 if 'SL_WIN' not in os.environ else 275)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대. 작은 창은 UI 가 비례로 안 줄어 아이콘이 아래(275)에 — 222 면 랭킹 줄을 눌러 랭킹 화면이 열림
         tap(*M(*QUEST)); time.sleep(1.5)
@@ -112,8 +134,9 @@ def main(dur):
         tap(*M(*HP)); time.sleep(1.5)
         tap(*M(1816, 1496)); time.sleep(1.2)  # 체력 회복(잠겨 있으면 무반응)
         tap(*M(1816, 1640)); time.sleep(1.2)  # 공격속도
-        tap(*M(*CLOSE)); time.sleep(1.0)
-        tap(*M(1472, 1736)); time.sleep(1.0)  # 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
+        img = shot()
+        safe_tap(img, *M(*CLOSE), ocr, 'close'); time.sleep(1.0)
+        safe_tap(img, *M(1472, 1736), ocr, 'bottomX'); time.sleep(1.0)  # 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
         if time.time() - last_ocr > 120:
             last_ocr = time.time()
             img = shot()
