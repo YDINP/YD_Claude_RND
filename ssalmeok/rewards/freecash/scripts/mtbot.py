@@ -1,0 +1,100 @@
+import cv2, numpy as np, subprocess, time, sys
+from mtlib import S, ctr, sim
+ADB='adb'
+def shot():
+    p=subprocess.run([ADB,'exec-out','screencap','-p'],capture_output=True)
+    return cv2.imdecode(np.frombuffer(p.stdout,np.uint8),1)
+def sh(cmd): subprocess.run([ADB,'shell',cmd])
+def tap(dx,dy): sh(f"input tap {int(dx*S)} {int(dy*S)}")
+def drag(a,b):
+    x1,y1=[int(v*S) for v in a]; x2,y2=[int(v*S) for v in b]
+    c=f"input motionevent DOWN {x1} {y1}; sleep 0.2;"
+    for i in range(1,11): c+=f" input motionevent MOVE {x1+(x2-x1)*i//10} {y1+(y2-y1)*i//10};"
+    c+=f" sleep 0.2; input motionevent UP {x2} {y2}"
+    sh(c)
+def analyze(img):
+    cells={}
+    for r in range(9):
+        for c in range(7):
+            dx,dy=ctr(c,r); x=int(dx*S); y=int(dy*S)
+            k=int(46*S); k2=int(40*S)
+            corner=img[y-k:y-k2, x-k:x-k2].reshape(-1,3).mean()
+            inner=img[y-int(32*S):y+int(30*S), x-int(32*S):x+int(32*S)]
+            top=img[y-int(36*S):y+int(18*S), x-int(34*S):x+int(34*S)]
+            sd=inner.std()
+            bt=img[y+int(34*S):y+int(44*S), x-int(40*S):x+int(40*S)].reshape(-1,3).mean(0)
+            B,G,R=bt
+            ped=(200<=R<=235) and (125<=G<=155) and (115<=B<=140)
+            cc=img[y-k:y-k2, x-k:x-k2].reshape(-1,3).mean(0)
+            active=corner>188 or (cc[0]>190 and cc[2]<150)
+            b=img[y+int(20*S):y+int(42*S), x+int(25*S):x+int(45*S)].reshape(-1,3).astype(int)
+            blue=((b[:,0]>200)&(b[:,2]<120)&(b[:,1]>150)).mean()
+            item=sd>=22
+            cells[(c,r)]=dict(active=active,empty=active and not item,item=active and item,
+                              mov=active and item and not ped,gray=active and item and ped,
+                              gen=active and item and blue>0.15,top=top)
+    return cells
+def submit_btn(img):
+    # «제출하기»: 가로로 긴 초록 버튼 + 안에 흰 글씨. 주문 카드의 준비된 아이템 칸(정사각 초록)은 제외
+    H,W=img.shape[:2]
+    for dx in (130,380,630,880):
+        x0=max(0,int((dx-110)*S)); x1=min(W,int((dx+110)*S))
+        y0=int(360*S); y1=int(440*S)
+        roi=img[y0:y1,x0:x1].astype(int)
+        B,G,R=roi[...,0],roi[...,1],roi[...,2]
+        green=((G>150)&(B<110)&(R<170)&(G-R>40)).astype(np.uint8)
+        n,lab,st,_=cv2.connectedComponentsWithStats(green,8)
+        for k in range(1,n):
+            x,y,w,h,a=st[k]
+            if w<int(90*S) or h<int(22*S) or h>int(70*S) or w<2.2*h: continue
+            box=roi[y:y+h,x:x+w]
+            white=((box[...,0]>225)&(box[...,1]>225)&(box[...,2]>225)).mean()
+            if 0.03<=white<=0.35:
+                return dx, int((y0+y+h/2)/S)
+    return None
+def main(budget):
+    used=0; idle=0; it=0; last=[(4,7),(1,4)]
+    hist=[]
+    def guard(act):
+        hist.append(act)
+        if len(hist)>=3 and hist[-1]==hist[-2]==hist[-3]:
+            print('STOP: same action 3x',act,flush=True); return True
+        return False
+    while it<400:
+        it+=1
+        img=shot(); cv2.imwrite('bot.png',img)
+        s=submit_btn(img)
+        if s:
+            if guard(('submit',s)): break
+            print('submit',s,flush=True); tap(*s); time.sleep(3); idle=0; continue
+        cells=analyze(img)
+        movs=[k for k,v in cells.items() if v['mov']]
+        tgts=[k for k,v in cells.items() if v['mov'] or v['gray']]
+        best=None
+        for a in movs:
+            for b in tgts:
+                if a==b: continue
+                sc=sim(cells[a]['top'],cells[b]['top'])
+                if sc>(0.78 if cells[b]['gray'] else 0.88):
+                    pri=sc+(0.05 if cells[b]['gray'] else 0)
+                    if not best or pri>best[0]: best=(pri,a,b,sc)
+        if best:
+            _,a,b,sc=best
+            if guard(('merge',a,b)): break
+            print('merge',a,'->',b,round(sc,3),flush=True)
+            drag(ctr(*a),ctr(*b)); time.sleep(1.3); idle=0; continue
+        empties=[k for k,v in cells.items() if v['empty']]
+        gens=[k for k,v in cells.items() if v['gen']]
+        if gens: last=gens
+        else: gens=[k for k in last if cells[k]['mov']]
+        if empties and gens and used<budget:
+            g=gens[used%len(gens)]
+            hist.append(('gen',g,used))
+            tap(*ctr(*g)); time.sleep(0.4); tap(*ctr(*g)); time.sleep(0.8); used+=1; print('gen',g,'used',used,flush=True); idle=0
+            continue
+        idle+=1
+        print('idle',idle,'empties',len(empties),'gens',gens,flush=True)
+        if idle>=2: break
+        time.sleep(2)
+    print('done used',used)
+if __name__=='__main__': main(int(sys.argv[1]))
