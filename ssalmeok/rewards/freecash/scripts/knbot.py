@@ -81,7 +81,7 @@ def present(img, x, py):
     e = cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean()
     h = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
     col = (((h[..., 0] < 30) | (h[..., 0] > 95)) & (h[..., 1] > 110))  # 빨강 포함(받침대 윗면은 위 범위 밖)
-    if e > 18 or col.mean() > 0.5: return True
+    if e > 8 or col.mean() > 0.2: return True  # 빈 배경은 e≈0·col≈0, 깡통은 e≈14·col≈0.35
     # 낮게 누운 작은 물체(깡통 등): 받침대 바로 위 칸, 빨강(받침대 윗면) 위주가 아니고 윤곽·색이 있으면
     lo = img[py - 75:py - 35, x - 22:x + 22]
     if not lo.size: return False
