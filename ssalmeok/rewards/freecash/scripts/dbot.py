@@ -38,7 +38,7 @@ def screen_step(img):
         for t, b in texts:
             if '수집' in t:
                 x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
-                tap(x, y); return 'claim map bonus (수집)'
+                tap(x, y, 2400, 1000); return 'claim map bonus (수집)'
     if '보물' in allt and '연속' in allt and '레벨' not in allt:
         tap(2630, 135); return 'close event popup (심해 챌린지 X)'
     if '레벨 40' in allt.replace('레벨40', '레벨 40') and '달성' in allt:
@@ -46,7 +46,7 @@ def screen_step(img):
     if '레벨' in allt and '종료' not in allt and '₩' not in allt and '보물' not in allt:
         g = img[1560:1700, 1300:1650].reshape(-1, 3).astype(int)  # 맵 아래 가운데 보라색 «수집 1,600» 알약 버튼(OCR 이 '수집'을 자주 놓침)
         if ((g[:, 2] > 170) & (g[:, 0] > 170) & (g[:, 1] < 110)).mean() > 0.3:
-            tap(1470, 1625); return 'claim map bonus (보라 버튼)'
+            tap(1470, 1625, 2400, 1000); return 'claim map bonus (보라 버튼)'
     if '다시 시도' in allt or '다시시도' in allt:
         tap(2204, 376); return 'close retry popup (X) -> map'  # 바로 재도전하면 맵 보너스(60분 1,600)를 못 받음 → 맵을 거쳐 보너스 먼저
     if '터치' in allt:
@@ -66,17 +66,17 @@ def screen_step(img):
     if '다음' in allt and '보너스' in allt and '연속' not in allt and not re.search(r'\d+\s*[:;.]\s*\d+', allt):
         tm = ''.join(ocr.readtext(img[1620:1760, 1300:1700], allowlist='0123456789:', detail=0))
         if sum(ch.isdigit() for ch in tm) < 3:  # 타이머 칸에 숫자가 정말 없을 때만(OCR 이 타이머를 놓쳐 헛탭하던 것 방지)
-            tap(1470, 1690); return 'claim map bonus'
+            tap(1470, 1690, 2400, 1000); return 'claim map bonus'
     # 장면 화면: 오른쪽 아래 초록 「레벨 N」 버튼
     if '레벨' in allt:
         lv = [(sum(p[0] for p in b) / 4 * 2, sum(p[1] for p in b) / 4 * 2) for t, b in texts if '레벨' in t]
         lv = [c for c in lv if c[0] > 2550]  # 오른쪽 아래 초록 버튼만(왼쪽 «레벨 40» 퍼즐 잠금 아이콘 제외)
         if lv:
-            x, y = max(lv); tap(x, y + 60); return 'tap level button'
+            x, y = max(lv); tap(x, y + 60, 2400, 1000); return 'tap level button'
     # 글자를 못 읽어도: 오른쪽 아래 큰 초록 삼각형(레벨 시작 버튼)
     g = img[1480:1720, 2600:2820].reshape(-1, 3).astype(int)
     if ((g[:, 1] > 170) & (g[:, 0] < 90) & (g[:, 2] < 150)).mean() > 0.5:
-        tap(2700, 1600); return 'tap green level button'
+        tap(2700, 1600, 2400, 1000); return 'tap green level button'  # 맵 포커스 회수는 오른쪽 바다 배경(1470,230 은 «심해 챌린지» 막대)
     return None
 
 def shot():
