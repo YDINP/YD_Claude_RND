@@ -79,10 +79,20 @@ taps = 0
 last_train = 0
 last_craft = time.time()
 prev, still = None, 0
+claims = []
 while time.time() < end:
     if front() and time.time() - last_train > 300:
         last_train = time.time()
         train()
+    if WIN:
+        chk = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
+        if chk is not None:
+            (lx1, ly1), (lx2, ly2) = M(20, 40), M(1820, 450)
+            if chk[ly1:ly2, lx1:lx2].mean() < 25:          # 절전 화면(검정) → 슬라이더 밀어 해제
+                a, b2 = M(471, 2241), M(1600, 2241)
+                adb("shell", "input", "swipe", str(a[0]), str(a[1]), str(b2[0]), str(b2[1]), "800")
+                print(time.strftime("%H:%M:%S"), "unlock powersave", flush=True)
+                time.sleep(3)
     if front() and time.time() - last_craft > 240:
         last_craft = time.time()
         craft()
@@ -101,8 +111,15 @@ while time.time() < end:
             else:
                 still = 0
             prev = small
+            claims = [t for t in claims if time.time() - t < 180]
+            if r - b > 40 and len(claims) >= 4:
+                # 같은 탭 반복 = 오판(수련 창 등) → 빈 곳·닫기로 빠져나와 5분 쉼
+                tap((920, 2900)); tap((918, 2780), 2)
+                print(time.strftime("%H:%M:%S"), "STALL repeat-claim, backoff", flush=True)
+                claims = []; time.sleep(300); continue
             if r - b > 40:
                 adb("shell", "input", "tap", *map(str, M(*QUEST)))
+                claims.append(time.time())
                 taps += 1
                 print(time.strftime("%H:%M:%S"), "quest claim", taps, flush=True)
     time.sleep(gap)

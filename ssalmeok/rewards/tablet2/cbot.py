@@ -55,7 +55,12 @@ while time.time() < end:
         time.sleep(2)
         for xy in MISSION:
             tap(*xy); time.sleep(2)
-        print(time.strftime("%H:%M:%S"), "collect+mission", flush=True)
+        # 명성: 교실 패널 열고 업그레이드(골드만, 회색 버튼은 무반응) → 닫기
+        for xy, n in [((X0 + 346, Y0 + 506), 1), ((X0 + 704, Y0 + 940), 3), ((X0 + 680, Y0 + 1120), 2), ((X0 + 284, Y0 + 1120), 1)]:
+            for _ in range(n):
+                tap(*xy); time.sleep(1.2)
+        tap(X0 + 400, Y0 + 300); time.sleep(1)
+        print(time.strftime("%H:%M:%S"), "collect+mission+upgrade", flush=True)
     small = cv2.resize(win, (48, 76)).astype(int)
     if prev is not None and abs(small - prev).mean() < 3:
         still += 1
