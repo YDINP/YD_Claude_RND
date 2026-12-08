@@ -13,6 +13,7 @@ BAG = T(2340, 1190) + T(2570, 1215) # 가방 막대
 MIS = T(2770, 455) + T(2840, 525)   # 미션 완료 버튼
 MISTAP = T(2870, 490)
 PANEL = T(2690, 560)
+LEFTUI = T(2170, 640)  # 왼쪽 위 메뉴·PASS(보라)·광고 아이콘 영역
 
 def shot():
     p = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True)
@@ -46,6 +47,7 @@ def crop(img):
     c = img[y0:y1, x0:x1].astype(int)
     c[BAG[1] - int(20 * K) - y0:BAG[3] + int(45 * K) - y0, BAG[0] - x0:BAG[2] - x0] = 0  # 가방 막대·숫자 제외
     c[:PANEL[1] - y0, PANEL[0] - x0:] = 0  # 우상단 미션 칸 제외
+    c[:LEFTUI[1] - y0, :LEFTUI[0] - x0] = 0  # 왼쪽 위 PASS 아이콘(보라)을 거미로 착각하던 문제
     return c
 
 def fire(img):
@@ -141,6 +143,10 @@ def main(dur):
                 dx, dy = s[0] - CX, s[1] - CY; d = (dx * dx + dy * dy) ** .5
                 if d > 260 * K:
                     log('to spiders', int(dx), int(dy)); walk(dx, dy, min(2500, d * 3 / K)); hunt_steps = 0
+            elif hunt_steps >= 2 and home(img):
+                # 거미가 안 보이면 기지 쪽으로 돌아가 남서 고정 경로로 거미밭에 다시 들어감
+                hm = home(img); hunt_steps += 1; leave = 0
+                log('back to base for spiders', int(hm[0]), int(hm[1])); walk(hm[0], hm[1], 2500)
             elif hunt_steps < 8:
                 # 못 보면 남서 → 북동 되돌리기 → 서 → 동 순으로 짧게 훑기(멀리 헤매지 않게)
                 hunt_steps += 1
