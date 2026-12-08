@@ -40,9 +40,9 @@ def analyze(img):
                               gen=active and item and blue>0.15,top=top)
     return cells
 def submit_btn(img):
-    # «제출하기»: 가로로 긴 초록 버튼 + 안에 흰 글씨. 주문 카드 줄(표시 x 0~1000, y 360~440) 전체를 훑는다.
+    # «제출하기»: 가로로 긴 초록 버튼 + 안에 흰 글씨. 주문 카드 줄(표시 x 0~1400, y 360~440 — 주문 카드가 4장 이상이면 오른쪽으로 길어짐) 전체를 훑는다.
     # 주문 카드의 준비된 아이템 칸(정사각 초록)은 가로세로 비로 제외
-    y0=int(360*S); y1=int(440*S); x1=int(1000*S)
+    y0=int(360*S); y1=int(440*S); x1=int(1400*S)
     roi=img[y0:y1,0:x1].astype(int)
     B,G,R=roi[...,0],roi[...,1],roi[...,2]
     green=((G>150)&(B<110)&(R<170)&(G-R>40)).astype(np.uint8)
