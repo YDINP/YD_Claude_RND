@@ -29,6 +29,12 @@ def screen_step(img):
         if '포기' in t or '레벨 종료' in t:  # 덱 소진 후 종료 확인
             x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
             tap(x, y); return f'tap {t}'
+    # 맵의 무료 보너스 «수집 1,600»(60분마다): '1,600' 이 금지어 '600' 에 걸리므로 먼저 처리(맵 = '레벨' 버튼 보임, 판 끝 «+5 600» 화면엔 '레벨 종료')
+    if '레벨' in allt and '종료' not in allt and '구매' not in allt and '₩' not in allt:
+        for t, b in texts:
+            if '수집' in t:
+                x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
+                tap(x, y); return 'claim map bonus (수집)'
     if '터치' in allt:
         tap(1470, 900); return 'touch to collect'
     for t, b in texts:
