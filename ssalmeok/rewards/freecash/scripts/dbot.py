@@ -230,7 +230,7 @@ def main(dur):
             c0 = coins(img)
             log('draw', 'waste', wr, 'tab', len(tab), 'coins', c0); tap(*DECK); draws += 1
             time.sleep(1.5); c1 = coins(shot())
-            if c0 and c1 and c1 < c0:
+            if c0 and c1 and c0 < 1000000 and 400 <= c0 - c1 <= 1500 and coins(shot()) == c1:  # 코인 OCR 오독(47807708 등) 거르기: 실제 구매 폭(600~900)이고 다시 읽어도 같을 때만
                 # 덱이 비어 덱 탭이 코인 구매(600코인에 5장)로 넘어감 → 즉시 멈춤
                 log('STALL deck empty — draw cost coins', c0, '->', c1); return
         else:
