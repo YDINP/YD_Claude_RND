@@ -45,10 +45,18 @@ def hand(img):
             xs = np.where(blob[-1])[0]; return int(x + xs.mean()), int(y + hh + 75 * SC)
     return None
 
+def is_main(img):
+    # 메인 화면 = 공격력·체력 «강화» 초록 버튼이 보임(상점·소환 창에선 ₩ 유료 버튼이 근처라 평소 탭 금지)
+    for x, y in ((1816, 1208), (1816, 1352)):
+        (a, b) = M(x, y); d = max(8, int(30 * SC)); e = max(20, int(120 * SC))
+        r = img[b - d:b + d, a - e:a + e].reshape(-1, 3).astype(int)
+        if ((r[:, 1] > 150) & (r[:, 0] < 120) & (r[:, 2] < 150)).mean() < 0.4: return False
+    return True
+
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
-    end = time.time() + dur; last_ocr = 0; prev = None; last_hp = None; hand_rep = 0
+    end = time.time() + dur; last_ocr = 0; prev = None; last_hp = None; hand_rep = 0; off = 0
     while time.time() < end:
         img = shot()
         hp = hand(img) if img is not None else None
@@ -56,6 +64,11 @@ def main(dur):
             hand_rep = hand_rep + 1 if last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 else 1
             last_hp = hp; log('tutorial hand', hp); tap(*hp); time.sleep(2.0); continue
         if hp: hand_rep = 0; last_hp = None  # 같은 자리 3번이면 평소 순환(퀘스트·강화)으로 넘김
+        if img is not None and not is_main(img):
+            off += 1
+            # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
+            tap(*M(1472, 1736) if off % 3 else M(1888, 1750)); log('not main screen', off); time.sleep(3); continue
+        off = 0
         tap(*M(*QUEST)); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
