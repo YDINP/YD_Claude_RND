@@ -50,8 +50,22 @@ def crop(img):
 
 def fire(img):
     c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
+    yy, xx = np.ogrid[:c.shape[0], :c.shape[1]]
+    c[(xx - (CX - MAP[0])) ** 2 + (yy - (CY - MAP[1])) ** 2 < (130 * K) ** 2] = 0  # 주인공 망토(주황) 제외
     m = ((R > 240) & (G > 90) & (G < 185) & (B < 80)).astype(np.uint8) * 255
-    return blob(m, 6000)
+    return blob(m, 4000)
+
+def home(img):
+    # 주인공 둘레에 뜨는 「⌂▷」 기지 방향 표시(색 BGR 223,235,247). 기지 쪽 방향 벡터
+    R = int(240 * K)
+    c = img[CY - R:CY + R, CX - R:CX + R].astype(int)
+    yy, xx = np.mgrid[-R:R, -R:R]; rr = np.hypot(xx, yy)
+    w = (abs(c[..., 0] - 223) < 14) & (abs(c[..., 1] - 235) < 12) & (abs(c[..., 2] - 247) < 9) & (rr > 100 * K) & (rr < R)
+    n, _, st, cen = cv2.connectedComponentsWithStats(w.astype(np.uint8) * 255)
+    best = None
+    for i in range(1, n):
+        if st[i, 4] >= 200 * K * K and (best is None or st[i, 4] > st[best, 4]): best = i
+    return None if best is None else (cen[best][0] - R, cen[best][1] - R)
 
 def sand(img):
     c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
@@ -89,9 +103,12 @@ def main(dur):
                 log('to fire', int(dx), int(dy))
                 walk(dx, dy, min(3000, max(600, d * 4 / K)))
             else:
+                hm = home(img)
                 sd = sand(img)
                 seek += 1
-                if sd:
+                if hm:
+                    log('to home mark', seek, int(hm[0]), int(hm[1])); walk(hm[0], hm[1], 2500)
+                elif sd and ((sd[0] - CX) ** 2 + (sd[1] - CY) ** 2) ** .5 > 200 * K:
                     # 캠프 모래밭(모닥불 둘레)이 보이면 그쪽으로
                     dx, dy = sd[0] - CX, sd[1] - CY
                     log('to sand', seek, int(dx), int(dy)); walk(dx, dy, 1500)

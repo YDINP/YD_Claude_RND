@@ -56,18 +56,36 @@ def cards(img):
     for i in range(1, n):
         x, y, w, h, ar = st[i]
         if 190 <= w <= 225 and 300 <= h <= 345 and ar > 0.6 * w * h:
-            out.append((x, y))
+            out.append((x, y, w, h))
+        elif 260 <= w <= 310 and 340 <= h <= 380 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
+            out.append((x, y, w, h))
     return out
 
-def rank(img, x, y):
-    c = img[y:y + 320, x:x + 206]
+def binar(c):
     hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
-    b = 255 - (((hsv[..., 1] > 80) | (hsv[..., 2] < 120)).astype(np.uint8) * 255)
-    for cc in (b[90:300, 20:190], b[5:95, 5:110]):
-        t = ocr.readtext(cc, allowlist='A0123456789JQK', detail=0)
-        t = ''.join(t).strip()
-        if t in RANK: return RANK[t]
-    return None
+    return 255 - (((hsv[..., 1] > 80) | (hsv[..., 2] < 120)).astype(np.uint8) * 255)
+
+def read2(b):
+    got = []
+    for cc in (b[5:95, 5:110], b[90:300, 20:190]):  # 귀퉁이 우선(가운데 큰 글자는 빨간 7 을 4 로 읽은 적 있음)
+        t = ''.join(ocr.readtext(cc, allowlist='A0123456789JQK', detail=0)).strip()
+        got.append(RANK.get(t))
+    return got
+
+def rank(img, x, y, w=206, h=320):
+    if w <= 225:
+        g = read2(binar(img[y:y + 320, x:x + 206]))
+        return g[0] if g[0] is not None else g[1]
+    # 기울어진 카드: ±12도로 바로 세워 흰 면이 더 넓은 쪽을 쓰고, 귀퉁이·가운데가 같을 때만 인정
+    c = img[y:y + h, x:x + w]; best = None
+    for ang in (-12, 12):
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1)
+        r = cv2.warpAffine(c, M, (w, h))
+        cc = r[h // 2 - 160:h // 2 + 160, w // 2 - 103:w // 2 + 103]
+        wh = (cc.min(2) > 225).mean()
+        if best is None or wh > best[0]: best = (wh, cc)
+    g = read2(binar(best[1]))
+    return g[0] if g[0] is not None and g[0] == g[1] else None
 
 def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 
@@ -76,7 +94,7 @@ def main(dur):
     while time.time() < end:
         img = shot()
         cs = cards(img)
-        waste = [c for c in cs if c[1] > 1350]
+        waste = [c for c in cs if c[1] > 1350 and c[2] <= 225]
         tab = [c for c in cs if c[1] <= 1350]
         if not waste:
             did = screen_step(img)
@@ -87,17 +105,18 @@ def main(dur):
             time.sleep(8); continue
         idle_since = None
         w = max(waste, key=lambda c: c[0])
-        wr = rank(img, *w)
+        wr = rank(img, w[0], w[1])
         if wr is None:
             log('waste unknown'); time.sleep(5); continue
         moved = False
-        for x, y in sorted(tab, key=lambda c: -c[1]):
-            r = rank(img, x, y)
+        for x, y, cw, ch in sorted(tab, key=lambda c: -c[1]):
+            if same >= 2 and prev and prev[2] and (int(x), int(y)) == prev[3]: continue  # 같은 수가 안 먹히면 건너뜀
+            r = rank(img, x, y, cw, ch)
             if r is not None and adj(r, wr):
-                log('play', r, 'on', wr, (x, y)); tap(x + 103, y + 160); plays += 1; moved = True; break
+                log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y)); break
         if not moved:
             log('draw', 'waste', wr, 'tab', len(tab)); tap(*DECK); draws += 1
-        sig = (wr, len(tab), moved)
+        sig = (wr, len(tab), bool(moved), moved)
         same = same + 1 if sig == prev else 0; prev = sig
         if same >= 6: log('STALL same move'); same = 0; time.sleep(20)
         time.sleep(1.4)
