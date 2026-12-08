@@ -10,8 +10,8 @@ CX, CY = T(2455, 900)          # 캐릭터 위치(창 가운데)
 JX, JY = T(2455, 1150)         # 조이스틱 시작점
 MAP = T(2090, 330) + T(2840, 1500)  # 지도 판정 영역 x0 y0 x1 y1
 BAG = T(2340, 1190) + T(2570, 1215) # 가방 막대
-MIS = T(2770, 455) + T(2840, 525)   # 미션 완료 버튼
-MISTAP = T(2870, 490)
+MIS = T(2770, 345) + T(2840, 410)   # 미션 완료 버튼(우상단 첫 칸)
+MISTAP = T(2800, 376)
 PANEL = T(2690, 560)
 LEFTUI = T(2170, 640)  # 왼쪽 위 메뉴·PASS(보라)·광고 아이콘 영역
 
@@ -142,6 +142,10 @@ def main(dur):
         else:
             if full_prev:
                 sold += 1; seek = 0; leave = 0; log('sold', sold); full_prev = False
+                # 판 골드로 강화: 공격력 2번 + 체력 1번(골드 모자라면 버튼이 회색이라 안 눌림), 닫기
+                for px, py in ((2236, 1580), (2644, 860), (2644, 860), (2644, 1224), (2854, 264)):
+                    X, Y = T(px, py); sh(f'input tap {X} {Y}'); time.sleep(1.8)
+                log('upgrade attack x2 hp x1')
             sd = sand(img)
             if leave < 3 and (fire(img) or (sd and sd[2] >= 100000 * K * K)):
                 # 기지(모닥불)가 보이면 사냥터는 남서쪽: 고정 경로로 벗어남(북쪽 보라 안개를 거미로 착각하지 않게)
