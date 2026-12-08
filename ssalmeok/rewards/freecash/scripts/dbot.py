@@ -2,7 +2,7 @@
 # 판이 없으면 한글 OCR 로 흔한 화면(터치해 수집·계속·받기·플레이·레벨 N·연결 팝업 닫기)만 넘기고, 모르면 5분 뒤 STALL.
 # XP Hero 이동식 창 영역(XP_WIN, 기본 5 1100 455 = 왼쪽 아래)은 판정에서 뺀다.
 # 사용: python dbot.py <초>
-import cv2, numpy as np, subprocess, time, sys, os
+import cv2, numpy as np, subprocess, time, sys, os, re
 import easyocr
 ADB = 'adb'
 WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1180 401').split()]
@@ -35,6 +35,9 @@ def screen_step(img):
         if any(k in t for k in GO) and not any(k in allt for k in NEVER):
             x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
             tap(x, y); return f'tap {t}'
+    # 장면 화면 아래 가운데 «다음 보너스 MM:SS» — 타이머 숫자가 없으면 받을 수 있는 상태 → 무료 코인 수령
+    if '다음' in allt and '보너스' in allt and '연속' not in allt and not re.search(r'\d+\s*[:;]\s*\d+', allt):
+        tap(1470, 1690); return 'claim map bonus'
     # 장면 화면: 오른쪽 아래 초록 「레벨 N」 버튼
     if '레벨' in allt:
         for t, b in texts:
@@ -149,11 +152,17 @@ def main(dur):
         if wr is None:
             log('waste unknown'); time.sleep(5); continue
         moved = False
+        ranks = []
         for x, y, cw, ch in sorted(tab, key=lambda c: -c[1]):
             if same >= 2 and prev and prev[2] and (int(x), int(y)) == prev[3]: continue  # 같은 수가 안 먹히면 건너뜀
-            r = rank(img, x, y, cw, ch)
-            if r is not None and adj(r, wr):
-                log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y)); break
+            ranks.append(((x, y, cw, ch), rank(img, x, y, cw, ch)))
+        cands = [(c, r) for c, r in ranks if r is not None and adj(r, wr)]
+        if cands:
+            # 놓은 뒤 다른 앞면 카드로 이어질 수 있는 수를 먼저(연쇄가 길수록 덱을 덜 씀 — 레벨 18 연속 실패 대응)
+            def chain(cr):
+                return sum(1 for c2, r2 in ranks if c2 is not cr[0] and r2 is not None and adj(r2, cr[1]))
+            (x, y, cw, ch), r = max(cands, key=chain)
+            log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y))
         if not moved and end_screen(img):
             left = len(tab) + facedown(img)
             c = coins(img)
