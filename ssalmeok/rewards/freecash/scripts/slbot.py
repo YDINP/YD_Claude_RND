@@ -145,7 +145,7 @@ def main(dur):
                 # 작은 창: 지역 이름 아래 순위 줄의 두루마리 숫자 = 누적 스테이지(목표 900). 창 기준 x+215~265, y+56~80
                 cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 215:_W[0] + 265], None, fx=4, fy=4)
                 n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
-                if n.isdigit():
+                if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 5):  # 오독(22→93) 거르기: 직전 값에서 0~5 증가만
                     log('stage', f'{n}/900'); txt = n
                     if txt == prev: log('same stage 2min')
                     prev = txt; continue
