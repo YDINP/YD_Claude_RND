@@ -71,7 +71,8 @@ while time.time() < end:
     win = img[Y0:Y0 + H, X0:X0 + W]
     wm = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (8, 150, 180), (30, 255, 255))   # 주황 부분만 모양으로 비교(배경 무관)
     _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(wm, AMASK, cv2.TM_CCOEFF_NORMED))
-    box = win[H - 80:H - 30, 120:560].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
+    box = win[H - 105:H - 60, 130:500].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
+    box2 = win[H - 105:H - 60, 300:700].reshape(-1, 3).mean(0)     # 말하는 사람이 왼쪽이면 상자는 오른쪽
     if sc > 0.7:
         tap(loc[0] + 40, loc[1] + 235); n += 1
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
@@ -79,8 +80,10 @@ while time.time() < end:
         tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
     elif time.time() - last_obj > 6 and energy(win):     # 번개 말풍선 붙은 물건(나무·바위) = 에너지로 치울 수 있음
         x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
-    elif box.min() > 215:
-        tap(340, H - 55); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    elif (lambda c: abs(c[0] - 174) < 20 and abs(c[1] - 214) < 20 and abs(c[2] - 232) < 20)(win[36:42, 700:780].reshape(-1, 3).mean(0)):
+        tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
+    elif box.min() > 195 or box2.min() > 195:
+        tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
     small = cv2.resize(win, (85, 134)).astype(np.int16)
     if prev is not None and np.abs(small - prev).mean() < 1.5:
         still += 1
