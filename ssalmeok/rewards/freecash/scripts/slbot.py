@@ -7,6 +7,7 @@ ADB = 'adb'
 QUEST = (1470, 906)     # 퀘스트 바(받기) — 튜토리얼 대사 넘기기도 겸함
 ATK = (1816, 1208)      # 공격력 강화
 HP = (1816, 1352)       # 체력 강화
+CLOSE = (1472, 1480)    # «새로운 콘텐츠» 등 안내 팝업의 분홍 X (팝업 없을 땐 잠긴 체력 회복 줄 글자 = 무해)
 
 def focused():
     p = subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True)
@@ -23,19 +24,28 @@ def shot():
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def main(dur):
-    import easyocr
-    kocr = easyocr.Reader(['ko', 'en'], gpu=True, verbose=False)
+    import easyocr, re
+    ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
     end = time.time() + dur; last_ocr = 0; prev = None
     while time.time() < end:
         tap(*QUEST); time.sleep(1.5)
         tap(*ATK); time.sleep(1.2)
         tap(*ATK); time.sleep(1.2)
         tap(*HP); time.sleep(1.5)
+        tap(*CLOSE); time.sleep(1.0)
         if time.time() - last_ocr > 120:
             last_ocr = time.time()
             img = shot()
             if img is None: continue
-            txt = ' '.join(t for _, t, c in kocr.readtext(img[90:180, 1180:1760]) if c > 0.3)
+            # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
+            raw = ' '.join(ocr.readtext(img[100:180, 1180:1760], allowlist='0123456789-', detail=0))
+            m = re.findall(r'(\d+)-(\d+)', raw); txt = raw
+            if m:
+                a, st = m[-1]  # 앞에 한글 획이 숫자로 붙음(«04061-5») → 끝 1~2자리 중 직전 지역과 같거나 +1 인 쪽
+                cands = [int(a[-1:]), int(a[-2:])]
+                pa = int(prev.split('-')[0]) if prev and '-' in prev else 1
+                area = next((c for c in cands if c in (pa, pa + 1)), cands[0])
+                txt = f'{area}-{int(st)}'
             log('stage', txt)
             if txt == prev: log('same stage 2min')
             prev = txt
