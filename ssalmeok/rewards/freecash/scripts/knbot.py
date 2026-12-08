@@ -118,6 +118,10 @@ def main(dur):
                 else: time.sleep(20)
                 continue
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
+        # 아이템 안내(화면 어둡고 오른쪽에 초록 화살표 → FREE 아이템 버튼) → 아이템 버튼 탭
+        ar = img[960:1200, 2000:2160].reshape(-1, 3).astype(int)
+        if img[100:1700, 740:2200].mean() < 75 and ((ar[:, 1] > 170) & (ar[:, 0] < 100) & (ar[:, 2] < 150)).mean() > 0.08:
+            tap(2084, 1410); log('booster tutorial -> FREE item'); time.sleep(3); continue
         pfs = platforms(img); pf = pfs[0] if pfs else None
         best = None
         for py, x0, x1 in pfs:
