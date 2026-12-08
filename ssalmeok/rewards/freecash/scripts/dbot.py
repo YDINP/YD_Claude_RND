@@ -57,7 +57,7 @@ def cards(img):
         x, y, w, h, ar = st[i]
         if 190 <= w <= 225 and 300 <= h <= 345 and ar > 0.6 * w * h:
             out.append((x, y, w, h))
-        elif 260 <= w <= 310 and 340 <= h <= 380 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
+        elif 230 <= w <= 310 and 330 <= h <= 380 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
             out.append((x, y, w, h))
     return out
 
@@ -78,7 +78,7 @@ def rank(img, x, y, w=206, h=320):
         return g[0] if g[0] is not None else g[1]
     # 기울어진 카드: ±12도로 바로 세워 흰 면이 더 넓은 쪽을 쓰고, 귀퉁이·가운데가 같을 때만 인정
     c = img[y:y + h, x:x + w]; best = None
-    for ang in (-12, 12):
+    for ang in (-12, -7, 7, 12):
         M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1)
         r = cv2.warpAffine(c, M, (w, h))
         cc = r[h // 2 - 160:h // 2 + 160, w // 2 - 103:w // 2 + 103]
@@ -87,10 +87,14 @@ def rank(img, x, y, w=206, h=320):
     g = read2(binar(best[1]))
     return g[0] if g[0] is not None and g[0] == g[1] else None
 
+def coins(img):
+    t = ''.join(ocr.readtext(img[95:185, 480:800], allowlist='0123456789,', detail=0)).replace(',', '')
+    return int(t) if t.isdigit() else None
+
 def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 
 def main(dur):
-    end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None
+    end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None; nodraw = 0
     while time.time() < end:
         img = shot()
         cs = cards(img)
@@ -115,7 +119,18 @@ def main(dur):
             if r is not None and adj(r, wr):
                 log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y)); break
         if not moved:
-            log('draw', 'waste', wr, 'tab', len(tab)); tap(*DECK); draws += 1
+            nodraw += 1
+            if nodraw > 8:
+                # 놓을 카드 없이 덱만 8번 넘김 → 덱이 비면 덱 탭이 코인 구매가 됨(12/8 20:45~ 131번 넘겨 코인 9,600 소모). 멈추고 사람 확인
+                log('STALL draw cap (no play in 8 draws)'); time.sleep(60); nodraw = 0; continue
+            c0 = coins(img)
+            log('draw', 'waste', wr, 'tab', len(tab), 'coins', c0); tap(*DECK); draws += 1
+            time.sleep(1.5); c1 = coins(shot())
+            if c0 and c1 and c1 < c0:
+                # 덱이 비어 덱 탭이 코인 구매(600코인에 5장)로 넘어감 → 즉시 멈춤
+                log('STALL deck empty — draw cost coins', c0, '->', c1); return
+        else:
+            nodraw = 0
         sig = (wr, len(tab), bool(moved), moved)
         same = same + 1 if sig == prev else 0; prev = sig
         if same >= 6: log('STALL same move'); same = 0; time.sleep(20)
