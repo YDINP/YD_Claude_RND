@@ -111,8 +111,8 @@ def main(dur):
             (a0, b0), (a1, b1) = M(738, 0), M(2208, 1840)
             if img[b0:b1, a0:a1].mean() < 35:
                 # 게임 자체 절전 화면(검은 바탕 «밀어서 절전 모드 해제») → 밀어서 해제
-                (sx, sy), (ex, ey) = M(1240, 1346), M(1860, 1346)
-                subprocess.run([ADB, 'shell', f'input swipe {sx} {sy} {ex} {ey} 600']); log('unlock power save'); time.sleep(2); continue
+                (sx, sy), (ex, ey) = M(1140, 1346), M(2080, 1346)  # 손잡이(슬라임 아이콘) 왼쪽 끝에서 시작해야 풀림
+                subprocess.run([ADB, 'shell', f'input swipe {sx} {sy} {ex} {ey} 900']); log('unlock power save'); time.sleep(2); continue
         hp = hand(img) if img is not None else None
         if hp and not (last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 and hand_rep >= 3):
             hand_rep = hand_rep + 1 if last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 else 1
