@@ -117,7 +117,9 @@ while time.time() < end:
         for xy in MISSION:
             tap(*xy); time.sleep(2)
         # 명성: 교실 패널 열고 업그레이드(골드만, 회색 버튼은 무반응) → 닫기
-        for xy, n in [((X0 + 346, Y0 + 506), 1), ((X0 + 704, Y0 + 940), 3), ((X0 + 680, Y0 + 1120), 2), ((X0 + 284, Y0 + 1120), 1)]:
+        # 12/8 23:20 판단: 명성은 건설이 +60, 업그레이드는 미미 → 골드를 건설비로 모으려고 업그레이드는 CAT_UPGRADE=1 일 때만
+        ups = [((X0 + 346, Y0 + 506), 1), ((X0 + 704, Y0 + 940), 3), ((X0 + 680, Y0 + 1120), 2), ((X0 + 284, Y0 + 1120), 1)] if os.environ.get("CAT_UPGRADE") == "1" else []
+        for xy, n in ups:
             for _ in range(n):
                 tap(*xy); time.sleep(1.2)
         tap(X0 + 718, Y0 + 390); time.sleep(1)   # 골드 모자랄 때 뜨는 «재화 부족»(젬 구매) 창 X — 결제 버튼은 누르지 않음
