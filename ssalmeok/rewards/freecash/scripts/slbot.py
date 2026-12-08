@@ -104,7 +104,7 @@ def is_main(img):
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
-    end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE')  # 시작 스테이지(첫 OCR 오독 방지); last_hp = None; hand_rep = 0; off = 0
+    end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
         img = shot()
         if img is not None:
