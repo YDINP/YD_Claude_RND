@@ -51,7 +51,14 @@ def shot():
     p = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True)
     return cv2.imdecode(np.frombuffer(p.stdout, np.uint8), 1)
 
-def tap(x, y): subprocess.run([ADB, 'shell', f'input tap 1470 230; sleep 0.3; input tap {int(x)} {int(y)}'])  # 앞 탭 = XP 창에서 포커스 회수(빈 탁자)
+def focused():
+    p = subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True)
+    return 'disneysolitaire' in p.stdout
+
+def tap(x, y):
+    # XP 창이 포커스를 쥐고 있을 때만 빈 탁자(1470,230)로 회수. 늘 누르면 「레벨 N 플레이」 팝업 바깥이라 팝업이 닫힘
+    pre = '' if focused() else 'input tap 1470 230; sleep 0.3; '
+    subprocess.run([ADB, 'shell', pre + f'input tap {int(x)} {int(y)}'])
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
@@ -131,7 +138,7 @@ def main(dur):
         if not waste:
             did = screen_step(img)
             if did:
-                if 'touch' in did or '수집' in did: buys = 0  # 판 클리어 → 다음 판은 다시 2번
+                if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level')  # 판 클리어 → 다음 판은 다시 2번
                 log('screen', did); idle_since = None; time.sleep(4); continue
             if idle_since is None: idle_since = time.time(); log('no board')
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()
@@ -150,7 +157,7 @@ def main(dur):
         if not moved and end_screen(img):
             left = len(tab) + facedown(img)
             c = coins(img)
-            if left <= 2 and c and c >= 1600 and buys < 2:  # 한 판에 +5 는 최대 2번
+            if c and c >= 1600 and ((buys == 0 and left <= 4) or (buys == 1 and left <= 2)):  # 첫 +5 는 4장 이하, 두 번째는 2장 이하(실측: 2·1장 남은 판 +5 두 번으로 클리어 — 새 판 1,200보다 쌈)
                 buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
             # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
             log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue

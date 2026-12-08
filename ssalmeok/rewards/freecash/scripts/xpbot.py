@@ -19,7 +19,11 @@ def shot():
     import livegrab  # stream.sh 의 last.jpg(절반 크기 → 2배) 우선, 3초 정지면 screencap
     return livegrab.grab('D:/Temp/freecash-work/live')
 
-def sh(c): subprocess.run([ADB, 'shell', c])
+def sh(c):
+    # 다른 앱(Disney)이 포커스면 첫 입력이 먹히므로 영웅 자리(빈 땅) 탭으로 포커스부터 가져옴
+    f = subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout
+    pre = '' if 'weaponrpg' in f else f'input tap {CX} {CY}; sleep 0.3; '
+    subprocess.run([ADB, 'shell', pre + c])
 
 def walk(dx, dy, ms):
     n = max(1e-6, (dx * dx + dy * dy) ** .5)
@@ -84,6 +88,12 @@ def spiders(img):
     c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
     m = ((B > 180) & (G < 130) & (R > 90) & (R < 210) & (B - G > 90)).astype(np.uint8) * 255
     return blob(m, 500)
+
+def panel_open(img):
+    # 강화 창 오른쪽 위 빨간 X 버튼
+    (x0, y0), (x1, y1) = T(2830, 215), T(2895, 285)
+    r = img[y0:y1, x0:x1].reshape(-1, 3).astype(int)
+    return ((r[:, 2] > 190) & (r[:, 1] < 90) & (r[:, 0] < 90)).mean() > 0.2
 
 def mission(img):
     r = img[MIS[1]:MIS[3], MIS[0]:MIS[2]].reshape(-1, 3).astype(int)  # 우상단 「미션 완료 보상 획득」 노란 버튼
@@ -165,6 +175,13 @@ def main(dur):
                 hunt_steps += 1
                 dx, dy = [(-0.6, 1), (0.6, -1), (-1, 0), (1, 0)][(hunt_steps - 1) % 4]
                 log('seek spiders', hunt_steps, dx, dy); walk(dx, dy, 1200)
+            else:
+                # 8번 훑어도 없으면 조용히 멈춰 있지 말고 강화 창 닫기(열려 있으면 화면을 가림) 후 처음부터
+                hunt_steps = 0
+                if panel_open(img):
+                    X, Y = T(2860, 250); sh(f'input tap {X} {Y}'); log('close upgrade panel')
+                else:
+                    log('reset hunt')
         time.sleep(4)
     log('end sold', sold)
 
