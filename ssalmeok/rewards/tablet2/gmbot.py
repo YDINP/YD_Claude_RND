@@ -81,6 +81,16 @@ def box(win):
     return (loc[0] + 35, loc[1] + 38) if sc > 0.75 else None
 
 
+def laterbtn(win):   # 아래쪽 가로로 긴 빨강·분홍 버튼(폭 150~330, 높이 40~90)
+    hsv = cv2.cvtColor(win[900:1400], cv2.COLOR_BGR2HSV)
+    m = cv2.inRange(hsv, (0, 110, 180), (8, 255, 255)) | cv2.inRange(hsv, (170, 110, 180), (180, 255, 255))
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 150 <= w <= 330 and 40 <= h <= 90 and a > 0.6 * w * h:
+            return int(x + w / 2), int(900 + y + h / 2)
+    return None
+
+
 def xclose(win):
     _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win[:900], XBTN, cv2.TM_CCOEFF_NORMED))
     return (loc[0] + 25, loc[1] + 25) if sc > 0.8 else None
@@ -156,6 +166,8 @@ while time.time() < end:
             tap(*tip)
         n += 1
         print(time.strftime("%H:%M:%S"), "hand", n, round(float(score), 2), flush=True)
+    elif laterbtn(win):   # 유료 상품 팝업의 빨간 «나중에» → 닫기(가격 버튼은 절대 안 누름)
+        tap(*laterbtn(win)); print(time.strftime("%H:%M:%S"), "later (paid popup)", flush=True)
     elif time.time() - last_next < 8 and limebtn(win):   # «다음 레벨» 직후 뜬 «레벨 N 가기» 창의 연두 «다음 레벨»
         tap(*limebtn(win)); last_next = 0; print(time.strftime("%H:%M:%S"), "go level", flush=True)
     elif nextbtn(win):
