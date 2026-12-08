@@ -105,7 +105,7 @@ def main(dur):
             if px: tap(*px); log('close pink X', px); time.sleep(3); continue
             tap(*(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3]); log('not main screen', off); time.sleep(3); continue
         off = 0
-        tap(*M(1470, 222)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대
+        tap(*M(1470, 222 if 'SL_WIN' not in os.environ else 275)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대. 작은 창은 UI 가 비례로 안 줄어 아이콘이 아래(275)에 — 222 면 랭킹 줄을 눌러 랭킹 화면이 열림
         tap(*M(*QUEST)); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
