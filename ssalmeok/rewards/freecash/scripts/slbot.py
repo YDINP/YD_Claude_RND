@@ -41,19 +41,21 @@ def hand(img):
             blob = lab[y:y + hh, x:x + w] == i
             top_w = blob[:hh // 3].sum(); bot_w = blob[-hh // 3:].sum()
             if top_w < bot_w:  # 위로 가리킴
-                xs = np.where(blob[0])[0]; return int(x + xs.mean()), int(y - 25 * SC)
-            xs = np.where(blob[-1])[0]; return int(x + xs.mean()), int(y + hh + 25 * SC)
+                xs = np.where(blob[0])[0]; return int(x + xs.mean()), int(y - 75 * SC)
+            xs = np.where(blob[-1])[0]; return int(x + xs.mean()), int(y + hh + 75 * SC)
     return None
 
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
-    end = time.time() + dur; last_ocr = 0; prev = None
+    end = time.time() + dur; last_ocr = 0; prev = None; last_hp = None; hand_rep = 0
     while time.time() < end:
         img = shot()
         hp = hand(img) if img is not None else None
-        if hp:
-            log('tutorial hand', hp); tap(*hp); time.sleep(2.0); continue
+        if hp and not (last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 and hand_rep >= 3):
+            hand_rep = hand_rep + 1 if last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 else 1
+            last_hp = hp; log('tutorial hand', hp); tap(*hp); time.sleep(2.0); continue
+        if hp: hand_rep = 0; last_hp = None  # 같은 자리 3번이면 평소 순환(퀘스트·강화)으로 넘김
         tap(*M(*QUEST)); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
