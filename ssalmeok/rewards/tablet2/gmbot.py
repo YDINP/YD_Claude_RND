@@ -35,6 +35,11 @@ gap = float(sys.argv[2]) if len(sys.argv) > 2 else 4
 X0, Y0 = (int(v) for v in sys.argv[3:5]) if len(sys.argv) > 4 else (1940, 200)
 W, H = 880, 1440
 HAND = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_hand.png"), np.uint8), 1)
+_h, _w = HAND.shape[:2]   # 아래 손 끝 (52,148) → 손끝에서 27px 더 간 곳을 누름
+HANDS = [(HAND, (52, 175)),
+         (cv2.rotate(HAND, cv2.ROTATE_90_COUNTERCLOCKWISE), (148 + 27, _w - 52)),
+         (cv2.rotate(HAND, cv2.ROTATE_90_CLOCKWISE), (_h - 148 - 27, 52)),
+         (cv2.rotate(HAND, cv2.ROTATE_180), (_w - 52, _h - 148 - 27))]
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
 FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
 
@@ -53,16 +58,39 @@ def coin(win):   # 장애물 부순 자리에 떨어진 금화(동그란 노란 
     return None
 
 
+def blobs(hsv, lo, hi, amin, amax):
+    m = cv2.inRange(hsv, lo, hi); m[:150] = 0; m[1040:] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    return [(int(x + w / 2), int(y + h / 2)) for x, y, w, h, a in st[1:] if amin <= a <= amax and 20 <= w <= 120 and 20 <= h <= 120 and x > 20]
+
+
+def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수정)로 끌어다 놓기. 이미 캐는 중이면 같은 자리라 무해
+    hsv = cv2.cvtColor(win, cv2.COLOR_BGR2HSV)
+    gobs = blobs(hsv, (35, 80, 80), (55, 255, 255), 300, 4500)
+    obs = blobs(hsv, (85, 120, 150), (100, 255, 255), 2000, 6000)
+    obs = [o for o in obs if not (o[0] > 720 and o[1] < 300)]   # 오른쪽 위 파란 설정 버튼 제외
+    for g in gobs:
+        if not obs: break
+        o = min(obs, key=lambda o: (o[0] - g[0]) ** 2 + (o[1] - g[1]) ** 2)
+        if abs(o[0] - g[0]) + abs(o[1] - g[1]) < 90: continue
+        subprocess.run(["adb", "shell", "input", "swipe", str(X0 + g[0]), str(Y0 + g[1]), str(X0 + o[0]), str(Y0 + o[1]), "700"], capture_output=True)
+        print(time.strftime("%H:%M:%S"), "assign", g, "->", o, flush=True)
+        time.sleep(1.5)
+
+
 end = time.time() + mins * 60
-prev, still, n, trail = None, 0, 0, []
+prev, still, n, trail, last_assign = None, 0, 0, [], 0
 while time.time() < end:
     img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
-    _, score, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED))
+    score, tip = 0, None
+    for t, off in HANDS:   # 손가락 네 방향(아래·오른쪽·왼쪽·위)
+        _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, t, cv2.TM_CCOEFF_NORMED))
+        if sc > score: score, tip = sc, (loc[0] + off[0], loc[1] + off[1])
     if score > 0.7:
-        tip = (loc[0] + 52, loc[1] + 175)
         trail = [p for p in trail if time.time() - p[2] < 8] + [(tip[0], tip[1], time.time())]
         far = max(trail, key=lambda p: abs(p[0] - trail[0][0]) + abs(p[1] - trail[0][1]))
         if abs(far[0] - trail[0][0]) + abs(far[1] - trail[0][1]) > 80:   # 손가락이 움직임 = 끌어다 놓기 안내
@@ -73,6 +101,11 @@ while time.time() < end:
             tap(*tip)
         n += 1
         print(time.strftime("%H:%M:%S"), "hand", n, round(float(score), 2), flush=True)
+    elif time.time() - last_assign > 12:
+        last_assign = time.time(); assign(win)
+        u = win[1070:1110, 370:480].reshape(-1, 3).mean(0)
+        if u[1] > 130 and u[1] - u[0] > 80:              # 집 업그레이드 버튼이 연두색 = 살 수 있음
+            tap(424, 1092); print(time.strftime("%H:%M:%S"), "house up", flush=True)
     elif coin(win):
         x, y = coin(win); tap(x, y); print(time.strftime("%H:%M:%S"), "coin", flush=True)
     else:
