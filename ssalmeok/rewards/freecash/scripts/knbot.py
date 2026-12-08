@@ -92,6 +92,15 @@ def green_button(img):
         if w > 300 and 80 < h < 260: return int(c[i][0]) + 900, int(c[i][1]) + 1300
     return None
 
+_ocr = None
+def button_text(img, gb):
+    # 초록 버튼 글자(«Play Level 12» / 재시도 등) — 레벨 번호·실패 기록용
+    global _ocr
+    if _ocr is None:
+        import easyocr; _ocr = easyocr.Reader(['en'], gpu=False, verbose=False)
+    x, y = gb
+    return ' '.join(_ocr.readtext(img[y - 60:y + 60, x - 300:x + 300], detail=0))
+
 def main(dur):
     end = time.time() + dur; idle = 0; shots = 0; level_start = time.time()
     while time.time() < end:
@@ -99,7 +108,8 @@ def main(dur):
         if img is None: time.sleep(2); continue
         gb = green_button(img)
         if gb:
-            log('level end -> next', gb, 'shots', shots); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
+            txt = button_text(img, gb)
+            log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         pfs = platforms(img); pf = pfs[0] if pfs else None
         best = None
         for py, x0, x1 in pfs:
