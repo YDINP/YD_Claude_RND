@@ -55,7 +55,9 @@ def screen_step(img):
     for t, b in texts:
         if any(k in t for k in GO) and not any(k in allt for k in NEVER):
             x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
-            tap(x, y); return f'tap {t}'
+            if '플레이' in t: tap(x, y, 1470, 700)  # 「레벨 N」 팝업 제목 칸
+            else: tap(x, y)
+            return f'tap {t}'
     # 장면 화면 아래 가운데 «다음 보너스 MM:SS» — 타이머 숫자가 없으면 받을 수 있는 상태 → 무료 코인 수령
     if '다음' in allt and '보너스' in allt and '연속' not in allt and not re.search(r'\d+\s*[:;.]\s*\d+', allt):
         tm = ''.join(ocr.readtext(img[1620:1760, 1300:1700], allowlist='0123456789:', detail=0))
@@ -81,9 +83,9 @@ def focused():
     p = subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True)
     return 'disneysolitaire' in p.stdout
 
-def tap(x, y):
-    # XP 창이 포커스를 쥐고 있을 때만 빈 탁자(1470,230)로 회수. 늘 누르면 「레벨 N 플레이」 팝업 바깥이라 팝업이 닫힘
-    pre = '' if focused() else 'input tap 1470 230; sleep 0.3; '
+def tap(x, y, fx=1470, fy=230):
+    # XP 창이 포커스를 쥐고 있을 때만 빈 탁자(1470,230)로 회수. 팝업 버튼은 팝업 안쪽(fx,fy)으로 회수해야 팝업이 안 닫힘
+    pre = '' if focused() else f'input tap {fx} {fy}; sleep 0.3; '
     subprocess.run([ADB, 'shell', pre + f'input tap {int(x)} {int(y)}'])
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
