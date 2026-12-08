@@ -80,8 +80,18 @@ def present(img, x, py):
     if box.size == 0: return False
     e = cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean()
     h = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
-    col = (((h[..., 0] < 30) | (h[..., 0] > 95)) & (h[..., 1] > 110)).mean()
-    return e > 18 or col > 0.5
+    col = (((h[..., 0] > 15) & (h[..., 0] < 30)) | ((h[..., 0] > 95) & (h[..., 0] < 165))) & (h[..., 1] > 110)  # 빨강은 받침대 윗면과 같아 색만으론 제외(블록은 윤곽으로 잡힘)
+    return e > 18 or col.mean() > 0.5
+
+def target_y(img, x, py):
+    # x 열에서 받침대 위로 올라가며 처음 윤곽이 있는 높이(두꺼운 받침대 윗면을 건너뜀)
+    for y in range(py - 45, py - 330, -20):
+        box = img[y - 25:y + 25, x - 22:x + 22]
+        if not box.size: continue
+        hh = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
+        red = (((hh[..., 0] < 8) | (hh[..., 0] > 170)) & (hh[..., 1] > 150)).mean()
+        if cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean() > 18 and red < 0.45: return y
+    return py - 45
 
 def green_button(img):
     r = img[1000:1750, 900:2050]  # «Continue? Play On» 버튼은 y≈1120
@@ -130,9 +140,10 @@ def main(dur):
         for py, x0, x1 in pfs:
             cx = (x0 + x1) // 2
             xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py) and (x, py) not in dead]
-            if xs and (best is None or len(xs) > best[0]): best = (len(xs), (min(xs, key=lambda x: abs(x - cx)), py - 45))
+            if xs and (best is None or len(xs) > best[0]):
+                bx = min(xs, key=lambda x: abs(x - cx)); best = (len(xs), (bx, target_y(img, bx, py)))
         if best:
-            key = (best[1][0], best[1][1] + 45, best[0])
+            key = (best[1][0], best[1][1], best[0])
             rep = rep + 1 if key == last_key else 0; last_key = key
             if rep >= 3: dead.add(key[:2]); log('dead spot (3 shots no change)', key[:2]); rep = 0; continue  # 같은 자리 3번 쏴도 그대로면 빈 자리
             tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
