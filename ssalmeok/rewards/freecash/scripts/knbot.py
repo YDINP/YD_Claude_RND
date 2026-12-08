@@ -102,7 +102,7 @@ def button_text(img, gb):
     return ' '.join(_ocr.readtext(img[y - 60:y + 60, x - 300:x + 300], detail=0))
 
 def main(dur):
-    end = time.time() + dur; idle = 0; shots = 0; level_start = time.time()
+    end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0
     while time.time() < end:
         img = shot()
         if img is None: time.sleep(2); continue
@@ -117,7 +117,7 @@ def main(dur):
                 if 'playon' in tl: tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
                 else: time.sleep(20)
                 continue
-            log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
+            log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         # 아이템 안내(화면 어둡고 오른쪽에 초록 화살표 → FREE 아이템 버튼) → 아이템 버튼 탭
         ar = img[960:1200, 2000:2160].reshape(-1, 3).astype(int)
         if img[100:1700, 740:2200].mean() < 75 and ((ar[:, 1] > 170) & (ar[:, 0] < 100) & (ar[:, 2] < 150)).mean() > 0.08:
@@ -126,9 +126,12 @@ def main(dur):
         best = None
         for py, x0, x1 in pfs:
             cx = (x0 + x1) // 2
-            xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py)]
+            xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py) and (x, py) not in dead]
             if xs and (best is None or len(xs) > best[0]): best = (len(xs), (min(xs, key=lambda x: abs(x - cx)), py - 45))
         if best:
+            key = (best[1][0], best[1][1] + 45, best[0])
+            rep = rep + 1 if key == last_key else 0; last_key = key
+            if rep >= 3: dead.add(key[:2]); log('dead spot (3 shots no change)', key[:2]); rep = 0; continue  # 같은 자리 3번 쏴도 그대로면 빈 자리
             tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
         pts = [p for p in blocks(img) if (any(q[1] - 20 < p[0] < q[2] + 20 and q[0] - 700 < p[1] < q[0] for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
