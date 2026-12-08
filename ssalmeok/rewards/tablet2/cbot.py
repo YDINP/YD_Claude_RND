@@ -114,6 +114,7 @@ while time.time() < end:
         for xy, n in [((X0 + 346, Y0 + 506), 1), ((X0 + 704, Y0 + 940), 3), ((X0 + 680, Y0 + 1120), 2), ((X0 + 284, Y0 + 1120), 1)]:
             for _ in range(n):
                 tap(*xy); time.sleep(1.2)
+        tap(X0 + 718, Y0 + 390); time.sleep(1)   # 골드 모자랄 때 뜨는 «재화 부족»(젬 구매) 창 X — 결제 버튼은 누르지 않음
         tap(X0 + 400, Y0 + 300); time.sleep(1)
         print(time.strftime("%H:%M:%S"), "collect+mission+upgrade", flush=True)
     small = cv2.resize(win, (48, 76)).astype(int)
