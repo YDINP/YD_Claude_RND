@@ -150,6 +150,9 @@ while time.time() < end:
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
+    sh = cv2.cvtColor(win[195:240, 150:730], cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    if ((sh[:, 0] > 95) & (sh[:, 0] < 115) & (sh[:, 1] > 150)).mean() > 0.6:   # 상점 화면(파란 «특가 상품» 띠) → 아래 «레벨» 탭으로 광산 복귀
+        tap(444, 1370); print(time.strftime("%H:%M:%S"), "leave shop", flush=True); time.sleep(gap); continue
     score, tip = 0, None
     for t, off in HANDS:   # 손가락 네 방향(아래·오른쪽·왼쪽·위)
         _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, t, cv2.TM_CCOEFF_NORMED))
