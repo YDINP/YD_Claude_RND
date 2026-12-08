@@ -24,10 +24,10 @@
 | # | 레인 | 항목 | 필요한 결정 | 올린 날 |
 |---|---|---|---|---|
 | G1 | events | 이벤트하우스 로봇 확인 | 9301 크롬에서 직접 통과 | 12/2~ |
-| G2 | rewards | 새 플랫폼 가입 (`research/SUMMARY.md` 우선순위 2~8) | Prolific·엠브레인 좌담회·Outlier/DataAnnotation·미스트플레이·MS Rewards·Google Opinion Rewards 중 고르기 (11/10 "가입 안 함"의 예외) | 12/8 |
+| G2 | rewards | 새 플랫폼 가입 — **12/8 사용자 결정: 가입함, 최저시급 무관 최대한** | 9301 크롬에 열어 둔 21개 탭에서 가입 → `rewards/platforms.md` 상태 갱신. 태블릿·폰 앱 설치 | 12/8 진행 중 |
 | G5 | contests | 국민생각함·국민참여입법 공모 (국민신문고 로그인) | 레인에 넣을지 | 12/8 |
 | G3 | naver-points | 허가 대기 A6·A8·A10 | `네이버포인트_허가대기목록.md` 번호로 허가/거절 | 11/14~ |
-| G4 | freecash | Disney Solitaire 설치 착수 / Raid 데스크톱 착수 / 출금 KYC | 착수 여부, KYC는 본인 | 12/8 |
+| G4 | freecash | Disney Solitaire 설치 착수 → **12/8 "최대한 많이"로 착수함** (약관 동의 버튼만 사용자) / Raid 데스크톱 착수 / 출금 KYC | Raid 여부, KYC는 본인 | 12/8 |
 
 ## 결과 대기 중인 응모
 정본은 `reports/공모전/제출완료목록.md`(97건). 발표 임박분만 여기 적는다.
