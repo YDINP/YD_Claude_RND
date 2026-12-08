@@ -92,7 +92,10 @@ def mission(img):
 REP = {'last': None, 'n': 0}
 def log(*a):
     msg = ' '.join(str(x) for x in a)
-    key = msg.split(' ')[0:4]
+    ws = msg.split(' ')
+    words = [w for w in ws if not w.lstrip('-').replace('.', '').isdigit()]
+    nums = [float(w) for w in ws if w.lstrip('-').replace('.', '').isdigit()][-2:]
+    key = words + [round(v / 30) for v in nums]  # 단계 번호는 빼고, 이동 방향은 30px 단위로 비교
     if key == REP['last']: REP['n'] += 1
     else: REP['last'], REP['n'] = key, 1
     print(time.strftime('%H:%M:%S'), msg, flush=True)
@@ -111,6 +114,10 @@ def main(dur):
         if mission(img):
             log('mission claim'); sh(f'input tap {MISTAP[0]} {MISTAP[1]}'); time.sleep(2); continue
         full = bag_full(img)
+        if REP['n'] >= 3 and REP['last'] and REP['last'][0] == 'to' and 'camp' not in REP['last']:
+            # 같은 방향으로 3번 걸어도 그대로 = 막힘(바위·장식) → 옆으로 비켜 걷고 거미 판정 잠시 끔
+            dx, dy = [(1, 0), (0, 1), (-1, 0), (0, -1)][REP['n'] % 4]
+            log('escape', REP['n'], dx, dy); walk(dx, dy, 1800); ignore_sp = 4; time.sleep(3); continue
         if full:
             f = fire(img)
             if f:
@@ -141,10 +148,6 @@ def main(dur):
                 leave += 1; log('leave camp SW', leave); walk(-0.6, 1, 2500); hunt_steps = 0; time.sleep(3); continue
             s = spiders(img) if ignore_sp <= 0 else None
             ignore_sp -= 1
-            if REP['n'] >= 3 and REP['last'] and REP['last'][0] == 'to':
-                # 같은 곳으로 3번 걸어도 그대로 = 막힘(장애물·장식을 거미로 착각) → 옆으로 비켜 걷고 거미 판정 잠시 끔
-                dx, dy = [(1, 0), (0, 1), (-1, 0), (0, -1)][REP['n'] % 4]
-                log('escape', REP['n'], dx, dy); walk(dx, dy, 1800); ignore_sp = 4; time.sleep(3); continue
             if s:
                 dx, dy = s[0] - CX, s[1] - CY; d = (dx * dx + dy * dy) ** .5
                 if d > 260 * K:
