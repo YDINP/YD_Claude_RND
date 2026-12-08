@@ -81,7 +81,14 @@ def present(img, x, py):
     e = cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean()
     h = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
     col = (((h[..., 0] < 30) | (h[..., 0] > 95)) & (h[..., 1] > 110))  # 빨강 포함(받침대 윗면은 위 범위 밖)
-    return e > 18 or col.mean() > 0.5
+    if e > 18 or col.mean() > 0.5: return True
+    # 낮게 누운 작은 물체(깡통 등): 받침대 바로 위 칸, 빨강(받침대 윗면) 위주가 아니고 윤곽·색이 있으면
+    lo = img[py - 75:py - 35, x - 22:x + 22]
+    if not lo.size: return False
+    lh = cv2.cvtColor(lo, cv2.COLOR_BGR2HSV)
+    red = (((lh[..., 0] < 8) | (lh[..., 0] > 170)) & (lh[..., 1] > 150)).mean()
+    other = (((lh[..., 0] > 95) & (lh[..., 0] < 165)) | ((lh[..., 0] > 15) & (lh[..., 0] < 30))) & (lh[..., 1] > 110)
+    return red < 0.45 and other.mean() > 0.25
 
 def target_y(img, x, py):
     # x 열에서 받침대 위로 올라가며 처음 윤곽이 있는 높이(두꺼운 받침대 윗면을 건너뜀)
