@@ -11,7 +11,7 @@ DECK = (1380, 1620)   # 덱 맨 위 카드
 RANK = {'A': 1, 'J': 11, 'Q': 12, 'K': 13, **{str(i): i for i in range(2, 11)}}
 ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
 kocr = easyocr.Reader(['ko', 'en'], gpu=True, verbose=False)
-NEVER = ('구매', '₩', '광고', '설치', '연결', '친구', '결제', '보석')
+NEVER = ('구매', '₩', '광고', '설치', '연결', '친구', '결제', '보석', '600', '+5')
 GO = ('계속', '받기', '수집', '확인', '플레이')
 
 def screen_step(img):
@@ -23,6 +23,10 @@ def screen_step(img):
     allt = ' '.join(t for t, _ in texts)
     if '연결' in allt and '저장' in allt:
         tap(2800, 240); return 'close connect popup'
+    for t, b in texts:
+        if '포기' in t or '레벨 종료' in t:  # 덱 소진 후 종료 확인
+            x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
+            tap(x, y); return f'tap {t}'
     if '터치' in allt:
         tap(1470, 900); return 'touch to collect'
     for t, b in texts:
@@ -35,6 +39,10 @@ def screen_step(img):
             if '레벨' in t:
                 x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
                 tap(x, y + 60); return 'tap level button'
+    # 글자를 못 읽어도: 오른쪽 아래 큰 초록 삼각형(레벨 시작 버튼)
+    g = img[1480:1720, 2600:2820].reshape(-1, 3).astype(int)
+    if ((g[:, 1] > 170) & (g[:, 0] < 90) & (g[:, 2] < 150)).mean() > 0.5:
+        tap(2700, 1600); return 'tap green level button'
     return None
 
 def shot():
@@ -91,6 +99,18 @@ def coins(img):
     t = ''.join(ocr.readtext(img[95:185, 480:800], allowlist='0123456789,', detail=0)).replace(',', '')
     return int(t) if t.isdigit() else None
 
+def end_screen(img):
+    # 덱 소진 화면: 왼쪽 아래 빨간 「레벨 종료」 버튼(+5 카드 600코인 옆)
+    g = img[1630:1730, 700:1080].reshape(-1, 3).astype(int)
+    return ((g[:, 2] > 200) & (g[:, 1] < 90) & (g[:, 0] < 90)).mean() > 0.3
+
+def facedown(img):
+    hsv = cv2.cvtColor(img[300:1350, 470:2944], cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 0] > 95) & (hsv[..., 0] < 115) & (hsv[..., 1] > 120) & (hsv[..., 2] > 150)).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    return sum(1 for i in range(1, n) if st[i, 4] > 6000)
+
 def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 
 def main(dur):
@@ -100,6 +120,12 @@ def main(dur):
         cs = cards(img)
         waste = [c for c in cs if c[1] > 1350 and c[2] <= 225]
         tab = [c for c in cs if c[1] <= 1350]
+        if not waste and tab:
+            g = img[1480:1760, 1600:1770].reshape(-1, 3).astype(int)
+            if ((g[:, 2] > 220) & (g[:, 1] > 120) & (g[:, 1] < 210) & (g[:, 0] < 90)).mean() > 0.4:
+                # 버린 카드 자리가 WILD → 아무 앞면 카드나 놓을 수 있음(아래 줄부터)
+                x, y, cw, ch = sorted(tab, key=lambda c: -c[1])[0]
+                log('play on WILD', (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; time.sleep(1.4); continue
         if not waste:
             did = screen_step(img)
             if did:
@@ -108,6 +134,13 @@ def main(dur):
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()
             time.sleep(8); continue
         idle_since = None
+        if end_screen(img):
+            left = len(tab) + facedown(img)
+            c = coins(img)
+            if left <= 2 and c and c >= 1600:
+                log('end screen: buy +5 (left', left, 'coins', c, ')'); tap(1360, 1600); time.sleep(3); continue
+            # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
+            log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
         w = max(waste, key=lambda c: c[0])
         wr = rank(img, w[0], w[1])
         if wr is None:
@@ -138,4 +171,5 @@ def main(dur):
     log('end plays', plays, 'draws', draws)
 
 if __name__ == '__main__':
+    import botlock; botlock.take('dbot')
     main(float(sys.argv[1]) if len(sys.argv) > 1 else 3600)

@@ -111,4 +111,4 @@ def main(budget):
         if idle>=2: break
         time.sleep(2)
     print('done used',used)
-if __name__=='__main__': main(int(sys.argv[1]))
+if __name__=='__main__': import botlock; botlock.take('mtbot'); main(int(sys.argv[1]))

@@ -162,4 +162,5 @@ def main(dur):
     log('end sold', sold)
 
 if __name__ == '__main__':
+    import botlock; botlock.take('xpbot')
     main(float(sys.argv[1]) if len(sys.argv) > 1 else 3600)
