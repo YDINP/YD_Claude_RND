@@ -56,8 +56,9 @@ def submit_btn(img):
             return int((x+w/2)/S), int((y0+y+h/2)/S)
     return None
 def main(budget):
-    used=0; idle=0; it=0; last=[(4,7),(1,4)]
-    hist=[]
+    used=0; idle=0; it=0
+    last=[tuple(int(v) for v in g.split(',')) for g in os.environ.get('MT_GENS','4,7 1,4').split()]  # 생성기 칸(c,r). 예: MT_GENS="4,8 4,7 1,4"
+    hist=[]; bad=set()
     def guard(act):
         hist.append(act)
         if len(hist)>=3 and hist[-1]==hist[-2]==hist[-3]:
@@ -66,6 +67,9 @@ def main(budget):
     while it<400:
         it+=1
         img=shot(); cv2.imwrite('bot.png',img)
+        g=img[1360+OY:1490+OY,1300:1640].reshape(-1,3).astype(int)
+        if ((g[:,1]>170)&(g[:,0]<90)&(g[:,2]<170)).mean()>0.35 and img[700+OY,300,2]<120:  # 가운데 큰 초록 「받기」(레벨업·보상 팝업)
+            print('reward popup',flush=True); tap(1470/S,(1425)/S); time.sleep(3); continue
         s=submit_btn(img)
         if s:
             if guard(('submit',s)): break
@@ -76,13 +80,15 @@ def main(budget):
         best=None
         for a in movs:
             for b in tgts:
-                if a==b: continue
+                if a==b or (a,b) in bad: continue
                 sc=sim(cells[a]['top'],cells[b]['top'])
                 if sc>(0.78 if cells[b]['gray'] else 0.88):
                     pri=sc+(0.05 if cells[b]['gray'] else 0)
                     if not best or pri>best[0]: best=(pri,a,b,sc)
         if best:
             _,a,b,sc=best
+            if hist[-6:].count(('merge',a,b))>=1:  # 같은 합치기를 또 하려 함 = 지난번에 안 먹힘(다른 아이템) → 건너뜀
+                bad.add((a,b)); print('skip bad merge',a,b,flush=True); continue
             if guard(('merge',a,b)): break
             print('merge',a,'->',b,round(sc,3),flush=True)
             drag(ctr(*a),ctr(*b)); time.sleep(1.3); idle=0; continue
@@ -90,6 +96,7 @@ def main(budget):
         gens=[k for k,v in cells.items() if v['gen']]
         if gens: last=gens
         else: gens=[k for k in last if cells[k]['mov']]
+        if len(bad)>40: bad.clear()
         if empties and gens and used<budget:
             g=gens[used%len(gens)]
             hist.append(('gen',g,used))
