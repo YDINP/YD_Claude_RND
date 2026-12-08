@@ -60,7 +60,9 @@ def energy(win):   # 밝은 파랑 말풍선 덩어리(폭·높이 30~130, 꽉 �
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
     for x, y, w, h, a in st[1:]:
         if 30 <= w <= 130 and 30 <= h <= 130 and 0.6 < w / h < 1.6 and 800 < a < 12000 and a > 0.5 * w * h:
-            return int(x + w / 2), int(y + h / 2)
+            r = win[y:y + h, x:x + w]
+            if 0.04 < (r.min(axis=2) > 225).mean() < 0.5:   # 말풍선 안 흰 번개·숫자가 있어야 함(폭포·물 오인 방지)
+                return int(x + w / 2), int(y + h / 2)
     return None
 
 
