@@ -93,7 +93,7 @@ def panel_open(img):
     # 강화 창 오른쪽 위 빨간 X 버튼
     (x0, y0), (x1, y1) = T(2830, 215), T(2895, 285)
     r = img[y0:y1, x0:x1].reshape(-1, 3).astype(int)
-    return ((r[:, 2] > 190) & (r[:, 1] < 90) & (r[:, 0] < 90)).mean() > 0.2
+    return ((r[:, 2] > 150) & (r[:, 1] < 110) & (r[:, 0] < 110)).mean() > 0.15  # livegrab JPEG 은 색이 바래서 느슨하게
 
 def mission(img):
     r = img[MIS[1]:MIS[3], MIS[0]:MIS[2]].reshape(-1, 3).astype(int)  # 우상단 「미션 완료 보상 획득」 노란 버튼

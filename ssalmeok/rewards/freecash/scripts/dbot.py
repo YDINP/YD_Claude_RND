@@ -157,7 +157,7 @@ def main(dur):
         if not moved and end_screen(img):
             left = len(tab) + facedown(img)
             c = coins(img)
-            if c and c >= 1600 and ((buys == 0 and left <= 4) or (buys == 1 and left <= 2)):  # 첫 +5 는 4장 이하, 두 번째는 2장 이하(실측: 2·1장 남은 판 +5 두 번으로 클리어 — 새 판 1,200보다 쌈)
+            if left <= 2 and c and c >= 3000 and buys < 2:  # 2장 이하·코인 3,000 이상일 때만, 한 판 최대 2번(코디네이터 22:35)
                 buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
             # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
             log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
