@@ -135,13 +135,6 @@ def main(dur):
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()
             time.sleep(8); continue
         idle_since = None
-        if end_screen(img):
-            left = len(tab) + facedown(img)
-            c = coins(img)
-            if left <= 2 and c and c >= 1600 and buys < 2:  # 한 판에 +5 는 최대 2번
-                buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
-            # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
-            log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
         w = max(waste, key=lambda c: c[0])
         wr = rank(img, w[0], w[1])
         if wr is None:
@@ -152,6 +145,13 @@ def main(dur):
             r = rank(img, x, y, cw, ch)
             if r is not None and adj(r, wr):
                 log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y)); break
+        if not moved and end_screen(img):
+            left = len(tab) + facedown(img)
+            c = coins(img)
+            if left <= 2 and c and c >= 1600 and buys < 2:  # 한 판에 +5 는 최대 2번
+                buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
+            # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
+            log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
         if not moved:
             nodraw += 1
             if nodraw > 20:
