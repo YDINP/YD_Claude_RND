@@ -50,6 +50,25 @@ def tap(x, y):
     subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
 
 
+def nextbtn(win):   # 가로로 긴 노란 버튼(폭 200~350, 높이 35~70) — 화면이 위아래로 밀려 있어도 찾음
+    m = cv2.inRange(cv2.cvtColor(win[:1200], cv2.COLOR_BGR2HSV), (18, 130, 200), (28, 255, 255))
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 200 <= w <= 350 and 35 <= h <= 70 and a > 0.6 * w * h:
+            return int(x + w / 2), int(y + h / 2)
+    return None
+
+
+def limebtn(win):   # 창 아래쪽 넓은 연두 버튼
+    m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (30, 150, 180), (45, 255, 255))
+    m[:700] = 0; m[1280:] = 0
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if w >= 300 and 50 <= h <= 110:
+            return int(x + w / 2), int(y + h / 2)
+    return None
+
+
 def xclose(win):
     _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win[:900], XBTN, cv2.TM_CCOEFF_NORMED))
     return (loc[0] + 25, loc[1] + 25) if sc > 0.8 else None
@@ -72,11 +91,23 @@ def blobs(hsv, lo, hi, amin, amax):
     return [(int(x + w / 2), int(y + h / 2)) for x, y, w, h, a in st[1:] if amin <= a <= amax and 20 <= w <= 120 and 20 <= h <= 120 and x > 20]
 
 
+rounds = [0]
+
+
 def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수정)로 끌어다 놓기. 이미 캐는 중이면 같은 자리라 무해
     hsv = cv2.cvtColor(win, cv2.COLOR_BGR2HSV)
     gobs = blobs(hsv, (35, 80, 80), (55, 255, 255), 300, 4500)
     obs = blobs(hsv, (85, 120, 150), (100, 255, 255), 2000, 6000)
+    obs += [o for o in blobs(hsv, (135, 60, 235), (160, 255, 255), 600, 6000) if o[0] > 130]   # 밝은 보라 수정(보석 장애물), 왼쪽 물약 실험실 제외
     obs = [o for o in obs if not (o[0] > 720 and o[1] < 300)]   # 오른쪽 위 파란 설정 버튼 제외
+    rounds[0] += 1
+    if rounds[0] % 2 == 0 and len(gobs) >= 2:   # 짝수 회차: 고블린끼리 겹치기(같은 레벨이면 합쳐짐, 다르면 자리만 바뀜)
+        gobs.sort(key=lambda g: (g[1] // 60, g[0]))
+        for a_, b_ in list(zip(gobs[::2], gobs[1::2]))[:3]:
+            subprocess.run(["adb", "shell", "input", "swipe", str(X0 + a_[0]), str(Y0 + a_[1]), str(X0 + b_[0]), str(Y0 + b_[1]), "600"], capture_output=True)
+            print(time.strftime("%H:%M:%S"), "merge try", a_, "->", b_, flush=True)
+            time.sleep(1.2)
+        return
     for g in gobs:
         if not obs: break
         o = min(obs, key=lambda o: (o[0] - g[0]) ** 2 + (o[1] - g[1]) ** 2)
@@ -87,7 +118,7 @@ def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수�
 
 
 end = time.time() + mins * 60
-prev, still, n, trail, last_assign, xs = None, 0, 0, [], 0, 0
+prev, still, n, trail, last_assign, xs, last_next = None, 0, 0, [], 0, 0, 0
 while time.time() < end:
     img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
@@ -109,8 +140,10 @@ while time.time() < end:
             tap(*tip)
         n += 1
         print(time.strftime("%H:%M:%S"), "hand", n, round(float(score), 2), flush=True)
-    elif (lambda c: c[2] > 200 and 140 < c[1] < 200 and c[0] < 70)(win[520:570, 330:550].reshape(-1, 3).mean(0)):
-        tap(440, 545); print(time.strftime("%H:%M:%S"), "next level", flush=True)   # 판 다 깨면 뜨는 노란 «다음 레벨»
+    elif time.time() - last_next < 8 and limebtn(win):   # «다음 레벨» 직후 뜬 «레벨 N 가기» 창의 연두 «다음 레벨»
+        tap(*limebtn(win)); last_next = 0; print(time.strftime("%H:%M:%S"), "go level", flush=True)
+    elif nextbtn(win):
+        tap(*nextbtn(win)); last_next = time.time(); print(time.strftime("%H:%M:%S"), "next level", flush=True)   # 판 다 깨면 뜨는 노란 «다음 레벨»
     elif xclose(win):
         xs += 1
         if xs >= 2:                                    # 손가락 안내 없는 팝업이 두 번 연속 → 빨간 X 로 닫기
