@@ -6,6 +6,11 @@ win: 떠 있는 창 모드. 게임 화면 왼쪽 위가 (x0,y0)(스크린샷 픽
 예) 오른쪽 창: win 1964 284 0.4587"""
 import subprocess, sys, time, numpy as np, cv2
 
+import os, sys  # livegrab
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freecash", "scripts"))
+from livegrab import grab as _grab
+LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
+
 # HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
 import random as _r
 _orig_sleep = time.sleep
@@ -109,7 +114,7 @@ while time.time() < end:
         last_train = time.time()
         train()
     if WIN:
-        chk = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
+        chk = _grab(LIVE)
         if chk is not None:
             (lx1, ly1), (lx2, ly2) = M(20, 40), M(1820, 450)
             if chk[ly1:ly2, lx1:lx2].mean() < 25:          # 절전 화면(검정) → 슬라이더 밀어 해제
@@ -130,7 +135,7 @@ while time.time() < end:
         last_craft = time.time()
         craft()
     if front():
-        img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
+        img = _grab(LIVE)
         if img is not None and (WIN or img.shape[0] > img.shape[1]):
             (x1, y1), (x2, y2) = M(700, 2384), M(1040, 2416)
             b, g, r = img[y1:y2 + 1, x1:x2].reshape(-1, 3).mean(0)

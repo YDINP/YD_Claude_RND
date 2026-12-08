@@ -3,6 +3,11 @@
 usage: t2.sh python ssalmeok/rewards/tablet2/cbot.py <분> [간격초] [x0 y0 x1 y1]  (창 게임 화면 영역, 스크린샷 픽셀)"""
 import os, subprocess, sys, time, numpy as np, cv2
 
+import os, sys  # livegrab
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freecash", "scripts"))
+from livegrab import grab as _grab
+LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
+
 # HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
 import random as _r
 _orig_sleep = time.sleep
@@ -62,7 +67,7 @@ end = time.time() + mins * 60
 last_collect, prev, still = 0, None, 0
 dark_n = 0
 while time.time() < end:
-    img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
+    img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y1, X0:X1]

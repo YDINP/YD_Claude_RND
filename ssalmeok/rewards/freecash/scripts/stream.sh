@@ -1,13 +1,32 @@
 #!/bin/bash
-# stream.sh OUTDIR [fps]  - keep OUTDIR/last.jpg updated from a live screen stream (width 1472).
-# Reading last.jpg is instant; a screencap -p over wireless adb takes ~2.7 s.
+# stream.sh OUTDIR [fps]  - keep OUTDIR/last.jpg updated from a live screen stream (half of native size:
+# landscape 1472x920 = tapq.sh basis, portrait 920x1472). Reading last.jpg is instant; screencap -p takes ~2.7 s.
 # Run in background:  tablet1: bash stream.sh D:/Temp/freecash-work/live
-#                     tablet2: bash ssalmeok/rewards/tablet2/t2.sh bash stream.sh D:/Temp/freecash-work/t2/live
-# Same 1472-wide basis as tapq.sh. screenrecord stops every <=3 min, so the loop restarts it.
+#                     tablet2: bash ssalmeok/rewards/tablet2/t2.sh bash ssalmeok/rewards/freecash/scripts/stream.sh D:/Temp/freecash-work/t2/live
+# - One instance per OUTDIR (OUTDIR/stream.pid); a second start exits.
+# - screenrecord stops every <=3 min, so the loop restarts it.
+# - Rotation: screenrecord keeps the size it started with, so a watcher polls the display orientation every 3 s
+#   and kills the device-side screenrecord when it changes; the loop then restarts with the new size.
 FF=$(ls -d "$LOCALAPPDATA"/Microsoft/WinGet/Packages/Gyan.FFmpeg*/ffmpeg-*/bin 2>/dev/null | head -1)/ffmpeg.exe
 out=${1:?outdir}; fps=${2:-4}; mkdir -p "$out"
+if [ -f "$out/stream.pid" ] && kill -0 "$(cat "$out/stream.pid")" 2>/dev/null; then
+  echo "stream already running for $out (pid $(cat "$out/stream.pid"))"; exit 0
+fi
+echo $$ > "$out/stream.pid"
+orient() { adb shell dumpsys input 2>/dev/null | grep -m1 -o 'orientation=[0-9]' | tr -dc 0-9; }
+(
+  last=$(orient)
+  while kill -0 $$ 2>/dev/null; do
+    sleep 3; now=$(orient)
+    if [ -n "$now" ] && [ "$now" != "$last" ]; then
+      echo "$(date +%H:%M:%S) rotation $last->$now, restart" >> "$out/stream.log"
+      adb shell pkill -INT screenrecord >/dev/null 2>&1; last=$now
+    fi
+  done
+) &
+trap 'kill %1 2>/dev/null; rm -f "$out/stream.pid"' EXIT
 while true; do
   adb exec-out screenrecord --output-format=h264 --bit-rate 4000000 --time-limit 170 - \
-    | "$FF" -loglevel error -f h264 -i - -vf "fps=$fps,scale=1472:-2" -q:v 4 -update 1 -y "$out/last.jpg"
+    | "$FF" -loglevel error -f h264 -i - -vf "fps=$fps,scale=trunc(iw/4)*2:trunc(ih/4)*2" -q:v 4 -update 1 -y "$out/last.jpg"
   sleep 0.5
 done
