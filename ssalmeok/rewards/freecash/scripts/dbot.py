@@ -25,6 +25,8 @@ def screen_step(img):
         tap(1472, 1404); return 'need stars -> play'  # «별이 필요한가요?» 창의 초록 플레이
     if '장면 진행' in allt or ('장면' in allt and '진행' in allt):
         tap(2300, 412); return 'close scene window (X)'  # 장면 창은 닫고 레벨로(12/9 00:20 루프 원인은 XP 앱 없이 돈 xpbot 이 왼쪽 아래 «장면» 버튼을 누른 것)
+    if '행사' in allt or '훗날' in allt:  # «그 훗날의 길» 단계 상품 — 무료 칸은 세션이 받고, 봇은 닫기만
+        tap(2800, 128); return 'close step offer (X)'
     if '₩' in allt:
         tap(2800, 128); return 'close paid offer popup (X)'  # 현금 결제 팝업은 닫기만
     if '연결' in allt and '저장' in allt:
