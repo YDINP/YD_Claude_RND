@@ -1,0 +1,58 @@
+"""고양이 마법학교 보조(떠 있는 창): 튜토리얼 손가락이 보이면 손끝을 탭, 대사 말풍선이 떠 있으면 탭해 넘김,
+2분마다 «받기»(수업료 모으기) 탭. 화면이 5분 안 바뀌면 STALL 로그.
+usage: t2.sh python ssalmeok/rewards/tablet2/cbot.py <분> [간격초] [x0 y0 x1 y1]  (창 게임 화면 영역, 스크린샷 픽셀)"""
+import os, subprocess, sys, time, numpy as np, cv2
+
+mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
+gap = float(sys.argv[2]) if len(sys.argv) > 2 else 6
+X0, Y0, X1, Y1 = (int(v) for v in sys.argv[3:7]) if len(sys.argv) > 6 else (1944, 284, 2790, 1624)
+HAND = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "cat_hand.png"), np.uint8), 1)
+BUBBLE = (X0 + 300, Y0 + 196, X0 + 750, Y0 + 296)   # 대사 말풍선 영역
+COLLECT = (X0 + 764, Y0 + 276)                       # 오른쪽 «받기»
+MISSION = [(X0 + 772, Y0 + 1132), (X0 + 616, Y0 + 750), (X0 + 720, Y0 + 528)]   # 미션 아이콘 → 받기 → 닫기
+
+
+def adb(*a, out=False):
+    r = subprocess.run(["adb", *a], capture_output=True)
+    return r.stdout if out else None
+
+
+def tap(x, y):
+    adb("shell", "input", "tap", str(int(x)), str(int(y)))
+
+
+end = time.time() + mins * 60
+last_collect, prev, still = 0, None, 0
+while time.time() < end:
+    img = cv2.imdecode(np.frombuffer(adb("exec-out", "screencap", "-p", out=True), np.uint8), 1)
+    if img is None or img.shape[1] < img.shape[0]:
+        time.sleep(gap); continue
+    win = img[Y0:Y1, X0:X1]
+    m = cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED)
+    _, score, _, loc = cv2.minMaxLoc(m)
+    bx0, by0, bx1, by1 = BUBBLE
+    if img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60:   # 상단 바가 어두움 = 팝업(결제 패키지 포함) → 아무것도 안 누르고 알림
+        print(time.strftime("%H:%M:%S"), "STALL popup", flush=True)
+        time.sleep(30); continue
+    if score > 0.62:
+        tap(X0 + loc[0] + HAND.shape[1] // 2, Y0 + loc[1] + 4)
+        print(time.strftime("%H:%M:%S"), "hand", round(score, 2), flush=True)
+    elif img[by0:by1, bx0:bx1].mean() > 215:
+        tap((bx0 + bx1) / 2, (by0 + by1) / 2)
+        print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    elif time.time() - last_collect > 120:
+        last_collect = time.time()
+        tap(*COLLECT)
+        time.sleep(2)
+        for xy in MISSION:
+            tap(*xy); time.sleep(2)
+        print(time.strftime("%H:%M:%S"), "collect+mission", flush=True)
+    small = cv2.resize(win, (48, 76)).astype(int)
+    if prev is not None and abs(small - prev).mean() < 3:
+        still += 1
+        if still * gap >= 300:
+            print(time.strftime("%H:%M:%S"), "STALL", flush=True); still = 0
+    else:
+        still = 0
+    prev = small
+    time.sleep(gap)

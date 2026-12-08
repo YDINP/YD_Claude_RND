@@ -44,6 +44,20 @@ def tap(xy, wait=0.6):
     time.sleep(wait)
 
 
+
+
+def craft(n=5):
+    tap((356, 2780), 2)                      # 장비 창 열기
+    for _ in range(n):
+        for xy in [(920, 2500), (1206, 2270), (918, 2430), (904, 1680)]:
+            tap(xy, 1.8)
+    tap((918, 2780), 2)                      # 닫기
+    tap((904, 1680), 1)
+    # 제련정령 LvUP 이 떠 제련이 막혔을 때: LvUP → 확인 → Lv업 → 닫기 (평소엔 빈 땅·퀘스트 칸이라 무해)
+    tap((356, 2780), 2); tap((920, 2500), 2); tap((1212, 1657), 2.5); tap((933, 2069), 2.5); tap((911, 2411), 2); tap((918, 2780), 2)
+    print(time.strftime("%H:%M:%S"), "craft", n, flush=True)
+
+
 def train():
     tap(LEVEL_BTN, 2.5)
     if not front():
@@ -52,6 +66,10 @@ def train():
         tap(BLANK)
         tap(TRAIN)
     tap(BLANK)
+    tap((1474, 1720), 2.5)       # 진급 버튼(조건 미달이면 조건 창만 뜸)
+    tap((914, 2158), 3)          # 창 안 진급
+    tap((904, 1680), 1)
+    tap((916, 2455), 2)          # 조건 창 X
     tap(CLOSE, 2)
     print(time.strftime("%H:%M:%S"), "train", flush=True)
 
@@ -59,15 +77,30 @@ def train():
 end = time.time() + mins * 60
 taps = 0
 last_train = 0
+last_craft = time.time()
+prev, still = None, 0
 while time.time() < end:
     if front() and time.time() - last_train > 300:
         last_train = time.time()
         train()
+    if front() and time.time() - last_craft > 240:
+        last_craft = time.time()
+        craft()
     if front():
         img = cv2.imdecode(np.frombuffer(adb("exec-out", "screencap", "-p", out=True), np.uint8), 1)
         if img is not None and (WIN or img.shape[0] > img.shape[1]):
             (x1, y1), (x2, y2) = M(700, 2384), M(1040, 2416)
             b, g, r = img[y1:y2 + 1, x1:x2].reshape(-1, 3).mean(0)
+            (gx1, gy1), (gx2, gy2) = M(0, 300), M(1840, 2300)
+            small = cv2.resize(img[gy1:gy2, gx1:gx2], (64, 96)).astype(int)
+            if prev is not None and abs(small - prev).mean() < 3:
+                still += 1
+                if still * gap >= 300:
+                    print(time.strftime("%H:%M:%S"), "STALL", flush=True)
+                    still = 0
+            else:
+                still = 0
+            prev = small
             if r - b > 40:
                 adb("shell", "input", "tap", *map(str, M(*QUEST)))
                 taps += 1
