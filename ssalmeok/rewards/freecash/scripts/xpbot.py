@@ -114,6 +114,10 @@ def log(*a):
 def main(dur):
     end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False; leave = 0; ignore_sp = 0
     while time.time() < end:
+        vis = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -E "Task.*weaponrpg.*visible=true"'], capture_output=True, text=True).stdout
+        if 'visible=true' not in vis:
+            # XP 창이 없으면 누르지 않음(12/9 00:20 XP 종료 뒤 봇 탭이 Disney «장면» 버튼을 눌러 루프)
+            log('XP not visible — wait'); time.sleep(60); continue
         img = shot()
         if img is None: time.sleep(5); continue
         win = cv2.resize(img[WY:WY + int(1472 * K), WX:WX + WW], (91, 147)).astype(int)
