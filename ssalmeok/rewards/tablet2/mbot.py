@@ -37,7 +37,7 @@ while time.time() < end:
         area = img[y - 30:y + REF.shape[0] + 30, x - 30:x + REF.shape[1] + 30]
         if area.shape[0] >= REF.shape[0] and area.shape[1] >= REF.shape[1]:
             score = cv2.matchTemplate(area, REF, cv2.TM_CCOEFF_NORMED).max()
-            if score > 0.8:
+            if score > 0.7:
                 adb("shell", "input", "tap", str(x0 + TAP[0]), str(y0 + TAP[1]))
                 n += 1
                 print(time.strftime("%H:%M:%S"), "quest tap", n, round(float(score), 2), flush=True)
