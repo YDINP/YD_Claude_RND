@@ -16,8 +16,8 @@ PANEL = T(2690, 560)
 LEFTUI = T(2170, 640)  # 왼쪽 위 메뉴·PASS(보라)·광고 아이콘 영역
 
 def shot():
-    p = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True)
-    return cv2.imdecode(np.frombuffer(p.stdout, np.uint8), 1)
+    import livegrab  # stream.sh 의 last.jpg(절반 크기 → 2배) 우선, 3초 정지면 screencap
+    return livegrab.grab('D:/Temp/freecash-work/live')
 
 def sh(c): subprocess.run([ADB, 'shell', c])
 

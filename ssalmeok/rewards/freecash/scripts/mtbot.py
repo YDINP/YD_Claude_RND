@@ -4,9 +4,9 @@ ADB='adb'
 import os
 OY=int(os.environ.get('MT_OY','0'))  # 이동식 창: 창 위 끝 y(전체 해상도). 0=전체 화면
 def shot():
-    for _ in range(5):  # adb 무선이 가끔 빈 그림을 줌 → 재시도
-        p=subprocess.run([ADB,'exec-out','screencap','-p'],capture_output=True)
-        im=cv2.imdecode(np.frombuffer(p.stdout,np.uint8),1)
+    import livegrab  # stream.sh 의 last.jpg(절반 크기 → 2배) 우선, 3초 정지면 screencap
+    for _ in range(5):
+        im=livegrab.grab('D:/Temp/freecash-work/live')
         if im is not None: break
         time.sleep(2)
     if OY: im=np.vstack([im[OY:],np.zeros((OY,im.shape[1],3),np.uint8)])

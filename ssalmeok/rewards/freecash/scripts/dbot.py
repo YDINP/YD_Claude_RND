@@ -12,7 +12,7 @@ RANK = {'A': 1, 'J': 11, 'Q': 12, 'K': 13, **{str(i): i for i in range(2, 11)}}
 ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
 kocr = easyocr.Reader(['ko', 'en'], gpu=True, verbose=False)
 NEVER = ('구매', '₩', '광고', '설치', '연결', '친구', '결제', '보석', '600', '+5')
-GO = ('계속', '받기', '수집', '확인', '플레이')
+GO = ('계속', '받기', '수집', '확인', '플레이', '다시 시도', '다시시도')
 
 def screen_step(img):
     # 판이 없을 때: 흔한 화면만 넘긴다. 성공하면 무엇을 눌렀는지, 모르면 None
