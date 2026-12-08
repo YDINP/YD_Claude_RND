@@ -39,11 +39,15 @@ def screen_step(img):
             if '수집' in t:
                 x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
                 tap(x, y); return 'claim map bonus (수집)'
+    if '보물' in allt and '연속' in allt and '레벨' not in allt:
+        tap(2630, 135); return 'close event popup (심해 챌린지 X)'
+    if '레벨 40' in allt.replace('레벨40', '레벨 40') and '달성' in allt:
+        tap(2630, 135); return 'close locked puzzle popup (X)'
     if '다시 시도' in allt or '다시시도' in allt:
         tap(2204, 376); return 'close retry popup (X) -> map'  # 바로 재도전하면 맵 보너스(60분 1,600)를 못 받음 → 맵을 거쳐 보너스 먼저
     if '터치' in allt:
         tap(1470, 900); return 'touch to collect'
-    if '플레이' in allt or '레벨' in allt:
+    if '레벨' in allt and '아이템' not in allt:
         # 판 입장 전 코인 확인(맵·레벨 팝업의 코인 칸은 판 화면보다 왼쪽) — 3,000 밑이면 입장 안 함
         t = ''.join(ocr.readtext(img[95:185, 300:640], allowlist='0123456789,', detail=0)).replace(',', '')
         if t.isdigit() and int(t) < 3000 and '수집' not in allt:
@@ -53,14 +57,16 @@ def screen_step(img):
             x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
             tap(x, y); return f'tap {t}'
     # 장면 화면 아래 가운데 «다음 보너스 MM:SS» — 타이머 숫자가 없으면 받을 수 있는 상태 → 무료 코인 수령
-    if '다음' in allt and '보너스' in allt and '연속' not in allt and not re.search(r'\d+\s*[:;]\s*\d+', allt):
-        tap(1470, 1690); return 'claim map bonus'
+    if '다음' in allt and '보너스' in allt and '연속' not in allt and not re.search(r'\d+\s*[:;.]\s*\d+', allt):
+        tm = ''.join(ocr.readtext(img[1620:1760, 1300:1700], allowlist='0123456789:', detail=0))
+        if sum(ch.isdigit() for ch in tm) < 3:  # 타이머 칸에 숫자가 정말 없을 때만(OCR 이 타이머를 놓쳐 헛탭하던 것 방지)
+            tap(1470, 1690); return 'claim map bonus'
     # 장면 화면: 오른쪽 아래 초록 「레벨 N」 버튼
     if '레벨' in allt:
-        for t, b in texts:
-            if '레벨' in t:
-                x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
-                tap(x, y + 60); return 'tap level button'
+        lv = [(sum(p[0] for p in b) / 4 * 2, sum(p[1] for p in b) / 4 * 2) for t, b in texts if '레벨' in t]
+        lv = [c for c in lv if c[0] > 2550]  # 오른쪽 아래 초록 버튼만(왼쪽 «레벨 40» 퍼즐 잠금 아이콘 제외)
+        if lv:
+            x, y = max(lv); tap(x, y + 60); return 'tap level button'
     # 글자를 못 읽어도: 오른쪽 아래 큰 초록 삼각형(레벨 시작 버튼)
     g = img[1480:1720, 2600:2820].reshape(-1, 3).astype(int)
     if ((g[:, 1] > 170) & (g[:, 0] < 90) & (g[:, 2] < 150)).mean() > 0.5:
