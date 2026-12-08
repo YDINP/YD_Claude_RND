@@ -59,8 +59,15 @@ def platforms(img):
         for y in range(top - 6, top - 40, -3):
             row = orange[y, 740:2200].astype(np.int8)
             d = np.diff(np.concatenate(([0], row, [0])))
-            hit = [(740 + a, 740 + b) for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a > 100 and 740 + a <= cx <= 740 + b]
-            if hit: out.append((top - 32, hit[0][0], hit[0][1])); break
+            runs = [[740 + a, 740 + b] for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a > 8]
+            merged = []
+            for r in runs:  # 블록 그림자 등으로 끊긴 막대를 이어 붙임(틈 60px 이하)
+                if merged and r[0] - merged[-1][1] <= 60: merged[-1][1] = r[1]
+                else: merged.append(r)
+            hit = [r for r in merged if r[1] - r[0] > 100 and r[0] <= cx <= r[1]]
+            if hit:
+                half = max(cx - hit[0][0], hit[0][1] - cx)  # 받침대는 기둥 기준 좌우 대칭(블록이 가린 쪽은 짧게 잡힘)
+                out.append((top - 32, cx - half, cx + half)); break
     return out
 
 def platform(img):
@@ -101,7 +108,7 @@ def main(dur):
             if xs and (best is None or len(xs) > best[0]): best = (len(xs), (min(xs, key=lambda x: abs(x - cx)), py - 45))
         if best:
             tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
-        pts = [p for p in blocks(img) if (any(q[1] - 60 < p[0] < q[2] + 60 for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
+        pts = [p for p in blocks(img) if (any(q[1] - 20 < p[0] < q[2] + 20 and q[0] - 700 < p[1] < q[0] for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
             cx = 1472
             top = min(p[1] for p in pts)
