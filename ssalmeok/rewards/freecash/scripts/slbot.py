@@ -143,7 +143,7 @@ def main(dur):
             if img is None: continue
             if 'SL_WIN' in os.environ:
                 # 작은 창: 지역 이름 아래 순위 줄의 두루마리 숫자 = 누적 스테이지(목표 900). 창 기준 x+215~265, y+56~80
-                cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 215:_W[0] + 265], None, fx=4, fy=4)
+                cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 228:_W[0] + 262], None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)  # 두루마리 아이콘 가장자리가 들어가면 2를 9로 읽음
                 n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
                 if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 5):  # 오독(22→93) 거르기: 직전 값에서 0~5 증가만
                     log('stage', f'{n}/900'); txt = n
