@@ -90,7 +90,7 @@ while time.time() < end:
     box = win[H - 105:H - 60, 130:500].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
     box2 = win[H - 105:H - 60, 300:700].reshape(-1, 3).mean(0)     # 말하는 사람이 왼쪽이면 상자는 오른쪽
     if sc > 0.7:
-        tap(loc[0] + 40, loc[1] + 235); n += 1
+        tap(loc[0] + 40, loc[1] + 170); n += 1   # 화살표 끝(+120) 바로 아래. 너무 멀면 배치 중 물건을 밀어냄
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
     elif greenbtn(win):
         tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
