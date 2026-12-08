@@ -59,6 +59,7 @@ def main(dur):
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*HP)); time.sleep(1.5)
         tap(*M(*CLOSE)); time.sleep(1.0)
+        tap(*M(1472, 1736)); time.sleep(1.0)  # 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
         if time.time() - last_ocr > 120:
             last_ocr = time.time()
             img = shot()
