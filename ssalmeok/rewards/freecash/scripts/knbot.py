@@ -163,6 +163,9 @@ def main(dur):
             t = max(row, key=lambda p: abs(p[0] - cx))
             tap(*t); shots += 1; idle = 0; log('shoot', t, 'blocks', len(pts)); time.sleep(2.6); continue
         idle += 1
+        if idle % 3 == 0:
+            # «Tap To Continue»(연속 출석·상자 등) — 화면 아래 글자 줄을 한 번 누름
+            tap(1472, 1680); log('tap to continue?')
         if idle % 5 == 0: log('idle', idle)
         if idle >= 30: log('STALL no blocks/button'); idle = 0
         time.sleep(2)
