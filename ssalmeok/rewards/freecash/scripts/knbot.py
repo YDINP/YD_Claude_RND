@@ -124,7 +124,7 @@ def main(dur):
             txt = button_text(img, gb); tl = txt.lower().replace(' ', '')
             # 허용 목록만 누름. 가격(KRW·₩·숫자 3자리 이상)이 보이면 절대 누르지 않음(12/9 08:17 Play On 900 → 상점 → ₩17,000 결제 시트 사건)
             paid = re.search(r'krw|₩|won|\d{3,}', tl) and 'level' not in tl
-            ok = ('level' in tl) or ('free' in tl) or any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or tl in ('continue', 'next', 'claim', 'ok')
+            ok = ('level' in tl) or ('free' in tl) or any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or tl in ('continue', 'next', 'ok') or tl.startswith('cla') or tl.startswith('cont')  # Claim 을 Clafm 으로 읽음
             if paid or not ok:
                 log('SKIP green button (not whitelisted/paid)', txt)
                 if 'playon' in tl: tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
