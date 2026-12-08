@@ -56,11 +56,11 @@ def energy(win):   # 밝은 파랑 말풍선 덩어리(폭·높이 30~130, 꽉 �
     return None
 
 
-def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이 60~120)
+def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «적용» 같은 작은 버튼 포함
     m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (40, 150, 100), (75, 255, 255)); m[:700] = 0
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
     for x, y, w, h, a in st[1:]:
-        if 180 <= w <= 400 and 60 <= h <= 120 and a > 0.6 * w * h:
+        if 70 <= w <= 400 and 35 <= h <= 120 and a > 0.6 * w * h:
             return int(x + w / 2), int(y + h / 2)
     return None
 
