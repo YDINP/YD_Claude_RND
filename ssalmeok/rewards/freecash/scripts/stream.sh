@@ -26,7 +26,9 @@ orient() { adb shell dumpsys input 2>/dev/null | grep -m1 -o 'orientation=[0-9]'
 ) &
 trap 'kill %1 2>/dev/null; rm -f "$out/stream.pid"' EXIT
 while true; do
-  adb exec-out screenrecord --output-format=h264 --bit-rate 4000000 --time-limit 170 - \
-    | "$FF" -loglevel error -f h264 -i - -vf "fps=$fps,scale=trunc(iw/4)*2:trunc(ih/4)*2" -q:v 4 -update 1 -y "$out/last.jpg"
+  # 기기에서 절반 크기로 녹화 → PC ffmpeg 디코딩 메모리 절감(전체 해상도 디코딩 시 536MB, 12/8 23:40)
+  o=$(orient); if [ "$o" = 1 ] || [ "$o" = 3 ]; then sz=1472x920; else sz=920x1472; fi
+  adb exec-out screenrecord --output-format=h264 --size $sz --bit-rate 2000000 --time-limit 170 - \
+    | "$FF" -loglevel error -threads 1 -f h264 -i - -vf "fps=$fps" -q:v 4 -update 1 -y "$out/last.jpg"
   sleep 0.5
 done
