@@ -35,25 +35,37 @@ def blocks(img):
     keep = [p for p in pts if any(q != p and ((70 < abs(p[0] - q[0]) < 115 and abs(p[1] - q[1]) < 30) or (70 < abs(p[1] - q[1]) < 115 and abs(p[0] - q[0]) < 30)) for q in pts)]
     return keep
 
-def platform(img):
-    # 받침대 = 가운데 파란 기둥(x 1462~1482) 꼭대기 바로 위의 주황·빨강 가로 막대 → (y, x0, x1)
+def platforms(img):
+    # 받침대마다 아래 파란 기둥이 있다 → 기둥(가로 15~60px 파란 띠)을 찾고, 그 꼭대기 위 주황·빨강 막대 → [(y, x0, x1), ...]
     h = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    col = h[900:1400, 1462:1482]
-    blue = ((col[..., 0] > 95) & (col[..., 0] < 125) & (col[..., 1] > 120)).mean(axis=1) > 0.6
-    ys = np.where(blue)[0]
-    if not len(ys): return None
-    k = len(ys) - 1
-    while k > 0 and ys[k - 1] == ys[k] - 1: k -= 1  # 맨 아래 연속 구간(기둥)의 시작
-    top = 900 + int(ys[k])
-    m = (((h[..., 0] <= 30) | (h[..., 0] >= 165)) & (h[..., 1] > 120) & (h[..., 2] > 140))
-    for y in range(top - 6, top - 40, -3):
-        row = m[y, 740:2200].astype(np.int8)
+    blue = (h[..., 0] > 95) & (h[..., 0] < 125) & (h[..., 1] > 120)
+    orange = (((h[..., 0] <= 30) | (h[..., 0] >= 165)) & (h[..., 1] > 120) & (h[..., 2] > 140))
+    poles = []
+    for y in range(1050, 1360, 10):
+        row = blue[y, 740:2200].astype(np.int8)
         d = np.diff(np.concatenate(([0], row, [0])))
-        st, en = np.where(d == 1)[0], np.where(d == -1)[0]
-        if len(st):
-            q = int(np.argmax(en - st))
-            if en[q] - st[q] > 120: return top - 32, 740 + int(st[q]), 740 + int(en[q])
-    return None
+        for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]):
+            if 15 <= b - a <= 60:
+                cx = 740 + (a + b) // 2
+                if all(abs(cx - q) > 80 for q in poles): poles.append(cx)
+    out = []
+    for cx in poles:
+        col = blue[900:1400, cx - 5:cx + 5].mean(axis=1) > 0.6
+        ys = np.where(col)[0]
+        if not len(ys): continue
+        k = len(ys) - 1
+        while k > 0 and ys[k - 1] == ys[k] - 1: k -= 1
+        top = 900 + int(ys[k])
+        for y in range(top - 6, top - 40, -3):
+            row = orange[y, 740:2200].astype(np.int8)
+            d = np.diff(np.concatenate(([0], row, [0])))
+            hit = [(740 + a, 740 + b) for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]) if b - a > 100 and 740 + a <= cx <= 740 + b]
+            if hit: out.append((top - 32, hit[0][0], hit[0][1])); break
+    return out
+
+def platform(img):
+    ps = platforms(img)
+    return ps[0] if ps else None
 
 def present(img, x, py):
     # 받침대 바로 위(py-70~py-20)에 무엇이 있나: 윤곽 밀도 또는 풀·하늘이 아닌 색
@@ -81,14 +93,15 @@ def main(dur):
         gb = green_button(img)
         if gb:
             log('level end -> next', gb, 'shots', shots); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
-        pf = platform(img)
-        if pf:
-            py, x0, x1 = pf; cx = (x0 + x1) // 2
+        pfs = platforms(img); pf = pfs[0] if pfs else None
+        best = None
+        for py, x0, x1 in pfs:
+            cx = (x0 + x1) // 2
             xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py)]
-            if xs:
-                t = (min(xs, key=lambda x: abs(x - cx)), py - 45)
-                tap(*t); shots += 1; idle = 0; log('shoot base', t, 'cols', len(xs)); time.sleep(2.8); continue
-        pts = [p for p in blocks(img) if ((pf[1] - 60 < p[0] < pf[2] + 60) if pf else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
+            if xs and (best is None or len(xs) > best[0]): best = (len(xs), (min(xs, key=lambda x: abs(x - cx)), py - 45))
+        if best:
+            tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
+        pts = [p for p in blocks(img) if (any(q[1] - 60 < p[0] < q[2] + 60 for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
             cx = 1472
             top = min(p[1] for p in pts)
