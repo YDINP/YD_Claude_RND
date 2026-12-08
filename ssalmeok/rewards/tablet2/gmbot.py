@@ -54,6 +54,7 @@ BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__fi
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
 FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
 _rg.EXEMPT.add((X0 + FOCUS[0], Y0 + FOCUS[1]))   # 포커스 되찾기 탭은 일부러 반복
+_rg.EXEMPT.add((X0 + 424, Y0 + 1092))   # 집 업그레이드도 돈이 될 때마다 같은 자리(레벨은 실제로 오름)
 
 
 def tap(x, y):
