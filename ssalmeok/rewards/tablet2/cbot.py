@@ -38,6 +38,7 @@ def tap(x, y):
 
 end = time.time() + mins * 60
 last_collect, prev, still = 0, None, 0
+dark_n = 0
 while time.time() < end:
     img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
     if img is None or img.shape[1] < img.shape[0]:
@@ -46,6 +47,11 @@ while time.time() < end:
     m = cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED)
     _, score, _, loc = cv2.minMaxLoc(m)
     bx0, by0, bx1, by1 = BUBBLE
+    ok = img[Y0 + 1180:Y0 + 1220, X0 + 340:X0 + 500].reshape(-1, 3).mean(0)
+    if img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60 and ok[1] > 150 and ok[1] - ok[2] > 35:
+        tap(X0 + 420, Y0 + 1200)             # 안내 화면 «알겠어요!» 초록 버튼
+        print(time.strftime("%H:%M:%S"), "ok-btn", flush=True)
+        time.sleep(gap); continue
     if score <= 0.62 and img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60:
         # 어두운 튜토리얼 화면: 흰 손가락 덩어리를 찾아 그 위쪽 끝을 탭 (결제 팝업엔 큰 흰 덩어리가 없음)
         wm = ((win[:, :, 0] > 225) & (win[:, :, 1] > 225) & (win[:, :, 2] > 225)).astype(np.uint8)
@@ -53,7 +59,10 @@ while time.time() < end:
         cand = [i for i in range(1, n) if 1500 < st[i, 4] < 20000 and st[i, 3] > st[i, 2] * 0.9]
         if cand:
             i = max(cand, key=lambda k: st[k, 4])
-            tap(X0 + st[i, 0] + st[i, 2] * 0.35, Y0 + st[i, 1] - 35)
+            dark_n += 1
+            # 손가락이 위를 가리키면 위쪽, 같은 곳 반복이면 아래쪽(아래를 가리키는 손) 번갈아
+            ty = Y0 + st[i, 1] - 35 if dark_n % 2 else Y0 + st[i, 1] + st[i, 3] + 45
+            tap(X0 + st[i, 0] + st[i, 2] * 0.45, ty)
             print(time.strftime("%H:%M:%S"), "dark-hand", flush=True)
             time.sleep(gap); continue   # 상단 바가 어두움 = 팝업(결제 패키지 포함) → 아무것도 안 누르고 알림
         print(time.strftime("%H:%M:%S"), "STALL popup", flush=True)
