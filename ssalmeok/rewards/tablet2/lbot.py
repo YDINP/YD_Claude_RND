@@ -103,6 +103,7 @@ while time.time() < end:
     _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(wm, AMASK, cv2.TM_CCOEFF_NORMED))
     box = win[H - 105:H - 60, 130:500].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
     box2 = win[H - 105:H - 60, 300:700].reshape(-1, 3).mean(0)     # 말하는 사람이 왼쪽이면 상자는 오른쪽
+    bstd = [win[H - 105:H - 60, 130:500].reshape(-1, 3).std(0).max(), win[H - 105:H - 60, 300:700].reshape(-1, 3).std(0).max()]
     if sc > 0.7:
         same = same + 1 if last_arrow and abs(loc[0] - last_arrow[0]) + abs(loc[1] - last_arrow[1]) < 30 else 0
         last_arrow = loc
@@ -116,7 +117,7 @@ while time.time() < end:
         x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
     elif (lambda c: abs(c[0] - 174) < 20 and abs(c[1] - 214) < 20 and abs(c[2] - 232) < 20)(win[36:42, 700:780].reshape(-1, 3).mean(0)):
         tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
-    elif box.min() > 195 or box2.min() > 195:
+    elif (box.min() > 195 and bstd[0] < 30) or (box2.min() > 195 and bstd[1] < 30):   # 대사 상자는 고른 크림색(안개·바닥 오인 방지)
         tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
     elif time.time() - max(last_act, last_quest) > 40:   # 40초 넘게 아무 동작도 없으면(물결 애니메이션 때문에 화면 정지로는 못 잡음)   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
         last_quest = time.time()
