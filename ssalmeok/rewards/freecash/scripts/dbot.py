@@ -43,6 +43,11 @@ def screen_step(img):
         tap(2204, 376); return 'close retry popup (X) -> map'  # 바로 재도전하면 맵 보너스(60분 1,600)를 못 받음 → 맵을 거쳐 보너스 먼저
     if '터치' in allt:
         tap(1470, 900); return 'touch to collect'
+    if '플레이' in allt or '레벨' in allt:
+        # 판 입장 전 코인 확인(맵·레벨 팝업의 코인 칸은 판 화면보다 왼쪽) — 3,000 밑이면 입장 안 함
+        t = ''.join(ocr.readtext(img[95:185, 300:640], allowlist='0123456789,', detail=0)).replace(',', '')
+        if t.isdigit() and int(t) < 3000 and '수집' not in allt:
+            return 'COIN FLOOR at entry ' + t
     for t, b in texts:
         if any(k in t for k in GO) and not any(k in allt for k in NEVER):
             x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
@@ -157,6 +162,8 @@ def main(dur):
                 log('play on WILD', (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; time.sleep(1.4); continue
         if not waste:
             did = screen_step(img)
+            if did and did.startswith('COIN FLOOR'):
+                log(did, '— stop until map bonus'); return
             if did:
                 if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level')  # 판 클리어 → 다음 판은 다시 2번
                 log('screen', did); idle_since = None; time.sleep(4); continue
