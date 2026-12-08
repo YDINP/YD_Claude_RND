@@ -9,7 +9,7 @@ X0, Y0, X1, Y1 = (int(v) for v in sys.argv[3:7]) if len(sys.argv) > 6 else (1944
 HAND = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "cat_hand.png"), np.uint8), 1)
 BUBBLE = (X0 + 300, Y0 + 196, X0 + 750, Y0 + 296)   # 대사 말풍선 영역
 COLLECT = (X0 + 764, Y0 + 276)                       # 오른쪽 «받기»
-MISSION = [(X0 + 772, Y0 + 1132), (X0 + 616, Y0 + 750), (X0 + 720, Y0 + 528)]   # 미션 아이콘 → 받기 → 닫기
+MISSION = [(X0 + 772, Y0 + 1132), (X0 + 616, Y0 + 750), (X0 + 720, Y0 + 422)]   # 미션 아이콘 → 받기 → 닫기
 
 
 def adb(*a, out=False):

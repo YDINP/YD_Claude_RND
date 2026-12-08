@@ -112,7 +112,7 @@ while time.time() < end:
                 still = 0
             prev = small
             claims = [t for t in claims if time.time() - t < 180]
-            if r - b > 40 and len(claims) >= 4:
+            if r - b > 40 and len(claims) >= 7:
                 # 같은 탭 반복 = 오판(수련 창 등) → 빈 곳·닫기로 빠져나와 5분 쉼
                 tap((920, 2900)); tap((918, 2780), 2)
                 print(time.strftime("%H:%M:%S"), "STALL repeat-claim, backoff", flush=True)
