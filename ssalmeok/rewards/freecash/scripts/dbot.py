@@ -21,6 +21,8 @@ def screen_step(img):
     res = kocr.readtext(sm)
     texts = [(t, b) for b, t, c in res if c > 0.3]
     allt = ' '.join(t for t, _ in texts)
+    if '₩' in allt:
+        tap(2800, 128); return 'close paid offer popup (X)'  # 현금 결제 팝업은 닫기만
     if '연결' in allt and '저장' in allt:
         tap(2800, 240); return 'close connect popup'
     for t, b in texts:
