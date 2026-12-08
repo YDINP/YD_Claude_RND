@@ -41,6 +41,7 @@ HANDS = [(HAND, (52, 175)),
          (cv2.rotate(HAND, cv2.ROTATE_90_CLOCKWISE), (_h - 148 - 27, 52)),
          (cv2.rotate(HAND, cv2.ROTATE_180), (_w - 52, _h - 148 - 27))]
 XBTN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_x.png"), np.uint8), 1)
+BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_box.png"), np.uint8), 1)
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
 FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
 
@@ -67,6 +68,11 @@ def limebtn(win):   # 창 아래쪽 넓은 연두 버튼
         if w >= 300 and 50 <= h <= 110:
             return int(x + w / 2), int(y + h / 2)
     return None
+
+
+def box(win):
+    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, BOX, cv2.TM_CCOEFF_NORMED))
+    return (loc[0] + 35, loc[1] + 38) if sc > 0.75 else None
 
 
 def xclose(win):
@@ -97,11 +103,15 @@ rounds = [0]
 def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수정)로 끌어다 놓기. 이미 캐는 중이면 같은 자리라 무해
     hsv = cv2.cvtColor(win, cv2.COLOR_BGR2HSV)
     gobs = blobs(hsv, (35, 80, 80), (55, 255, 255), 300, 4500)
+    gobs = [g for g in gobs if not (g[0] < 140 and g[1] < 720)]   # 왼쪽 물약 실험실의 초록 병 제외
     obs = blobs(hsv, (85, 120, 150), (100, 255, 255), 2000, 6000)
     obs += [o for o in blobs(hsv, (135, 60, 235), (160, 255, 255), 600, 6000) if o[0] > 130]   # 밝은 보라 수정(보석 장애물), 왼쪽 물약 실험실 제외
     obs = [o for o in obs if not (o[0] > 720 and o[1] < 300)]   # 오른쪽 위 파란 설정 버튼 제외
     rounds[0] += 1
-    if rounds[0] % 2 == 0 and len(gobs) >= 2:   # 짝수 회차: 고블린끼리 겹치기(같은 레벨이면 합쳐짐, 다르면 자리만 바뀜)
+    if rounds[0] % 5 == 0:   # 화면이 위로 밀려 집·상자가 안 보이게 됨 → 오른쪽 가장자리 바위를 위로 쓸어 아래쪽으로 되돌림
+        subprocess.run(["adb", "shell", "input", "swipe", str(X0 + 840), str(Y0 + 1150), str(X0 + 840), str(Y0 + 450), "500"], capture_output=True)
+        time.sleep(1.5); return
+    if rounds[0] % 4 == 2 and len(gobs) >= 2:   # 네 번에 한 번: 고블린끼리 겹치기(같은 레벨이면 합쳐짐, 다르면 자리만 바뀜)
         gobs.sort(key=lambda g: (g[1] // 60, g[0]))
         for a_, b_ in list(zip(gobs[::2], gobs[1::2]))[:3]:
             subprocess.run(["adb", "shell", "input", "swipe", str(X0 + a_[0]), str(Y0 + a_[1]), str(X0 + b_[0]), str(Y0 + b_[1]), "600"], capture_output=True)
@@ -153,6 +163,8 @@ while time.time() < end:
         u = win[1070:1110, 370:480].reshape(-1, 3).mean(0)
         if u[1] > 130 and u[1] - u[0] > 80:              # 집 업그레이드 버튼이 연두색 = 살 수 있음
             tap(424, 1092); print(time.strftime("%H:%M:%S"), "house up", flush=True)
+    elif box(win):
+        tap(*box(win)); print(time.strftime("%H:%M:%S"), "open box", flush=True)   # 고용하면 생기는 분홍 상자 → 눌러야 고블린이 나옴
     elif coin(win):
         x, y = coin(win); tap(x, y); print(time.strftime("%H:%M:%S"), "coin", flush=True)
     else:
