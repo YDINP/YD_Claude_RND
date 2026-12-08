@@ -15,15 +15,15 @@
 | 5 | 서베이링크 (surveylink.co.kr) | 설문 | 사용자 | ⛔ | 12/8 가입 중단 상태 — 나중에 재확인 |
 | 6 | DataAnnotation (/korean) | 한국어 AI 트레이너 | 사용자 | 🟨 | 입문 시험 통과가 관문 |
 | 7 | Outlier (/languages/ko-kr) | 한국어·코딩 AI 트레이너 | 사용자 | 🟨 | |
-| 8 | Mindrift (구 Toloka) | AI 데이터 작업 | 사용자 | 🟨 | |
+| 8 | Mindrift (구 Toloka) | AI 데이터 작업 | 사용자 | ✅ | |
 | 9 | CrowdGen (Appen) | 데이터 작업·평가 | 사용자 | 🟨 | |
 | 10 | 크라우드웍스 (works.crowdworks.kr) | 국내 라벨링 | 사용자 | ✅ | |
 | 11 | UserTesting | 사용성 테스트 | 사용자 | 🟨 | 한국 가능 여부 미확인 |
 | 12 | Userlytics | 사용성 테스트 | 사용자 | ✅ | |
 | 13 | dscout | 리서치 미션 | 사용자 | ⬜ | 한국 가능 여부 미확인 |
-| 14 | ySense | 설문·오퍼 | 사용자(설문) / 태블릿 워커(게임 오퍼) | 🟨 | PayPal $10 |
+| 14 | ySense | 설문·오퍼 | 사용자(설문) / 태블릿 워커(게임 오퍼) | ✅ | PayPal $10 |
 | 15 | Toluna (kr.toluna.com) | 설문 | 사용자 | ✅ | |
-| 16 | Ipsos iSay (/ko-kr) | 설문 | 사용자 | 🟨 | |
+| 16 | Ipsos iSay (/ko-kr) | 설문 | 사용자 | ✅ | |
 | 17 | Rakuten Insight (insight.rakuten.com) | 설문, 3,000원부터 계좌·5,000원부터 네이버페이 | 사용자 | ⬜ | 한국 회원 가입 링크를 사이트에서 찾아야 함 |
 | 18 | Swagbucks | 설문·오퍼 | 사용자 / 태블릿 워커 | 🟨 | 한국 가능 여부 미확인 |
 | 19 | PrizeRebel | 설문·오퍼 | 사용자 / 태블릿 워커 | ✅ | |
