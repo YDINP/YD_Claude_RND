@@ -29,6 +29,7 @@ def _hrun(cmd, *a, **k):
         if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
         _last_tap[0] = time.time()
     return _orig_run(cmd, *a, **k)
+subprocess.run = _hrun
 
 mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
 gap = float(sys.argv[2]) if len(sys.argv) > 2 else 4

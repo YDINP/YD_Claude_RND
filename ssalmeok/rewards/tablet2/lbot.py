@@ -1,0 +1,78 @@
+"""Legendale 보조(떠 있는 창, 왼쪽 자리 x0=150 y0=285): 주황 화살표가 보이면 그 아래(가리키는 물건)를 탭,
+아래 대사 상자가 떠 있으면 탭해 넘김, 그 밖엔 가만히. 화면 60초 그대로면 STALL.
+usage: t2.sh python ssalmeok/rewards/tablet2/lbot.py <분> [간격초] [x0 y0]"""
+import os, subprocess, sys, time, numpy as np, cv2
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freecash", "scripts"))
+from livegrab import grab as _grab
+LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
+# HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
+import random as _r
+_orig_sleep = time.sleep
+_last_tap = [0.0]
+_next_rest = [time.time() + _r.uniform(7200, 10800)]
+def _hsleep(s):
+    k = 2.0 if 2 <= time.localtime().tm_hour < 7 else 1.0
+    _orig_sleep(max(0.0, s * k * _r.uniform(0.7, 1.3)))
+    if time.time() > _next_rest[0]:
+        r = _r.uniform(300, 900); print(time.strftime("%H:%M:%S"), "rest", int(r), flush=True)
+        _orig_sleep(r); _next_rest[0] = time.time() + _r.uniform(7200, 10800)
+time.sleep = _hsleep
+_orig_run = subprocess.run
+def _hrun(cmd, *a, **k):
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
+    if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
+        gap = time.time() - _last_tap[0]
+        if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
+        _last_tap[0] = time.time()
+    return _orig_run(cmd, *a, **k)
+subprocess.run = _hrun
+
+mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
+gap = float(sys.argv[2]) if len(sys.argv) > 2 else 3
+X0, Y0 = (int(v) for v in sys.argv[3:5]) if len(sys.argv) > 4 else (150, 285)
+W, H = 850, 1343
+ARROW = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "legend_arrow.png"), np.uint8), 1)
+
+
+def tap(x, y):
+    x, y = min(max(x, 20), W - 20), min(max(y, 20), H - 20)
+    subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
+
+
+def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이 60~120)
+    m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (40, 150, 100), (75, 255, 255)); m[:700] = 0
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 180 <= w <= 400 and 60 <= h <= 120 and a > 0.6 * w * h:
+            return int(x + w / 2), int(y + h / 2)
+    return None
+
+
+end = time.time() + mins * 60
+prev, still, n = None, 0, 0
+while time.time() < end:
+    img = _grab(LIVE)
+    if img is None or img.shape[1] < img.shape[0]:
+        time.sleep(gap); continue
+    win = img[Y0:Y0 + H, X0:X0 + W]
+    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, ARROW, cv2.TM_CCOEFF_NORMED))
+    box = win[H - 80:H - 30, 120:560].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
+    if sc > 0.7:
+        tap(loc[0] + 38, loc[1] + 180); n += 1
+        print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
+    elif greenbtn(win):
+        tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
+    elif box.min() > 215:
+        tap(340, H - 55); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    small = cv2.resize(win, (85, 134)).astype(np.int16)
+    if prev is not None and np.abs(small - prev).mean() < 1.5:
+        still += 1
+        if still * gap >= 60:
+            print(time.strftime("%H:%M:%S"), "STALL", flush=True); still = 0
+    else:
+        still = 0
+    prev = small
+    time.sleep(gap)
+print("done", n)
