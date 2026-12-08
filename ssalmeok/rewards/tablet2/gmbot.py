@@ -83,7 +83,7 @@ def box(win):
 
 def laterbtn(win):   # 아래쪽 가로로 긴 빨강·분홍 버튼(폭 150~330, 높이 40~90)
     hsv = cv2.cvtColor(win[900:1400], cv2.COLOR_BGR2HSV)
-    m = cv2.inRange(hsv, (0, 110, 180), (8, 255, 255)) | cv2.inRange(hsv, (170, 110, 180), (180, 255, 255))
+    m = cv2.inRange(hsv, (0, 110, 180), (7, 255, 255))   # 진한 빨강만. 분홍(보석 가격 버튼, 색상 160~180)은 제외 — 상점에서 헛누르던 원인
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
     for x, y, w, h, a in st[1:]:
         if 150 <= w <= 330 and 40 <= h <= 90 and a > 0.6 * w * h:
