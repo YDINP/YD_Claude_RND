@@ -81,10 +81,17 @@ def mission(img):
     r = img[MIS[1]:MIS[3], MIS[0]:MIS[2]].reshape(-1, 3).astype(int)  # 우상단 「미션 완료 보상 획득」 노란 버튼
     return ((r[:, 2] > 230) & (r[:, 1] > 200) & (r[:, 0] < 90)).mean() > 0.35
 
-def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+REP = {'last': None, 'n': 0}
+def log(*a):
+    msg = ' '.join(str(x) for x in a)
+    key = msg.split(' ')[0:4]
+    if key == REP['last']: REP['n'] += 1
+    else: REP['last'], REP['n'] = key, 1
+    print(time.strftime('%H:%M:%S'), msg, flush=True)
+    if REP['n'] == 10: print(time.strftime('%H:%M:%S'), 'STALL same action 10x', msg, flush=True)
 
 def main(dur):
-    end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False; leave = 0
+    end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False; leave = 0; ignore_sp = 0
     while time.time() < end:
         img = shot()
         if img is None: time.sleep(5); continue
@@ -124,7 +131,12 @@ def main(dur):
             if leave < 3 and (fire(img) or (sd and sd[2] >= 100000 * K * K)):
                 # 기지(모닥불)가 보이면 사냥터는 남서쪽: 고정 경로로 벗어남(북쪽 보라 안개를 거미로 착각하지 않게)
                 leave += 1; log('leave camp SW', leave); walk(-0.6, 1, 2500); hunt_steps = 0; time.sleep(3); continue
-            s = spiders(img)
+            s = spiders(img) if ignore_sp <= 0 else None
+            ignore_sp -= 1
+            if REP['n'] >= 3 and REP['last'] and REP['last'][0] == 'to':
+                # 같은 곳으로 3번 걸어도 그대로 = 막힘(장애물·장식을 거미로 착각) → 옆으로 비켜 걷고 거미 판정 잠시 끔
+                dx, dy = [(1, 0), (0, 1), (-1, 0), (0, -1)][REP['n'] % 4]
+                log('escape', REP['n'], dx, dy); walk(dx, dy, 1800); ignore_sp = 4; time.sleep(3); continue
             if s:
                 dx, dy = s[0] - CX, s[1] - CY; d = (dx * dx + dy * dy) ** .5
                 if d > 260 * K:

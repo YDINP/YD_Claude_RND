@@ -4,15 +4,19 @@ ADB='adb'
 import os
 OY=int(os.environ.get('MT_OY','0'))  # 이동식 창: 창 위 끝 y(전체 해상도). 0=전체 화면
 def shot():
-    p=subprocess.run([ADB,'exec-out','screencap','-p'],capture_output=True)
-    im=cv2.imdecode(np.frombuffer(p.stdout,np.uint8),1)
+    for _ in range(5):  # adb 무선이 가끔 빈 그림을 줌 → 재시도
+        p=subprocess.run([ADB,'exec-out','screencap','-p'],capture_output=True)
+        im=cv2.imdecode(np.frombuffer(p.stdout,np.uint8),1)
+        if im is not None: break
+        time.sleep(2)
     if OY: im=np.vstack([im[OY:],np.zeros((OY,im.shape[1],3),np.uint8)])
     return im
 def sh(cmd): subprocess.run([ADB,'shell',cmd])
-def tap(dx,dy): sh(f"input tap {int(dx*S)} {int(dy*S)+OY}")
+FOCUS="input tap 200 1000; sleep 0.3; "  # XP Hero 이동식 창이 포커스를 가져가면 첫 탭이 먹지 않음 → 빈 배경을 먼저 눌러 포커스 회수
+def tap(dx,dy): sh(FOCUS+f"input tap {int(dx*S)} {int(dy*S)+OY}")
 def drag(a,b):
     x1,y1=[int(v*S) for v in a]; x2,y2=[int(v*S) for v in b]; y1+=OY; y2+=OY
-    c=f"input motionevent DOWN {x1} {y1}; sleep 0.2;"
+    c=FOCUS+f"input motionevent DOWN {x1} {y1}; sleep 0.2;"
     for i in range(1,11): c+=f" input motionevent MOVE {x1+(x2-x1)*i//10} {y1+(y2-y1)*i//10};"
     c+=f" sleep 0.2; input motionevent UP {x2} {y2}"
     sh(c)
