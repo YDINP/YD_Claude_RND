@@ -26,7 +26,8 @@ def analyze(img):
             B,G,R=bt
             ped=(200<=R<=235) and (125<=G<=155) and (115<=B<=140)
             cc=img[y-k:y-k2, x-k:x-k2].reshape(-1,3).mean(0)
-            active=corner>188 or (cc[0]>190 and cc[2]<150)
+            grn=cc[1]>150 and cc[0]<110 and cc[1]-cc[2]>40
+            active=corner>188 or (cc[0]>190 and cc[2]<150) or grn
             b=img[y+int(20*S):y+int(42*S), x+int(25*S):x+int(45*S)].reshape(-1,3).astype(int)
             blue=((b[:,0]>200)&(b[:,2]<120)&(b[:,1]>150)).mean()
             item=sd>=22
@@ -35,22 +36,20 @@ def analyze(img):
                               gen=active and item and blue>0.15,top=top)
     return cells
 def submit_btn(img):
-    # «제출하기»: 가로로 긴 초록 버튼 + 안에 흰 글씨. 주문 카드의 준비된 아이템 칸(정사각 초록)은 제외
-    H,W=img.shape[:2]
-    for dx in (130,380,630,880):
-        x0=max(0,int((dx-110)*S)); x1=min(W,int((dx+110)*S))
-        y0=int(360*S); y1=int(440*S)
-        roi=img[y0:y1,x0:x1].astype(int)
-        B,G,R=roi[...,0],roi[...,1],roi[...,2]
-        green=((G>150)&(B<110)&(R<170)&(G-R>40)).astype(np.uint8)
-        n,lab,st,_=cv2.connectedComponentsWithStats(green,8)
-        for k in range(1,n):
-            x,y,w,h,a=st[k]
-            if w<int(90*S) or h<int(22*S) or h>int(70*S) or w<2.2*h: continue
-            box=roi[y:y+h,x:x+w]
-            white=((box[...,0]>225)&(box[...,1]>225)&(box[...,2]>225)).mean()
-            if 0.03<=white<=0.35:
-                return dx, int((y0+y+h/2)/S)
+    # «제출하기»: 가로로 긴 초록 버튼 + 안에 흰 글씨. 주문 카드 줄(표시 x 0~1000, y 360~440) 전체를 훑는다.
+    # 주문 카드의 준비된 아이템 칸(정사각 초록)은 가로세로 비로 제외
+    y0=int(360*S); y1=int(440*S); x1=int(1000*S)
+    roi=img[y0:y1,0:x1].astype(int)
+    B,G,R=roi[...,0],roi[...,1],roi[...,2]
+    green=((G>150)&(B<110)&(R<170)&(G-R>40)).astype(np.uint8)
+    n,lab,st,_=cv2.connectedComponentsWithStats(green,8)
+    for k in range(1,n):
+        x,y,w,h,a=st[k]
+        if w<int(90*S) or h<int(22*S) or h>int(70*S) or w<2.2*h: continue
+        box=roi[y:y+h,x:x+w]
+        white=((box[...,0]>225)&(box[...,1]>225)&(box[...,2]>225)).mean()
+        if 0.03<=white<=0.35:
+            return int((x+w/2)/S), int((y0+y+h/2)/S)
     return None
 def main(budget):
     used=0; idle=0; it=0; last=[(4,7),(1,4)]
