@@ -79,6 +79,12 @@ while time.time() < end:
         tap(X0 + 420, Y0 + 1200)             # 안내 화면 «알겠어요!» 초록 버튼
         print(time.strftime("%H:%M:%S"), "ok-btn", flush=True)
         time.sleep(gap); continue
+    box = img[Y0 + 730:Y0 + 880, X0 + 100:X0 + 760].astype(int)            # 마법 나무 상자 3개(주황) + 파란 배경
+    orange = ((box[:, :, 2] > 200) & (box[:, :, 1] > 110) & (box[:, :, 0] < 110)).mean()
+    if img[Y0 + 140:Y0 + 210, X0 + 230:X0 + 610].reshape(-1, 3).mean(0)[0] > 170 and orange > 0.08:
+        tap(X0 + 420, Y0 + 816); time.sleep(3); tap(X0 + 738, Y0 + 120)   # 가운데 상자 → 닫기(«모두 받기»=광고는 안 누름)
+        print(time.strftime("%H:%M:%S"), "tree box", flush=True)
+        time.sleep(gap); continue
     if score <= 0.62 and img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60:
         # 어두운 튜토리얼 화면: 흰 손가락 덩어리를 찾아 그 위쪽 끝을 탭 (결제 팝업엔 큰 흰 덩어리가 없음)
         wm = ((win[:, :, 0] > 225) & (win[:, :, 1] > 225) & (win[:, :, 2] > 225)).astype(np.uint8)
