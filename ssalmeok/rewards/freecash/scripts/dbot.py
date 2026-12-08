@@ -110,6 +110,8 @@ def cards(img):
             out.append((x, y, w, h))
         elif 230 <= w <= 310 and 330 <= h <= 380 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
             out.append((x, y, w, h))
+        elif 190 <= w <= 225 and 230 <= h < 300 and ar > 0.6 * w * h:  # 보라 «+5» 표식에 위·아래가 가려진 카드
+            out.append((x, y, w, h))
     return out
 
 def binar(c):
