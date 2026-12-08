@@ -20,7 +20,7 @@
 | 기기 | 세션(탭) | adb | 맡은 오퍼 |
 |---|---|---|---|
 | 태블릿1 TB375FC `100.84.16.7:45045` | 「태블릿 리워드 (Freecash·앱테크)」 | 기본 서버 5037, 맨 `adb` | XP Hero · Mystery Town · Disney Solitaire |
-| 태블릿2 TB371FC `100.109.44.12` (사용자 개인 태블릿) | 「태블릿2 리워드 (Freecash 신규 오퍼)」 | 전용 서버 5038, `ssalmeok/rewards/tablet2/t2.sh` 로만 | 신규 오퍼 — Screw Out 3D · 방치형 1개(갓깨비 키우기 또는 기적의 검) |
+| 태블릿2 TB371FC `100.109.44.12` (사용자 개인 태블릿) | 「태블릿2 리워드 (Freecash 신규 오퍼)」 | 전용 서버 5038, `ssalmeok/rewards/tablet2/t2.sh` 로만 | **기적의 검 · 갓깨비 키우기** (12/8 15:10 선점. Screw Out 3D 는 15:00 목록에서 사라져 제외) |
 - 태블릿1 세션은 `adb -P 5038`·`t2.sh` 를 쓰지 않는다. 태블릿2 세션은 맨 `adb` 를 쓰지 않는다. `adb kill-server` 는 양쪽 모두 금지.
 
 ## 무과금 후보 오퍼 (12/8 13시 Freecash Android 목록에서 읽음, 미설치)
