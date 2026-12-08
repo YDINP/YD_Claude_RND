@@ -23,11 +23,32 @@ def shot():
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
+def hand(img):
+    # 튜토리얼 파란 손가락(HSV 색상 95~108, 채도>90, B>240) → 손가락 끝 좌표. 위로 가리키면 맨 위, 아래로면 맨 아래
+    h = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = ((h[..., 0] >= 95) & (h[..., 0] <= 108) & (h[..., 1] > 90) & (img[..., 0] > 240)).astype(np.uint8) * 255
+    m[:, :738] = 0; m[:, 2208:] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, hh, area = st[i]
+        if 2500 < area < 9000 and 70 < w < 160 and 80 < hh < 180:
+            blob = lab[y:y + hh, x:x + w] == i
+            top_w = blob[:hh // 3].sum(); bot_w = blob[-hh // 3:].sum()
+            if top_w < bot_w:  # 위로 가리킴
+                xs = np.where(blob[0])[0]; return int(x + xs.mean()), int(y - 25)
+            xs = np.where(blob[-1])[0]; return int(x + xs.mean()), int(y + hh + 25)
+    return None
+
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
     end = time.time() + dur; last_ocr = 0; prev = None
     while time.time() < end:
+        img = shot()
+        hp = hand(img) if img is not None else None
+        if hp:
+            log('tutorial hand', hp); tap(*hp); time.sleep(2.0); continue
         tap(*QUEST); time.sleep(1.5)
         tap(*ATK); time.sleep(1.2)
         tap(*ATK); time.sleep(1.2)

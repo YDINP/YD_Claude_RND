@@ -4,7 +4,7 @@ DIR = os.environ.get('BOT_LOCK_DIR', 'D:/Temp/freecash-work')
 
 def alive(pid):
     r = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True, errors='ignore')
-    return str(pid) in r.stdout
+    return str(pid) in r.stdout and 'python' in r.stdout.lower()  # 죽은 봇의 PID 를 다른 프로그램이 재사용한 경우 무시
 
 def take(name):
     p = os.path.join(DIR, f'{name}.pid')

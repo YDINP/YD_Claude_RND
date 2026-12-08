@@ -135,22 +135,6 @@ def facedown(img):
 
 def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 
-def rest_for_bonus(limit=3900):
-    t0 = time.time()
-    while time.time() - t0 < limit:
-        img = shot(); sm = cv2.resize(img, None, fx=0.5, fy=0.5)
-        res = [(t, b) for b, t, c in kocr.readtext(sm) if c > 0.3]
-        allt = ' '.join(t for t, _ in res)
-        if '장면' in allt and '진행' in allt: tap(2300, 412); time.sleep(3); continue
-        if '다시' in allt or '포기' in allt:  # 판 종료 뒤 «다시 시도» 팝업 → 닫고 맵으로
-            subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(3); continue  # 뒤로가기(다시 시도=입장료라 누르지 않음)
-        for t, b in res:
-            if '수집' in t and '레벨' in allt:
-                x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
-                tap(x, y); log('COIN FLOOR: map bonus claimed — resume'); time.sleep(4); return
-        time.sleep(300)
-    log('COIN FLOOR: rest limit — resume')
-
 def main(dur):
     end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None; nodraw = 0; buys = int(os.environ.get("D_BUYS", "0"))  # 재시작한 판에서 이미 산 횟수
     while time.time() < end:
@@ -198,7 +182,8 @@ def main(dur):
             log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4)
             if c and c < 3000:
                 # 코인 하한(코디네이터 23:15): 맵 무료 보너스(60분마다 1,600)를 받을 때까지 쉬었다가 자동 재개
-                log('COIN FLOOR rest (coins', c, ') — wait map bonus'); rest_for_bonus()
+                # 기다리는 동안 화면을 다른 게임에 쓰도록 봇은 종료(관리 세션이 맵 보너스 시각에 다시 띄움). 뒤로가기 금지 — 앱이 닫힘(12/8 23:46)
+                log('COIN FLOOR stop (coins', c, ') — rest Disney until map bonus'); return
             continue
         if not moved:
             nodraw += 1
