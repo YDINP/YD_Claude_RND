@@ -30,12 +30,17 @@ _state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3
 def _sleep(sec):
     sec = max(0.0, sec) * random.uniform(0.7, 1.3)
     if 2 <= _time.localtime().tm_hour < 7: sec *= 2
+    sec *= _slow()  # 배터리 절약 등: freecash-work/slow.txt 배수(없으면 1)
     _sleep0(sec)
     if _time.time() > _state['next_rest']:
         rest = random.uniform(5, 15) * 60
         print(_time.strftime('%H:%M:%S'), f"{_state['name']} rest {int(rest)}s (2~3시간마다 휴식)", flush=True)
         _sleep0(rest)
         _state['next_rest'] = _time.time() + random.uniform(2, 3) * 3600
+
+def _slow():
+    try: return max(1.0, float(open(os.path.join(DIR, 'slow.txt')).read().strip()))
+    except (OSError, ValueError): return 1.0
 
 _TAP = re.compile(r'input tap (\d+) (\d+)')
 def _run(args, *a, **k):
