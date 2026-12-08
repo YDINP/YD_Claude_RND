@@ -41,6 +41,14 @@ def tap(x, y):
     subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
 
 
+ENERGY = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "legend_energy.png"), np.uint8), 1)
+
+
+def energy(win):
+    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win[100:], ENERGY, cv2.TM_CCOEFF_NORMED))
+    return (loc[0] + 25, loc[1] + 100 + 38) if sc > 0.75 else None
+
+
 def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이 60~120)
     m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (40, 150, 100), (75, 255, 255)); m[:700] = 0
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
@@ -51,7 +59,7 @@ def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이
 
 
 end = time.time() + mins * 60
-prev, still, n = None, 0, 0
+prev, still, n, last_obj = None, 0, 0, 0
 while time.time() < end:
     img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
@@ -64,6 +72,8 @@ while time.time() < end:
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
     elif greenbtn(win):
         tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
+    elif time.time() - last_obj > 6 and energy(win):     # 번개 말풍선 붙은 물건(나무·바위) = 에너지로 치울 수 있음
+        x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
     elif box.min() > 215:
         tap(340, H - 55); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
     small = cv2.resize(win, (85, 134)).astype(np.int16)
