@@ -11,7 +11,7 @@
 | events | 매일 | 12/8 | 이벤트하우스 로봇 확인 대기 | 사용자 통과 후 |
 | life-channel | 매일 10시 | 12/8 | 핫딜 50·유용정보 5 게시 | 12/9 |
 | rewards | 주 1회 | — | 레인 신설 | 딥리서치 결과 보고 결정 |
-| freecash (태블릿) | 상시 세션 (탭 「Freecash 태블릿」, keep-open, dispatch ctx_9cc1298c7a7c) | 12/8 12:14 이관 완료 | 잔액 ₩10,466 (첫 출금 ₩25,000) · XP Hero Lv5 · 미스터리 타운 Lv1 | 첫 블록: mtbot 버그 수정 → 에너지 소진 → L260 마감 확인. 다음 블록은 `orca orchestration send --to dispatch:ctx_9cc1298c7a7c` |
+| freecash (태블릿) | 상시 세션 (탭 「태블릿 리워드 (Freecash·앱테크)」, keep-open, dispatch ctx_9cc1298c7a7c), 화면 분할 기본 | 12/8 13:40 블록1 완료 | 잔액 ₩12,266 (첫 출금까지 ₩12,734) · XP Hero Lv11 · 미스터리 타운 에너지 소진 · 디즈니 설치·장면1 3/6 · 무과금 후보 오퍼 13개 | 블록2 15:33 cron 예약 (1순위 Screw Out 등 설치 착수) |
 
 ## 진행 중인 일회성 작업
 
