@@ -103,6 +103,8 @@ def read2(b):
 def rank(img, x, y, w=206, h=320):
     if w <= 225:
         g = read2(binar(img[y:y + 320, x:x + 206]))
+        if g[0] is None and g[1] is None:
+            g = read2(img[y:y + 320, x:x + 206])  # ko 모델은 이진화한 Q 를 못 읽음 → 원본으로 한 번 더
         return g[0] if g[0] is not None else g[1]
     # 기울어진 카드: ±12도로 바로 세워 흰 면이 더 넓은 쪽을 쓰고, 귀퉁이·가운데가 같을 때만 인정
     c = img[y:y + h, x:x + w]; best = None
