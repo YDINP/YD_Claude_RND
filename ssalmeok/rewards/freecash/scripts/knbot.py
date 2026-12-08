@@ -89,7 +89,10 @@ def green_button(img):
     n, _, st, c = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         x, y, w, h, a = st[i]
-        if w > 300 and 80 < h < 260: return int(c[i][0]) + 900, int(c[i][1]) + 1000
+        if w > 300 and 80 < h < 260:
+            box = r[y:y + h, x:x + w]
+            if ((box[..., 0] > 225) & (box[..., 1] > 225) & (box[..., 2] > 225)).mean() > 0.04:  # 버튼엔 흰 글자, 초록 블록 더미엔 없음
+                return int(c[i][0]) + 900, int(c[i][1]) + 1000
     return None
 
 _ocr = None
