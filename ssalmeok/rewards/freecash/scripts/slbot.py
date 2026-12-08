@@ -141,6 +141,14 @@ def main(dur):
             last_ocr = time.time()
             img = shot()
             if img is None: continue
+            if 'SL_WIN' in os.environ:
+                # 작은 창: 지역 이름 아래 순위 줄의 두루마리 숫자 = 누적 스테이지(목표 900). 창 기준 x+215~265, y+56~80
+                cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 215:_W[0] + 265], None, fx=4, fy=4)
+                n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
+                if n.isdigit():
+                    log('stage', f'{n}/900'); txt = n
+                    if txt == prev: log('same stage 2min')
+                    prev = txt; continue
             # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
             (a0, b0), (a1, b1) = M(1180, 100), M(1760, 180)
             crop = cv2.resize(img[b0:b1, a0:a1], None, fx=1 / SC, fy=1 / SC)  # 작은 창이면 확대해서 읽기
