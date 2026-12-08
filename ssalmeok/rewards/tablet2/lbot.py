@@ -76,7 +76,7 @@ def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «
 
 
 end = time.time() + mins * 60
-prev, still, n, last_obj, last_full, same, last_arrow = None, 0, 0, 0, 0, 0, None
+prev, still, n, last_obj, last_full, same, last_arrow, last_quest = None, 0, 0, 0, 0, 0, None, 0
 while time.time() < end:
     img = _grab(LIVE)
     if time.time() - last_full > 90:   # 화살표는 스트림 화질로 안 잡혀 90초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
@@ -109,6 +109,10 @@ while time.time() < end:
         tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
     elif box.min() > 195 or box2.min() > 195:
         tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    elif still * gap >= 30 and time.time() - last_quest > 40:   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
+        last_quest = time.time()
+        tap(94, 99); time.sleep(2.5); tap(422, 147)
+        print(time.strftime("%H:%M:%S"), "quest magnifier", flush=True)
     small = cv2.resize(win, (85, 134)).astype(np.int16)
     if prev is not None and np.abs(small - prev).mean() < 1.5:
         still += 1
