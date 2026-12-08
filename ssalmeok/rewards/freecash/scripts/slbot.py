@@ -59,6 +59,17 @@ def pinkx(img):
             return int(c[i][0]), int(c[i][1])
     return None
 
+def green_btn(img):
+    # 결과·획득 창의 큰 초록 버튼(확인 등) — 화면 아래 절반에서 가장 큰 초록 덩어리
+    g = ((img[..., 1] > 150) & (img[..., 0] < 120) & (img[..., 2] < 150)).astype(np.uint8) * 255
+    g[:, :_W[0]] = 0; g[:, _W[0] + _W[2]:] = 0; g[:_W[1] + _W[3] // 2] = 0; g[_W[1] + _W[3]:] = 0
+    n, _, st, c = cv2.connectedComponentsWithStats(g)
+    best = None
+    for i in range(1, n):
+        x, y, w, hh, area = st[i]
+        if w > 200 * SC and 60 * SC < hh < 200 * SC and (best is None or area > best[0]): best = (area, c[i])
+    return (int(best[1][0]), int(best[1][1])) if best else None
+
 def is_main(img):
     # 메인 화면 = 공격력·체력 «강화» 초록 버튼이 보임(상점·소환 창에선 ₩ 유료 버튼이 근처라 평소 탭 금지)
     # 네 줄(공격력·체력·체력 회복·공격속도) 중 하나라도 초록 강화 버튼이면 메인(공격력 Lv100 이면 그 버튼이 어두워짐)
@@ -84,10 +95,12 @@ def main(dur):
         if hp and not (last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 and hand_rep >= 3):
             hand_rep = hand_rep + 1 if last_hp and abs(hp[0] - last_hp[0]) < 15 and abs(hp[1] - last_hp[1]) < 15 else 1
             last_hp = hp; log('tutorial hand', hp); tap(*hp); time.sleep(2.0); continue
-        if hp: hand_rep = 0; last_hp = None  # 같은 자리 3번이면 평소 순환(퀘스트·강화)으로 넘김
+        # 같은 자리 3번 눌러도 그대로면 그 «손가락»은 무시(파란 헬멧 등 오인) — 자리가 바뀔 때까지 평소 처리
         if img is not None and not is_main(img):
             off += 1
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
+            gb = green_btn(img)
+            if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
             if px: tap(*px); log('close pink X', px); time.sleep(3); continue
             tap(*(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3]); log('not main screen', off); time.sleep(3); continue
