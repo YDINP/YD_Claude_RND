@@ -47,9 +47,13 @@ def tap(x, y):
 ENERGY = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "legend_energy.png"), np.uint8), 1)
 
 
-def energy(win):
-    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win[100:], ENERGY, cv2.TM_CCOEFF_NORMED))
-    return (loc[0] + 25, loc[1] + 100 + 38) if sc > 0.75 else None
+def energy(win):   # 밝은 파랑 말풍선 덩어리(폭·높이 30~130, 꽉 찬 사각형에 가까움) — 배경·확대와 무관
+    m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (88, 150, 200), (110, 255, 255)); m[:100] = 0; m[H - 150:] = 0
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 30 <= w <= 130 and 30 <= h <= 130 and 0.6 < w / h < 1.6 and 800 < a < 12000 and a > 0.5 * w * h:
+            return int(x + w / 2), int(y + h / 2)
+    return None
 
 
 def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이 60~120)
@@ -62,10 +66,17 @@ def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이
 
 
 end = time.time() + mins * 60
-prev, still, n, last_obj = None, 0, 0, 0
+prev, still, n, last_obj, last_full = None, 0, 0, 0, 0
 while time.time() < end:
-    r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)   # 스트림 화질로는 화살표가 안 잡혀 원본 캡처
-    img = cv2.imdecode(np.frombuffer(r.stdout, np.uint8), 1) if r.stdout else None
+    img = _grab(LIVE)
+    if time.time() - last_full > 30:   # 화살표는 스트림 화질로 안 잡혀 30초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
+        last_full = time.time()
+        try:
+            r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=40)
+            full = cv2.imdecode(np.frombuffer(r.stdout, np.uint8), 1) if r.stdout else None
+            if full is not None and (img is None or full.shape == img.shape): img = full
+        except subprocess.TimeoutExpired:
+            print(time.strftime("%H:%M:%S"), "screencap timeout", flush=True)
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
