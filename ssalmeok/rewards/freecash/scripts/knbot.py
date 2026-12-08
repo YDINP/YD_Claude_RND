@@ -41,12 +41,13 @@ def platforms(img):
     blue = (h[..., 0] > 95) & (h[..., 0] < 125) & (h[..., 1] > 120)
     orange = (((h[..., 0] <= 30) | (h[..., 0] >= 165)) & (h[..., 1] > 120) & (h[..., 2] > 140))
     poles = []
-    for y in range(1050, 1360, 10):
+    for y in range(1350, 1040, -10):  # 아래부터(기둥이 파란 블록·깡통보다 먼저 잡히게)
         row = blue[y, 740:2200].astype(np.int8)
         d = np.diff(np.concatenate(([0], row, [0])))
         for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]):
             if 15 <= b - a <= 60:
                 cx = 740 + (a + b) // 2
+                if blue[y:y + 50, cx - 4:cx + 4].mean() < 0.8: continue  # 기둥은 세로로 50px 넘게 파랗다
                 if all(abs(cx - q) > 80 for q in poles): poles.append(cx)
     out = []
     for cx in poles:
