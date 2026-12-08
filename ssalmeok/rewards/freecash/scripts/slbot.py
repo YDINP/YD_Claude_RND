@@ -95,11 +95,13 @@ def green_btn(img, ocr=None):
 def is_main(img):
     # 메인 화면 = 공격력·체력 «강화» 초록 버튼이 보임(상점·소환 창에선 ₩ 유료 버튼이 근처라 평소 탭 금지)
     # 네 줄(공격력·체력·체력 회복·공격속도) 중 하나라도 초록 강화 버튼이면 메인(공격력 Lv100 이면 그 버튼이 어두워짐)
+    gray = 0
     for x, y in ((1816, 1208), (1816, 1352), (1816, 1496), (1816, 1640)):
         (a, b) = M(x, y); d = max(8, int(30 * SC)); e = max(20, int(120 * SC))
         r = img[b - d:b + d, a - e:a + e].reshape(-1, 3).astype(int)
         if ((r[:, 1] > 150) & (r[:, 0] < 120) & (r[:, 2] < 150)).mean() >= 0.4: return True
-    return False
+        gray += ((abs(r[:, 0] - r[:, 1]) < 15) & (abs(r[:, 1] - r[:, 2]) < 15) & (r[:, 1] > 110) & (r[:, 1] < 175)).mean() >= 0.4
+    return gray >= 3  # 골드가 모자라 강화 버튼이 모두 회색이어도 메인(회색 버튼 3줄 이상)
 
 def main(dur):
     import easyocr, re
