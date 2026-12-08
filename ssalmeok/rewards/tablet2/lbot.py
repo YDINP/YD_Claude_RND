@@ -71,7 +71,7 @@ def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «
 
 
 end = time.time() + mins * 60
-prev, still, n, last_obj, last_full = None, 0, 0, 0, 0
+prev, still, n, last_obj, last_full, same, last_arrow = None, 0, 0, 0, 0, 0, None
 while time.time() < end:
     img = _grab(LIVE)
     if time.time() - last_full > 90:   # 화살표는 스트림 화질로 안 잡혀 90초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
@@ -90,6 +90,10 @@ while time.time() < end:
     box = win[H - 105:H - 60, 130:500].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
     box2 = win[H - 105:H - 60, 300:700].reshape(-1, 3).mean(0)     # 말하는 사람이 왼쪽이면 상자는 오른쪽
     if sc > 0.7:
+        same = same + 1 if last_arrow and abs(loc[0] - last_arrow[0]) + abs(loc[1] - last_arrow[1]) < 30 else 0
+        last_arrow = loc
+        if same >= 10:   # 같은 자리 화살표를 10번 눌러도 안 넘어감 → 손이 필요(쓸기·끌기·작은 버튼 등)
+            print(time.strftime("%H:%M:%S"), "STALL arrow repeat", loc, flush=True); same = 0; time.sleep(60); continue
         tap(loc[0] + 40, loc[1] + 170); n += 1   # 화살표 끝(+120) 바로 아래. 너무 멀면 배치 중 물건을 밀어냄
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
     elif greenbtn(win):
