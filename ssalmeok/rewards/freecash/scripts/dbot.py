@@ -43,6 +43,10 @@ def screen_step(img):
         tap(2630, 135); return 'close event popup (심해 챌린지 X)'
     if '레벨 40' in allt.replace('레벨40', '레벨 40') and '달성' in allt:
         tap(2630, 135); return 'close locked puzzle popup (X)'
+    if '레벨' in allt and '종료' not in allt and '₩' not in allt and '보물' not in allt:
+        g = img[1560:1700, 1300:1650].reshape(-1, 3).astype(int)  # 맵 아래 가운데 보라색 «수집 1,600» 알약 버튼(OCR 이 '수집'을 자주 놓침)
+        if ((g[:, 2] > 170) & (g[:, 0] > 170) & (g[:, 1] < 110)).mean() > 0.3:
+            tap(1470, 1625); return 'claim map bonus (보라 버튼)'
     if '다시 시도' in allt or '다시시도' in allt:
         tap(2204, 376); return 'close retry popup (X) -> map'  # 바로 재도전하면 맵 보너스(60분 1,600)를 못 받음 → 맵을 거쳐 보너스 먼저
     if '터치' in allt:

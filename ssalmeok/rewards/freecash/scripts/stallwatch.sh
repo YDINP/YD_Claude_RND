@@ -14,7 +14,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
     if grep -aq "^.*end \(sold\|plays\)\|done used\|Traceback" "$f" 2>/dev/null; then echo "STALL $f: 끝남/오류 $(tail -1 "$f")"; exit 0; fi
     # 로그가 120초 넘게 안 늘면 STALL
     age=$(( $(date +%s) - $(stat -c %Y "$f" 2>/dev/null || date +%s) ))
-    if [ "$age" -gt 120 ]; then echo "STALL $f: 로그 ${age}s 정지 $(tail -1 "$f")"; exit 0; fi
+    lim=120; case "$f" in sl*) lim=300;; esac; if [ "$age" -gt "$lim" ]; then echo "STALL $f: 로그 ${age}s 정지 $(tail -1 "$f")"; exit 0; fi
   done
   sleep 5
 done
