@@ -28,7 +28,12 @@ def _hrun(cmd, *a, **k):
         gap = time.time() - _last_tap[0]
         if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
         _last_tap[0] = time.time()
-    return _orig_run(cmd, *a, **k)
+    k.setdefault("timeout", 60)   # adb 가 걸려도 봇 전체가 멈추지 않게
+    try:
+        return _orig_run(cmd, *a, **k)
+    except subprocess.TimeoutExpired:
+        print(time.strftime("%H:%M:%S"), "adb timeout", flush=True)
+        return subprocess.CompletedProcess(cmd, 1, b"", b"")
 subprocess.run = _hrun
 
 mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60

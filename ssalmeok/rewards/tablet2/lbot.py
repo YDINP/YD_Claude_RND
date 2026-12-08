@@ -26,7 +26,12 @@ def _hrun(cmd, *a, **k):
         gap = time.time() - _last_tap[0]
         if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
         _last_tap[0] = time.time()
-    return _orig_run(cmd, *a, **k)
+    k.setdefault("timeout", 60)   # adb 가 걸려도 봇 전체가 멈추지 않게
+    try:
+        return _orig_run(cmd, *a, **k)
+    except subprocess.TimeoutExpired:
+        print(time.strftime("%H:%M:%S"), "adb timeout", flush=True)
+        return subprocess.CompletedProcess(cmd, 1, b"", b"")
 subprocess.run = _hrun
 
 mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
@@ -69,7 +74,7 @@ end = time.time() + mins * 60
 prev, still, n, last_obj, last_full = None, 0, 0, 0, 0
 while time.time() < end:
     img = _grab(LIVE)
-    if time.time() - last_full > 30:   # 화살표는 스트림 화질로 안 잡혀 30초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
+    if time.time() - last_full > 90:   # 화살표는 스트림 화질로 안 잡혀 90초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
         last_full = time.time()
         try:
             r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=40)
