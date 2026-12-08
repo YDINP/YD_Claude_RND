@@ -41,7 +41,7 @@ def shot():
     p = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True)
     return cv2.imdecode(np.frombuffer(p.stdout, np.uint8), 1)
 
-def tap(x, y): subprocess.run([ADB, 'shell', f'input tap {int(x)} {int(y)}'])
+def tap(x, y): subprocess.run([ADB, 'shell', f'input tap 1470 230; sleep 0.3; input tap {int(x)} {int(y)}'])  # 앞 탭 = XP 창에서 포커스 회수(빈 탁자)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 

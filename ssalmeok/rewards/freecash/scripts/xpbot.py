@@ -55,7 +55,13 @@ def fire(img):
     yy, xx = np.ogrid[:c.shape[0], :c.shape[1]]
     c[(xx - (CX - MAP[0])) ** 2 + (yy - (CY - MAP[1])) ** 2 < (130 * K) ** 2] = 0  # 주인공 망토(주황) 제외
     m = ((R > 240) & (G > 90) & (G < 185) & (B < 80)).astype(np.uint8) * 255
-    return blob(m, 4000)
+    f = blob(m, 4000)
+    if not f: return None
+    # 사막 주황 바위와 구분: 진짜 불꽃은 가운데 밝은 노란 심지(G>235, B 90~180)가 있다
+    r = int(90 * K); fx, fy = int(f[0]) - MAP[0], int(f[1]) - MAP[1]
+    w = c[max(0, fy - r):fy + r, max(0, fx - r):fx + r]
+    core = ((w[..., 2] > 240) & (w[..., 1] > 235) & (w[..., 0] > 90) & (w[..., 0] < 180)).sum()
+    return f if core >= 600 * K * K else None
 
 def home(img):
     # 주인공 둘레에 뜨는 「⌂▷」 기지 방향 표시(색 BGR 223,235,247). 기지 쪽 방향 벡터
