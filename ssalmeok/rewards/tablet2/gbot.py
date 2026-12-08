@@ -6,6 +6,28 @@ win: 떠 있는 창 모드. 게임 화면 왼쪽 위가 (x0,y0)(스크린샷 픽
 예) 오른쪽 창: win 1964 284 0.4587"""
 import subprocess, sys, time, numpy as np, cv2
 
+# HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
+import random as _r
+_orig_sleep = time.sleep
+_last_tap = [0.0]
+_next_rest = [time.time() + _r.uniform(7200, 10800)]
+def _hsleep(s):
+    k = 2.0 if 2 <= time.localtime().tm_hour < 7 else 1.0
+    _orig_sleep(max(0.0, s * k * _r.uniform(0.7, 1.3)))
+    if time.time() > _next_rest[0]:
+        r = _r.uniform(300, 900); print(time.strftime("%H:%M:%S"), "rest", int(r), flush=True)
+        _orig_sleep(r); _next_rest[0] = time.time() + _r.uniform(7200, 10800)
+time.sleep = _hsleep
+_orig_run = subprocess.run
+def _hrun(cmd, *a, **k):
+    if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
+        gap = time.time() - _last_tap[0]
+        if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
+        _last_tap[0] = time.time()
+    return _orig_run(cmd, *a, **k)
+subprocess.run = _hrun
+
 PKG = "com.zzsjkr.google"
 QUEST = (912, 2440)
 mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
@@ -81,6 +103,7 @@ last_craft = time.time()
 prev, still = None, 0
 claims = []
 last_boss = 0
+last_idle = 0
 while time.time() < end:
     if front() and time.time() - last_train > 300:
         last_train = time.time()
@@ -94,6 +117,11 @@ while time.time() < end:
                 adb("shell", "input", "swipe", str(a[0]), str(a[1]), str(b2[0]), str(b2[1]), "800")
                 print(time.strftime("%H:%M:%S"), "unlock powersave", flush=True)
                 time.sleep(3)
+    if front() and time.time() - last_idle > 1200:
+        last_idle = time.time()
+        # 자동사냥 수익(수련 재화·제련석)은 상자를 눌러야 들어온다 → 20분마다 수령
+        tap((1544, 560), 2.5); tap((885, 1844), 3); tap((911, 2651), 1.5); tap((911, 2464), 2)
+        print(time.strftime("%H:%M:%S"), "idle reward", flush=True)
     if front() and time.time() - last_boss > 600:
         last_boss = time.time()
         tap((911, 545), 2)       # 관문 보스 «재도전»(없으면 빈 하늘)

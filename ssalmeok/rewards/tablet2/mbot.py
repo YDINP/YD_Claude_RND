@@ -3,6 +3,28 @@ usage: t2.sh python ssalmeok/rewards/tablet2/mbot.py <분> [간격초] [x0 y0]
 x0,y0 = 떠 있는 창 안 게임 화면 왼쪽 위(스크린샷 픽셀). 기본 430 284 (창 폭 846)."""
 import os, subprocess, sys, time, numpy as np, cv2
 
+# HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
+import random as _r
+_orig_sleep = time.sleep
+_last_tap = [0.0]
+_next_rest = [time.time() + _r.uniform(7200, 10800)]
+def _hsleep(s):
+    k = 2.0 if 2 <= time.localtime().tm_hour < 7 else 1.0
+    _orig_sleep(max(0.0, s * k * _r.uniform(0.7, 1.3)))
+    if time.time() > _next_rest[0]:
+        r = _r.uniform(300, 900); print(time.strftime("%H:%M:%S"), "rest", int(r), flush=True)
+        _orig_sleep(r); _next_rest[0] = time.time() + _r.uniform(7200, 10800)
+time.sleep = _hsleep
+_orig_run = subprocess.run
+def _hrun(cmd, *a, **k):
+    if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
+        gap = time.time() - _last_tap[0]
+        if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
+        _last_tap[0] = time.time()
+    return _orig_run(cmd, *a, **k)
+subprocess.run = _hrun
+
 mins = float(sys.argv[1]) if len(sys.argv) > 1 else 60
 gap = float(sys.argv[2]) if len(sys.argv) > 2 else 15
 x0 = int(sys.argv[3]) if len(sys.argv) > 4 else 430
