@@ -1,0 +1,120 @@
+# XP Hero 이동식 창 보조: 가방 MAX → 모닥불로 걸어가 판매 → 거미밭 복귀. 미션 완료 버튼 수령. 5분 화면 변화 없으면 STALL.
+# 좌표는 기준 창 (2000,200) 폭 909 에서 잰 값. 실제 창은 XP_WIN="x0 y0 폭" 환경변수(기본 2480 1100 455 = Disney 와 같이 쓸 때 오른쪽 아래 작은 창).
+# 사용: python xpbot.py <초>
+import cv2, numpy as np, subprocess, time, sys, os
+ADB = 'adb'
+WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '2480 1100 455').split()]
+K = WW / 909
+def T(x, y): return int(WX + (x - 2000) * K), int(WY + (y - 200) * K)
+CX, CY = T(2455, 900)          # 캐릭터 위치(창 가운데)
+JX, JY = T(2455, 1150)         # 조이스틱 시작점
+MAP = T(2090, 330) + T(2840, 1500)  # 지도 판정 영역 x0 y0 x1 y1
+BAG = T(2340, 1190) + T(2570, 1215) # 가방 막대
+MIS = T(2770, 455) + T(2840, 525)   # 미션 완료 버튼
+MISTAP = T(2870, 490)
+PANEL = T(2690, 560)
+
+def shot():
+    p = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True)
+    return cv2.imdecode(np.frombuffer(p.stdout, np.uint8), 1)
+
+def sh(c): subprocess.run([ADB, 'shell', c])
+
+def walk(dx, dy, ms):
+    n = max(1e-6, (dx * dx + dy * dy) ** .5)
+    ex, ey = int(JX + 150 * K * dx / n), int(JY + 150 * K * dy / n)
+    sh(f"input swipe {JX} {JY} {ex} {ey} {int(ms)}")
+
+def bag_full(img):
+    x0, y0, x1, y1 = BAG
+    r = img[y0:y1, x0:x1].reshape(-1, 3).astype(int)
+    return ((abs(r[:, 0] - 0) < 15) & (abs(r[:, 1] - 138) < 20) & (r[:, 2] > 235)).mean() > 0.3
+
+def blob(mask, min_area):
+    k = max(3, int(15 * K)); mask = cv2.dilate(mask, np.ones((k, k), np.uint8))
+    n, lab, st, cen = cv2.connectedComponentsWithStats(mask)
+    best = None
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] >= min_area * K * K and (best is None or st[i, cv2.CC_STAT_AREA] > st[best, cv2.CC_STAT_AREA]):
+            best = i
+    if best is None: return None
+    x0, y0 = MAP[0], MAP[1]
+    return (cen[best][0] + x0, cen[best][1] + y0, st[best, cv2.CC_STAT_AREA])
+
+def crop(img):
+    x0, y0, x1, y1 = MAP
+    c = img[y0:y1, x0:x1].astype(int)
+    c[BAG[1] - int(20 * K) - y0:BAG[3] + int(45 * K) - y0, BAG[0] - x0:BAG[2] - x0] = 0  # 가방 막대·숫자 제외
+    c[:PANEL[1] - y0, PANEL[0] - x0:] = 0  # 우상단 미션 칸 제외
+    return c
+
+def fire(img):
+    c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
+    m = ((R > 240) & (G > 90) & (G < 185) & (B < 80)).astype(np.uint8) * 255
+    return blob(m, 6000)
+
+def sand(img):
+    c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
+    m = ((B > 90) & (B < 160) & (G > 165) & (G < 220) & (R > 235)).astype(np.uint8) * 255
+    return blob(m, 12000)
+
+def spiders(img):
+    c = crop(img); B, G, R = c[..., 0], c[..., 1], c[..., 2]
+    m = ((B > 180) & (G < 130) & (R > 90) & (R < 210) & (B - G > 90)).astype(np.uint8) * 255
+    return blob(m, 500)
+
+def mission(img):
+    r = img[MIS[1]:MIS[3], MIS[0]:MIS[2]].reshape(-1, 3).astype(int)  # 우상단 「미션 완료 보상 획득」 노란 버튼
+    return ((r[:, 2] > 230) & (r[:, 1] > 200) & (r[:, 0] < 90)).mean() > 0.35
+
+def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+def main(dur):
+    end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False
+    while time.time() < end:
+        img = shot()
+        if img is None: time.sleep(5); continue
+        win = cv2.resize(img[WY:WY + int(1472 * K), WX:WX + WW], (91, 147)).astype(int)
+        if last is not None and abs(win - last).mean() > 4: last_t = time.time()
+        if last is None: last_t = time.time()
+        last = win
+        if time.time() - last_t > 300: log('STALL'); last_t = time.time()
+        if mission(img):
+            log('mission claim'); sh(f'input tap {MISTAP[0]} {MISTAP[1]}'); time.sleep(2); continue
+        full = bag_full(img)
+        if full:
+            f = fire(img)
+            if f:
+                dx, dy = f[0] - CX, f[1] - CY; d = (dx * dx + dy * dy) ** .5
+                log('to fire', int(dx), int(dy))
+                walk(dx, dy, min(3000, max(600, d * 4 / K)))
+            else:
+                sd = sand(img)
+                seek += 1
+                if sd:
+                    # 캠프 모래밭(모닥불 둘레)이 보이면 그쪽으로
+                    dx, dy = sd[0] - CX, sd[1] - CY
+                    log('to sand', seek, int(dx), int(dy)); walk(dx, dy, 1500)
+                else:
+                    dx, dy = [(1, -1.3), (0, 1), (1, 0), (0, -1), (-1, 0)][(seek - 1) % 5]
+                    log('seek base', seek, dx, dy); walk(dx, dy, 1500)
+                if seek % 12 == 0: log('STALL seek base')
+            full_prev = True; hunt_steps = 0
+        else:
+            if full_prev:
+                sold += 1; seek = 0; log('sold', sold); full_prev = False
+            s = spiders(img)
+            if s:
+                dx, dy = s[0] - CX, s[1] - CY; d = (dx * dx + dy * dy) ** .5
+                if d > 260 * K:
+                    log('to spiders', int(dx), int(dy)); walk(dx, dy, min(2500, d * 3 / K)); hunt_steps = 0
+            elif hunt_steps < 8:
+                # 못 보면 남서 → 북동 되돌리기 → 서 → 동 순으로 짧게 훑기(멀리 헤매지 않게)
+                hunt_steps += 1
+                dx, dy = [(-0.6, 1), (0.6, -1), (-1, 0), (1, 0)][(hunt_steps - 1) % 4]
+                log('seek spiders', hunt_steps, dx, dy); walk(dx, dy, 1200)
+        time.sleep(4)
+    log('end sold', sold)
+
+if __name__ == '__main__':
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else 3600)
