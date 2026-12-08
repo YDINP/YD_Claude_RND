@@ -1,9 +1,9 @@
 # XP Hero 이동식 창 보조: 가방 MAX → 모닥불로 걸어가 판매 → 거미밭 복귀. 미션 완료 버튼 수령. 5분 화면 변화 없으면 STALL.
-# 좌표는 기준 창 (2000,200) 폭 909 에서 잰 값. 실제 창은 XP_WIN="x0 y0 폭" 환경변수(기본 2480 1100 455 = Disney 와 같이 쓸 때 오른쪽 아래 작은 창).
+# 좌표는 기준 창 (2000,200) 폭 909 에서 잰 값. 실제 창은 XP_WIN="x0 y0 폭" 환경변수(기본 5 1100 455 = Disney 와 같이 쓸 때 왼쪽 아래 작은 창).
 # 사용: python xpbot.py <초>
 import cv2, numpy as np, subprocess, time, sys, os
 ADB = 'adb'
-WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '2480 1100 455').split()]
+WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1100 455').split()]
 K = WW / 909
 def T(x, y): return int(WX + (x - 2000) * K), int(WY + (y - 200) * K)
 CX, CY = T(2455, 900)          # 캐릭터 위치(창 가운데)
@@ -70,7 +70,7 @@ def mission(img):
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def main(dur):
-    end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False
+    end = time.time() + dur; last = None; last_t = time.time(); seek = 0; hunt_steps = 0; sold = 0; full_prev = False; leave = 0
     while time.time() < end:
         img = shot()
         if img is None: time.sleep(5); continue
@@ -102,7 +102,11 @@ def main(dur):
             full_prev = True; hunt_steps = 0
         else:
             if full_prev:
-                sold += 1; seek = 0; log('sold', sold); full_prev = False
+                sold += 1; seek = 0; leave = 0; log('sold', sold); full_prev = False
+            sd = sand(img)
+            if leave < 3 and (fire(img) or (sd and sd[2] >= 100000 * K * K)):
+                # 기지(모닥불)가 보이면 사냥터는 남서쪽: 고정 경로로 벗어남(북쪽 보라 안개를 거미로 착각하지 않게)
+                leave += 1; log('leave camp SW', leave); walk(-0.6, 1, 2500); hunt_steps = 0; time.sleep(3); continue
             s = spiders(img)
             if s:
                 dx, dy = s[0] - CX, s[1] - CY; d = (dx * dx + dy * dy) ** .5
