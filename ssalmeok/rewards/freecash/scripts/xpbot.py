@@ -1,9 +1,9 @@
 # XP Hero 이동식 창 보조: 가방 MAX → 모닥불로 걸어가 판매 → 거미밭 복귀. 미션 완료 버튼 수령. 5분 화면 변화 없으면 STALL.
-# 좌표는 기준 창 (2000,200) 폭 909 에서 잰 값. 실제 창은 XP_WIN="x0 y0 폭" 환경변수(기본 5 1100 455 = Disney 와 같이 쓸 때 왼쪽 아래 작은 창).
+# 좌표는 기준 창 (2000,200) 폭 909 에서 잰 값. 실제 창은 XP_WIN="x0 y0 폭" 환경변수(기본 5 1180 401 = Disney 와 같이 쓸 때 왼쪽 아래 작은 창, 왼쪽 열 카드를 안 가리게).
 # 사용: python xpbot.py <초>
 import cv2, numpy as np, subprocess, time, sys, os
 ADB = 'adb'
-WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1100 455').split()]
+WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1180 401').split()]
 K = WW / 909
 def T(x, y): return int(WX + (x - 2000) * K), int(WY + (y - 200) * K)
 CX, CY = T(2455, 900)          # 캐릭터 위치(창 가운데)

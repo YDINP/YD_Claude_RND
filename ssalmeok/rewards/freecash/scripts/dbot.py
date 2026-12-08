@@ -5,7 +5,7 @@
 import cv2, numpy as np, subprocess, time, sys, os
 import easyocr
 ADB = 'adb'
-WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1100 455').split()]
+WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1180 401').split()]
 WH = int(WW * 1472 / 909)
 DECK = (1380, 1620)   # 덱 맨 위 카드
 RANK = {'A': 1, 'J': 11, 'Q': 12, 'K': 13, **{str(i): i for i in range(2, 11)}}
@@ -153,9 +153,9 @@ def main(dur):
                 log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y)); break
         if not moved:
             nodraw += 1
-            if nodraw > 8:
+            if nodraw > 20:
                 # 놓을 카드 없이 덱만 8번 넘김 → 덱이 비면 덱 탭이 코인 구매가 됨(12/8 20:45~ 131번 넘겨 코인 9,600 소모). 멈추고 사람 확인
-                log('STALL draw cap (no play in 8 draws)'); time.sleep(60); nodraw = 0; continue
+                log('STALL draw cap (no play in 20 draws)'); time.sleep(60); nodraw = 0; continue
             c0 = coins(img)
             log('draw', 'waste', wr, 'tab', len(tab), 'coins', c0); tap(*DECK); draws += 1
             time.sleep(1.5); c1 = coins(shot())
