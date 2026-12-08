@@ -70,7 +70,7 @@ def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «
     for x, y, w, h, a in st[1:]:
         if 70 <= w <= 400 and 35 <= h <= 120 and a > 0.6 * w * h:
             r = win[y:y + h, x:x + w]
-            if (r.min(axis=2) > 225).mean() > 0.03:   # 버튼 글씨(흰색)가 있어야 버튼. 덤불·잔디 오인 방지
+            if (r.min(axis=2) > 185).mean() > 0.02:   # 버튼 글씨(밝은 흰색)가 있어야 버튼. 덤불·잔디 오인 방지
                 return int(x + w / 2), int(y + h / 2)
     return None
 
