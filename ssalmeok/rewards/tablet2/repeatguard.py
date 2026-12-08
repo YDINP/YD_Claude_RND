@@ -17,3 +17,22 @@ def check(x, y, sleep=time.sleep):
         print(time.strftime("%H:%M:%S"), "STALL repeat tap", (x, y), flush=True)
         _last[1] = 0
         sleep(60)
+
+
+_pay = [0.0, False]
+
+
+def paywall(run, sleep=time.sleep):
+    """탭 직전 호출. 앞에 Play 스토어/결제 시트(com.android.vending)가 떠 있으면 True — 탭을 건너뛰고 뒤로가기 후 STALL.
+    3초 안에 다시 부르면 지난 결과를 씀(adb 부담 줄이기)."""
+    if time.time() - _pay[0] < 3:
+        return _pay[1]
+    _pay[0] = time.time()
+    out = run(["adb", "shell", "dumpsys activity activities | grep topResumedActivity"], capture_output=True).stdout
+    hit = b"com.android.vending" in (out or b"")
+    _pay[1] = hit
+    if hit:
+        run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
+        print(time.strftime("%H:%M:%S"), "STALL paywall/store on top -> back, tap skipped", flush=True)
+        sleep(3)
+    return hit

@@ -26,6 +26,8 @@ _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
     while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        if _rg.paywall(_orig_run, _orig_sleep):   # Play 결제 시트·스토어가 앞이면 탭 안 함
+            return subprocess.CompletedProcess(cmd, 1, b"", b"")
         _rg.check(int(float(cmd[-2])), int(float(cmd[-1])), _orig_sleep)
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
