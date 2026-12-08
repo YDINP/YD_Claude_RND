@@ -27,6 +27,6 @@ while time.time() < END:
             for _ in range(3):
                 if im2 is not None and is_green(im2, 1462, y):
                     tap(1462, y, 1); im2 = shot(); print('upgrade', y, flush=True)
-        tap(1740, 62, 1.5)
+        tap(1740, 62, 1.0); tap(1740, 62, 1.5)  # 분할 화면: 첫 탭은 포커스만 옮길 수 있어 두 번
         cv2.imwrite('w_last.png', shot())
     time.sleep(45)
