@@ -21,7 +21,7 @@
 같은 오퍼를 두 기기에 깔면 한 번만 적립된다. **새로 깔기 전에 이 표에 먼저 적어 선점**한다.
 | 기기 | 세션(탭) | adb | 맡은 오퍼 |
 |---|---|---|---|
-| 태블릿1 TB375FC `100.84.16.7:45045` | 「태블릿 리워드 (Freecash·앱테크)」 | 기본 서버 5037, 맨 `adb` | XP Hero · Mystery Town · Disney Solitaire |
+| 태블릿1 TB375FC `100.84.16.7:45045` | 「태블릿 리워드 (Freecash·앱테크)」 | 기본 서버 5037, 맨 `adb` | XP Hero · Mystery Town · Disney Solitaire · **레전드 오브 슬라임**(12/8 22:45 선점) |
 | 태블릿2 TB371FC `100.109.44.12` (사용자 개인 태블릿) | 「태블릿2 리워드 (Freecash 신규 오퍼)」 | 전용 서버 5038, `ssalmeok/rewards/tablet2/t2.sh` 로만 | **기적의 검 · 갓깨비 키우기 · 고양이 마법학교(Cat Magic School)** + 일일 퀘스트용 퍼즐 2개(Woodoku Blast·Wood Block Jam 예정) (12/8 15:10·16:42 선점. Screw Out 3D 는 15:00 목록에서 사라져 제외) |
 - 태블릿1 세션은 `adb -P 5038`·`t2.sh` 를 쓰지 않는다. 태블릿2 세션은 맨 `adb` 를 쓰지 않는다. `adb kill-server` 는 양쪽 모두 금지.
 
