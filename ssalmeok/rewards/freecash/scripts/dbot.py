@@ -116,8 +116,11 @@ def rank(img, x, y, w=206, h=320):
         cc = r[h // 2 - 160:h // 2 + 160, w // 2 - 103:w // 2 + 103]
         wh = (cc.min(2) > 225).mean()
         if best is None or wh > best[0]: best = (wh, cc)
-    g = read2(binar(best[1]))
-    return g[0] if g[0] is not None and g[0] == g[1] else None
+    # 이진화·원본 × 귀퉁이·가운데 4번 읽어 2번 이상 나온 값이 하나뿐일 때 인정(12/9: 일치만 인정하면 기울어진 J 를 놓쳐 덱만 넘김)
+    vals = [v for v in read2(binar(best[1])) + read2(best[1]) if v is not None]
+    cnt = {v: vals.count(v) for v in set(vals)}
+    top = [v for v, n in cnt.items() if n >= 2]
+    return top[0] if len(top) == 1 else None
 
 def coins(img):
     t = ''.join(ocr.readtext(img[95:185, 480:800], allowlist='0123456789,', detail=0)).replace(',', '')
