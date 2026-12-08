@@ -10,6 +10,8 @@ LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
 
 # HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
 import random as _r
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repeatguard as _rg
 _orig_sleep = time.sleep
 _last_tap = [0.0]
 _next_rest = [time.time() + _r.uniform(7200, 10800)]
@@ -24,6 +26,7 @@ _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
     while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        _rg.check(int(float(cmd[-2])), int(float(cmd[-1])), _orig_sleep)
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
         if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
@@ -50,6 +53,7 @@ XBTN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__f
 BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_box.png"), np.uint8), 1)
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
 FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
+_rg.EXEMPT.add((X0 + FOCUS[0], Y0 + FOCUS[1]))   # 포커스 되찾기 탭은 일부러 반복
 
 
 def tap(x, y):
@@ -144,12 +148,26 @@ def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수�
 
 
 end = time.time() + mins * 60
-prev, still, n, trail, last_assign, xs, last_next = None, 0, 0, [], 0, 0, 0
+prev, still, n, trail, last_assign, xs, last_next, last_adchk, ad_since = None, 0, 0, [], 0, 0, 0, 0, 0
 while time.time() < end:
     img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
+    if time.time() - last_adchk > 6:   # 레벨 넘긴 뒤 전면 광고가 뜨면 아무것도 누르지 않고 끝날 때까지 기다림(광고 버튼을 누르면 Play 스토어가 열림)
+        last_adchk = time.time()
+        top = subprocess.run(["adb", "shell", "dumpsys activity activities | grep topResumedActivity"], capture_output=True).stdout.decode(errors="ignore")
+        if "goblins" in top and "AppLovin" in top or "com.android.vending" in top:
+            ad_since = ad_since or time.time()
+            print(time.strftime("%H:%M:%S"), "ad showing, wait", flush=True)
+            if time.time() - ad_since > 75:   # 75초 넘게 안 끝나면 게임째 다시 띄움(스토어도 닫음, 설치 안 누름)
+                for c in (["am", "force-stop", "com.android.vending"], ["am", "force-stop", "com.goblins.idle.merge.game"]):
+                    subprocess.run(["adb", "shell", *c], capture_output=True)
+                time.sleep(2)
+                subprocess.run(["adb", "shell", "am", "start", "--windowingMode", "5", "-n", "com.goblins.idle.merge.game/com.unity3d.player.UnityPlayerActivity"], capture_output=True)
+                print(time.strftime("%H:%M:%S"), "ad stuck -> relaunch", flush=True); ad_since = 0; time.sleep(20)
+            time.sleep(5); continue
+        ad_since = 0
     sh = cv2.cvtColor(win[195:240, 150:730], cv2.COLOR_BGR2HSV).reshape(-1, 3)
     if ((sh[:, 0] > 95) & (sh[:, 0] < 115) & (sh[:, 1] > 150)).mean() > 0.6 and not xclose(win):   # 빨간 X 있는 창(룬·실험실)은 제외. 상점 화면(파란 «특가 상품» 띠) → 아래 «레벨» 탭으로 광산 복귀
         tap(444, 1370); print(time.strftime("%H:%M:%S"), "leave shop", flush=True); time.sleep(gap); continue

@@ -10,6 +10,8 @@ LIVE = os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live")
 
 # HUMANIZE: 탭 좌표 ±12px·대기 ±30% 흔들림, 탭 사이 최소 0.6초, 2~3시간마다 5~15분 휴식, 02~07시엔 대기 2배
 import random as _r
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repeatguard as _rg
 _orig_sleep = time.sleep
 _last_tap = [0.0]
 _next_rest = [time.time() + _r.uniform(7200, 10800)]
@@ -24,6 +26,7 @@ _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
     while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
+        _rg.check(int(float(cmd[-2])), int(float(cmd[-1])), _orig_sleep)
         cmd = cmd[:-2] + [str(int(float(cmd[-2])) + _r.randint(-12, 12)), str(int(float(cmd[-1])) + _r.randint(-12, 12))]
         gap = time.time() - _last_tap[0]
         if gap < 0.6: _orig_sleep(0.6 - gap + _r.uniform(0, 0.3))
@@ -45,6 +48,7 @@ AUTO = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__f
 AUTO_AT, AUTO_TAP, BACK_TAP = (485, 876), (552, 898), (50, 1306)   # 강화 화면 «자동강화» 버튼, 왼쪽 아래 «뒤로»
 ICON = (0, 876)        # icon top-left relative to game origin
 TAP = (116, 911)       # quest text, relative
+_rg.EXEMPT.add((x0 + TAP[0], y0 + TAP[1]))   # 퀘스트 칸 탭은 원래 계속 같은 자리
 
 
 def adb(*a, out=False):
