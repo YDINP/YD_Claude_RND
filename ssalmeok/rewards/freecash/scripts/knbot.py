@@ -88,7 +88,7 @@ def main(dur):
             if xs:
                 t = (min(xs, key=lambda x: abs(x - cx)), py - 45)
                 tap(*t); shots += 1; idle = 0; log('shoot base', t, 'cols', len(xs)); time.sleep(2.8); continue
-        pts = [p for p in blocks(img) if not pf or pf[1] - 60 < p[0] < pf[2] + 60]
+        pts = [p for p in blocks(img) if ((pf[1] - 60 < p[0] < pf[2] + 60) if pf else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
             cx = 1472
             top = min(p[1] for p in pts)
