@@ -17,3 +17,36 @@ def take(name):
             pass
     open(p, 'w').write(str(os.getpid()))
     atexit.register(lambda: os.path.exists(p) and open(p).read().strip() == str(os.getpid()) and os.remove(p))
+    humanize(name)
+
+# ---- 사람다운 운영(12/8 21:40 사용자 결정: 봇 계속 + 탐지 위험 줄이기) ----
+# take() 가 아래를 켠다: 모든 time.sleep 에 ±30% 흔들림·새벽(02~07시) 두 배·2~3시간마다 5~15분 휴식,
+# adb 'input tap X Y' 좌표에 ±8px 흔들림, 탭 사이 최소 0.5초(1초에 2번 넘는 탭 금지).
+import random, re, time as _time
+_sleep0 = _time.sleep
+_run0 = subprocess.run
+_state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3) * 3600, 'last_tap': 0.0, 'name': ''}
+
+def _sleep(sec):
+    sec = max(0.0, sec) * random.uniform(0.7, 1.3)
+    if 2 <= _time.localtime().tm_hour < 7: sec *= 2
+    _sleep0(sec)
+    if _time.time() > _state['next_rest']:
+        rest = random.uniform(5, 15) * 60
+        print(_time.strftime('%H:%M:%S'), f"{_state['name']} rest {int(rest)}s (2~3시간마다 휴식)", flush=True)
+        _sleep0(rest)
+        _state['next_rest'] = _time.time() + random.uniform(2, 3) * 3600
+
+_TAP = re.compile(r'input tap (\d+) (\d+)')
+def _run(args, *a, **k):
+    if isinstance(args, list) and args and 'input tap' in ' '.join(map(str, args)):
+        args = [_TAP.sub(lambda m: f'input tap {int(m.group(1)) + random.randint(-8, 8)} {int(m.group(2)) + random.randint(-8, 8)}', x) if isinstance(x, str) else x for x in args]
+        gap = _time.time() - _state['last_tap']
+        if gap < 0.5: _sleep0(0.5 - gap)
+        _state['last_tap'] = _time.time()
+    return _run0(args, *a, **k)
+
+def humanize(name):
+    _state['name'] = name
+    _time.sleep = _sleep
+    subprocess.run = _run
