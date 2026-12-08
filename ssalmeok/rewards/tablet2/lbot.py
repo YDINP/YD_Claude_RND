@@ -36,6 +36,9 @@ W, H = 850, 1343
 ARROW = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "legend_arrow.png"), np.uint8), 1)
 
 
+AMASK = cv2.inRange(cv2.cvtColor(ARROW, cv2.COLOR_BGR2HSV), (8, 150, 200), (30, 255, 255))
+
+
 def tap(x, y):
     x, y = min(max(x, 20), W - 20), min(max(y, 20), H - 20)
     subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
@@ -61,14 +64,16 @@ def greenbtn(win):   # 아래쪽 가로로 긴 초록 버튼(폭 180~400, 높이
 end = time.time() + mins * 60
 prev, still, n, last_obj = None, 0, 0, 0
 while time.time() < end:
-    img = _grab(LIVE)
+    r = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True)   # 스트림 화질로는 화살표가 안 잡혀 원본 캡처
+    img = cv2.imdecode(np.frombuffer(r.stdout, np.uint8), 1) if r.stdout else None
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
-    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win, ARROW, cv2.TM_CCOEFF_NORMED))
+    wm = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (8, 150, 180), (30, 255, 255))   # 주황 부분만 모양으로 비교(배경 무관)
+    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(wm, AMASK, cv2.TM_CCOEFF_NORMED))
     box = win[H - 80:H - 30, 120:560].reshape(-1, 3).mean(0)      # 아래 흰 대사 상자
     if sc > 0.7:
-        tap(loc[0] + 38, loc[1] + 180); n += 1
+        tap(loc[0] + 40, loc[1] + 235); n += 1
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
     elif greenbtn(win):
         tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
