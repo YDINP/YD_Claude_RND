@@ -65,7 +65,7 @@ def limebtn(win):   # 창 아래쪽 넓은 연두 버튼
     m[:700] = 0; m[1280:] = 0
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
     for x, y, w, h, a in st[1:]:
-        if w >= 300 and 50 <= h <= 110:
+        if w >= 240 and 50 <= h <= 110:
             return int(x + w / 2), int(y + h / 2)
     return None
 
