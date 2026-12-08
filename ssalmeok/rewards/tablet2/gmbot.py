@@ -24,7 +24,7 @@ def _hsleep(s):
 time.sleep = _hsleep
 _orig_run = subprocess.run
 def _hrun(cmd, *a, **k):
-    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
+    while os.path.exists(os.environ.get("T2_PAUSE", "D:/Temp/freecash-work/t2/pause")) or os.path.exists("D:/Temp/freecash-work/t2/pause.gmbot"): _orig_sleep(2)   # 광고 시청 중엔 탭 멈춤
     if isinstance(cmd, list) and len(cmd) >= 6 and cmd[-3:-2] == ["tap"]:
         if _rg.paywall(_orig_run, _orig_sleep):   # Play 결제 시트·스토어가 앞이면 탭 안 함
             return subprocess.CompletedProcess(cmd, 1, b"", b"")
