@@ -169,7 +169,11 @@ def main(dur):
             if left <= 2 and c and c >= 3000 and buys < 2:  # 2장 이하·코인 3,000 이상일 때만, 한 판 최대 2번(코디네이터 22:35)
                 buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
             # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
-            log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
+            log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4)
+            if c and c < 3000:
+                # 코인 하한(코디네이터 23:15): 다음 판 입장(1,200) 하면 3,000 밑 → 디즈니는 코인 회복까지 쉼
+                log('COIN FLOOR stop (coins', c, ') — rest Disney'); return
+            continue
         if not moved:
             nodraw += 1
             if nodraw > 20:
