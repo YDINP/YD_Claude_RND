@@ -12,7 +12,7 @@ RANK = {'A': 1, 'J': 11, 'Q': 12, 'K': 13, **{str(i): i for i in range(2, 11)}}
 kocr = easyocr.Reader(['ko', 'en'], gpu=True, verbose=False)
 ocr = kocr  # 영어 전용 모델을 따로 올리지 않음(PC 메모리 절약 12/8 23:35, 카드·코인 판독 결과 동일 확인)
 NEVER = ('구매', '₩', '광고', '설치', '연결', '친구', '결제', '보석', '600', '+5')
-GO = ('계속', '받기', '수집', '확인', '플레이', '다시 시도', '다시시도')
+GO = ('계속', '받기', '수집', '확인', '플레이')
 
 def screen_step(img):
     # 판이 없을 때: 흔한 화면만 넘긴다. 성공하면 무엇을 눌렀는지, 모르면 None
@@ -39,6 +39,8 @@ def screen_step(img):
             if '수집' in t:
                 x = sum(p[0] for p in b) / 4 * 2; y = sum(p[1] for p in b) / 4 * 2
                 tap(x, y); return 'claim map bonus (수집)'
+    if '다시 시도' in allt or '다시시도' in allt:
+        tap(2204, 376); return 'close retry popup (X) -> map'  # 바로 재도전하면 맵 보너스(60분 1,600)를 못 받음 → 맵을 거쳐 보너스 먼저
     if '터치' in allt:
         tap(1470, 900); return 'touch to collect'
     for t, b in texts:
