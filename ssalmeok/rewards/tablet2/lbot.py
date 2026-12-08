@@ -49,7 +49,12 @@ ARROW = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__
 AMASK = cv2.inRange(cv2.cvtColor(ARROW, cv2.COLOR_BGR2HSV), (8, 150, 200), (30, 255, 255))
 
 
+last_act = time.time()
+
+
 def tap(x, y):
+    global last_act
+    last_act = time.time()
     x, y = min(max(x, 20), W - 20), min(max(y, 20), H - 20)
     subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
 
@@ -113,7 +118,7 @@ while time.time() < end:
         tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
     elif box.min() > 195 or box2.min() > 195:
         tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
-    elif still * gap >= 30 and time.time() - last_quest > 40:   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
+    elif time.time() - max(last_act, last_quest) > 40:   # 40초 넘게 아무 동작도 없으면(물결 애니메이션 때문에 화면 정지로는 못 잡음)   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
         last_quest = time.time()
         tap(94, 99); time.sleep(2.5); tap(422, 147)
         print(time.strftime("%H:%M:%S"), "quest magnifier", flush=True)
