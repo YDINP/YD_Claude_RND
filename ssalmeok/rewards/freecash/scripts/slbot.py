@@ -42,7 +42,21 @@ def hand(img):
             top_w = blob[:hh // 3].sum(); bot_w = blob[-hh // 3:].sum()
             if top_w < bot_w:  # 위로 가리킴
                 xs = np.where(blob[0])[0]; return int(x + xs.mean()), int(y - 75 * SC)
-            xs = np.where(blob[-1])[0]; return int(x + xs.mean()), int(y + hh + 75 * SC)
+            xs = np.where(blob[-1])[0]
+            return int(x + xs.mean()), min(int(y + hh + 75 * SC), _W[1] + _W[3] - int(60 * SC))  # 화면 밖으로 나가지 않게
+    return None
+
+def pinkx(img):
+    # 슬라임 팝업의 분홍 동그란 X(HSV 색상 165~178, 채도>130, 명도>170, 거의 정사각) → 중심
+    h = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = ((h[..., 0] >= 165) & (h[..., 0] <= 178) & (h[..., 1] > 130) & (h[..., 2] > 170)).astype(np.uint8) * 255
+    m[:, :_W[0]] = 0; m[:, _W[0] + _W[2]:] = 0; m[:_W[1]] = 0; m[_W[1] + _W[3]:] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    n, _, st, c = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, hh, area = st[i]
+        if 70 * SC < w < 170 * SC and 0.75 < w / max(hh, 1) < 1.33 and area > 0.4 * w * hh:
+            return int(c[i][0]), int(c[i][1])
     return None
 
 def is_main(img):
@@ -67,7 +81,9 @@ def main(dur):
         if img is not None and not is_main(img):
             off += 1
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
-            tap(*M(1472, 1736) if off % 3 else M(1888, 1750)); log('not main screen', off); time.sleep(3); continue
+            px = pinkx(img)
+            if px: tap(*px); log('close pink X', px); time.sleep(3); continue
+            tap(*(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3]); log('not main screen', off); time.sleep(3); continue
         off = 0
         tap(*M(*QUEST)); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
