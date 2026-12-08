@@ -1,7 +1,7 @@
 # Knock Out: Physics Puzzle(com.combo.knockout) 자동 플레이 — 전체 화면 전용
 # 블록 = 테두리가 정사각(60~130px)인 윤곽, 이웃 블록(약 90px 간격)이 있는 것만(나무·아치 오인 제거).
 # 맨 위 줄부터, 가운데에서 먼 블록부터 쏜다. 판이 끝나면 초록 «Play Level N» 버튼.
-import subprocess, time, sys, os
+import subprocess, time, sys, os, re
 import cv2, numpy as np
 
 ADB = 'adb'
@@ -108,9 +108,15 @@ def main(dur):
         if img is None: time.sleep(2); continue
         gb = green_button(img)
         if gb:
-            txt = button_text(img, gb)
-            if 'play on' in txt.lower() and 'free' not in txt.lower():
-                log('STALL Play On costs (not free) — 세션 판단 필요', txt); time.sleep(30); continue  # 유료 이어하기는 누르지 않음
+            txt = button_text(img, gb); tl = txt.lower().replace(' ', '')
+            # 허용 목록만 누름. 가격(KRW·₩·숫자 3자리 이상)이 보이면 절대 누르지 않음(12/9 08:17 Play On 900 → 상점 → ₩17,000 결제 시트 사건)
+            paid = re.search(r'krw|₩|won|\d{3,}', tl) and 'level' not in tl
+            ok = ('level' in tl) or ('free' in tl) or any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or tl in ('continue', 'next', 'claim', 'ok')
+            if paid or not ok:
+                log('SKIP green button (not whitelisted/paid)', txt)
+                if 'playon' in tl: tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
+                else: time.sleep(20)
+                continue
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         pfs = platforms(img); pf = pfs[0] if pfs else None
         best = None
