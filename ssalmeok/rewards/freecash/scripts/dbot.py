@@ -106,9 +106,9 @@ def cards(img):
     out = []
     for i in range(1, n):
         x, y, w, h, ar = st[i]
-        if 190 <= w <= 225 and 300 <= h <= 345 and ar > 0.6 * w * h:
+        if 190 <= w <= 235 and 300 <= h <= 390 and ar > 0.6 * w * h:  # +5 표식 판은 카드가 표식만큼 길게 잡힘(360~383)
             out.append((x, y, w, h))
-        elif 230 <= w <= 310 and 330 <= h <= 380 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
+        elif 230 <= w <= 340 and 330 <= h <= 390 and ar > 0.4 * w * h:  # 부채꼴로 기울어진 카드
             out.append((x, y, w, h))
         elif 190 <= w <= 225 and 230 <= h < 300 and ar > 0.6 * w * h:  # 보라 «+5» 표식에 위·아래가 가려진 카드
             out.append((x, y, w, h))
