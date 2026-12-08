@@ -114,7 +114,7 @@ def facedown(img):
 def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 
 def main(dur):
-    end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None; nodraw = 0
+    end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None; nodraw = 0; buys = int(os.environ.get("D_BUYS", "0"))  # 재시작한 판에서 이미 산 횟수
     while time.time() < end:
         img = shot()
         cs = cards(img)
@@ -129,6 +129,7 @@ def main(dur):
         if not waste:
             did = screen_step(img)
             if did:
+                if 'touch' in did or '수집' in did: buys = 0  # 판 클리어 → 다음 판은 다시 2번
                 log('screen', did); idle_since = None; time.sleep(4); continue
             if idle_since is None: idle_since = time.time(); log('no board')
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()
@@ -137,8 +138,8 @@ def main(dur):
         if end_screen(img):
             left = len(tab) + facedown(img)
             c = coins(img)
-            if left <= 2 and c and c >= 1600:
-                log('end screen: buy +5 (left', left, 'coins', c, ')'); tap(1360, 1600); time.sleep(3); continue
+            if left <= 2 and c and c >= 1600 and buys < 2:  # 한 판에 +5 는 최대 2번
+                buys += 1; log('end screen: buy +5 (left', left, 'coins', c, 'buys', buys, ')'); tap(1360, 1600); time.sleep(3); continue
             # 규칙(12/8 코디네이터): 남은 카드 3장 이상이면 +5(600) 사지 말고 레벨 종료 후 재도전
             log('end screen: quit level (left', left, 'coins', c, ')'); tap(880, 1680); time.sleep(4); continue
         w = max(waste, key=lambda c: c[0])
