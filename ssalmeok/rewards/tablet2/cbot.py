@@ -17,6 +17,21 @@ def adb(*a, out=False):
     return r.stdout if out else None
 
 
+def build_sign(win):
+    """건설 팻말 왼쪽 위 초록 체크 원(밝은 초록 + 안쪽 흰 체크)을 찾는다."""
+    b, g, r = win[:, :, 0].astype(int), win[:, :, 1].astype(int), win[:, :, 2].astype(int)
+    m = ((g > 170) & (r < 120) & (b < 150) & (g - r > 80)).astype(np.uint8)
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if 500 < a < 4000 and 0.75 < w / max(h, 1) < 1.35 and 28 < w < 80:
+            box = win[y:y + h, x:x + w]
+            white = ((box[:, :, 0] > 225) & (box[:, :, 1] > 225) & (box[:, :, 2] > 225)).mean()
+            if white > 0.05:
+                return int(cen[i][0]), int(cen[i][1])
+    return None
+
+
 def tap(x, y):
     adb("shell", "input", "tap", str(int(x)), str(int(y)))
 
@@ -49,6 +64,10 @@ while time.time() < end:
     elif img[by0:by1, bx0:bx1].mean() > 215 or img[Y0 + 930:Y0 + 1020, X0 + 300:X0 + 750].mean() > 215:
         tap(X0 + 520, Y0 + 975 if img[by0:by1, bx0:bx1].mean() <= 215 else (by0 + by1) / 2)
         print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    elif build_sign(win) is not None:
+        bx, by = build_sign(win)
+        tap(X0 + bx + 86, Y0 + by + 52)      # 초록 체크(=골드 충분) 붙은 건설 팻말 → 건설(명성 +60 안팎)
+        print(time.strftime("%H:%M:%S"), "build", flush=True)
     elif time.time() - last_collect > 120:
         last_collect = time.time()
         tap(*COLLECT)

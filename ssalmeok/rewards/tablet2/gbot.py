@@ -80,6 +80,7 @@ last_train = 0
 last_craft = time.time()
 prev, still = None, 0
 claims = []
+last_boss = 0
 while time.time() < end:
     if front() and time.time() - last_train > 300:
         last_train = time.time()
@@ -93,6 +94,10 @@ while time.time() < end:
                 adb("shell", "input", "swipe", str(a[0]), str(a[1]), str(b2[0]), str(b2[1]), "800")
                 print(time.strftime("%H:%M:%S"), "unlock powersave", flush=True)
                 time.sleep(3)
+    if front() and time.time() - last_boss > 600:
+        last_boss = time.time()
+        tap((911, 545), 2)       # 관문 보스 «재도전»(없으면 빈 하늘)
+        print(time.strftime("%H:%M:%S"), "boss retry", flush=True)
     if front() and time.time() - last_craft > 240:
         last_craft = time.time()
         craft()
