@@ -78,6 +78,13 @@ def screen_step(img):
     # 글자를 못 읽어도: 오른쪽 아래 큰 초록 삼각형(레벨 시작 버튼)
     g = img[1480:1720, 2600:2820].reshape(-1, 3).astype(int)
     if ((g[:, 1] > 170) & (g[:, 0] < 90) & (g[:, 2] < 150)).mean() > 0.5:
+        # 맵(초록 삼각형)이면 글자 인식과 무관하게: 보라 «수집» 보너스 먼저, 그다음 코인 하한
+        p = img[1560:1700, 1300:1650].reshape(-1, 3).astype(int)
+        if ((p[:, 2] > 170) & (p[:, 0] > 170) & (p[:, 1] < 110)).mean() > 0.3:
+            tap(1470, 1625, 2400, 1000); return 'claim map bonus (보라 버튼)'
+        t = ''.join(ocr.readtext(img[95:185, 300:640], allowlist='0123456789,', detail=0)).replace(',', '')
+        if t.isdigit() and int(t) < 3000:
+            return 'COIN FLOOR at entry ' + t
         tap(2700, 1600, 2400, 1000); return 'tap green level button'  # 맵 포커스 회수는 오른쪽 바다 배경(1470,230 은 «심해 챌린지» 막대)
     return None
 
