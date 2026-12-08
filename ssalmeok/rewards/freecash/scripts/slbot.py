@@ -92,6 +92,7 @@ def main(dur):
             if px: tap(*px); log('close pink X', px); time.sleep(3); continue
             tap(*(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3]); log('not main screen', off); time.sleep(3); continue
         off = 0
+        tap(*M(1472, 328)); time.sleep(1.0)  # 보스에 지면 뜨는 «다시 도전!»(없으면 하늘 = 무해)
         tap(*M(*QUEST)); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
