@@ -76,11 +76,11 @@ def platform(img):
 
 def present(img, x, py):
     # 받침대 바로 위(py-70~py-20)에 무엇이 있나: 윤곽 밀도 또는 풀·하늘이 아닌 색
-    box = img[py - 70:py - 20, x - 22:x + 22]
+    box = img[py - 115:py - 70, x - 22:x + 22]  # 받침대 윗면(두꺼우면 py-70 까지)보다 위만 본다
     if box.size == 0: return False
     e = cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean()
     h = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
-    col = (((h[..., 0] > 15) & (h[..., 0] < 30)) | ((h[..., 0] > 95) & (h[..., 0] < 165))) & (h[..., 1] > 110)  # 빨강은 받침대 윗면과 같아 색만으론 제외(블록은 윤곽으로 잡힘)
+    col = (((h[..., 0] < 30) | (h[..., 0] > 95)) & (h[..., 1] > 110))  # 빨강 포함(받침대 윗면은 위 범위 밖)
     return e > 18 or col.mean() > 0.5
 
 def target_y(img, x, py):
