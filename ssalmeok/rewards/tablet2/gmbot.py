@@ -40,12 +40,19 @@ HANDS = [(HAND, (52, 175)),
          (cv2.rotate(HAND, cv2.ROTATE_90_COUNTERCLOCKWISE), (148 + 27, _w - 52)),
          (cv2.rotate(HAND, cv2.ROTATE_90_CLOCKWISE), (_h - 148 - 27, 52)),
          (cv2.rotate(HAND, cv2.ROTATE_180), (_w - 52, _h - 148 - 27))]
+XBTN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_x.png"), np.uint8), 1)
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
 FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
 
 
 def tap(x, y):
+    x, y = min(max(x, 30), W - 30), min(max(y, 60), H - 30)   # 창 밖(뒤의 Play 스토어 등)으로 새지 않게
     subprocess.run(["adb", "shell", "input", "tap", str(int(X0 + x)), str(int(Y0 + y))], capture_output=True)
+
+
+def xclose(win):
+    _, sc, _, loc = cv2.minMaxLoc(cv2.matchTemplate(win[:900], XBTN, cv2.TM_CCOEFF_NORMED))
+    return (loc[0] + 25, loc[1] + 25) if sc > 0.8 else None
 
 
 def coin(win):   # 장애물 부순 자리에 떨어진 금화(동그란 노란 덩어리 40~75px) → 눌러서 줍기
@@ -80,7 +87,7 @@ def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수�
 
 
 end = time.time() + mins * 60
-prev, still, n, trail, last_assign = None, 0, 0, [], 0
+prev, still, n, trail, last_assign, xs = None, 0, 0, [], 0, 0
 while time.time() < end:
     img = _grab(LIVE)
     if img is None or img.shape[1] < img.shape[0]:
@@ -94,13 +101,20 @@ while time.time() < end:
         trail = [p for p in trail if time.time() - p[2] < 8] + [(tip[0], tip[1], time.time())]
         far = max(trail, key=lambda p: abs(p[0] - trail[0][0]) + abs(p[1] - trail[0][1]))
         if abs(far[0] - trail[0][0]) + abs(far[1] - trail[0][1]) > 80:   # 손가락이 움직임 = 끌어다 놓기 안내
-            subprocess.run(["adb", "shell", "input", "swipe", str(X0 + trail[0][0]), str(Y0 + trail[0][1] - 30),
-                            str(X0 + far[0]), str(Y0 + far[1] - 30), "900"], capture_output=True)
+            if all(30 <= p[0] <= W - 30 and 90 <= p[1] <= H - 30 for p in (trail[0], far)):
+                subprocess.run(["adb", "shell", "input", "swipe", str(X0 + trail[0][0]), str(Y0 + trail[0][1] - 30),
+                                str(X0 + far[0]), str(Y0 + far[1] - 30), "900"], capture_output=True)
             trail = []; print(time.strftime("%H:%M:%S"), "drag", flush=True)
         else:
             tap(*tip)
         n += 1
         print(time.strftime("%H:%M:%S"), "hand", n, round(float(score), 2), flush=True)
+    elif (lambda c: c[2] > 200 and 140 < c[1] < 200 and c[0] < 70)(win[520:570, 330:550].reshape(-1, 3).mean(0)):
+        tap(440, 545); print(time.strftime("%H:%M:%S"), "next level", flush=True)   # 판 다 깨면 뜨는 노란 «다음 레벨»
+    elif xclose(win):
+        xs += 1
+        if xs >= 2:                                    # 손가락 안내 없는 팝업이 두 번 연속 → 빨간 X 로 닫기
+            tap(*xclose(win)); xs = 0; print(time.strftime("%H:%M:%S"), "close popup", flush=True)
     elif time.time() - last_assign > 12:
         last_assign = time.time(); assign(win)
         u = win[1070:1110, 370:480].reshape(-1, 3).mean(0)
