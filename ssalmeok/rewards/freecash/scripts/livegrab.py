@@ -15,9 +15,10 @@ def grab(live_dir=None):
         p = os.path.join(live_dir, "last.jpg")
         try:
             if time.time() - os.path.getmtime(p) < 3:
-                img = cv2.imdecode(np.fromfile(p, np.uint8), 1)
+                buf = np.fromfile(p, np.uint8)
+                img = cv2.imdecode(buf, 1) if buf.size else None
                 if img is not None:
                     return cv2.resize(img, (img.shape[1] * 2, img.shape[0] * 2), interpolation=cv2.INTER_LINEAR)
-        except OSError:
+        except (OSError, cv2.error):
             pass
     return _screencap()
