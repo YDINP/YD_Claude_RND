@@ -84,12 +84,12 @@ def present(img, x, py):
     return e > 18 or col > 0.5
 
 def green_button(img):
-    r = img[1300:1750, 900:2050]
+    r = img[1000:1750, 900:2050]  # «Continue? Play On» 버튼은 y≈1120
     m = ((r[..., 1] > 170) & (r[..., 0] < 100) & (r[..., 2] < 150)).astype(np.uint8)
     n, _, st, c = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         x, y, w, h, a = st[i]
-        if w > 300 and 80 < h < 260: return int(c[i][0]) + 900, int(c[i][1]) + 1300
+        if w > 300 and 80 < h < 260: return int(c[i][0]) + 900, int(c[i][1]) + 1000
     return None
 
 _ocr = None
@@ -109,6 +109,8 @@ def main(dur):
         gb = green_button(img)
         if gb:
             txt = button_text(img, gb)
+            if 'play on' in txt.lower() and 'free' not in txt.lower():
+                log('STALL Play On costs (not free) — 세션 판단 필요', txt); time.sleep(30); continue  # 유료 이어하기는 누르지 않음
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         pfs = platforms(img); pf = pfs[0] if pfs else None
         best = None
