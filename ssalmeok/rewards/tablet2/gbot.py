@@ -87,7 +87,7 @@ while time.time() < end:
         last_craft = time.time()
         craft()
     if front():
-        img = cv2.imdecode(np.frombuffer(adb("exec-out", "screencap", "-p", out=True), np.uint8), 1)
+        img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
         if img is not None and (WIN or img.shape[0] > img.shape[1]):
             (x1, y1), (x2, y2) = M(700, 2384), M(1040, 2416)
             b, g, r = img[y1:y2 + 1, x1:x2].reshape(-1, 3).mean(0)

@@ -22,7 +22,7 @@ def adb(*a, out=False):
 end = time.time() + mins * 60
 n = 0
 while time.time() < end:
-    img = cv2.imdecode(np.frombuffer(adb("exec-out", "screencap", "-p", out=True), np.uint8), 1)
+    img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
     if img is not None and img.shape[1] > img.shape[0]:
         ay, ax = y0 + AUTO_AT[1], x0 + AUTO_AT[0]
         sub = img[ay - 30:ay + AUTO.shape[0] + 30, ax - 30:ax + AUTO.shape[1] + 30]

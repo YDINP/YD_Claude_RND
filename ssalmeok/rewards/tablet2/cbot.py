@@ -24,21 +24,30 @@ def tap(x, y):
 end = time.time() + mins * 60
 last_collect, prev, still = 0, None, 0
 while time.time() < end:
-    img = cv2.imdecode(np.frombuffer(adb("exec-out", "screencap", "-p", out=True), np.uint8), 1)
+    img = (lambda b: cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None)(adb("exec-out", "screencap", "-p", out=True))
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y1, X0:X1]
     m = cv2.matchTemplate(win, HAND, cv2.TM_CCOEFF_NORMED)
     _, score, _, loc = cv2.minMaxLoc(m)
     bx0, by0, bx1, by1 = BUBBLE
-    if img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60:   # 상단 바가 어두움 = 팝업(결제 패키지 포함) → 아무것도 안 누르고 알림
+    if score <= 0.62 and img[Y0 + 16:Y0 + 56, X0 + 56:X0 + 756].mean() < 60:
+        # 어두운 튜토리얼 화면: 흰 손가락 덩어리를 찾아 그 위쪽 끝을 탭 (결제 팝업엔 큰 흰 덩어리가 없음)
+        wm = ((win[:, :, 0] > 225) & (win[:, :, 1] > 225) & (win[:, :, 2] > 225)).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(wm)
+        cand = [i for i in range(1, n) if 1500 < st[i, 4] < 20000 and st[i, 3] > st[i, 2] * 0.9]
+        if cand:
+            i = max(cand, key=lambda k: st[k, 4])
+            tap(X0 + st[i, 0] + st[i, 2] * 0.35, Y0 + st[i, 1] - 35)
+            print(time.strftime("%H:%M:%S"), "dark-hand", flush=True)
+            time.sleep(gap); continue   # 상단 바가 어두움 = 팝업(결제 패키지 포함) → 아무것도 안 누르고 알림
         print(time.strftime("%H:%M:%S"), "STALL popup", flush=True)
         time.sleep(30); continue
     if score > 0.62:
         tap(X0 + loc[0] + HAND.shape[1] // 2, Y0 + loc[1] + 4)
         print(time.strftime("%H:%M:%S"), "hand", round(score, 2), flush=True)
-    elif img[by0:by1, bx0:bx1].mean() > 215:
-        tap((bx0 + bx1) / 2, (by0 + by1) / 2)
+    elif img[by0:by1, bx0:bx1].mean() > 215 or img[Y0 + 930:Y0 + 1020, X0 + 300:X0 + 750].mean() > 215:
+        tap(X0 + 520, Y0 + 975 if img[by0:by1, bx0:bx1].mean() <= 215 else (by0 + by1) / 2)
         print(time.strftime("%H:%M:%S"), "dialog", flush=True)
     elif time.time() - last_collect > 120:
         last_collect = time.time()
