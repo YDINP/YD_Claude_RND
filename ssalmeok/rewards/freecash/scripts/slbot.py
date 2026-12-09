@@ -119,6 +119,9 @@ def main(dur):
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
     end = time.time() + dur; ad_since = None; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time()  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
+        try:  # 포커스 교대: Pixel Flow 차례(pfbot 가 pf.focus 를 막 갱신)면 슬라임 창을 건드리지 않음
+            if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 15: time.sleep(5); continue
+        except OSError: pass
         keep_window()
         acts = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout
         if 'slimeidle' not in acts or 'UnityPlayerActivityExtension' not in acts:

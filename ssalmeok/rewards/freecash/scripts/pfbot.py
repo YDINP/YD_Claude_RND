@@ -9,6 +9,7 @@ BOARD = (1185, 355, 1770, 895)   # 픽셀 판(x0,y0,x1,y1) — 밖의 연한 컨
 SLOT = (1080, 1180, 1870, 1345)  # 대기 칸 5개 줄
 FRONT = (1080, 1350, 1870, 1470)  # 맨 앞 돼지 줄
 PAUSE = 'D:/Temp/freecash-work/t1/pf.pause'
+FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
@@ -70,6 +71,10 @@ def main(dur):
     end = time.time() + dur; since = None; idle = 0; last = None; rep = 0; block = {}  # 사슬로 묶인 돼지 등 눌러도 안 나가는 자리 → 10턴 건너뜀
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        # 포커스 교대: 슬라임(slbot) 탭이 포커스를 가져가면 이 게임이 멈춤 → 60초 내 차례(pf.focus 갱신 = slbot 대기), 120초 슬라임 차례
+        ph = time.time() % 180
+        if ph >= 60: time.sleep(min(10, 180 - ph)); continue
+        open(FOCUS, 'w').write(str(time.time()))
         ta = top_act()
         if PKG not in ta or 'UnityActivity' not in ta:
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
