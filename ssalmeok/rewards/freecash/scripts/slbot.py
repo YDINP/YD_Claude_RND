@@ -3,7 +3,7 @@
 # 사용: python slbot.py <초>
 import subprocess, time, sys, os
 import cv2, re, numpy as np
-import payguard
+import payguard, priceguard
 ADB = 'adb'
 # 작은 이동식 창이면 SL_WIN="x y w h"(예 "5 1180 401 650"). 게임 UI 가 창 비율대로 늘어나므로 전체 화면(738~2208 × 0~1840) 상대 위치로 환산
 _W = [int(v) for v in os.environ.get('SL_WIN', '738 0 1470 1840').split()]
@@ -19,13 +19,15 @@ def focused():
     return 'slimeidle' in p.stdout
 
 def tap(x, y):
+    if priceguard.price_near(int(x), int(y), log=log): return  # 가격 글자 근처는 안 누름
     fx, fy = M(1470, 300)
     pre = '' if focused() else f'input tap {fx} {fy}; sleep 0.3; '  # 하늘(빈 곳)로 포커스 회수
     subprocess.run([ADB, 'shell', pre + f'input tap {int(x)} {int(y)}'])
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
-    return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    priceguard.LAST = cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    return priceguard.LAST
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 

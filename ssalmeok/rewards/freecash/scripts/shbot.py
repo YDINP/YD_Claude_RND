@@ -2,6 +2,7 @@
 # 아래 배너(y>1650)·광고 화면 가운데는 안 누름. 게임 화면 = SingularUnityActivity 만, 그 밖은 1분 뒤 재시작.
 import subprocess, time, sys
 import cv2, numpy as np
+import priceguard
 
 ADB = 'adb'
 PKG = 'games.midnite.sid'
@@ -24,7 +25,8 @@ def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
-    return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    priceguard.LAST = cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    return priceguard.LAST
 
 def top_act():
     p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
@@ -32,6 +34,7 @@ def top_act():
     return acts[0] if acts else ''
 
 def tap(x, y):
+    if priceguard.price_near(int(x), int(y), log=log): return  # 가격 글자 근처는 안 누름(06:06 결제 시트)
     subprocess.run([ADB, 'shell', f'input tap 2650 900; sleep 0.3; input tap {int(x)} {int(y)}'])
 
 def green(px):
@@ -137,8 +140,23 @@ def main(dur):
             # 홈 키는 슬라임 이동식 작업을 없애고 전체 화면으로 새로 띄움(04:33) → 홈 대신 슬라임을 앞으로 가져와 SH 를 일시정지(onPause 저장)
             subprocess.run([ADB, 'shell', 'am start -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True); time.sleep(2)  # 홈이 슬라임 이동식 창도 숨김(04:31) → 슬라임 먼저 되살리고 SH 를 맨 앞으로
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(4); log('pause->back (save)'); continue
-        subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
+        if FS and img[1590:1625, 1450:1490, 1].mean() < 170:  # 전투 화면 아님(밝은 S 버튼 없음: 팝업·상점 제안·로딩) → 카드·합동 자리 막 탭 금지(06:06 결제 시트, 결제 안 됨)
+            main.nb = getattr(main, 'nb', 0) + 1; log('not battle (S dim) -> no blind taps', main.nb)
+            if main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
+                subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); log('not battle 8x -> back')
+            time.sleep(4); continue
+        main.nb = 0
+        if not priceguard.price_near(*COMBO, log=log): subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
         for c in CARDS: tap(*c)  # 영웅 카드(카드마다, 카드 사이 틈 말고 가운데) = 특수 공격(차 있을 때만 발동, 아니면 무해)
+        if FS and time.time() > getattr(main, 'jr_next', 0):  # 여정 보상(무료 시간 보상): 아이콘 → 청구하기(초록일 때만) → 계속하기 → 분홍 X
+            main.jr_next = time.time() + 300
+            subprocess.run([ADB, 'shell', 'input tap 2140 594']); time.sleep(3); j = shot()
+            if j is not None and green(j[1444, 1466]):
+                subprocess.run([ADB, 'shell', 'input tap 1466 1444']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(2); log('journey reward'); j = shot()
+            if j is not None and j[174, 1832][2] > 180 and j[174, 1832][1] < 110:
+                subprocess.run([ADB, 'shell', 'input tap 1832 174']); time.sleep(2)
+            continue
         hit = [x for x in UPG if green(img[UPG_Y, x])]
         if hit:
             x = hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0
