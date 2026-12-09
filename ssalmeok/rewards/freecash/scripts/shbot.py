@@ -164,6 +164,8 @@ def main(dur):
                 subprocess.run([ADB, 'shell', 'input tap 1290 1140']); log('offerwall: no thanks'); time.sleep(2); continue
             if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
+            if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and img[1480, 1198][2] > 200 and img[1480, 1198][1] > 140 and img[1480, 1198][0] < 80:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
+                tap(1198, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
             med = [x for x in (1104, 1840) if img[1196, x][2] > 200 and img[1196, x][1] < 90 and img[1196, x][0] > 110]
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1196); time.sleep(2)
@@ -179,11 +181,12 @@ def main(dur):
         if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
         if FS and os.environ.get('SH_SKILLAD') == '1' and time.time() > getattr(main, 'sk_next', 0):  # 미션 #017: «파워 서지 X» 보상형 광고 30분마다 1회(코디 07:15 승인)
             main.sk_next = time.time() + 1800
-            subprocess.run([ADB, 'shell', 'input tap 820 200']); time.sleep(3); k = shot()
-            if k is not None and k[690, 1256][0] > 150 and k[690, 1256][2] > 150:  # 첫 스킬 «▶ 사용하기»(보라) 가 보일 때만
+            subprocess.run([ADB, 'shell', 'input tap 820 200']); time.sleep(5); k = shot()  # 창 펼침 애니메이션(3초로는 색이 덜 나옴)
+            sx = int(os.environ.get('SH_SKILLX', '1256'))  # 스킬 칸 x: 파워 서지 1256 · 격노 폭발 1458 · 웰스앨릭스 1660
+            if k is not None and (k[690, sx][0] > 150 and k[690, sx][2] > 150 or k[690, sx][0] > 200 and k[690, sx][2] < 60):  # 보라 ▶광고 또는 파랑 티켓(광고 없음)  # 첫 스킬 «▶ 사용하기»(보라) 가 보일 때만
                 open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' skill ad start' + chr(10))
-                subprocess.run([ADB, 'shell', 'input tap 1256 690']); main.rw_until = time.time() + 45; log('skill ad: power surge X'); time.sleep(5); continue
-            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('skill ad: button not found'); time.sleep(2)
+                subprocess.run([ADB, 'shell', f'input tap {sx} 690']); main.rw_until = time.time() + 45; log('skill ad', sx); time.sleep(5); continue
+            main.sk_next = time.time() + 240; subprocess.run([ADB, 'shell', 'input tap 1100 860']); log('skill ad: button not found'); time.sleep(2)  # 쿨다운(3분) 중이면 4분 뒤 다시, 창 밖 전장 탭으로 닫음(뒤로는 안 닫힘)
         if not priceguard.price_near(*COMBO, log=log): subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
         for c in CARDS: tap(*c)  # 영웅 카드(카드마다, 카드 사이 틈 말고 가운데) = 특수 공격(차 있을 때만 발동, 아니면 무해)
         if FS and time.time() > getattr(main, 'jr_next', 0):  # 여정 보상(무료 시간 보상): 아이콘 → 청구하기(초록일 때만) → 계속하기 → 분홍 X
