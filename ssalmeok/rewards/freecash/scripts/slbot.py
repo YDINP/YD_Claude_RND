@@ -117,7 +117,7 @@ def keep_window():
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
-    end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
+    end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time()  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
         keep_window()
         img = shot()
@@ -161,7 +161,10 @@ def main(dur):
                 n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
                 if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 5):  # 오독(22→93) 거르기: 직전 값에서 0~5 증가만
                     log('stage', f'{n}/900'); txt = n
-                    if txt == prev: log('same stage 2min')
+                    if txt == prev:
+                        log('same stage 2min')
+                        if time.time() - stage_since > 3600: log('STALL stage', txt, '60min — 치명타 확률·소환·퀘스트 수동 점검 필요(12/9 11:30 치명타 Lv1 방치가 원인이었음)'); stage_since = time.time()
+                    else: stage_since = time.time()
                     prev = txt; continue
             # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
             (a0, b0), (a1, b1) = M(1180, 100), M(1760, 180)
