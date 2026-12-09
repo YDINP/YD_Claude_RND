@@ -4,6 +4,7 @@
 import re, subprocess, time
 
 DECISION = 'D:/Temp/freecash-work/t1/decision.log'
+FLAG = 'D:/Temp/freecash-work/t1/applovin.flag'
 PRICE = re.compile(r'KRW|[₩]|\d\s*원|\d{1,3},\d{3}')  # 점(8.484)은 능력치(8.48A)라 제외, 쉼표 천 단위만
 
 
@@ -19,6 +20,10 @@ def vending_guard(bot, log=print, adb='adb'):
     if 'com.android.vending' not in out:
         return False
     billing = 'billing' in out.lower()
+    try:  # arbot 이 AppLovin 광고를 닫으려고 일부러 스토어로 보낸 60초 동안은 arbot 이 직접 뒤로 처리 → 정지·경보 없음(코디 12/10 00:03, 결제 시트는 예외)
+        if not billing and time.time() - float(open(FLAG).read().strip()) < 60: return False
+    except (OSError, ValueError):
+        pass
     subprocess.run([adb, 'shell', 'input keyevent 4'])
     time.sleep(1)
     subprocess.run([adb, 'shell', 'input keyevent 4'])

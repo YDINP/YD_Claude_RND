@@ -98,7 +98,7 @@ def cross(a, b, pad=6):
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None; al_done = False; last_pick = []; safe = False
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None; al_next = 0; last_pick = []; safe = False
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
@@ -115,11 +115,15 @@ def main(dur):
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
             if PKG not in ta and not ta.startswith('com.android') and time.time() - since < 5:
                 relaunch(); continue
-            if 'applovin' in ta.lower() and time.time() - since > 120 and not al_done:
+            if 'applovin' in ta.lower() and time.time() - since > 120 and time.time() > al_next:
                 # AppLovin 전면 광고: 뒤로 무시·X 없음 → 좌상단 '▶| Google Play' 한 번(스토어) → 뒤로 1번 → 끝 화면 우상단 X(12/9 23:55 실측, 설치·결제 버튼 금지)
-                al_done = True
-                tap(WIN[0] + 128, WIN[1] + 268); time.sleep(4); log('applovin: skip to store')
-                if 'vending' in top_act(): subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(3); log('applovin: back from store')
+                al_next = time.time() + 120
+                open(payguard.FLAG, 'w').write(str(time.time()))  # payguard 가 이 스토어 열림은 정지 없이 넘기게
+                tap(WIN[0] + 128, WIN[1] + 268); log('applovin: skip to store')
+                for _ in range(10):  # 스토어가 늦게 뜸(12/10 00:01 4초 만에 확인해 놓침)
+                    time.sleep(1)
+                    if 'vending' in top_act(): break
+                if 'vending' in top_act(): subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(4); log('applovin: back from store')
                 if 'applovin' in top_act().lower(): tap(WIN[0] + 2452, WIN[1] + 278); time.sleep(3); log('applovin: end card X')
                 continue
             if time.time() - since > 600:  # 강제 종료는 안 씀(코디 12/9 23:57) — 10분 넘으면 알림만
@@ -131,7 +135,7 @@ def main(dur):
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('back')
                 time.sleep(30)
             continue
-        since = None; al_done = False
+        since = None
         img = shot()
         if img is None: time.sleep(3); continue
         m = arparse.board_mask(img, BOARD)
