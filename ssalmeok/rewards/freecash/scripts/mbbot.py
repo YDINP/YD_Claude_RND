@@ -133,6 +133,7 @@ def plan(img, blocked=()):
     for t in tr:
         sc = sorted(((tray_match(t, g), c) for c, _, g in fs), reverse=True)
         if sc and sc[0][0] > 0.8: return [sc[0][1]], len(tr), len(fs)
+    if len(tr) >= 3: return None, len(tr), len(fs)  # 판 짝은 첫 패가 4칸째를 채우는 순간 끝(No Space Left) → 2칸 이상 비었을 때만
     for i in range(len(fs)):
         for j in range(i + 1, len(fs)):
             if same(fs[i][1], fs[j][1]): return [fs[i][0], fs[j][0]], len(tr), len(fs)
@@ -144,7 +145,7 @@ def on_board(img):
     return ((r[..., 1] > 120) & (r[..., 0] < 90) & (r[..., 2] < 140)).mean() > 0.2
 
 def main(dur):
-    end = time.time() + dur; ad_since = None; miss = 0; idle = 0; pairs = 0; shuffles = 0; blocked = []
+    end = time.time() + dur; ad_since = None; miss = 0; idle = 0; pairs = 0; shuffles = 0; blocked = []; last_single = None
     while time.time() < end:
         ta = top_act()
         if PKG not in ta:
@@ -187,12 +188,12 @@ def main(dur):
                     c = min(fs, key=lambda t: t[0][1])[0]
                     tap(*c); time.sleep(1.2); chk = shot()
                     if chk is not None and len(tray(chk)) == nt: blocked.append(c); log('blocked single', tuple(map(int, c))); continue
-                    log('single to tray', tuple(map(int, c)), 'tray', nt + 1); miss = 0; continue
+                    log('single to tray', tuple(map(int, c)), 'tray', nt + 1); last_single = c; miss = 0; continue
             # 막힘: 힌트는 다 쓰면 유료 창이 떠서 안 씀 → 한 번 더 보고, 그래도면 셔플 → 언두
             miss += 1
             if miss == 1: log('stuck?', 'tray', nt, 'faces', nf); time.sleep(1.5); continue
             if shuffles < 2: tap(*SHUFFLE); shuffles += 1; log('shuffle (stuck)', shuffles, 'tray', nt, 'faces', nf); blocked = []; time.sleep(2.5)
-            else: tap(*UNDO); log('undo (stuck)', 'tray', nt); blocked = []; time.sleep(2)
+            else: tap(*UNDO); log('undo (stuck)', 'tray', nt); blocked = [last_single] if last_single else []; time.sleep(2)  # 되돌린 패는 다시 안 고름
             miss = 0
             continue
         gb = green_button(img) or blue_button(img)
