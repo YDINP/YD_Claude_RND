@@ -1,13 +1,13 @@
 # Arrows – Puzzle Escape(com.ecffri.arrows) — 이동식 창. 머리 앞이 판 끝까지 비어 있는 화살표만 누른다(막힌 걸 누르면 하트 −1).
 # 슬라임 창과 포커스를 나눠 씀: 180초 중 60초만 이 게임 차례(pf.focus 갱신 → slbot 대기).
-import subprocess, time, sys, os
+import subprocess, time, sys, os, gzip
 import cv2, numpy as np
 import payguard, arparse
 
 ADB = 'adb'
 PKG = 'com.ecffri.arrows'
 ACT = 'games.lessmore.nativesplash.LessmoreUnityPlayerActivity'
-WIN = (1640, 30, 2840, 1835)  # am task resize 결과(창 위치)
+WIN = (420, 30, 2940, 1835)  # am task resize 결과(창 위치) — 슬라임 창(x≤406) 옆 전부, 흰 바탕이 많아 캡처가 빠름
 BOARD = (WIN[0], WIN[1] + 70, WIN[2], WIN[3])
 PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
@@ -19,8 +19,15 @@ TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 2
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def shot():
-    b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
-    return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    # PNG(3MB, 6.7초) 대신 raw+gzip(1.4MB, 1.3초) — 창이 넓고 흰 바탕이라 잘 눌림(12/9 23:33 실측)
+    b = subprocess.run([ADB, 'exec-out', 'screencap | gzip -1'], capture_output=True).stdout
+    if not b: return None
+    try: b = gzip.decompress(b)
+    except OSError: return None
+    w, h = np.frombuffer(b[:8], np.uint32)
+    hd = len(b) - int(w) * int(h) * 4
+    if hd < 12: return None
+    return np.ascontiguousarray(np.frombuffer(b[hd:], np.uint8).reshape(int(h), int(w), 4)[..., 2::-1])
 
 def top_act():
     p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
