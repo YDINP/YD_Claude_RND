@@ -86,7 +86,15 @@ def main(dur):
         gm = (((g[..., 0] > 40) & (g[..., 0] < 80)) | ((g[..., 0] > 15) & (g[..., 0] < 35))) & (g[..., 1] > 120) & (g[..., 2] > 150)
         n, lab, st, cen = cv2.connectedComponentsWithStats(gm.astype(np.uint8))
         btn = [(int(cen[i][0]) + 1200, int(cen[i][1]) + 1050) for i in range(1, n) if st[i, cv2.CC_STAT_WIDTH] > 250 and 60 < st[i, cv2.CC_STAT_HEIGHT] < 180]
-        if btn: tap(*btn[0]); log('continue', btn[0]); time.sleep(3); continue
+        if btn:
+            bx, by = btn[0]; green = 40 < hsv[by, bx][0] < 80
+            tap(bx, by); log('continue', btn[0], 'level clear' if green else 'notice'); time.sleep(3)
+            if green:  # 초록 = 레벨 완료 → progress.log 용 현재 레벨 +1
+                f = 'D:/Temp/freecash-work/t1/pf_level.txt'
+                try: n = int(open(f).read().strip())
+                except Exception: n = 0
+                open(f, 'w').write(str(n + 1))
+            continue
         cnt = exposed(hsv)
         cands = [(cnt[h] + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if cnt.get(h, 0) > 0] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
         fr = front_pigs(hsv); sl = slot_pigs(hsv)
