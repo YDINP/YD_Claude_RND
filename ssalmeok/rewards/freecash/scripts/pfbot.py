@@ -25,13 +25,20 @@ def top_act():
 def tap(x, y): subprocess.run([ADB, 'shell', f'input tap {int(x)} {int(y)}'])
 
 def cls(reg):
-    # 색 묶음: 채도 있는 색 = 색상//15, 흰색 = 100, 검정 = 101, 나머지(배경·컨베이어) = -1
+    # 색 코드: 채도 있는 색 = 색상값(0~179), 흰색 = 200, 검정 = 201, 나머지(배경·컨베이어) = -1
     h, sa, v = reg[..., 0].astype(int), reg[..., 1].astype(int), reg[..., 2].astype(int)
     out = np.full(h.shape, -1)
-    col = (sa > 120) & (v > 90); out[col] = h[col] // 15  # 진초록(v≈116)도 색으로
-    out[(sa < 45) & (v > 215)] = 100
-    out[(v > 15) & (v < 70) & (sa < 80)] = 101  # 완전 검정(0)은 칸 테두리선이라 제외
+    col = ((sa > 120) & (v > 90)) | ((sa > 60) & (v > 200)); out[col] = h[col]  # 연보라 돼지(채도 70~130)도 색으로
+    out[(sa < 45) & (v > 215)] = 200
+    out[(v > 15) & (v < 70) & (sa < 80)] = 201  # 완전 검정(0)은 칸 테두리선이라 제외
     return out
+
+def near(a, b):
+    # 같은 색인가: 흰/검은 같은 코드끼리, 색은 색상 차 8 이하(원형)
+    if a >= 200 or b >= 200: return a == b
+    d = abs(a - b); return min(d, 180 - d) <= 8
+
+def score(cnt, code): return sum(v for k, v in cnt.items() if near(k, code))
 
 def hue_of(hsv_px):
     c = int(cls(hsv_px.reshape(1, 1, 3))[0, 0])
@@ -40,7 +47,7 @@ def hue_of(hsv_px):
 def exposed(hsv):
     x0, y0, x1, y1 = BOARD; c = cls(hsv[y0:y1, x0:x1]); ok = c >= 0
     cnt = {}
-    def add(v): cnt[int(v)] = cnt.get(int(v), 0) + 1
+    def add(v): v = int(v); v = v if v >= 200 else v // 2 * 2; cnt[v] = cnt.get(v, 0) + 1
     for y in range(0, c.shape[0], 14):
         xs = np.where(ok[y])[0]
         if len(xs): add(c[y, xs[0]]); add(c[y, xs[-1]])
@@ -51,16 +58,16 @@ def exposed(hsv):
 
 def blobs(hsv, region):
     x0, y0, x1, y1 = region; c = cls(hsv[y0:y1, x0:x1])
+    n, lab, st, cen = cv2.connectedComponentsWithStats((c >= 0).astype(np.uint8))
     out = []
-    for k in np.unique(c):
-        if k < 0: continue
-        n, lab, st, cen = cv2.connectedComponentsWithStats((c == k).astype(np.uint8))
-        for i in range(1, n):
-            w = st[i, cv2.CC_STAT_WIDTH]
-            if st[i, cv2.CC_STAT_AREA] > 2500 and w < 450:
-                # 사슬로 묶인 두 돼지는 한 덩어리(폭 ~300)로 잡힘 → 왼쪽 돼지 몸통을 탭
-                cx = int(cen[i][0]) if w < 200 else int(st[i, cv2.CC_STAT_LEFT] + w * 0.22)
-                out.append((cx + x0, int(cen[i][1]) + y0, int(k)))
+    for i in range(1, n):
+        w = st[i, cv2.CC_STAT_WIDTH]
+        if st[i, cv2.CC_STAT_AREA] > 2500 and w < 450:
+            vals = c[lab == i]; wb = (vals >= 200)
+            code = int(np.bincount(vals[wb] - 200).argmax()) + 200 if wb.mean() > 0.5 else int(np.median(vals[~wb]))
+            # 사슬로 묶인 두 돼지는 한 덩어리(폭 ~300)로 잡힘 → 왼쪽 돼지 몸통을 탭
+            cx = int(cen[i][0]) if w < 200 else int(st[i, cv2.CC_STAT_LEFT] + w * 0.22)
+            out.append((cx + x0, int(cen[i][1]) + y0, code))
     return out
 
 def front_pigs(hsv): return blobs(hsv, FRONT)
@@ -73,7 +80,9 @@ def main(dur):
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
         # 포커스 교대: 슬라임(slbot) 탭이 포커스를 가져가면 이 게임이 멈춤 → 60초 내 차례(pf.focus 갱신 = slbot 대기), 120초 슬라임 차례
         ph = time.time() % 180
-        if ph >= 60: time.sleep(min(10, 180 - ph)); continue
+        if ph >= 60:
+            if int(ph) // 10 in (6, 12): log('slime turn')  # 120초 쉬는 동안 로그가 멈춰 stallwatch 오경보 → 60초마다 한 줄
+            time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
         ta = top_act()
         if PKG not in ta or 'UnityActivity' not in ta:
@@ -105,7 +114,7 @@ def main(dur):
                 open(f, 'w').write(str(n + 1))
             continue
         cnt = exposed(hsv)
-        cands = [(cnt[h] + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if cnt.get(h, 0) > 0] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
+        cands = [(score(cnt, h) + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if score(cnt, h) > 0] + [(score(cnt, h), 'front', x, y) for x, y, h in front_pigs(hsv)]
         fr = front_pigs(hsv); sl = slot_pigs(hsv)
         block = {k: v - 1 for k, v in block.items() if v > 1}
         cands = [c for c in cands if c[0] > 0 and (c[2] // 60, c[3] // 60) not in block]

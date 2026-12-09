@@ -152,6 +152,8 @@ def main(dur):
         if img is not None and not is_main(img):
             off += 1
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
+            if off == 1 and 'SL_WIN' in os.environ:  # 마을(연구·광산) 화면에서 초록 «광산» 을 눌러 광산↔마을 왕복하던 루프(12/9 18:08) → 먼저 왼쪽 아래 홈(슬라임) 탭
+                tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
             gb = green_btn(img, ocr)
             if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
