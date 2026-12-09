@@ -5,8 +5,19 @@ import cv2, numpy as np
 
 ADB = 'adb'
 PKG = 'games.midnite.sid'
-UPG = [1181, 1379, 1576, 1773]  # 강화 버튼 x, 가격 줄 y=1515
-UPG_Y = 1515
+import os
+# 이동식 창(420,30,2940,1835) 기준 기본값(12/10 03:10 실측), 전체 화면이면 SH_UPG="1181,1379,1576,1773" SH_Y=1515 SH_CARD=1472,1200
+UPG = [int(v) for v in os.environ.get('SH_UPG', '1352,1545,1735,1927').split(',')]
+UPG_Y = int(os.environ.get('SH_Y', '1550'))
+CARDS = [tuple(int(v) for v in c.split(',')) for c in os.environ.get('SH_CARD', '1670,1262').split(';')]
+FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
+SHTURN = int(os.environ.get('SH_TURN', '120'))
+FS = os.environ.get('SH_FS') == '1'  # 진짜 전체 화면(windowingMode 1): 세로 배치(12/10 04:51 실측)
+HQ_REG = (1585, 1630, 1240, 1410) if FS else (1630, 1690, 1450, 1620)
+S_BTN = (1470, 1607) if FS else (1680, 1652)
+MIS_REG = (160, 330, 2000, 2160) if FS else (245, 395, 2730, 2895)
+MIS_TAP = (2075, 238) if FS else (2812, 320)
+COMBO = (1470, 1050) if FS else (1670, 1107)  # 180초 중 이 게임 몫, 나머지는 슬라임
 PAUSE = 'D:/Temp/freecash-work/t1/sh.pause'
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -28,23 +39,106 @@ def green(px):
     return g > 170 and g - r > 80 and g - b > 80
 
 def main(dur):
-    import os
     end = time.time() + dur; since = None; n = 0; idle = 0
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        ph = time.time() % 180
+        if ph >= SHTURN: time.sleep(min(10, 180 - ph)); continue
+        open(FOCUS, 'w').write(str(time.time()))
+        if 'slimeidle' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:  # 포커스가 슬라임이면 SH 가 탭을 안 받음(#011 튜토리얼 멈춤의 원인)
+            subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(2); log('focus -> SH')
         ta = top_act()
         if PKG not in ta or 'SingularUnityActivity' not in ta:
-            since = since or time.time(); log('not game screen', ta, int(time.time() - since))
-            if time.time() - since > 60:
-                subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2)
-                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
+            since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
+            if time.time() - since > 300 and 'applovin' not in ta.lower():  # 5분 넘게 게임 화면 아님 → 앞으로 가져오기
+                # 강제 종료 금지: 저장 전 진행이 되돌아감(12/10 03:57 미션 #011→#005). 앞으로 가져오기만
+                subprocess.run([ADB, 'shell', f'am start --windowingMode {1 if FS else 5} -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(8)
+                t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
+                if t and not FS: subprocess.run([ADB, 'shell', f'am task resize {t[0]} 420 30 2940 1835'])
                 log('restart app'); since = None; time.sleep(25)
-            else: time.sleep(8)
+            else:
+                el = int(time.time() - since)
+                if 'applovin' in ta.lower() and el >= 120 and time.time() > getattr(main, 'al_next', 0):
+                    # AppLovin: 뒤로 무시·X 없음 → 왼쪽 위 «▶| Google Play»(스토어) → 뒤로 1 → 끝 화면 오른쪽 위 X (arbot 검증 순서, 설치·광고 가운데 금지)
+                    main.al_next = time.time() + 60
+                    open('D:/Temp/freecash-work/t1/applovin.flag', 'w').write(str(time.time()))  # payguard 정지 생략
+                    subprocess.run([ADB, 'shell', 'input tap 60 128' if FS else 'input tap 550 212']); log('applovin: skip to store')
+                    for _ in range(10):
+                        time.sleep(1)
+                        if 'vending' in top_act(): break
+                    # 스토어가 이동식 창 작업으로 따로 뜸 → 뒤로 대신 그 작업을 최근 앱에서 뺌. 끝 화면 X 자리 탭은 광고를 눌러 스토어를 또 엶(04:08) → 안 누름
+                    vt = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'com.android.vending' in l and 'taskId=' in l]
+                    for t in vt: subprocess.run([ADB, 'shell', f'am stack remove {t}'])
+                    if vt: log('applovin: store task removed', vt)
+                    if vt and FS:  # 전체 화면: 스토어 다녀오면 오른쪽 위 X 가 생김(05:24 확인) → X, 커진 슬라임 창은 원래 자리로
+                        time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
+                        st = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'slimeidle' in l and 'taskId=' in l]
+                        if st: subprocess.run([ADB, 'shell', f'am task resize {st[0]} 5 1180 406 1830'])
+                        time.sleep(3); continue
+                    if el > 180:  # 이 광고는 X 가 안 나옴 → 3분이면 최근 앱 제거·재실행(코디 04:45, 저장 유도가 있어 손실 작음)
+                        t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
+                        if t:
+                            subprocess.run([ADB, 'shell', f'am stack remove {t[0]}']); log('applovin 3min: removed from recents'); open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' applovin ' + str(el) + chr(10)); time.sleep(3)
+                            subprocess.run([ADB, 'shell', f'am start --windowingMode {1 if FS else 5} -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(8)
+                            t2 = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
+                            if t2 and not FS: subprocess.run([ADB, 'shell', f'am task resize {t2[0]} 420 30 2940 1835'])
+                            since = None
+                    continue
+                if 'AdActivity' in ta and el >= 5 and (el // 30) != getattr(main, 'lastb', -1):
+                    main.lastb = el // 30
+                    p2 = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True).stdout
+                    if PKG in p2: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad back')  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
+                time.sleep(5)
             continue
+        if since and getattr(main, 'last_ta', ''): open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' ad ' + main.last_ta.split('/')[-1] + ' ' + str(int(time.time() - since)) + chr(10))
         since = None
         img = shot()
         if img is None: time.sleep(3); continue
-        tap(1472, 1200)  # 영웅 카드 = 특수 공격(차 있을 때만 발동, 아니면 무해)
+        w = img[HQ_REG[0]:HQ_REG[1], HQ_REG[2]:HQ_REG[3]].astype(int)
+        if w is not None and ((w[..., 1] > 170) & (w[..., 1] - w[..., 2] > 60)).mean() > 0.5:  # «본사» 탭이 켜짐 = 본사 화면 → S(전투)로
+            subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('back to battle'); time.sleep(3); continue
+        if FS: w = None
+        else: w = img[920:1080, 1520:2040].astype(int)
+        if w is not None and ((w[..., 0] > 180) & (w[..., 1] < 60) & (w[..., 2] > 60) & (w[..., 2] < 160)).mean() > 0.4 and img[255:320, 460:560].mean() > 110 and img[400:800, 700:1300].mean() < 90:
+            # 튜토리얼 «패시브 부스트»(되돌아갈 때마다 다시 나옴): DNA → 파란 «사용하기»면 누름(보라 ▶는 광고라 안 누름) → 확인 → 닫기
+            subprocess.run([ADB, 'shell', 'input tap 507 285']); time.sleep(3); im2 = shot()
+            if im2 is not None:
+                b = im2[745:770, 1420:1500].astype(int)
+                if ((b[..., 0] > 180) & (b[..., 2] < 120)).mean() > 0.4: subprocess.run([ADB, 'shell', 'input tap 1462 757']); time.sleep(3)
+            subprocess.run([ADB, 'shell', 'input tap 1930 1157; sleep 2; input tap 2650 900']); log('tutorial passive boost'); time.sleep(2); continue
+        if FS: w = None
+        else: w = img[1075:1110, 1430:1555].astype(int)
+        if w is not None and ((w[..., 1] > 170) & (w[..., 1] - w[..., 2] > 60)).mean() > 0.4:  # «다시 오신 것을 환영» 방치 수익 «청구하기»(광고 2배·젬은 안 누름) → 계속하기
+            subprocess.run([ADB, 'shell', 'input tap 1492 1092; sleep 3; input tap 1680 1307']); log('welcome claim'); time.sleep(3); continue
+        if FS: w = None
+        else: w = img[1235:1275, 980:1120].astype(int)
+        if w is not None and ((w[..., 2] > 200) & (w[..., 1] < 90) & (w[..., 0] > 100)).mean() > 0.3:  # 쓰러진 영웅 «HP 회복»(의료 키트, 시간 충전·무료)
+            subprocess.run([ADB, 'shell', 'input tap 1050 1255']); log('medkit'); time.sleep(2); continue
+        if FS: w = None
+        else: w = img[1515:1555, 1600:1760].astype(int)
+        if w is not None and ((w[..., 1] > 150) & (w[..., 1] - w[..., 2] > 50)).mean() > 0.3:  # 레벨 완료 «계속하다»(«보상 X2»는 광고라 안 누름)
+            # 시험(코디 04:12): '계속하다' 뒤 전면 광고가 뜸 → 25초 기다려 스스로 넘어가는지 먼저 봄
+            t0 = time.time(); gone = False
+            while time.time() - t0 < 25:
+                time.sleep(5); im2 = shot()
+                if im2 is None: continue
+                w2 = im2[1515:1555, 1600:1760].astype(int)
+                if ((w2[..., 1] > 150) & (w2[..., 1] - w2[..., 2] > 50)).mean() <= 0.3: gone = True; break
+            if gone: log('level done: auto advanced', int(time.time() - t0)); continue
+            subprocess.run([ADB, 'shell', 'input tap 1680 1535']); log('level done continue (no auto)'); time.sleep(3); continue
+        if FS: w = None
+        else: w = img[1095:1140, 1420:1630].astype(int)
+        if w is not None and ((w[..., 2] > 200) & (w[..., 1] > 170) & (w[..., 0] < 80)).mean() > 0.5:  # 리뷰 요청 창 노란 «나중에»(리뷰는 게시라 안 씀)
+            subprocess.run([ADB, 'shell', 'input tap 1520 1117']); log('review later'); time.sleep(2); continue
+        w = img[MIS_REG[0]:MIS_REG[1], MIS_REG[2]:MIS_REG[3]].astype(int)
+        if w is not None and ((w[..., 1] > 170) & (w[..., 1] - w[..., 2] > 60)).mean() > 0.35:  # 오른쪽 위 미션 카드가 초록 = 완료 → 보상 받기
+            subprocess.run([ADB, 'shell', f'input tap {MIS_TAP[0]} {MIS_TAP[1]}']); MF = 'D:/Temp/freecash-work/t1/sh_mission.txt'; mn = int(open(MF).read() or 0) + 1 if os.path.exists(MF) else 0; open(MF, 'w').write(str(mn)); log('mission reward ->', mn); time.sleep(4)
+            # 저장 유도(코디 04:24): 홈 → 복귀 1회. 이 게임은 저장 주기가 길어 재시작 때 진행이 되돌아감
+            # 홈 키는 슬라임 이동식 작업을 없애고 전체 화면으로 새로 띄움(04:33) → 홈 대신 슬라임을 앞으로 가져와 SH 를 일시정지(onPause 저장)
+            subprocess.run([ADB, 'shell', 'am start -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True); time.sleep(2)  # 홈이 슬라임 이동식 창도 숨김(04:31) → 슬라임 먼저 되살리고 SH 를 맨 앞으로
+            subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(4); log('pause->back (save)'); continue
+        subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
+        for c in CARDS: tap(*c)  # 영웅 카드(카드마다, 카드 사이 틈 말고 가운데) = 특수 공격(차 있을 때만 발동, 아니면 무해)
         hit = [x for x in UPG if green(img[UPG_Y, x])]
         if hit:
             x = hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0
@@ -52,8 +146,12 @@ def main(dur):
             time.sleep(1.5)
         else:
             idle += 1
-            if idle % 20 == 0: log('idle', idle)
+            if idle % 5 == 0: log('idle', idle)
             if idle % 5 == 0: subprocess.run([ADB, 'shell', 'input tap 2650 900'])
+            if idle % 20 == 0:  # 오래 강화 없음 → 화면 저장, 뒤로 한 번, 전투 탭(S)
+                subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_idle.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_idle.png', 'D:/Temp/freecash-work/t1/sh_idle.png'], capture_output=True)
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2)
+                subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('idle recover: back + S')
             time.sleep(4)
 
 if __name__ == '__main__':

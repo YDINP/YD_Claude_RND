@@ -138,7 +138,9 @@ def main(dur):
                 subprocess.run([ADB, 'shell', 'am start --windowingMode 5 -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True)
                 ad_since = None; time.sleep(25)
             else:
-                subprocess.run([ADB, 'shell', 'input keyevent 4']); log('slime ad/other activity -> back', int(el)); time.sleep(30)
+                if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('slime ad/other activity -> back', int(el))  # 뒤로는 슬라임 포커스일 때만(코디 04:34, 다른 창 종료창 방지)
+                else: log('slime not on top, not focused -> no back', int(el))
+                time.sleep(30)
             continue
         ad_since = None
         img = shot()
