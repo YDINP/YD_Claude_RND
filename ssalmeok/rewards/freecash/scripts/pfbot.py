@@ -5,7 +5,7 @@ import cv2, numpy as np
 
 ADB = 'adb'
 PKG = 'com.loomgames.pixelflow'
-BOARD = (1150, 340, 1800, 920)   # 픽셀 판(x0,y0,x1,y1)
+BOARD = (1185, 355, 1770, 895)   # 픽셀 판(x0,y0,x1,y1) — 밖의 연한 컨베이어를 흰색으로 읽지 않게 안쪽만
 SLOT = (1080, 1180, 1870, 1345)  # 대기 칸 5개 줄
 FRONT = (1080, 1350, 1870, 1470)  # 맨 앞 돼지 줄
 PAUSE = 'D:/Temp/freecash-work/t1/pf.pause'
@@ -23,35 +23,40 @@ def top_act():
 
 def tap(x, y): subprocess.run([ADB, 'shell', f'input tap {int(x)} {int(y)}'])
 
+def cls(reg):
+    # 색 묶음: 채도 있는 색 = 색상//15, 흰색 = 100, 검정 = 101, 나머지(배경·컨베이어) = -1
+    h, sa, v = reg[..., 0].astype(int), reg[..., 1].astype(int), reg[..., 2].astype(int)
+    out = np.full(h.shape, -1)
+    col = (sa > 120) & (v > 150); out[col] = h[col] // 15
+    out[(sa < 45) & (v > 215)] = 100
+    out[(v > 15) & (v < 70) & (sa < 80)] = 101  # 완전 검정(0)은 칸 테두리선이라 제외
+    return out
+
 def hue_of(hsv_px):
-    h, s, v = (int(t) for t in hsv_px)
-    return h // 15 if s > 120 and v > 150 else None   # 15씩 묶음(분홍≈10, 하늘≈6)
+    c = int(cls(hsv_px.reshape(1, 1, 3))[0, 0])
+    return None if c < 0 else c
 
 def exposed(hsv):
-    x0, y0, x1, y1 = BOARD; reg = hsv[y0:y1, x0:x1]
-    ok = (reg[..., 1] > 120) & (reg[..., 2] > 150)
+    x0, y0, x1, y1 = BOARD; c = cls(hsv[y0:y1, x0:x1]); ok = c >= 0
     cnt = {}
-    def add(px):
-        h = hue_of(px)
-        if h is not None: cnt[h] = cnt.get(h, 0) + 1
-    for y in range(0, reg.shape[0], 14):
+    def add(v): cnt[int(v)] = cnt.get(int(v), 0) + 1
+    for y in range(0, c.shape[0], 14):
         xs = np.where(ok[y])[0]
-        if len(xs): add(reg[y, xs[0]]); add(reg[y, xs[-1]])
-    for x in range(0, reg.shape[1], 14):
+        if len(xs): add(c[y, xs[0]]); add(c[y, xs[-1]])
+    for x in range(0, c.shape[1], 14):
         ys = np.where(ok[:, x])[0]
-        if len(ys): add(reg[ys[0], x]); add(reg[ys[-1], x])
+        if len(ys): add(c[ys[0], x]); add(c[ys[-1], x])
     return cnt
 
 def blobs(hsv, region):
-    x0, y0, x1, y1 = region; reg = hsv[y0:y1, x0:x1]
-    ok = ((reg[..., 1] > 120) & (reg[..., 2] > 150)).astype(np.uint8)
-    n, lab, st, cen = cv2.connectedComponentsWithStats(ok)
+    x0, y0, x1, y1 = region; c = cls(hsv[y0:y1, x0:x1])
     out = []
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > 2500:
-            cx, cy = int(cen[i][0]) + x0, int(cen[i][1]) + y0
-            m = (lab == i)  # 숫자 글자(흰색) 빼고 몸통 색
-            out.append((cx, cy, int(np.median(reg[..., 0][m])) // 15))
+    for k in np.unique(c):
+        if k < 0: continue
+        n, lab, st, cen = cv2.connectedComponentsWithStats((c == k).astype(np.uint8))
+        for i in range(1, n):
+            if st[i, cv2.CC_STAT_AREA] > 2500 and st[i, cv2.CC_STAT_WIDTH] < 200:
+                out.append((int(cen[i][0]) + x0, int(cen[i][1]) + y0, int(k)))
     return out
 
 def front_pigs(hsv): return blobs(hsv, FRONT)
@@ -77,8 +82,13 @@ def main(dur):
         img = shot()
         if img is None: time.sleep(3); continue
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+        g = hsv[1050:1400, 1200:1750]  # 레벨 완료 «계속하기» 초록 버튼(가로로 긴 초록 덩어리)
+        gm = ((g[..., 0] > 40) & (g[..., 0] < 80) & (g[..., 1] > 120) & (g[..., 2] > 150)).astype(np.uint8)
+        n, lab, st, cen = cv2.connectedComponentsWithStats(gm)
+        btn = [(int(cen[i][0]) + 1200, int(cen[i][1]) + 1050) for i in range(1, n) if st[i, cv2.CC_STAT_WIDTH] > 250 and 60 < st[i, cv2.CC_STAT_HEIGHT] < 180]
+        if btn: tap(*btn[0]); log('continue', btn[0]); time.sleep(3); continue
         cnt = exposed(hsv)
-        cands = [(cnt.get(h, 0) + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv)] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
+        cands = [(cnt[h] + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if cnt.get(h, 0) > 0] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
         fr = front_pigs(hsv); sl = slot_pigs(hsv)
         cands = [c for c in cands if c[0] > 0]
         if not cands and fr and len(sl) < 4:
