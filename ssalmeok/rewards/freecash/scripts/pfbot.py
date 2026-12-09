@@ -73,11 +73,11 @@ def main(dur):
         ta = top_act()
         if PKG not in ta or 'UnityActivity' not in ta:
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
-            if time.time() - since > 60:
+            if time.time() - since > 300:  # 광고 위 force-stop 은 Unity 흰 화면을 부름(태블릿2) → 5분 넘을 때만
                 subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2)
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
                 log('restart app'); since = None; time.sleep(25)
-            else: time.sleep(8)
+            else: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('back'); time.sleep(30)
             continue
         since = None
         tap(2100, 1000)  # 판 오른쪽 빈 곳 = 포커스 되찾기(슬라임 창이 포커스를 쥐면 이 게임이 멈춤)
