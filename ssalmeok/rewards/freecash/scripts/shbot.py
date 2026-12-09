@@ -52,6 +52,11 @@ def main(dur):
         ph = time.time() % 180
         if ph >= SHTURN: time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
+        if time.time() > getattr(main, 'sw_next', 0):  # 슬라임 작은 창이 SH 재실행·스토어 뒤 커지면 원래 자리로(1분마다 확인)
+            main.sw_next = time.time() + 60
+            for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
+                if 'slimeidle' in l and 'taskId=' in l and 'bounds=[5,1180][406,1830]' not in l:
+                    subprocess.run([ADB, 'shell', 'am task resize ' + l.split('taskId=')[1].split(':')[0] + ' 5 1180 406 1830']); log('slime window restored')
         if 'slimeidle' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:  # 포커스가 슬라임이면 SH 가 탭을 안 받음(#011 튜토리얼 멈춤의 원인)
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(2); log('focus -> SH')
         ta = top_act()
@@ -88,10 +93,14 @@ def main(dur):
                     for t in vt: subprocess.run([ADB, 'shell', f'am stack remove {t}'])
                     if vt: log('applovin: store task removed', vt)
                     if vt and FS:  # 전체 화면: 스토어 다녀오면 오른쪽 위 X 가 생김(05:24 확인) → X, 커진 슬라임 창은 원래 자리로
-                        time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
+                        time.sleep(3); xi = shot()
+                        if xi is not None and xi[140, 2876].min() > 200 and xi[140, 2850].max() < 120:  # 흰 × + 어두운 원이 보일 때만(없는데 누르면 광고 눌려 스토어 다시 열림, 08:24)
+                            subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
+                        else: log('applovin: no X yet')
                         st = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'slimeidle' in l and 'taskId=' in l]
                         if st: subprocess.run([ADB, 'shell', f'am task resize {st[0]} 5 1180 406 1830'])
-                        time.sleep(3); continue
+                        time.sleep(3)
+                        if el <= 180: continue  # 3분 넘으면 아래 재실행으로(08:29 X 없이 계속 돌던 것)
                     if el > 180:  # 이 광고는 X 가 안 나옴 → 3분이면 최근 앱 제거·재실행(코디 04:45, 저장 유도가 있어 손실 작음)
                         t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
                         if t:
@@ -154,9 +163,12 @@ def main(dur):
             # 홈 키는 슬라임 이동식 작업을 없애고 전체 화면으로 새로 띄움(04:33) → 홈 대신 슬라임을 앞으로 가져와 SH 를 일시정지(onPause 저장)
             subprocess.run([ADB, 'shell', 'am start -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True); time.sleep(2)  # 홈이 슬라임 이동식 창도 숨김(04:31) → 슬라임 먼저 되살리고 SH 를 맨 앞으로
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(4); log('pause->back (save)'); continue
-        hit = [x for x in UPG if green(img[UPG_Y, x])]  # 강화는 전투 판정과 무관(초록 + price_near 통과)
+        hit = [x for x in UPG if green(img[UPG_Y, x])] if (not FS or in_battle(img)) else []  # 강화는 전투 화면에서만(08:12 상점 '뒤로' 초록을 강화로 읽고 계속 눌러 상점에 갇힘)
+        if hit and UPG[3] not in hit:  # 수입 강화를 살 돈을 모으려고 다른 강화는 4번 중 1번만
+            main.sv = getattr(main, 'sv', 0) + 1
+            if main.sv % 4: hit = []
         if hit:
-            x = hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0
+            x = UPG[3] if UPG[3] in hit else hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0  # 수입(현금/초) 강화 먼저(코디 07:56)
             log('upgrade', UPG.index(x), 'green', len(hit))
             time.sleep(1.5)
         if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
@@ -164,8 +176,11 @@ def main(dur):
                 subprocess.run([ADB, 'shell', 'input tap 1290 1140']); log('offerwall: no thanks'); time.sleep(2); continue
             if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
-            if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and img[1480, 1198][2] > 200 and img[1480, 1198][1] > 140 and img[1480, 1198][0] < 80:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
-                tap(1198, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
+            if green(img[1600, 1120]) and green(img[1590, 1140]):  # 상점 탭이 켜져 있음(가격 팝업 위험) → 뒤로로 팝업 닫고 전투 탭(S)
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('shop -> S'); time.sleep(3); continue
+            tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
+            if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
+                tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
             med = [x for x in (1104, 1840) if img[1196, x][2] > 200 and img[1196, x][1] < 90 and img[1196, x][0] > 110]
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1196); time.sleep(2)

@@ -126,7 +126,9 @@ def main(dur):
     while time.time() < end:
         if payguard.vending_guard('slbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         try:  # 포커스 교대: Pixel Flow 차례(pfbot 가 pf.focus 를 막 갱신)면 슬라임 창을 건드리지 않음
-            if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 15: time.sleep(5); continue
+            tf = os.environ.get('SL_TURN_FROM')  # SH 와 시간 나눔: 180초 중 이 초부터 슬라임 차례(shbot SH_TURN 과 같게). pf.focus 15초 규칙으로는 10초 차례가 0초가 됨(07:55~)
+            if tf and time.time() % 180 < int(tf) and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 60: time.sleep(2); continue
+            if not tf and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 15: time.sleep(5); continue
         except OSError: pass
         keep_window()
         acts = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout
