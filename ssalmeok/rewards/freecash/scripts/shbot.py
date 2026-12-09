@@ -101,7 +101,7 @@ def main(dur):
                             if t2 and not FS: subprocess.run([ADB, 'shell', f'am task resize {t2[0]} 420 30 2940 1835'])
                             since = None
                     continue
-                if 'AdActivity' in ta and el >= 5 and (el // 30) != getattr(main, 'lastb', -1):
+                if 'AdActivity' in ta and el >= 5 and time.time() > getattr(main, 'rw_until', 0) and (el // 30) != getattr(main, 'lastb', -1):  # 보상형(스킬) 광고는 끝까지(45초) 뒤로 금지 — 07:20 뒤로 눌러 보상 놓침
                     main.lastb = el // 30
                     p2 = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True).stdout
                     if PKG in p2: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad back')  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
@@ -160,12 +160,14 @@ def main(dur):
             log('upgrade', UPG.index(x), 'green', len(hit))
             time.sleep(1.5)
         if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
+            if img[1140, 1612][2] > 200 and img[1140, 1612][1] > 180 and img[1140, 1612][0] < 60 and img[1140, 1290][2] > 180 and img[1140, 1290][1] < 80:  # «무료 보석» 오퍼월 팝업 → 빨간 «괜찮아요»(노란 «제안 보기» 금지)
+                subprocess.run([ADB, 'shell', 'input tap 1290 1140']); log('offerwall: no thanks'); time.sleep(2); continue
+            if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
+                subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
             med = [x for x in (1104, 1840) if img[1196, x][2] > 200 and img[1196, x][1] < 90 and img[1196, x][0] > 110]
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1196); time.sleep(2)
-                log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
-            if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
-                subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
+                open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
@@ -175,10 +177,17 @@ def main(dur):
             time.sleep(4); continue
         main.nb = 0
         if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
+        if FS and os.environ.get('SH_SKILLAD') == '1' and time.time() > getattr(main, 'sk_next', 0):  # 미션 #017: «파워 서지 X» 보상형 광고 30분마다 1회(코디 07:15 승인)
+            main.sk_next = time.time() + 1800
+            subprocess.run([ADB, 'shell', 'input tap 820 200']); time.sleep(3); k = shot()
+            if k is not None and k[690, 1256][0] > 150 and k[690, 1256][2] > 150:  # 첫 스킬 «▶ 사용하기»(보라) 가 보일 때만
+                open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' skill ad start' + chr(10))
+                subprocess.run([ADB, 'shell', 'input tap 1256 690']); main.rw_until = time.time() + 45; log('skill ad: power surge X'); time.sleep(5); continue
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('skill ad: button not found'); time.sleep(2)
         if not priceguard.price_near(*COMBO, log=log): subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
         for c in CARDS: tap(*c)  # 영웅 카드(카드마다, 카드 사이 틈 말고 가운데) = 특수 공격(차 있을 때만 발동, 아니면 무해)
         if FS and time.time() > getattr(main, 'jr_next', 0):  # 여정 보상(무료 시간 보상): 아이콘 → 청구하기(초록일 때만) → 계속하기 → 분홍 X
-            main.jr_next = time.time() + 300
+            main.jr_next = time.time() + 1800  # 다음 보상 타이머가 길어서 30분마다(창은 아래에서 X 로 닫음)
             subprocess.run([ADB, 'shell', 'input tap 2140 594']); time.sleep(3); j = shot()
             for _ in range(3):  # 밀린 보상이 여러 개면 연달아
                 if j is None or not green(j[1444, 1466]): break
