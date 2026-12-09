@@ -12,7 +12,8 @@ BOARD = (WIN[0], WIN[1] + 70, WIN[2], WIN[3])
 PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
-ARTURN = 120  # 180초 중 Arrows 몫(코디 12/9 22:34: 슬라임 골드 벽이면 Arrows 우선)
+ARTURN = 150  # 180초 중 Arrows 몫(사용자 12/9 23:10: 슬라임 골드 벽 → 150/30)
+BATCH = 4
 TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -79,6 +80,15 @@ def focus_spot(m):
     y, x = np.unravel_index(np.argmax(d), d.shape)
     return (x + BOARD[0], y + BOARD[1]) if d[y, x] > 30 else None
 
+def ray(h, W, H):
+    x, y, k = h
+    dx, dy = arparse.DIRS[k]
+    ex = x if dx == 0 else (W if dx > 0 else 0); ey = y if dy == 0 else (H if dy > 0 else 0)
+    return (min(x, ex), min(y, ey), max(x, ex), max(y, ey))
+
+def cross(a, b, pad=6):
+    return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
+
 def main(dur):
     end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
@@ -87,7 +97,7 @@ def main(dur):
         if payguard.vending_guard('arbot', log): continue
         ph = time.time() % 180
         if ph >= ARTURN:
-            if int(ph) // 10 in (12, 15): log('slime turn')
+            if int(ph) // 10 in (15, 17): log('slime turn')
             time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
         ta = top_act()
@@ -118,7 +128,7 @@ def main(dur):
             if gb: tap(gb[0], gb[1] + 120); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue
             bb = blue_button(img)
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
-                tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(4); continue
+                tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(2.5); continue
             idle += 1
             if not hp_now and idle % 3 == 0: tap(WIN[0] + 164, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
             if idle % 5 == 0: log('idle (no arrows, no button)', idle)
@@ -144,12 +154,19 @@ def main(dur):
                     subprocess.run([ADB, 'shell', f'input swipe {fs[0]} {fs[1]} {fs[0]} {fs[1] + dy} 400']); log('pan board', dy)
             time.sleep(1.5); continue
         nofree = 0
-        x, y, k = free[0]
-        tried[(x, y)] = tried.get((x, y), 0) + 1
-        tap(x + BOARD[0], y + BOARD[1] + TAP_DY)
-        if len(hs) == 1:
+        # 한 번 캡처로 빠질 수 있는 화살표를 여러 개(최대 4) 연속 탭 — 서로 나가는 길(머리→판 끝 직선)이 교차하지 않는 것만(사용자 12/9 23:10 속도 요청)
+        H, W = m.shape
+        pick = []
+        for a in free:
+            if len(pick) >= BATCH: break
+            if all(not cross(ray(a, W, H), ray(b, W, H)) for b in pick): pick.append(a)
+        for x, y, k in pick:
+            tried[(x, y)] = tried.get((x, y), 0) + 1
+            tap(x + BOARD[0], y + BOARD[1] + TAP_DY)
+        if len(hs) == len(pick):
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
-        time.sleep(1.6)
+            time.sleep(1.2); continue  # 끝 화면 «플레이»는 다음 바퀴에서 바로
+        time.sleep(0.7)
 
 if __name__ == '__main__':
     import botlock; botlock.take('arbot', jitter=2); main(int(sys.argv[1]))
