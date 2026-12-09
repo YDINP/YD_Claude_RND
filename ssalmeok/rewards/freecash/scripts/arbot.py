@@ -139,7 +139,8 @@ def main(dur):
                 # 핀치 튜토리얼 손 그림이 화살표 머리를 가림(L6~) → 빈 곳에서 끌어 판을 옮김(손 그림은 화면에 고정, 12/9 22:42 실측)
                 fs = focus_spot(m)
                 if fs:
-                    dy = 200 if (nofree // 4) % 2 == 0 else -200
+                    my = sum(h[1] for h in hs) / len(hs); H = BOARD[3] - BOARD[1]
+                    dy = (200 if my < H * 0.45 else -200) if (nofree // 4) % 3 else (-200 if my < H * 0.45 else 200)  # 대개 판을 창 가운데 쪽으로, 3번에 1번은 반대로(손 그림 밑 확인)
                     subprocess.run([ADB, 'shell', f'input swipe {fs[0]} {fs[1]} {fs[0]} {fs[1] + dy} 400']); log('pan board', dy)
             time.sleep(1.5); continue
         nofree = 0

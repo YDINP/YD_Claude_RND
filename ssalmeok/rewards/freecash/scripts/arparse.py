@@ -8,6 +8,11 @@ def board_mask(img, win):
     w = img[y0:y1, x0:x1].astype(int)
     blue = (w[..., 0] > 150) & (w[..., 2] < 130) & (w[..., 0] - w[..., 2] > 80)  # 파란 글자(«핀치하세요»)·움직이는 화살표 — 움직임은 moving() 으로 기다림
     m = ((g < 170) & ~blue).astype(np.uint8)  # 남색 선 + 움직이는 파란 화살표 + 부딪힌 빨간 화살표 모두 장애물(12/9 22:12 색 화살표를 빈칸으로 봐 하트 잃음). 회색 점(≈215)은 제외
+    lav = ((w[..., 0] > 240) & (w[..., 2] > 225) & (w[..., 2] < 245) & (w[..., 0] - w[..., 2] >= 7)).astype(np.uint8)
+    n, _, st, _ = cv2.connectedComponentsWithStats(lav)
+    for i in range(1, n):
+        if st[i][4] > 15000 and st[i][2] > 300 and st[i][4] > 0.6 * st[i][2] * st[i][3]:  # 연보라 안내 상자(«줌을 위해 핀치하세요») — 글자 가장자리를 장애물로 봐 막힘 오판(12/9 22:56)
+            x, y, bw, bh = st[i][:4]; m[max(0, y - 4):y + bh + 4, max(0, x - 4):x + bw + 4] = 0
     m[:int(0.09 * (y1 - y0))] = 0  # 하트 줄
     m[int(0.95 * (y1 - y0)):] = 0
     return m
@@ -26,9 +31,18 @@ def moving(img, win):
     # 꽉 찬 파란 덩어리(«힌트» 버튼)는 제외, 가는 선(움직이는 화살표)만 셈 — 12/9 22:25 힌트 버튼을 움직임으로 보고 L6 내내 대기
     return int(sum(st[i][4] for i in range(1, n) if st[i][4] < 0.5 * st[i][2] * st[i][3] and max(st[i][2], st[i][3]) >= 60))  # 글자(≤45px)는 제외, 긴 선만(12/9 22:50 «핀치하세요» 글자로 무한 대기)
 
+def gloves(m):
+    # 핀치 튜토리얼 손 그림: 굵은 윤곽(5x5 열림에 남는 큰 덩어리, 화살표 머리는 8px 남짓) → 상자 목록
+    o = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(o)
+    return [(x - 15, y - 15, x + w + 15, y + h + 15) for x, y, w, h, a in (st[i] for i in range(1, n)) if a > 500 and w > 60 and h > 60]
+
 def heads(m):
+    gl = gloves(m)
     dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
-    lw = np.median(dt[m > 0]) if (m > 0).any() else 1
+    thin = m > 0
+    for x0, y0, x1, y1 in gl: thin[max(0, y0):y1, max(0, x0):x1] = False
+    lw = np.median(dt[thin]) if thin.any() else 1
     hm = (dt >= max(2.0, lw * 1.6)).astype(np.uint8)
     n, _, st, c = cv2.connectedComponentsWithStats(hm)
     out = []
@@ -40,6 +54,7 @@ def heads(m):
             arms[k] = sum(m[int(cy - dy * d), int(cx - dx * d)] for d in range(5, 12)
                           if 0 <= int(cy - dy * d) < m.shape[0] and 0 <= int(cx - dx * d) < m.shape[1])
         strong = [k for k, s in arms.items() if s >= 5]
+        if any(x0 <= cx <= x1 and y0 <= cy <= y1 for x0, y0, x1, y1 in gl): continue  # 손 그림 안은 무시
         if len(strong) == 1: out.append((int(cx), int(cy), strong[0]))
     return out
 
