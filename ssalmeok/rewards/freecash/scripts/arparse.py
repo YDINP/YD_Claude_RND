@@ -69,9 +69,12 @@ def _free(m, h, gap=6, band=2):
     d = 0
     while 0 <= cy + dy * d < H and 0 <= cx + dx * d < W and m[cy + dy * d, cx + dx * d]: d += 1  # 머리 삼각형 끝까지 건너뛰기
     d += gap // 2
+    # 판이 창보다 크면(L16~) 가장자리에 선이 닿아 있음 = 그 너머에도 판이 있음 → 그쪽으로 나가는 길은 확신 못 함(12/9 23:46)
+    t, b = int(0.09 * H), int(0.95 * H)
+    edge = {'U': m[t:t + 4].any(), 'D': m[max(0, b - 4):b].any(), 'L': m[:, :4].any(), 'R': m[:, -4:].any()}
     while True:
         x, y = cx + dx * d, cy + dy * d
-        if not (0 <= x < W and 0 <= y < H): return True
+        if not (0 <= x < W and t <= y < b): return not edge[k]
         if dx == 0:
             if m[y, max(0, x - band):x + band + 1].any(): return False
         else:

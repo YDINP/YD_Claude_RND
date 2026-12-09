@@ -118,6 +118,8 @@ def main(dur):
                 subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2); relaunch()
                 log('restart app'); since = None; time.sleep(10)
             else:
+                if not focused() and PKG in ta:  # 광고가 Arrows 창에 떴는데 포커스가 슬라임이면 뒤로가 슬라임으로 감 → 작업을 앞으로(탭 금지: 광고 탭은 스토어를 엶, 12/9 23:46)
+                    subprocess.run([ADB, 'shell', f'am start -n {PKG}/{ACT}'], capture_output=True); time.sleep(1.5)
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('back')
                 time.sleep(30)
             continue
