@@ -212,11 +212,19 @@ def main(dur):
             cx = (x0 + x1) // 2
             xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py) and x not in dead]  # dead = 3번 쏴도 안 바뀐 열(x)
             if xs and (best is None or len(xs) > best[0]):
-                bx = max(xs, key=lambda x: (height(img, x, py), -abs(x - cx))); best = (len(xs), (bx, target_y(img, bx, py)))  # 가장 높이 쌓인 줄부터(L13: 가운데 먼저 쏘면 양끝 높은 기둥이 남아 실패)
+                # L33 손 클리어 공략(12/9): 열이 많을 땐 바깥 끝 열의 맨 위 칸부터 1발씩(위층·가장자리 우선),
+                # 3열 이하로 남으면 가장 높은 열의 맨 아래 칸을 가운데 쪽 옆면에서 쳐 연쇄 붕괴
+                if len(xs) > 3:
+                    bx = max(xs, key=lambda x: (abs(x - cx), height(img, x, py)))
+                    hgt = max(1, height(img, bx, py)); ty = py - 92 - 45 * (hgt - 1)
+                else:
+                    bx = max(xs, key=lambda x: height(img, x, py)); ty = target_y(img, bx, py)
+                col = bx; bx = bx + (-22 if bx > cx else 22)
+                best = (len(xs), (bx, ty), col if len(xs) <= 3 else bx)
         if best:
             key = (best[1][0], best[1][1], best[0])
             rep = rep + 1 if key == last_key else 0; last_key = key
-            if rep >= 3: dead.add(key[0]); log('dead column (3 shots no change)', key[0]); rep = 0; continue  # 같은 자리 3번 쏴도 그대로면 빈 자리
+            if rep >= 3: dead.add(best[2]); log('dead column (3 shots no change)', best[2]); rep = 0; continue  # 같은 자리 3번 쏴도 그대로면 빈 자리
             tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
         pts = [p for p in blocks(img) if (any(q[1] - 20 < p[0] < q[2] + 20 and q[0] - 700 < p[1] < q[0] for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
