@@ -33,9 +33,13 @@ def top_act():
     acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
     return acts[0] if acts else ''
 
+def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
+    if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
+        subprocess.run([ADB, 'shell', 'input keyevent 4'])
+
 def tap(x, y):
     if priceguard.price_near(int(x), int(y), log=log): return  # 가격 글자 근처는 안 누름(06:06 결제 시트)
-    subprocess.run([ADB, 'shell', f'input tap 2650 900; sleep 0.3; input tap {int(x)} {int(y)}'])
+    subprocess.run([ADB, 'shell', (f'input tap {int(x)} {int(y)}' if FS else f'input tap 2650 900; sleep 0.3; input tap {int(x)} {int(y)}')])  # 전체 화면에선 2650,900 이 커진 슬라임 창일 수 있어 안 누름
 
 AUTO_REF = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'sh_auto.png'), np.uint8), 1)
 def in_battle(img):  # 전체 화면 전투(본편·도전): 카드 왼쪽 위 «AUTO» 글자가 밝게 보임. 팝업이 덮으면 어두워져 점수 0.5 이상
@@ -64,7 +68,7 @@ def main(dur):
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
             if 'com.android.vending' in ta and not os.path.exists('D:/Temp/freecash-work/t1/applovin.flag') or 'com.android.vending' in ta and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/applovin.flag') > 60:
                 # Play 스토어가 최상위(광고 클릭 등): 어떤 탭도 금지. 뒤로 1회 → 남으면 스토어 작업 제거 → SH 앞으로 (코디 06:43)
-                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(3)
+                sh_back(); time.sleep(3)
                 if 'com.android.vending' in top_act():
                     for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
                         if 'com.android.vending' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
@@ -113,7 +117,7 @@ def main(dur):
                 if 'AdActivity' in ta and el >= 5 and time.time() > getattr(main, 'rw_until', 0) and (el // 30) != getattr(main, 'lastb', -1):  # 보상형(스킬) 광고는 끝까지(45초) 뒤로 금지 — 07:20 뒤로 눌러 보상 놓침
                     main.lastb = el // 30
                     p2 = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True).stdout
-                    if PKG in p2: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad back')  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
+                    if PKG in p2: sh_back(); log('ad back')  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
                 time.sleep(5)
             continue
         if since and getattr(main, 'last_ta', ''): open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' ad ' + main.last_ta.split('/')[-1] + ' ' + str(int(time.time() - since)) + chr(10))
@@ -176,8 +180,8 @@ def main(dur):
                 subprocess.run([ADB, 'shell', 'input tap 1290 1140']); log('offerwall: no thanks'); time.sleep(2); continue
             if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
-            if green(img[1600, 1120]) and green(img[1590, 1140]):  # 상점 탭이 켜져 있음(가격 팝업 위험) → 뒤로로 팝업 닫고 전투 탭(S)
-                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('shop -> S'); time.sleep(3); continue
+            if green(img[1600, 1120]) and green(img[1595, 1100]):  # 상점 탭이 켜져 있음(가격 팝업 위험) → 뒤로로 팝업 닫고 전투 탭(S)
+                sh_back(); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('shop -> S'); time.sleep(3); continue
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
@@ -190,7 +194,7 @@ def main(dur):
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
-                subprocess.run([ADB, 'shell', 'input keyevent 4']); log('not battle 8x -> back')
+                sh_back(); log('not battle 8x -> back')
             time.sleep(4); continue
         main.nb = 0
         if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
@@ -216,10 +220,10 @@ def main(dur):
         if not hit:
             idle += 1
             if idle % 5 == 0: log('idle', idle)
-            if idle % 5 == 0: subprocess.run([ADB, 'shell', 'input tap 2650 900'])
+            if idle % 5 == 0 and not FS: subprocess.run([ADB, 'shell', 'input tap 2650 900'])
             if idle % 20 == 0:  # 오래 강화 없음 → 화면 저장, 뒤로 한 번, 전투 탭(S)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_idle.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_idle.png', 'D:/Temp/freecash-work/t1/sh_idle.png'], capture_output=True)
-                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2)
+                sh_back(); time.sleep(2)
                 subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('idle recover: back + S')
             time.sleep(4)
 
