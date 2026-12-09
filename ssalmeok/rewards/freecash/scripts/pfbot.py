@@ -79,7 +79,11 @@ def main(dur):
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         cnt = exposed(hsv)
         cands = [(cnt.get(h, 0) + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv)] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
+        fr = front_pigs(hsv); sl = slot_pigs(hsv)
         cands = [c for c in cands if c[0] > 0]
+        if not cands and fr and len(sl) < 4:
+            # 드러난 색과 맞는 돼지가 없으면 맨 앞 돼지 하나를 내보내 대기 칸으로 돌리고 뒤 돼지를 앞으로(대기 칸 4개 차면 멈춤)
+            cands = [(0.1, 'front-unblock', fr[0][0], fr[0][1])]
         if cands:
             sc, kind, x, y = max(cands); tap(x, y); idle = 0
             log('tap', kind, (x, y), 'exposed', round(sc, 1), cnt)
