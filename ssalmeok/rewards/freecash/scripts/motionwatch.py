@@ -59,5 +59,8 @@ while True:
     tmp = STATUS + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(status, f, ensure_ascii=False)
-    os.replace(tmp, STATUS)
+    try:
+        os.replace(tmp, STATUS)
+    except PermissionError:
+        pass
     time.sleep(max(0.2, STEP - (time.time() - now)))
