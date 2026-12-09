@@ -3,6 +3,7 @@
 # 사용: python slbot.py <초>
 import subprocess, time, sys, os
 import cv2, re, numpy as np
+import payguard
 ADB = 'adb'
 # 작은 이동식 창이면 SL_WIN="x y w h"(예 "5 1180 401 650"). 게임 UI 가 창 비율대로 늘어나므로 전체 화면(738~2208 × 0~1840) 상대 위치로 환산
 _W = [int(v) for v in os.environ.get('SL_WIN', '738 0 1470 1840').split()]
@@ -74,7 +75,7 @@ def safe_tap(img, x, y, ocr, why=''):
         crop = img[max(0, y - ry):y + ry, _W[0]:_W[0] + _W[2]]  # 가로는 창 전체(가격이 배너 오른쪽 끝에 있음)
         big = cv2.resize(crop, None, fx=3, fy=3) if crop.shape[1] < 300 else crop
         t = ' '.join(ocr.readtext(big, detail=0))
-        pat = r'[₩]\s*\d' if why == 'pinkx' else r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}'  # 분홍 동그라미 X 는 결제 버튼이 아님 — 옆 능력치(8.484 등)로 막히던 것(12/9 18:27 새 콘텐츠 팝업에 갇힘), ₩ 만 봄
+        pat = payguard.PRICE.pattern if why == 'pinkx' else r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}'  # 분홍 동그라미 X 는 결제 버튼이 아님 — 옆 능력치(8.484 등)로 막히던 것(12/9 18:27 새 콘텐츠 팝업에 갇힘), ₩ 만 봄
         if re.search(pat, t):
             log('SKIP paid area', why, (x, y), t[:40]); return False
     tap(x, y); return True
@@ -120,6 +121,7 @@ def main(dur):
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
     end = time.time() + dur; ad_since = None; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time()  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
+        if payguard.vending_guard('slbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         try:  # 포커스 교대: Pixel Flow 차례(pfbot 가 pf.focus 를 막 갱신)면 슬라임 창을 건드리지 않음
             if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 15: time.sleep(5); continue
         except OSError: pass

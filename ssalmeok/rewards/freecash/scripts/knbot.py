@@ -3,6 +3,7 @@
 # 맨 위 줄부터, 가운데에서 먼 블록부터 쏜다. 판이 끝나면 초록 «Play Level N» 버튼.
 import subprocess, time, sys, os, re
 import cv2, numpy as np
+import payguard
 
 ADB = 'adb'
 PKG = 'com.combo.knockout'
@@ -159,6 +160,7 @@ def button_text(img, gb):
 def main(dur):
     end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0; ad_wait = 0; ad_since = None
     while time.time() < end:
+        if payguard.vending_guard('knbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         # 12/9 10:28 광고 카드가 탭돼 Play 스토어로 넘어감 → 게임 화면(KnockOutActivity)이 아니면 탭하지 않는다
         ta = top_act()
         if 'KnockOutActivity' not in ta:

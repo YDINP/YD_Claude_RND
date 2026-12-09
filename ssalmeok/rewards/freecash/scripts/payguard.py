@@ -1,0 +1,41 @@
+# 결제 시트 공통 가드 (12/9 결제 시트 4회 — Pixel Flow 상점 KRW 탭 등). 모든 봇이 탭 전에 부름.
+# (1) 맨 위가 Play 스토어(결제 시트 포함)면 즉시 뒤로 + decision.log 경보 + 5분 정지
+# (2) 탭 자리 주변 글자에 KRW·₩·원·1,000 이상 가격이 보이면 탭 금지
+import re, subprocess, time
+
+DECISION = 'D:/Temp/freecash-work/t1/decision.log'
+PRICE = re.compile(r'KRW|[₩]|\d\s*원|\d{1,3},\d{3}')  # 점(8.484)은 능력치(8.48A)라 제외, 쉼표 천 단위만
+
+
+def _alarm(bot, msg):
+    with open(DECISION, 'a', encoding='utf-8') as f:
+        f.write(time.strftime('%H:%M') + f' ⚠ 결제 가드({bot}): {msg}\n')
+
+
+def vending_guard(bot, log=print, adb='adb'):
+    """Play 스토어/결제 시트가 위에 있으면 뒤로 → 경보 → 5분 정지. 처리했으면 True."""
+    out = subprocess.run([adb, 'shell', 'dumpsys activity activities | grep topResumedActivity'],
+                         capture_output=True, text=True).stdout
+    if 'com.android.vending' not in out:
+        return False
+    billing = 'billing' in out.lower()
+    subprocess.run([adb, 'shell', 'input keyevent 4'])
+    time.sleep(1)
+    subprocess.run([adb, 'shell', 'input keyevent 4'])
+    what = '결제 시트' if billing else 'Play 스토어'
+    log(f'PAYGUARD {what} on top -> back, pause 5min')
+    _alarm(bot, f'{what} 가 위에 떠서 뒤로 2번, 봇 5분 정지')
+    time.sleep(300)
+    return True
+
+
+def price_near(img, x, y, ocr, rx=260, ry=120):
+    """탭 자리 주변(가로 ±rx, 세로 ±ry)에 가격 글자가 있으면 그 글자를, 없으면 None."""
+    if img is None or ocr is None:
+        return None
+    h, w = img.shape[:2]
+    crop = img[max(0, y - ry):min(h, y + ry), max(0, x - rx):min(w, x + rx)]
+    if crop.size == 0:
+        return None
+    t = ' '.join(ocr.readtext(crop, detail=0))
+    return t if PRICE.search(t) else None

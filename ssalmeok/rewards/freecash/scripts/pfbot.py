@@ -2,6 +2,7 @@
 # 탭만 씀(드래그 없음). 아래 배너·광고 가운데는 안 누름, 게임 외 화면은 1분 뒤 재시작.
 import subprocess, time, sys, os
 import cv2, numpy as np
+import payguard
 
 ADB = 'adb'
 PKG = 'com.loomgames.pixelflow'
@@ -78,6 +79,7 @@ def main(dur):
     end = time.time() + dur; since = None; idle = 0; last = None; rep = 0; block = {}  # 사슬로 묶인 돼지 등 눌러도 안 나가는 자리 → 10턴 건너뜀
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if payguard.vending_guard('pfbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         # 포커스 교대: 슬라임(slbot) 탭이 포커스를 가져가면 이 게임이 멈춤 → 60초 내 차례(pf.focus 갱신 = slbot 대기), 120초 슬라임 차례
         ph = time.time() % 180
         if ph >= 60:
