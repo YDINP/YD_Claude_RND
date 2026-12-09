@@ -52,7 +52,7 @@ def platforms(img):
         for a, b in zip(np.where(d == 1)[0], np.where(d == -1)[0]):
             if 15 <= b - a <= 60:
                 cx = 740 + (a + b) // 2
-                if blue[y:y + 50, cx - 4:cx + 4].mean() < 0.8: continue  # 기둥은 세로로 50px 넘게 파랗다
+                if blue[y:y + 35, cx - 4:cx + 4].mean() < 0.8: continue  # 기둥은 세로로 35px 넘게 파랗다(L31 짧은 기둥 45px)
                 if all(abs(cx - q) > 80 for q in poles): poles.append(cx)
     out = []
     for cx in poles:
