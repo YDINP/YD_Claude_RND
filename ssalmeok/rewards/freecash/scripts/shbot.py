@@ -57,6 +57,16 @@ def main(dur):
         ta = top_act()
         if PKG not in ta or 'SingularUnityActivity' not in ta:
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
+            if 'com.android.vending' in ta and not os.path.exists('D:/Temp/freecash-work/t1/applovin.flag') or 'com.android.vending' in ta and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/applovin.flag') > 60:
+                # Play 스토어가 최상위(광고 클릭 등): 어떤 탭도 금지. 뒤로 1회 → 남으면 스토어 작업 제거 → SH 앞으로 (코디 06:43)
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(3)
+                if 'com.android.vending' in top_act():
+                    for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
+                        if 'com.android.vending' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
+                    subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True)
+                    log('store: removed task, SH to front')
+                else: log('store: back')
+                time.sleep(3); continue
             if time.time() - since > 300 and 'applovin' not in ta.lower():  # 5분 넘게 게임 화면 아님 → 앞으로 가져오기
                 # 강제 종료 금지: 저장 전 진행이 되돌아감(12/10 03:57 미션 #011→#005). 앞으로 가져오기만
                 subprocess.run([ADB, 'shell', f'am start --windowingMode {1 if FS else 5} -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(8)
@@ -150,12 +160,21 @@ def main(dur):
             log('upgrade', UPG.index(x), 'green', len(hit))
             time.sleep(1.5)
         if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
+            med = [x for x in (1104, 1840) if img[1196, x][2] > 200 and img[1196, x][1] < 90 and img[1196, x][0] > 110]
+            if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
+                for x in med: tap(x, 1196); time.sleep(2)
+                log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
+            if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
+                subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
+            if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
+                tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
                 subprocess.run([ADB, 'shell', 'input keyevent 4']); log('not battle 8x -> back')
             time.sleep(4); continue
         main.nb = 0
+        if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
         if not priceguard.price_near(*COMBO, log=log): subprocess.run([ADB, 'shell', f'input tap {COMBO[0]} {COMBO[1]}'])  # «합동공격» 막대(찼을 때만 발동, 튜토리얼도 이걸 가리킴)
         for c in CARDS: tap(*c)  # 영웅 카드(카드마다, 카드 사이 틈 말고 가운데) = 특수 공격(차 있을 때만 발동, 아니면 무해)
         if FS and time.time() > getattr(main, 'jr_next', 0):  # 여정 보상(무료 시간 보상): 아이콘 → 청구하기(초록일 때만) → 계속하기 → 분홍 X
