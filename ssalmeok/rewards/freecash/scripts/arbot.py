@@ -51,6 +51,17 @@ def blue_button(img):
     i = max(big, key=lambda i: st[i][4])
     return int(c[i][0]) + x0, int(c[i][1]) + y0
 
+def green_button(img):
+    # 하트 다 쓰면 «계속 플레이»(초록, 광고/생명) 아래 «다시 시작» → 초록 위치 기준 120px 아래를 누름
+    x0, y0, x1, y1 = WIN
+    w = img[y0:y1, x0:x1].astype(int)
+    m = ((w[..., 1] > 190) & (w[..., 2] < 90) & (w[..., 0] < 150)).astype(np.uint8)
+    n, _, st, c = cv2.connectedComponentsWithStats(m)
+    big = [i for i in range(1, n) if st[i][4] > 8000 and st[i][2] > 250]
+    if not big: return None
+    i = max(big, key=lambda i: st[i][4])
+    return int(c[i][0]) + x0, int(c[i][1]) + y0
+
 def hearts(img):
     x0, y0, x1, y1 = WIN
     w = img[y0 + 60:y0 + 200, x0:x1].astype(int)
@@ -99,6 +110,8 @@ def main(dur):
         hp_now = hearts(img)
         hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
         if not hs:
+            gb = green_button(img)
+            if gb: tap(gb[0], gb[1] + 120); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue
             bb = blue_button(img)
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
                 tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(4); continue
@@ -111,17 +124,18 @@ def main(dur):
         if hp_now < hp: log('HEART LOST', hp, '->', hp_now)
         hp = hp_now
         free = [x for x in hs if arparse.free(m, x) and tried.get(x[:2], 0) < 2]
+        if arparse.moving(img, BOARD) > 200: time.sleep(0.8); continue  # 파란(움직이는) 화살표가 지나가는 중
         if not free:
-            nofree += 1
-            if nofree < 3: time.sleep(1.5); continue
-            free = sorted(hs, key=lambda x: tried.get(x[:2], 0))[:1]; log('no free arrow -> guess', free[0])
+            nofree += 1  # 찍어서 누르지 않음(12/9 22:12 찍기 탭으로 하트 2개 잃음)
+            if nofree % 10 == 3: log('no free arrow', len(hs), 'heads')
+            time.sleep(1.5); continue
         nofree = 0
         x, y, k = free[0]
         tried[(x, y)] = tried.get((x, y), 0) + 1
         tap(x + BOARD[0], y + BOARD[1])
         if len(hs) == 1:
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
-        time.sleep(0.9)
+        time.sleep(1.6)
 
 if __name__ == '__main__':
     import botlock; botlock.take('arbot', jitter=2); main(int(sys.argv[1]))

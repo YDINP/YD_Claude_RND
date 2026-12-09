@@ -77,7 +77,8 @@ def safe_tap(img, x, y, ocr, why=''):
         t = ' '.join(ocr.readtext(big, detail=0))
         pat = payguard.PRICE.pattern if why == 'pinkx' else r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}'  # 분홍 동그라미 X 는 결제 버튼이 아님 — 옆 능력치(8.484 등)로 막히던 것(12/9 18:27 새 콘텐츠 팝업에 갇힘), ₩ 만 봄
         if re.search(pat, t):
-            log('SKIP paid area', why, (x, y), t[:40]); return False
+            if why != 'close': log('SKIP paid area', why, (x, y), t[:40])  # 'close' 는 본 화면 매 턴 예방 탭이라 옆 능력치 숫자로 늘 걸림 — 로그 소음(코디 12/9 22:14 오해)
+            return False
     tap(x, y); return True
 
 def green_btn(img, ocr=None):

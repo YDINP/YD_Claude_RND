@@ -5,11 +5,16 @@ DIRS = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
 def board_mask(img, win):
     x0, y0, x1, y1 = win
     g = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
-    b, gg, r = [img[y0:y1, x0:x1, k].astype(int) for k in range(3)]
-    m = ((g < 110) & (np.abs(r - b) < 60)).astype(np.uint8)  # 짙은 남색 선만(빨간 하트 제외)
+    m = (g < 170).astype(np.uint8)  # 남색 선 + 움직이는 파란 화살표 + 부딪힌 빨간 화살표 모두 장애물(12/9 22:12 색 화살표를 빈칸으로 봐 하트 잃음). 회색 점(≈215)은 제외
     m[:int(0.09 * (y1 - y0))] = 0  # 하트 줄
     m[int(0.95 * (y1 - y0)):] = 0
     return m
+
+def moving(img, win):
+    # 움직이는 화살표(파란색)가 있으면 애니메이션 중 → 기다림
+    x0, y0, x1, y1 = win
+    w = img[y0:y1, x0:x1].astype(int)
+    return int(((w[..., 0] > 150) & (w[..., 2] < 110) & (w[..., 0] - w[..., 1] > 60)).sum())
 
 def heads(m):
     dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
