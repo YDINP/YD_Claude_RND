@@ -12,6 +12,7 @@ BOARD = (WIN[0], WIN[1] + 70, WIN[2], WIN[3])
 PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
+TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
@@ -73,7 +74,7 @@ def focus_spot(m):
     # 판 위 빈 곳(선에서 30px 이상 떨어진 점) — 포커스만 가져오고 화살표는 안 건드림
     H, W = m.shape
     d = cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 3)
-    d[:H // 6] = 0; d[-H // 6:] = 0
+    d[:H // 6] = 0; d[-H // 6:] = 0; d[:, :120] = 0; d[:, -120:] = 0  # 창 가장자리 금지(12/9 22:15 왼쪽 끝 탭이 바탕화면 마작 아이콘을 눌러 마작이 켜짐)
     y, x = np.unravel_index(np.argmax(d), d.shape)
     return (x + BOARD[0], y + BOARD[1]) if d[y, x] > 30 else None
 
@@ -106,7 +107,9 @@ def main(dur):
         m = arparse.board_mask(img, BOARD)
         if not focused():
             fs = focus_spot(m)
-            if fs: tap(*fs); time.sleep(0.6); img = shot(); m = arparse.board_mask(img, BOARD)
+            if fs: tap(*fs); time.sleep(0.6)
+            if not focused(): time.sleep(2); continue  # 슬라임 봇이 아직 탭 중이면 포커스가 안 옴 → 화살표 탭 보류(포커스 없을 때 탭은 다른 데로 감)
+            img = shot(); m = arparse.board_mask(img, BOARD)
         hp_now = hearts(img)
         hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
         if not hs:
@@ -132,7 +135,7 @@ def main(dur):
         nofree = 0
         x, y, k = free[0]
         tried[(x, y)] = tried.get((x, y), 0) + 1
-        tap(x + BOARD[0], y + BOARD[1])
+        tap(x + BOARD[0], y + BOARD[1] + TAP_DY)
         if len(hs) == 1:
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
         time.sleep(1.6)
