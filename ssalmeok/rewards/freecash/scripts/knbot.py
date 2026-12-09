@@ -126,6 +126,16 @@ def green_button(img):
                 return int(c[i][0]) + 900, int(c[i][1]) + 1000
     return None
 
+def red_x(img):
+    # 상품 팝업 오른쪽 위 빨간 동그라미 X(흰 X 무늬) → 중심
+    r = img[80:600, 1650:2200]
+    m = ((r[..., 2] > 190) & (r[..., 1] < 90) & (r[..., 0] < 90)).astype(np.uint8)
+    n, _, st, c = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if 50 < w < 170 and 0.7 < w / max(h, 1) < 1.4 and a > 0.3 * w * h: return int(c[i][0]) + 1650, int(c[i][1]) + 80
+    return None
+
 _ocr = None
 def button_text(img, gb):
     # 초록 버튼 글자(«Play Level 12» / 재시도 등) — 레벨 번호·실패 기록용
@@ -149,7 +159,10 @@ def main(dur):
             if paid or not ok:
                 log('SKIP green button (not whitelisted/paid)', txt)
                 if 'playon' in tl: tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
-                else: time.sleep(20)
+                else:
+                    rx = red_x(img)
+                    if rx: tap(*rx); log('close paid offer (red X)', rx); time.sleep(4)
+                    else: time.sleep(20)
                 continue
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         # 아이템 안내(화면 어둡고 오른쪽에 초록 화살표 → FREE 아이템 버튼) → 아이템 버튼 탭
