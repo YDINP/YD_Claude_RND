@@ -98,7 +98,7 @@ def cross(a, b, pad=6):
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None; al_done = False
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None; al_done = False; last_pick = []; safe = False
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
@@ -149,14 +149,19 @@ def main(dur):
             if gb: tap(gb[0], gb[1] + int(gb[2] * 1.2)); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue  # 버튼 높이 비례(넓은 창에서 120px 고정은 초록 '계속'=광고를 누름, 12/9 23:42)
             bb = blue_button(img)
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
-                tap(*bb); log('play button', bb); tried = {}; nofree = 0; lvl_t = time.time(); time.sleep(2.5); continue
+                tap(*bb); log('play button', bb); tried = {}; nofree = 0; lvl_t = time.time(); safe = False; time.sleep(2.5); continue
             idle += 1
             if not hp_now and idle % 3 == 0: tap(WIN[0] + 164, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
             if idle % 5 == 0: log('idle (no arrows, no button)', idle)
             if idle >= 30: log('STALL'); idle = 0
             time.sleep(2); continue
         idle = 0
-        if hp_now < hp: log('HEART LOST', hp, '->', hp_now)
+        if hp_now < hp:
+            log('HEART LOST', hp, '->', hp_now, 'last batch', last_pick)
+            for a in last_pick: tried[a[:2]] = 99  # 하트 잃은 묶음은 다시 안 누름(12/9 23:57 같은 3개를 또 눌러 하트 소진)
+            safe = True  # 이 판 남은 동안은 1개씩
+            try: os.replace('D:/Temp/freecash-work/t1/ar_last.png', 'D:/Temp/freecash-work/t1/ar_heart_%s.png' % time.strftime('%H%M%S'))
+            except OSError: pass
         hp = hp_now
         free = [x for x in hs if arparse.free(m, x) and tried.get(x[:2], 0) < 2]
         bl = arparse.blue_mask(img, BOARD)
@@ -172,8 +177,11 @@ def main(dur):
                 # 핀치 튜토리얼 손 그림이 화살표 머리를 가림(L6~) → 빈 곳에서 끌어 판을 옮김(손 그림은 화면에 고정, 12/9 22:42 실측)
                 fs = focus_spot(m)
                 if fs:
-                    my = sum(h[1] for h in hs) / len(hs); H = BOARD[3] - BOARD[1]
-                    dy = (200 if my < H * 0.45 else -200) if (nofree // 4) % 3 else (-200 if my < H * 0.45 else 200)  # 대개 판을 창 가운데 쪽으로, 3번에 1번은 반대로(손 그림 밑 확인)
+                    Hm = m.shape[0]; t, b = int(0.09 * Hm), int(0.95 * Hm)
+                    top_cont, bot_cont = m[t:t + 40].any(), m[b - 40:b].any()  # 가장자리에 선·격자 점 = 판이 창 밖으로 이어짐
+                    if bot_cont and not top_cont: dy = -300  # 아래가 잘림 → 위로 끌어 아래를 봄
+                    elif top_cont and not bot_cont: dy = 300
+                    else: dy = 300 if (nofree // 4) % 2 == 0 else -300
                     subprocess.run([ADB, 'shell', f'input swipe {fs[0]} {fs[1]} {fs[0]} {fs[1] + dy} 400']); log('pan board', dy)
             time.sleep(1.5); continue
         nofree = 0
@@ -183,10 +191,13 @@ def main(dur):
         for a in free:
             if len(pick) >= BATCH: break
             if all(not cross(ray(a, W, H), ray(b, W, H)) for b in pick): pick.append(a)
+        if safe: pick = pick[:1]
+        last_pick = list(pick)
+        cv2.imwrite('D:/Temp/freecash-work/t1/ar_last.png', cv2.resize(img[BOARD[1]:BOARD[3], BOARD[0]:BOARD[2]], None, fx=0.5, fy=0.5))
         for x, y, k in pick: tried[(x, y)] = tried.get((x, y), 0) + 1
         # 묶음을 adb 한 번에(탭마다 adb 호출 ~0.2초 절약), 탭 사이 0.25초 — 흔들림 ±2px 는 botlock 이 각 탭에 적용
         subprocess.run([ADB, 'shell', '; sleep 0.25; '.join(f'input tap {x + BOARD[0]} {y + BOARD[1] + TAP_DY}' for x, y, k in pick)])
-        log('tap', len(pick), '/', len(hs))
+        log('tap', len(pick), '/', len(hs), pick)
         if len(hs) == len(pick):
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
             time.sleep(1.2); continue  # 끝 화면 «플레이»는 다음 바퀴에서 바로
