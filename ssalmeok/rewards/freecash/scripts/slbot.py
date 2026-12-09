@@ -55,7 +55,7 @@ def pinkx(img):
     n, _, st, c = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         x, y, w, hh, area = st[i]
-        if 70 * SC < w < 170 * SC and 0.75 < w / max(hh, 1) < 1.33 and area > 0.4 * w * hh:
+        if 70 * SC < w < 200 * SC and 0.75 < w / max(hh, 1) < 1.33 and area > 0.4 * w * hh:
             return int(c[i][0]), int(c[i][1])
     return None
 
