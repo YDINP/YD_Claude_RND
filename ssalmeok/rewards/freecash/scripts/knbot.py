@@ -116,7 +116,7 @@ def target_y(img, x, py):
 
 def green_button(img):
     r = img[1000:1750, 900:2050]  # «Continue? Play On» 버튼은 y≈1120
-    m = ((r[..., 1] > 170) & (r[..., 0] < 100) & (r[..., 2] < 150)).astype(np.uint8)
+    m = (((r[..., 1] > 170) & (r[..., 0] < 100) & (r[..., 2] < 150)) | ((r[..., 2] > 170) & (r[..., 1] < 70) & (r[..., 0] > 80))).astype(np.uint8)  # 초록, 또는 자주(Hard 레벨 버튼)
     n, _, st, c = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         x, y, w, h, a = st[i]
