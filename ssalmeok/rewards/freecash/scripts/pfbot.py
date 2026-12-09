@@ -103,7 +103,8 @@ def main(dur):
         gm = (((g[..., 0] > 40) & (g[..., 0] < 80)) | ((g[..., 0] > 15) & (g[..., 0] < 35))) & (g[..., 1] > 120) & (g[..., 2] > 150)
         n, lab, st, cen = cv2.connectedComponentsWithStats(gm.astype(np.uint8))
         btn = [(int(cen[i][0]) + 1200, int(cen[i][1]) + 1050) for i in range(1, n) if st[i, cv2.CC_STAT_WIDTH] > 250 and 60 < st[i, cv2.CC_STAT_HEIGHT] < 180]
-        btn = [(bx, by) for bx, by in btn if 40 < hsv[by, bx][0] < 80 or by >= 1380]  # 노란 버튼은 아래쪽(새 기능·플레이)만 — 12/9 17:54 y1221 노란 '코인으로 이어하기'를 눌러 코인 860 소모
+        # 초록은 레벨 완료 «계속하기» 자리(y1180~1300)만 — 12/9 19:21 실패 창 초록 «900 코인 이어하기»(y≈1067)를 눌러 코인 부족 → 상점 → KRW 가격 탭 → 결제 시트(뒤로로 취소됨)
+        btn = [(bx, by) for bx, by in btn if (40 < hsv[by, bx][0] < 80 and 1180 <= by <= 1300) or (not 40 < hsv[by, bx][0] < 80 and by >= 1380)]  # 노란 버튼은 아래쪽(새 기능·플레이)만 — 12/9 17:54 y1221 노란 '코인으로 이어하기'를 눌러 코인 860 소모
         if btn:
             bx, by = btn[0]; green = 40 < hsv[by, bx][0] < 80
             tap(bx, by); log('continue', btn[0], 'level clear' if green else 'notice'); time.sleep(3)
@@ -113,6 +114,12 @@ def main(dur):
                 except Exception: n = 0
                 open(f, 'w').write(str(n + 1))
             continue
+        # 판 화면 확인: 아래 파워업 줄의 밝은 하늘색(팝업·상점·로딩이면 없거나 어두워짐) — 아니면 돼지 탭 금지
+        bar = hsv[1790:1830, 760:1000].reshape(-1, 3)
+        if ((bar[:, 0] > 85) & (bar[:, 0] < 105) & (bar[:, 1] > 100) & (bar[:, 2] > 230)).mean() < 0.8:
+            idle += 1
+            if idle % 5 == 0: log('not board (popup/shop?)', idle)
+            time.sleep(3); continue
         cnt = exposed(hsv)
         cands = [(score(cnt, h) + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if score(cnt, h) > 0] + [(score(cnt, h), 'front', x, y) for x, y, h in front_pigs(hsv)]
         fr = front_pigs(hsv); sl = slot_pigs(hsv)
