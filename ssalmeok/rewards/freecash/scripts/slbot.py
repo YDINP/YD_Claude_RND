@@ -54,10 +54,10 @@ def pinkx(img):
     m[:, :_W[0]] = 0; m[:, _W[0] + _W[2]:] = 0; m[:_W[1]] = 0; m[_W[1] + _W[3]:] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     n, _, st, c = cv2.connectedComponentsWithStats(m)
-    for i in range(1, n):
-        x, y, w, hh, area = st[i]
-        if 70 * SC < w < 200 * SC and 0.75 < w / max(hh, 1) < 1.33 and area > 0.4 * w * hh:
-            return int(c[i][0]), int(c[i][1])
+    ok = [i for i in range(1, n) if 70 * SC < st[i][2] < 200 * SC and 0.75 < st[i][2] / max(st[i][3], 1) < 1.33 and st[i][4] > 0.4 * st[i][2] * st[i][3]]
+    if ok:  # 가장 큰 것 = 진짜 X (작은 창에서 왼쪽 아래 빨간 알림 점을 먼저 골라 길드 화면을 못 닫던 것, 12/10 00:14)
+        i = max(ok, key=lambda i: st[i][4])
+        return int(c[i][0]), int(c[i][1])
     return None
 
 def paid(img, x, y, w, hh, ocr):
