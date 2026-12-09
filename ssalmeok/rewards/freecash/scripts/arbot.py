@@ -134,10 +134,12 @@ def main(dur):
         hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
         if not hs:
             gb = green_button(img)
+            if gb and time.time() - lvl_t > 60:  # 60초 넘게 푼 큰 판이면 '계속'(보상형 광고 ~30초)이 처음부터 다시보다 빠름(코디 12/9 23:45 허용). 광고 중엔 아래 not-game 분기가 30초마다 뒤로 1번
+                tap(gb[0], gb[1]); log('out of hearts -> continue (rewarded ad), level time', int(time.time() - lvl_t)); time.sleep(5); continue
             if gb: tap(gb[0], gb[1] + int(gb[2] * 1.2)); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue  # 버튼 높이 비례(넓은 창에서 120px 고정은 초록 '계속'=광고를 누름, 12/9 23:42)
             bb = blue_button(img)
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
-                tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(2.5); continue
+                tap(*bb); log('play button', bb); tried = {}; nofree = 0; lvl_t = time.time(); time.sleep(2.5); continue
             idle += 1
             if not hp_now and idle % 3 == 0: tap(WIN[0] + 164, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
             if idle % 5 == 0: log('idle (no arrows, no button)', idle)
