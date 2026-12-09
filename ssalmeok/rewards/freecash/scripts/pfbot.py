@@ -27,7 +27,7 @@ def cls(reg):
     # 색 묶음: 채도 있는 색 = 색상//15, 흰색 = 100, 검정 = 101, 나머지(배경·컨베이어) = -1
     h, sa, v = reg[..., 0].astype(int), reg[..., 1].astype(int), reg[..., 2].astype(int)
     out = np.full(h.shape, -1)
-    col = (sa > 120) & (v > 150); out[col] = h[col] // 15
+    col = (sa > 120) & (v > 90); out[col] = h[col] // 15  # 진초록(v≈116)도 색으로
     out[(sa < 45) & (v > 215)] = 100
     out[(v > 15) & (v < 70) & (sa < 80)] = 101  # 완전 검정(0)은 칸 테두리선이라 제외
     return out
