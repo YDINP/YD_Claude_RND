@@ -133,12 +133,15 @@ def green_button(img):
 
 def red_x(img):
     # 상품 팝업 오른쪽 위 빨간 동그라미 X(흰 X 무늬) → 중심
-    r = img[80:600, 1650:2200]
+    r = img[20:600, 1650:2200]  # 리그 화면 X 는 y≈80 으로 위에 붙어 있음
     m = ((r[..., 2] > 190) & (r[..., 1] < 90) & (r[..., 0] < 90)).astype(np.uint8)
     n, _, st, c = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
         x, y, w, h, a = st[i]
-        if 50 < w < 170 and 0.7 < w / max(h, 1) < 1.4 and a > 0.3 * w * h: return int(c[i][0]) + 1650, int(c[i][1]) + 80
+        if 50 < w < 170 and 0.7 < w / max(h, 1) < 1.4 and a > 0.3 * w * h:
+            box = r[y:y + h, x:x + w]
+            if ((box[..., 0] > 220) & (box[..., 1] > 220) & (box[..., 2] > 220)).mean() > 0.08:  # 흰 X 무늬(빨간 휘장 장식 제외)
+                return int(c[i][0]) + 1650, int(c[i][1]) + 20
     return None
 
 _ocr = None
@@ -219,7 +222,10 @@ def main(dur):
         if idle % 3 == 0:
             # «Tap To Continue»(연속 출석·상자 등) — 화면 아래 글자 줄을 한 번 누름
             tap(1472, 1680); log('tap to continue?')  # 광고(AppLovin 등)는 위 top_act 가드가 먼저 걸러냄 — 어두운 화면 막기는 «How to Play» 같은 게임 안내도 막아서 뺌
-        if idle % 5 == 0: log('idle', idle)
+        if idle % 5 == 0:
+            log('idle', idle)
+            rx = red_x(img)
+            if rx: tap(*rx); log('close screen (red X)', rx)  # 리그·이벤트 안내 화면
         if idle >= 30: log('STALL no blocks/button'); idle = 0
         time.sleep(2)
 
