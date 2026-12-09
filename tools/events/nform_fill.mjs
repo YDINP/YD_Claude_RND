@@ -44,7 +44,16 @@ export default async (ctx) => {
       }
       for (const [k, opt] of S.choice || []) {
         if (used.has('c:' + k) || !body.includes(k)) continue;
-        const lab = p.locator('label').filter({ hasText: opt }).first();
+        // 문항 글 k 를 품은 가장 작은 「답변 필수」 묶음 안에서 고른다 (O/X 처럼 선택지가 같은 문항이 여럿일 때)
+        const scoped = await p.evaluate(([k, opt]) => {
+          document.querySelectorAll('[data-nc]').forEach((e) => e.removeAttribute('data-nc'));
+          const boxes = [...document.querySelectorAll('div,fieldset,li')].filter((e) => (e.innerText || '').includes(k) && e.querySelector('label'));
+          boxes.sort((a, b) => a.innerText.length - b.innerText.length);
+          const box = boxes[0]; if (!box) return false;
+          const lab = [...box.querySelectorAll('label')].find((l) => l.innerText.trim() === opt) || [...box.querySelectorAll('label')].find((l) => l.innerText.includes(opt));
+          if (!lab) return false; lab.setAttribute('data-nc', '1'); return true;
+        }, [k, opt]);
+        const lab = scoped ? p.locator('label[data-nc="1"]') : p.locator('label').filter({ hasText: opt }).first();
         if (await lab.count() && await lab.isVisible()) { await lab.click(); used.add('c:' + k); log.push(`p${page} choice ${k.slice(0, 15)} = ${opt}`); }
       }
       const agree = p.locator('label').filter({ hasText: /^\s*동의합니다\s*$/ });
