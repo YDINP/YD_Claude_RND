@@ -185,9 +185,14 @@ def main(dur):
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
-            med = [x for x in (1104, 1840) if img[1196, x][2] > 200 and img[1196, x][1] < 90 and img[1196, x][0] > 110]
+            row = img[1180].astype(int); mk = (row[:, 2] > 240) & (row[:, 1] < 70) & (row[:, 0] > 130); med = []; st = None  # «HP 회복» 진분홍 버튼 덩어리(배경 분홍보다 진함, 영웅 2·3명 배치 모두)
+            for xx in range(740, 2210):
+                if mk[xx] and st is None: st = xx
+                if not mk[xx] and st is not None:
+                    if xx - st > 100: med.append((st + xx) // 2)
+                    st = None
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
-                for x in med: tap(x, 1196); time.sleep(2)
+                for x in med: tap(x, 1190); time.sleep(2)
                 open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
