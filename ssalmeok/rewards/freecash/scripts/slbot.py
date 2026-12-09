@@ -176,7 +176,7 @@ def main(dur):
         tap(*M(1816, 1640)); time.sleep(1.2)  # 공격속도
         img = shot()
         safe_tap(img, *M(*CLOSE), ocr, 'close'); time.sleep(1.0)
-        safe_tap(img, *M(1472, 1736), ocr, 'bottomX'); time.sleep(1.0)  # 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
+        if 'SL_WIN' not in os.environ: safe_tap(img, *M(1472, 1736), ocr, 'bottomX'); time.sleep(1.0)  # 작은 창에선 이 자리가 열린 길드 탭(12/9 20:17 길드 가입 화면 왕복) / 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
         if time.time() - last_ocr > 120:
             last_ocr = time.time()
             img = shot()
