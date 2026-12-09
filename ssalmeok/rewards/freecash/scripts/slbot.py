@@ -172,7 +172,8 @@ def main(dur):
                 tap(qx, qy); log('quest claim'); time.sleep(1.5)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
-        tap(*M(*HP)); time.sleep(1.5)
+        tap(*M(*HP)); time.sleep(1.2)
+        tap(*M(*HP)); time.sleep(1.2)  # 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
         tap(*M(1816, 1496)); time.sleep(1.2)  # 체력 회복(잠겨 있으면 무반응)
         tap(*M(1816, 1640)); time.sleep(1.2)  # 공격속도
         img = shot()
