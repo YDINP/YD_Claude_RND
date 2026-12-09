@@ -121,14 +121,17 @@ def target_y(img, x, py):
 
 def green_button(img):
     r = img[1000:1750, 900:2050]  # «Continue? Play On» 버튼은 y≈1120
-    m = (((r[..., 1] > 170) & (r[..., 0] < 100) & (r[..., 2] < 150)) | ((r[..., 2] > 170) & (r[..., 1] < 70) & (r[..., 0] > 80)) | ((r[..., 0] > 55) & (r[..., 0] < 140) & (r[..., 1] < 75) & (r[..., 2] < 85) & (r[..., 0].astype(int) - r[..., 1] > 15))).astype(np.uint8)  # 초록, 자주(Hard), 짙은 남색(Super Hard 레벨 버튼)
-    n, _, st, c = cv2.connectedComponentsWithStats(m)
-    for i in range(1, n):
-        x, y, w, h, a = st[i]
-        if w > 300 and 80 < h < 260:
-            box = r[y:y + h, x:x + w]
-            if ((box[..., 0] > 225) & (box[..., 1] > 225) & (box[..., 2] > 225)).mean() > 0.04:  # 버튼엔 흰 글자, 초록 블록 더미엔 없음
-                return int(c[i][0]) + 900, int(c[i][1]) + 1000
+    B, G, R = r[..., 0].astype(int), r[..., 1].astype(int), r[..., 2].astype(int)
+    masks = [((G > 170) & (B < 100) & (R < 150)),  # 초록(먼저: «x2 Coins» 파란 광고 버튼보다 Claim 우선)
+             ((R > 170) & (G < 70) & (B > 80)) | ((B > 55) & (B < 140) & (G < 75) & (R < 85) & (B - G > 15))]  # 자주(Hard)·짙은 남색(Super Hard)
+    for m in masks:
+        n, _, st, c = cv2.connectedComponentsWithStats(m.astype(np.uint8))
+        for i in range(1, n):
+            x, y, w, h, a = st[i]
+            if w > 300 and 80 < h < 260:
+                box = r[y:y + h, x:x + w]
+                if ((box[..., 0] > 225) & (box[..., 1] > 225) & (box[..., 2] > 225)).mean() > 0.04:  # 버튼엔 흰 글자, 초록 블록 더미엔 없음
+                    return int(c[i][0]) + 900, int(c[i][1]) + 1000
     return None
 
 def red_x(img):
