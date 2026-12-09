@@ -91,6 +91,19 @@ def present(img, x, py):
     other = (((lh[..., 0] > 95) & (lh[..., 0] < 165)) | ((lh[..., 0] > 15) & (lh[..., 0] < 30))) & (lh[..., 1] > 110)
     return red < 0.45 and other.mean() > 0.25
 
+def height(img, x, py):
+    # x 열에 받침대 위로 물체가 얼마나 높이 있나(45px 칸 수)
+    n = 0
+    for y in range(py - 92, py - 700, -45):
+        box = img[y - 22:y + 22, x - 22:x + 22]
+        if not box.size: break
+        e = cv2.Canny(cv2.cvtColor(box, cv2.COLOR_BGR2GRAY), 60, 160).mean()
+        h = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
+        col = (((h[..., 0] < 30) | (h[..., 0] > 95)) & (h[..., 1] > 110)).mean()
+        if e > 8 or col > 0.2: n += 1
+        else: break
+    return n
+
 def target_y(img, x, py):
     # x 열에서 받침대 위로 올라가며 처음 윤곽이 있는 높이(두꺼운 받침대 윗면을 건너뜀)
     for y in range(py - 45, py - 330, -20):
@@ -149,7 +162,7 @@ def main(dur):
             cx = (x0 + x1) // 2
             xs = [x for x in range(x0 + 40, x1 - 39, 45) if present(img, x, py) and (x, py) not in dead]
             if xs and (best is None or len(xs) > best[0]):
-                bx = min(xs, key=lambda x: abs(x - cx)); best = (len(xs), (bx, target_y(img, bx, py)))
+                bx = max(xs, key=lambda x: (height(img, x, py), -abs(x - cx))); best = (len(xs), (bx, target_y(img, bx, py)))  # 가장 높이 쌓인 줄부터(L13: 가운데 먼저 쏘면 양끝 높은 기둥이 남아 실패)
         if best:
             key = (best[1][0], best[1][1], best[0])
             rep = rep + 1 if key == last_key else 0; last_key = key
