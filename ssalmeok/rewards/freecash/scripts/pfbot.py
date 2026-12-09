@@ -55,8 +55,11 @@ def blobs(hsv, region):
         if k < 0: continue
         n, lab, st, cen = cv2.connectedComponentsWithStats((c == k).astype(np.uint8))
         for i in range(1, n):
-            if st[i, cv2.CC_STAT_AREA] > 2500 and st[i, cv2.CC_STAT_WIDTH] < 200:
-                out.append((int(cen[i][0]) + x0, int(cen[i][1]) + y0, int(k)))
+            w = st[i, cv2.CC_STAT_WIDTH]
+            if st[i, cv2.CC_STAT_AREA] > 2500 and w < 450:
+                # 사슬로 묶인 두 돼지는 한 덩어리(폭 ~300)로 잡힘 → 왼쪽 돼지 몸통을 탭
+                cx = int(cen[i][0]) if w < 200 else int(st[i, cv2.CC_STAT_LEFT] + w * 0.22)
+                out.append((cx + x0, int(cen[i][1]) + y0, int(k)))
     return out
 
 def front_pigs(hsv): return blobs(hsv, FRONT)
