@@ -97,7 +97,7 @@ def cross(a, b, pad=6):
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; mv_ignore = 0
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
@@ -151,9 +151,9 @@ def main(dur):
         if hp_now < hp: log('HEART LOST', hp, '->', hp_now)
         hp = hp_now
         free = [x for x in hs if arparse.free(m, x) and tried.get(x[:2], 0) < 2]
-        if arparse.moving(img, BOARD) > 200 and time.time() - (mv_since or time.time()) < 20:  # 파란(움직이는) 화살표가 지나가는 중 — 20초 넘으면 오인으로 보고 무시
+        if time.time() > mv_ignore and arparse.moving(img, BOARD) > 200 and time.time() - (mv_since or time.time()) < 20:  # 파란(움직이는) 화살표가 지나가는 중 — 20초 넘으면 오인(정지한 힌트 화살표 등)으로 보고 60초간 무시
             mv_since = mv_since or time.time(); time.sleep(0.8); continue
-        if mv_since and time.time() - mv_since >= 20: log('moving >20s, ignore')
+        if mv_since and time.time() - mv_since >= 20: log('moving >20s, ignore 60s'); mv_ignore = time.time() + 60
         mv_since = None
         if not free:
             nofree += 1  # 찍어서 누르지 않음(12/9 22:12 찍기 탭으로 하트 2개 잃음)
