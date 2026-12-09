@@ -6,7 +6,7 @@ import cv2, numpy as np
 ADB = 'adb'
 PKG = 'com.loomgames.pixelflow'
 BOARD = (1150, 340, 1800, 920)   # 픽셀 판(x0,y0,x1,y1)
-SLOT_Y, SLOT_X = 1293, [1173, 1323, 1472, 1621, 1771]  # 대기 칸 5개
+SLOT = (1080, 1180, 1870, 1345)  # 대기 칸 5개 줄
 FRONT = (1080, 1350, 1870, 1470)  # 맨 앞 돼지 줄
 PAUSE = 'D:/Temp/freecash-work/t1/pf.pause'
 
@@ -42,24 +42,21 @@ def exposed(hsv):
         if len(ys): add(reg[ys[0], x]); add(reg[ys[-1], x])
     return cnt
 
-def front_pigs(hsv):
-    x0, y0, x1, y1 = FRONT; reg = hsv[y0:y1, x0:x1]
+def blobs(hsv, region):
+    x0, y0, x1, y1 = region; reg = hsv[y0:y1, x0:x1]
     ok = ((reg[..., 1] > 120) & (reg[..., 2] > 150)).astype(np.uint8)
     n, lab, st, cen = cv2.connectedComponentsWithStats(ok)
     out = []
     for i in range(1, n):
         if st[i, cv2.CC_STAT_AREA] > 2500:
             cx, cy = int(cen[i][0]) + x0, int(cen[i][1]) + y0
-            m = (lab == i)  # 숫자 글자(흰색) 빼고 몸통 색 평균
+            m = (lab == i)  # 숫자 글자(흰색) 빼고 몸통 색
             out.append((cx, cy, int(np.median(reg[..., 0][m])) // 15))
     return out
 
-def slot_pigs(hsv):
-    out = []
-    for x in SLOT_X:
-        h = hue_of(hsv[SLOT_Y + 20, x])
-        if h is not None: out.append((x, SLOT_Y, h))
-    return out
+def front_pigs(hsv): return blobs(hsv, FRONT)
+
+def slot_pigs(hsv): return blobs(hsv, SLOT)  # 대기 칸 돼지는 칸 위로 솟아 있어 한 점 샘플은 빗나감
 
 def main(dur):
     end = time.time() + dur; since = None; idle = 0
@@ -75,6 +72,8 @@ def main(dur):
             else: time.sleep(8)
             continue
         since = None
+        tap(2100, 1000)  # 판 오른쪽 빈 곳 = 포커스 되찾기(슬라임 창이 포커스를 쥐면 이 게임이 멈춤)
+        time.sleep(0.8)
         img = shot()
         if img is None: time.sleep(3); continue
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
