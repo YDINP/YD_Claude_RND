@@ -82,9 +82,9 @@ def main(dur):
         img = shot()
         if img is None: time.sleep(3); continue
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-        g = hsv[1050:1400, 1200:1750]  # 레벨 완료 «계속하기» 초록 버튼(가로로 긴 초록 덩어리)
-        gm = ((g[..., 0] > 40) & (g[..., 0] < 80) & (g[..., 1] > 120) & (g[..., 2] > 150)).astype(np.uint8)
-        n, lab, st, cen = cv2.connectedComponentsWithStats(gm)
+        g = hsv[1050:1620, 1200:1750]  # 레벨 완료(초록)·새 기능(노랑) «계속하기» = 가로로 긴 초록/노랑 덩어리
+        gm = (((g[..., 0] > 40) & (g[..., 0] < 80)) | ((g[..., 0] > 15) & (g[..., 0] < 35))) & (g[..., 1] > 120) & (g[..., 2] > 150)
+        n, lab, st, cen = cv2.connectedComponentsWithStats(gm.astype(np.uint8))
         btn = [(int(cen[i][0]) + 1200, int(cen[i][1]) + 1050) for i in range(1, n) if st[i, cv2.CC_STAT_WIDTH] > 250 and 60 < st[i, cv2.CC_STAT_HEIGHT] < 180]
         if btn: tap(*btn[0]); log('continue', btn[0]); time.sleep(3); continue
         cnt = exposed(hsv)
