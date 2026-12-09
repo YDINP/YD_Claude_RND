@@ -2,7 +2,7 @@
 //   env URL, SPEC=<json 경로>, GO=1(제출), SHOT=<스크린샷 경로, 생략 가능>
 // SPEC: { "text": [[문항 키워드, 답], ...], "choice": [[문항 키워드, 선택지 문구], ...] }
 // 이름·연락처·이메일 칸은 pii.mjs 에서 읽어 채우고, 로그에는 길이만 남긴다.
-// 마케팅·광고성 정보·제3자 제공 문구가 보이면 멈춘다. 개인정보 수집·이용 동의는 「동의합니다」를 고른다.
+// 마케팅·광고성 정보·제3자 제공 문구가 보이면 멈춘다(THIRD=1 이면 제3자는 허용). 개인정보 수집·이용 동의는 「동의합니다」를 고른다.
 import fs from 'node:fs';
 import { pii } from './pii.mjs';
 
@@ -29,7 +29,8 @@ export default async (ctx) => {
     await p.goto(process.env.URL, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(4000);
     for (let page = 1; page <= 6; page++) {
       const body = await p.evaluate(() => document.body.innerText);
-      if (/마케팅|광고성 정보|제 ?3 ?자 ?제공/.test(body)) { log.push(`STOP p${page} 마케팅·제3자 문구 있음`); return log.join('\n'); }
+      const block = process.env.THIRD === '1' ? /마케팅|광고성 정보/ : /마케팅|광고성 정보|제 ?3 ?자 ?제공/;  // THIRD=1: 제3자 제공 동의 허용(사용자 허가 건만)
+      if (block.test(body)) { log.push(`STOP p${page} 마케팅·제3자 문구 있음`); return log.join('\n'); }
       for (const f of await tagFields(p)) {
         const el = p.locator(`[data-nf="${f.i}"]`);
         const hit = (S.text || []).find(([k]) => !used.has(k) && f.q.includes(k));
