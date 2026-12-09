@@ -29,7 +29,7 @@ export default async (ctx) => {
     await p.goto(process.env.URL, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(4000);
     for (let page = 1; page <= 6; page++) {
       const body = await p.evaluate(() => document.body.innerText);
-      if (/마케팅|광고성 정보|제3자 제공/.test(body)) { log.push(`STOP p${page} 마케팅·제3자 문구 있음`); return log.join('\n'); }
+      if (/마케팅|광고성 정보|제 ?3 ?자 ?제공/.test(body)) { log.push(`STOP p${page} 마케팅·제3자 문구 있음`); return log.join('\n'); }
       for (const f of await tagFields(p)) {
         const el = p.locator(`[data-nf="${f.i}"]`);
         const hit = (S.text || []).find(([k]) => !used.has(k) && f.q.includes(k));
@@ -37,10 +37,22 @@ export default async (ctx) => {
         if (hit) { v = hit[1]; label = hit[0]; used.add(hit[0]); }
         else if (f.type === 'tel') { v = I.phone; label = '연락처'; }
         else if (f.type === 'email') { v = I.email; label = '이메일'; }
-        else if (/이름|성명/.test(f.q)) { v = I.name; label = '이름'; }
-        else if (/연락처|전화|휴대/.test(f.q)) { v = I.phone; label = '연락처'; }  // type=text 로 된 전화 칸
+        else if (/이름|성명|성함/.test(f.q)) { v = I.name; label = '이름'; }
+        else if (/연락처|전화|휴대|핸드폰/.test(f.q)) { v = I.phone; label = '연락처'; }  // type=text 로 된 전화 칸
+        else if (/주소/.test(f.q) && process.env.ADDR === '1') { v = I.address; label = '주소'; }
         if (v == null) continue;
         await el.fill(v); log.push(`p${page} text ${label.slice(0, 20)} (${v.length}자)`);
+      }
+      for (const [k, path] of S.file || []) {  // 사진 첨부: 문항 글 k 를 품은 가장 작은 묶음의 input[type=file]
+        if (used.has('f:' + k) || !body.includes(k)) continue;
+        const ok = await p.evaluate((k) => {
+          document.querySelectorAll('[data-nfile]').forEach((e) => e.removeAttribute('data-nfile'));
+          const boxes = [...document.querySelectorAll('div,fieldset,li')].filter((e) => (e.innerText || '').includes(k) && e.querySelector('input[type=file]'));
+          boxes.sort((a, b) => a.innerText.length - b.innerText.length);
+          const inp = boxes[0]?.querySelector('input[type=file]'); if (!inp) return false; inp.setAttribute('data-nfile', '1'); return true;
+        }, k);
+        if (!ok) continue;
+        await p.locator('input[data-nfile="1"]').setInputFiles(path); await p.waitForTimeout(4000); used.add('f:' + k); log.push(`p${page} file ${k.slice(0, 15)}`);
       }
       for (const [k, opt] of S.choice || []) {
         if (used.has('c:' + k) || !body.includes(k)) continue;
@@ -56,7 +68,7 @@ export default async (ctx) => {
         const lab = scoped ? p.locator('label[data-nc="1"]') : p.locator('label').filter({ hasText: opt }).first();
         if (await lab.count() && await lab.isVisible()) { await lab.click(); used.add('c:' + k); log.push(`p${page} choice ${k.slice(0, 15)} = ${opt}`); }
       }
-      const agree = p.locator('label').filter({ hasText: /^\s*동의합니다\s*$/ });
+      const agree = p.locator('label').filter({ hasText: /^\s*(개인정보 ?수집 ?및 ?이용에 ?)?동의합니다\.?\s*$/ });
       for (let j = 0; j < await agree.count(); j++) if (await agree.nth(j).isVisible()) { await agree.nth(j).click(); log.push(`p${page} 동의`); }
       await p.waitForTimeout(600);
       const next = p.locator('button').filter({ hasText: /^다음$/ }).first();
