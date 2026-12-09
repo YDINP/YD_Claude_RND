@@ -89,6 +89,7 @@ def main(dur):
         gm = (((g[..., 0] > 40) & (g[..., 0] < 80)) | ((g[..., 0] > 15) & (g[..., 0] < 35))) & (g[..., 1] > 120) & (g[..., 2] > 150)
         n, lab, st, cen = cv2.connectedComponentsWithStats(gm.astype(np.uint8))
         btn = [(int(cen[i][0]) + 1200, int(cen[i][1]) + 1050) for i in range(1, n) if st[i, cv2.CC_STAT_WIDTH] > 250 and 60 < st[i, cv2.CC_STAT_HEIGHT] < 180]
+        btn = [(bx, by) for bx, by in btn if 40 < hsv[by, bx][0] < 80 or by >= 1380]  # 노란 버튼은 아래쪽(새 기능·플레이)만 — 12/9 17:54 y1221 노란 '코인으로 이어하기'를 눌러 코인 860 소모
         if btn:
             bx, by = btn[0]; green = 40 < hsv[by, bx][0] < 80
             tap(bx, by); log('continue', btn[0], 'level clear' if green else 'notice'); time.sleep(3)

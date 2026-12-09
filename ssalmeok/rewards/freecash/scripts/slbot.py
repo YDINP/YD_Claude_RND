@@ -120,6 +120,13 @@ def main(dur):
     end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time()  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
         keep_window()
+        acts = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout
+        if 'slimeidle' not in acts or 'UnityPlayerActivityExtension' not in acts:
+            # 12/9 17:59 슬라임 창에 설치 광고(Freecash 앱)가 떠 있을 때 «튜토리얼 손»으로 읽고 탭 → 플레이 스토어가 열림. 광고 SDK 는 뒤로가 안 먹으니 재시작
+            log('slime ad/other activity -> restart')
+            subprocess.run([ADB, 'shell', 'am force-stop com.loadcomplete.slimeidle']); time.sleep(2)
+            subprocess.run([ADB, 'shell', 'am start --windowingMode 5 -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True)
+            time.sleep(25); continue
         img = shot()
         if img is not None:
             (a0, b0), (a1, b1) = M(738, 0), M(2208, 1840)
