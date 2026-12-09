@@ -17,6 +17,11 @@ def focused():
     p = subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True)
     return 'knockout' in p.stdout
 
+def top_act():
+    p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
+    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
+    return acts[0] if acts else ''
+
 def tap(x, y):
     pre = '' if focused() else 'input tap 2500 300; sleep 0.3; '  # 오른쪽 바깥 여백으로 포커스 회수
     subprocess.run([ADB, 'shell', pre + f'input tap {int(x)} {int(y)}'])
@@ -146,8 +151,24 @@ def button_text(img, gb):
     return ' '.join(_ocr.readtext(img[y - 60:y + 60, x - 300:x + 300], detail=0))
 
 def main(dur):
-    end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0
+    end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0; ad_wait = 0; ad_since = None
     while time.time() < end:
+        # 12/9 10:28 광고 카드가 탭돼 Play 스토어로 넘어감 → 게임 화면(KnockOutActivity)이 아니면 탭하지 않는다
+        ta = top_act()
+        if 'KnockOutActivity' not in ta:
+            ad_wait += 1; ad_since = ad_since or time.time()
+            if time.time() - ad_since > 300:  # 12/9 10:34 닫기 버튼 없는 광고(BACK 무시)가 6분 반복 → 앱 재시작
+                subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2)
+                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
+                log('ad stuck 5min -> force-stop + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
+            log('not game screen', ta, ad_wait)
+            if 'knockout' not in ta:
+                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game')
+            elif ad_wait >= 12:
+                if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
+                if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
+            time.sleep(8); continue
+        ad_wait = 0; ad_since = None
         img = shot()
         if img is None: time.sleep(2); continue
         gb = green_button(img)
@@ -197,7 +218,9 @@ def main(dur):
         idle += 1
         if idle % 3 == 0:
             # «Tap To Continue»(연속 출석·상자 등) — 화면 아래 글자 줄을 한 번 누름
-            tap(1472, 1680); log('tap to continue?')
+            m = img[200:1700, 740:2200].mean()
+            if m < 60: log('dark screen (ad?) — skip tap', int(m))  # 광고 화면의 스토어 카드·설치 버튼 오탭 방지
+            else: tap(1472, 1680); log('tap to continue?')
         if idle % 5 == 0: log('idle', idle)
         if idle >= 30: log('STALL no blocks/button'); idle = 0
         time.sleep(2)

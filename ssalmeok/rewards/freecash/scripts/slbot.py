@@ -103,11 +103,23 @@ def is_main(img):
         gray += ((abs(r[:, 0] - r[:, 1]) < 15) & (abs(r[:, 1] - r[:, 2]) < 15) & (r[:, 1] > 110) & (r[:, 1] < 175)).mean() >= 0.4
     return gray >= 3  # 골드가 모자라 강화 버튼이 모두 회색이어도 메인(회색 버튼 3줄 이상)
 
+def keep_window():
+    # 12/9 10:40 Knock Out 이 다시 켜질 때 슬라임 창이 큰 자리로 튀어 광고 닫기 버튼을 가림 → 창 자리 되돌림
+    if 'SL_WIN' not in os.environ: return
+    p = subprocess.run([ADB, 'shell', 'dumpsys activity activities'], capture_output=True, text=True, encoding='utf-8', errors='ignore').stdout
+    m = re.search(r'Task\{\w+ #(\d+) type=standard A=\d+:com\.loadcomplete\.slimeidle[\s\S]*?mBounds=Rect\((\d+), (\d+) - (\d+), (\d+)\)', p)
+    if not m: return
+    want = (_W[0], _W[1], _W[0] + _W[2], _W[1] + _W[3])
+    got = tuple(int(v) for v in m.groups()[1:])
+    if got != want:
+        subprocess.run([ADB, 'shell', f'am task resize {m.group(1)} {want[0]} {want[1]} {want[2]} {want[3]}']); log('window moved', got, '-> resize', want)
+
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
     end = time.time() + dur; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
+        keep_window()
         img = shot()
         if img is not None:
             (a0, b0), (a1, b1) = M(738, 0), M(2208, 1840)
