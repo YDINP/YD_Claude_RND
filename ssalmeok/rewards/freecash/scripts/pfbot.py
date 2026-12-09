@@ -64,7 +64,7 @@ def front_pigs(hsv): return blobs(hsv, FRONT)
 def slot_pigs(hsv): return blobs(hsv, SLOT)  # 대기 칸 돼지는 칸 위로 솟아 있어 한 점 샘플은 빗나감
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0
+    end = time.time() + dur; since = None; idle = 0; last = None; rep = 0; block = {}  # 사슬로 묶인 돼지 등 눌러도 안 나가는 자리 → 10턴 건너뜀
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
         ta = top_act()
@@ -98,12 +98,17 @@ def main(dur):
         cnt = exposed(hsv)
         cands = [(cnt[h] + 0.5, 'slot', x, y) for x, y, h in slot_pigs(hsv) if cnt.get(h, 0) > 0] + [(cnt.get(h, 0), 'front', x, y) for x, y, h in front_pigs(hsv)]
         fr = front_pigs(hsv); sl = slot_pigs(hsv)
-        cands = [c for c in cands if c[0] > 0]
+        block = {k: v - 1 for k, v in block.items() if v > 1}
+        cands = [c for c in cands if c[0] > 0 and (c[2] // 60, c[3] // 60) not in block]
         if not cands and fr and len(sl) < 4:
             # 드러난 색과 맞는 돼지가 없으면 맨 앞 돼지 하나를 내보내 대기 칸으로 돌리고 뒤 돼지를 앞으로(대기 칸 4개 차면 멈춤)
             cands = [(0.1, 'front-unblock', fr[0][0], fr[0][1])]
         if cands:
-            sc, kind, x, y = max(cands); tap(x, y); idle = 0
+            sc, kind, x, y = max(cands)
+            key = (x // 60, y // 60); state = (key, tuple(sorted(cnt.items())))
+            rep = rep + 1 if state == last else 0; last = state
+            if rep >= 2: block[key] = 10; log('blocked (no effect)', (x, y)); rep = 0; continue
+            tap(x, y); idle = 0
             log('tap', kind, (x, y), 'exposed', round(sc, 1), cnt)
             time.sleep(2.5)
         else:
