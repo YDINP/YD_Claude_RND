@@ -14,6 +14,7 @@ FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
 ARTURN = 150  # 180초 중 Arrows 몫(사용자 12/9 23:10: 슬라임 골드 벽 → 150/30)
 BATCH = 6
+CONTINUE_AD = False  # 하트 소진 시 보상 광고 '계속' — AppLovin 이 갇혀 꺼 둠(코디 12/9 23:58)
 TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -97,7 +98,7 @@ def cross(a, b, pad=6):
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0; prev_bl = None; al_done = False
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
@@ -114,16 +115,23 @@ def main(dur):
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
             if PKG not in ta and not ta.startswith('com.android') and time.time() - since < 5:
                 relaunch(); continue
-            if time.time() - since > 300:  # 광고 위 force-stop 금지(흰 화면) → 5분 넘을 때만
-                subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2); relaunch()
-                log('restart app'); since = None; time.sleep(10)
+            if 'applovin' in ta.lower() and time.time() - since > 120 and not al_done:
+                # AppLovin 전면 광고: 뒤로 무시·X 없음 → 좌상단 '▶| Google Play' 한 번(스토어) → 뒤로 1번 → 끝 화면 우상단 X(12/9 23:55 실측, 설치·결제 버튼 금지)
+                al_done = True
+                tap(WIN[0] + 128, WIN[1] + 268); time.sleep(4); log('applovin: skip to store')
+                if 'vending' in top_act(): subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(3); log('applovin: back from store')
+                if 'applovin' in top_act().lower(): tap(WIN[0] + 2452, WIN[1] + 278); time.sleep(3); log('applovin: end card X')
+                continue
+            if time.time() - since > 600:  # 강제 종료는 안 씀(코디 12/9 23:57) — 10분 넘으면 알림만
+                log('STALL ad 10min -> pause (손으로 처리)'); open(PAUSE, 'w').write('ad stuck'); since = None
+                open('D:/Temp/freecash-work/t1/decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ arbot 광고 10분 갇힘 → 정지, 손으로 처리 필요' + chr(10))
             else:
                 if not focused() and PKG in ta:  # 광고가 Arrows 창에 떴는데 포커스가 슬라임이면 뒤로가 슬라임으로 감 → 작업을 앞으로(탭 금지: 광고 탭은 스토어를 엶, 12/9 23:46)
                     subprocess.run([ADB, 'shell', f'am start -n {PKG}/{ACT}'], capture_output=True); time.sleep(1.5)
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('back')
                 time.sleep(30)
             continue
-        since = None
+        since = None; al_done = False
         img = shot()
         if img is None: time.sleep(3); continue
         m = arparse.board_mask(img, BOARD)
@@ -136,7 +144,7 @@ def main(dur):
         hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
         if not hs:
             gb = green_button(img)
-            if gb and time.time() - lvl_t > 60:  # 60초 넘게 푼 큰 판이면 '계속'(보상형 광고 ~30초)이 처음부터 다시보다 빠름(코디 12/9 23:45 허용). 광고 중엔 아래 not-game 분기가 30초마다 뒤로 1번
+            if gb and CONTINUE_AD and time.time() - lvl_t > 60:  # 60초 넘게 푼 큰 판이면 '계속'(보상형 광고 ~30초)이 처음부터 다시보다 빠름(코디 12/9 23:45 허용). 광고 중엔 아래 not-game 분기가 30초마다 뒤로 1번
                 tap(gb[0], gb[1]); log('out of hearts -> continue (rewarded ad), level time', int(time.time() - lvl_t)); time.sleep(5); continue
             if gb: tap(gb[0], gb[1] + int(gb[2] * 1.2)); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue  # 버튼 높이 비례(넓은 창에서 120px 고정은 초록 '계속'=광고를 누름, 12/9 23:42)
             bb = blue_button(img)
