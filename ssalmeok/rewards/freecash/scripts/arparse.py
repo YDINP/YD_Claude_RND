@@ -1,0 +1,52 @@
+import cv2, numpy as np
+
+DIRS = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
+
+def board_mask(img, win):
+    x0, y0, x1, y1 = win
+    g = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+    b, gg, r = [img[y0:y1, x0:x1, k].astype(int) for k in range(3)]
+    m = ((g < 110) & (np.abs(r - b) < 60)).astype(np.uint8)  # 짙은 남색 선만(빨간 하트 제외)
+    m[:int(0.09 * (y1 - y0))] = 0  # 하트 줄
+    m[int(0.95 * (y1 - y0)):] = 0
+    return m
+
+def heads(m):
+    dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    lw = np.median(dt[m > 0]) if (m > 0).any() else 1
+    hm = (dt >= max(2.0, lw * 1.6)).astype(np.uint8)
+    n, _, st, c = cv2.connectedComponentsWithStats(hm)
+    out = []
+    for i in range(1, n):
+        cx, cy = c[i]
+        arms = {}
+        for k, (dx, dy) in DIRS.items():
+            # 꼬리 쪽 = 선이 이어지는 쪽 → 머리 방향은 반대. 꺾인 모서리는 선이 두 방향이라 제외
+            arms[k] = sum(m[int(cy - dy * d), int(cx - dx * d)] for d in range(5, 12)
+                          if 0 <= int(cy - dy * d) < m.shape[0] and 0 <= int(cx - dx * d) < m.shape[1])
+        strong = [k for k, s in arms.items() if s >= 5]
+        if len(strong) == 1: out.append((int(cx), int(cy), strong[0]))
+    return out
+
+def free(m, h, gap=6, band=2):
+    cx, cy, k = h
+    dx, dy = DIRS[k]
+    H, W = m.shape
+    d = 0
+    while 0 <= cy + dy * d < H and 0 <= cx + dx * d < W and m[cy + dy * d, cx + dx * d]: d += 1  # 머리 삼각형 끝까지 건너뛰기
+    d += gap // 2
+    while True:
+        x, y = cx + dx * d, cy + dy * d
+        if not (0 <= x < W and 0 <= y < H): return True
+        if dx == 0:
+            if m[y, max(0, x - band):x + band + 1].any(): return False
+        else:
+            if m[max(0, y - band):y + band + 1, x].any(): return False
+        d += 1
+
+if __name__ == '__main__':
+    import sys
+    img = cv2.imread(sys.argv[1]); win = tuple(map(int, sys.argv[2:6]))
+    m = board_mask(img, win)
+    hs = heads(m)
+    for h in hs: print(h, 'free' if free(m, h) else 'blocked')

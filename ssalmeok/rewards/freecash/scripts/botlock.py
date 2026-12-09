@@ -6,7 +6,7 @@ def alive(pid):
     r = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True, errors='ignore')
     return str(pid) in r.stdout and 'python' in r.stdout.lower()  # 죽은 봇의 PID 를 다른 프로그램이 재사용한 경우 무시
 
-def take(name):
+def take(name, jitter=8):
     p = os.path.join(DIR, f'{name}.pid')
     if os.path.exists(p):
         try:
@@ -25,7 +25,7 @@ def take(name):
 import random, re, time as _time
 _sleep0 = _time.sleep
 _run0 = subprocess.run
-_state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3) * 3600, 'last_tap': 0.0, 'name': ''}
+_state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3) * 3600, 'last_tap': 0.0, 'name': '', 'jit': 8}
 
 def _sleep(sec):
     sec = max(0.0, sec) * random.uniform(0.7, 1.3)
@@ -45,7 +45,7 @@ def _slow():
 _TAP = re.compile(r'input tap (\d+) (\d+)')
 def _run(args, *a, **k):
     if isinstance(args, list) and args and 'input tap' in ' '.join(map(str, args)):
-        args = [_TAP.sub(lambda m: f'input tap {int(m.group(1)) + random.randint(-8, 8)} {int(m.group(2)) + random.randint(-8, 8)}', x) if isinstance(x, str) else x for x in args]
+        args = [_TAP.sub(lambda m: f'input tap {int(m.group(1)) + random.randint(-_state['jit'], _state['jit'])} {int(m.group(2)) + random.randint(-_state['jit'], _state['jit'])}', x) if isinstance(x, str) else x for x in args]
         gap = _time.time() - _state['last_tap']
         if gap < 0.5: _sleep0(0.5 - gap)
         _state['last_tap'] = _time.time()

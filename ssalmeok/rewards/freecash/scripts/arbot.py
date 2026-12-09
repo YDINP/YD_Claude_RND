@@ -1,0 +1,127 @@
+# Arrows – Puzzle Escape(com.ecffri.arrows) — 이동식 창. 머리 앞이 판 끝까지 비어 있는 화살표만 누른다(막힌 걸 누르면 하트 −1).
+# 슬라임 창과 포커스를 나눠 씀: 180초 중 60초만 이 게임 차례(pf.focus 갱신 → slbot 대기).
+import subprocess, time, sys, os
+import cv2, numpy as np
+import payguard, arparse
+
+ADB = 'adb'
+PKG = 'com.ecffri.arrows'
+ACT = 'games.lessmore.nativesplash.LessmoreUnityPlayerActivity'
+WIN = (1640, 30, 2840, 1835)  # am task resize 결과(창 위치)
+BOARD = (WIN[0], WIN[1] + 70, WIN[2], WIN[3])
+PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
+FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
+LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
+
+def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+def shot():
+    b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
+    return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+
+def top_act():
+    p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
+    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and 'launcher' not in l and len(l.split()) > 2]
+    return acts[0] if acts else ''
+
+def focused():
+    p = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True)
+    return PKG in p.stdout
+
+def tap(x, y): subprocess.run([ADB, 'shell', f'input tap {int(x)} {int(y)}'])
+
+def task_id():
+    p = subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True)
+    for l in p.stdout.splitlines():
+        if PKG in l and 'taskId=' in l: return l.split('taskId=')[1].split(':')[0]
+    return None
+
+def relaunch():
+    subprocess.run([ADB, 'shell', f'am start --windowingMode 5 -n {PKG}/{ACT}'], capture_output=True); time.sleep(8)
+    t = task_id()
+    if t: subprocess.run([ADB, 'shell', f'am task resize {t} {WIN[0]} {WIN[1]} {WIN[2]} {WIN[3]}'])
+
+def blue_button(img):
+    x0, y0, x1, y1 = WIN
+    w = img[y0:y1, x0:x1].astype(int)
+    m = ((w[..., 0] > 200) & (w[..., 2] < 140) & (w[..., 1] > 80) & (w[..., 1] < 150)).astype(np.uint8)
+    n, _, st, c = cv2.connectedComponentsWithStats(m)
+    big = [i for i in range(1, n) if st[i][4] > 8000 and st[i][2] > 250]
+    if not big: return None
+    i = max(big, key=lambda i: st[i][4])
+    return int(c[i][0]) + x0, int(c[i][1]) + y0
+
+def hearts(img):
+    x0, y0, x1, y1 = WIN
+    w = img[y0 + 60:y0 + 200, x0:x1].astype(int)
+    m = ((w[..., 2] > 200) & (w[..., 1] < 120) & (w[..., 0] < 140)).astype(np.uint8)
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    return sum(1 for i in range(1, n) if st[i][4] > 150)
+
+def focus_spot(m):
+    # 판 위 빈 곳(선에서 30px 이상 떨어진 점) — 포커스만 가져오고 화살표는 안 건드림
+    H, W = m.shape
+    d = cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 3)
+    d[:H // 6] = 0; d[-H // 6:] = 0
+    y, x = np.unravel_index(np.argmax(d), d.shape)
+    return (x + BOARD[0], y + BOARD[1]) if d[y, x] > 30 else None
+
+def main(dur):
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3
+    if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
+    while time.time() < end:
+        if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if payguard.vending_guard('arbot', log): continue
+        ph = time.time() % 180
+        if ph >= 60:
+            if int(ph) // 10 in (6, 12): log('slime turn')
+            time.sleep(min(10, 180 - ph)); continue
+        open(FOCUS, 'w').write(str(time.time()))
+        ta = top_act()
+        if PKG not in ta or ACT.split('.')[-1] not in ta:
+            since = since or time.time(); log('not game screen', ta, int(time.time() - since))
+            if PKG not in ta and not ta.startswith('com.android') and time.time() - since < 5:
+                relaunch(); continue
+            if time.time() - since > 300:  # 광고 위 force-stop 금지(흰 화면) → 5분 넘을 때만
+                subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2); relaunch()
+                log('restart app'); since = None; time.sleep(10)
+            else:
+                if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('back')
+                time.sleep(30)
+            continue
+        since = None
+        img = shot()
+        if img is None: time.sleep(3); continue
+        m = arparse.board_mask(img, BOARD)
+        if not focused():
+            fs = focus_spot(m)
+            if fs: tap(*fs); time.sleep(0.6); img = shot(); m = arparse.board_mask(img, BOARD)
+        hp_now = hearts(img)
+        hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
+        if not hs:
+            bb = blue_button(img)
+            if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
+                tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(4); continue
+            idle += 1
+            if not hp_now and idle % 3 == 0: tap(WIN[0] + 164, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
+            if idle % 5 == 0: log('idle (no arrows, no button)', idle)
+            if idle >= 30: log('STALL'); idle = 0
+            time.sleep(2); continue
+        idle = 0
+        if hp_now < hp: log('HEART LOST', hp, '->', hp_now)
+        hp = hp_now
+        free = [x for x in hs if arparse.free(m, x) and tried.get(x[:2], 0) < 2]
+        if not free:
+            nofree += 1
+            if nofree < 3: time.sleep(1.5); continue
+            free = sorted(hs, key=lambda x: tried.get(x[:2], 0))[:1]; log('no free arrow -> guess', free[0])
+        nofree = 0
+        x, y, k = free[0]
+        tried[(x, y)] = tried.get((x, y), 0) + 1
+        tap(x + BOARD[0], y + BOARD[1])
+        if len(hs) == 1:
+            level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
+        time.sleep(0.9)
+
+if __name__ == '__main__':
+    import botlock; botlock.take('arbot', jitter=2); main(int(sys.argv[1]))
