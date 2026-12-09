@@ -9,6 +9,7 @@ ADB = 'adb'
 PKG = 'com.nebula.mahjongtile'
 HINT = (1472, 1707)
 SHUFFLE = (1185, 1707)
+UNDO = (1758, 1707)
 BOARD = (1000, 300, 1960, 1620)  # x0 y0 x1 y1
 
 def shot():
@@ -95,19 +96,22 @@ def faces(img):
     for x, y, w, h, a in st[1:]:
         if 120 < w < 200 and 175 < h < 230:
             X, Y = x + x0, y + y0
+            box = img[max(Y - 25, 0):Y + h + 10, max(X - 25, 0):X + w + 10]
+            red = ((box[..., 2] > 170) & (box[..., 1] < 90) & (box[..., 0] < 90))
+            rim = red.copy(); rim[30:-30, 30:-30] = False  # 테두리 띠만(무늬의 빨간 中·점은 가운데라 제외)
+            if rim.mean() > 0.01: continue  # 빨간 테두리+숫자 배지 = 잠긴 패(남은 짝 수만큼 맞춰야 풀림)
             out.append(((X + w // 2, Y + h // 2), _feat(img, X, Y, w, h), g[Y:Y + h, X:X + w]))
     return out
 
 def tray(img):
-    # 위 쟁반 4칸의 패(≈109×136) → 판 크기(×1.36)로 키운 가운데 무늬(회색)
-    r = img[80:320, 1150:1800]
-    g = cv2.cvtColor(r, cv2.COLOR_BGR2GRAY)
-    n, _, st, _ = cv2.connectedComponentsWithStats((g > 180).astype(np.uint8))
-    out = []
-    for x, y, w, h, a in st[1:]:
-        if 90 < w < 130 and 115 < h < 160:
-            c = g[y + int(h * 0.15):y + h - int(h * 0.15), x + int(w * 0.15):x + w - int(w * 0.15)]
-            out.append(cv2.resize(c, None, fx=1.36, fy=1.36))
+    # 위 쟁반 4칸(x=1231+119k, y=104~240, 칸 109×136). 패가 있으면 밝음(평균 ≈190, 빈 칸 ≈50)
+    # → 판 크기(×1.36)로 키운 가운데 무늬(회색). 무늬가 큰 패(파란 문 등)도 칸 단위라 안 빠짐
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY); out = []
+    for k in range(4):
+        x = 1231 + 119 * k; c = g[104:240, x:x + 109]
+        if c.mean() < 110: continue
+        c = c[20:-20, 16:-16]
+        out.append(cv2.resize(c, None, fx=1.36, fy=1.36))
     return out
 
 def sim(a, b): return float(cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED)[0][0]), float(np.abs(a - b).mean())
@@ -121,9 +125,11 @@ def tray_match(t, face):
     if face.shape[0] < t.shape[0] or face.shape[1] < t.shape[1]: return 0.0
     return float(cv2.matchTemplate(face, t, cv2.TM_CCOEFF_NORMED).max())
 
-def plan(img):
-    # 1) 쟁반 패의 짝이 판에 보이면 그 패  2) 판에 보이는 짝  3) 없으면 None
-    fs = faces(img); tr = tray(img)
+def _near(c, cs): return any(abs(c[0] - b[0]) < 25 and abs(c[1] - b[1]) < 25 for b in cs)
+
+def plan(img, blocked=()):
+    # 1) 쟁반 패의 짝이 판에 보이면 그 패  2) 판에 보이는 짝  3) 없으면 None. 눌러도 안 들어간 패(blocked)는 뺌
+    fs = [f for f in faces(img) if not _near(f[0], blocked)]; tr = tray(img)
     for t in tr:
         sc = sorted(((tray_match(t, g), c) for c, _, g in fs), reverse=True)
         if sc and sc[0][0] > 0.8: return [sc[0][1]], len(tr), len(fs)
@@ -138,7 +144,7 @@ def on_board(img):
     return ((r[..., 1] > 120) & (r[..., 0] < 90) & (r[..., 2] < 140)).mean() > 0.2
 
 def main(dur):
-    end = time.time() + dur; ad_since = None; miss = 0; idle = 0; pairs = 0
+    end = time.time() + dur; ad_since = None; miss = 0; idle = 0; pairs = 0; shuffles = 0; blocked = []
     while time.time() < end:
         ta = top_act()
         if PKG not in ta:
@@ -158,32 +164,36 @@ def main(dur):
         if on_board(img):
             idle = 0
             time.sleep(0.5); img2 = shot()  # 판 시작·패 이동 애니메이션 중이면 위치가 바뀜 → 두 장이 같을 때만 움직임
-            if img2 is None or sorted(f[0] for f in faces(img)) != sorted(f[0] for f in faces(img2)):
+            c1 = [f[0] for f in faces(img)]; c2 = [f[0] for f in faces(img2)] if img2 is not None else []
+            if img2 is None or len(c1) != len(c2) or not all(_near(c, c2) for c in c1):  # 빛나는 힌트 패는 테두리가 출렁여 몇 px 흔들림 → 25px 안이면 같은 것으로
                 time.sleep(1.0); continue
-            pr, nt, nf = plan(img2)
+            pr, nt, nf = plan(img2, blocked)
             if pr:
-                miss = 0
-                for i, pt in enumerate(pr):
-                    if i: time.sleep(0.9)
-                    tap(*pt)
-                pairs += 1; log('tap', [tuple(map(int, p)) for p in pr], 'tray', nt, 'faces', nf); time.sleep(1.4)
-                continue
-            if nt < 2 and nf:
-                # 짝이 안 보이면 맨 위 패 하나를 쟁반에(쟁반 4칸 중 2칸은 비워 둠) → 밑의 패가 드러남
-                fs = faces(img2); c = min(fs, key=lambda t: t[0][1])[0]
-                tap(*c); log('single to tray', c, 'tray', nt + 1); time.sleep(1.4); continue
-            # 막힘: 힌트(개수 제한) → 그래도 없으면 셔플(개수 제한)
+                miss = 0; ok = True
+                for k, pt in enumerate(pr):
+                    tap(*pt); time.sleep(1.1)
+                    chk = shot(); n2 = len(tray(chk)) if chk is not None else nt
+                    # 넣은 패는 쟁반 +1, 짝이 맞으면 -1(둘 다 사라짐). 그대로면 잠긴·가려진 패 → blocked
+                    if (len(pr) == 2 and k == 0 and n2 == nt) or (len(pr) == 1 and n2 == nt):
+                        blocked.append(pt); log('blocked', tuple(map(int, pt))); ok = False; break
+                    if len(pr) == 2 and k == 1 and n2 == nt + 1:
+                        blocked.append(pt); log('blocked 2nd', tuple(map(int, pt))); ok = False; break
+                if ok: pairs += 1; blocked = []; log('match', [tuple(map(int, p)) for p in pr], 'tray', nt, 'faces', nf)
+                time.sleep(0.4); continue
+            if nf and (nt < 2 or (nt < 3 and miss >= 1)):
+                # 짝이 안 보이면 맨 위 패 하나를 쟁반에 → 밑의 패가 드러남. 보통 2칸 비워 두고, 막혔을 때만 3칸째까지
+                fs = [f for f in faces(img2) if not _near(f[0], blocked)]
+                if fs:
+                    c = min(fs, key=lambda t: t[0][1])[0]
+                    tap(*c); time.sleep(1.2); chk = shot()
+                    if chk is not None and len(tray(chk)) == nt: blocked.append(c); log('blocked single', tuple(map(int, c))); continue
+                    log('single to tray', tuple(map(int, c)), 'tray', nt + 1); miss = 0; continue
+            # 막힘: 힌트는 다 쓰면 유료 창이 떠서 안 씀 → 한 번 더 보고, 그래도면 셔플 → 언두
             miss += 1
-            if miss <= 2:
-                tap(*HINT); time.sleep(1.0); aft = shot()
-                hp = hint_pair(img, aft) if aft is not None else None
-                if hp:
-                    for i, pt in enumerate(hp):
-                        if i: time.sleep(0.9)
-                        tap(*pt)
-                    log('hint used', hp); miss = 0; time.sleep(1.4); continue
-                log('no pair, hint none', miss, 'tray', nt, 'faces', nf); time.sleep(1.5); continue
-            tap(*SHUFFLE); log('shuffle (stuck)', 'tray', nt, 'faces', nf); miss = 0; time.sleep(2.5)
+            if miss == 1: log('stuck?', 'tray', nt, 'faces', nf); time.sleep(1.5); continue
+            if shuffles < 2: tap(*SHUFFLE); shuffles += 1; log('shuffle (stuck)', shuffles, 'tray', nt, 'faces', nf); blocked = []; time.sleep(2.5)
+            else: tap(*UNDO); log('undo (stuck)', 'tray', nt); blocked = []; time.sleep(2)
+            miss = 0
             continue
         gb = green_button(img) or blue_button(img)
         if gb:
@@ -195,7 +205,7 @@ def main(dur):
                 rx = red_x(img)
                 if rx: tap(*rx); log('close (red X)', rx)
                 time.sleep(4); continue
-            log('button', txt, gb, 'pairs', pairs); tap(*gb); time.sleep(5); continue
+            log('button', txt, gb, 'pairs', pairs); shuffles = 0; blocked = []; tap(*gb); time.sleep(5); continue
         idle += 1
         if idle % 4 == 0:
             rx = red_x(img)
