@@ -2,12 +2,21 @@ import cv2, numpy as np
 
 DIRS = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
 
+def blue_mask(img, win):
+    x0, y0, x1, y1 = win
+    w = img[y0:y1, x0:x1].astype(int)
+    return ((w[..., 0] > 150) & (w[..., 2] < 130) & (w[..., 0] - w[..., 2] > 80)).astype(np.uint8)
+
 def board_mask(img, win):
     x0, y0, x1, y1 = win
     g = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
     w = img[y0:y1, x0:x1].astype(int)
-    blue = (w[..., 0] > 150) & (w[..., 2] < 130) & (w[..., 0] - w[..., 2] > 80)  # 파란 글자(«핀치하세요»)·움직이는 화살표 — 움직임은 moving() 으로 기다림
-    m = ((g < 170) & ~blue).astype(np.uint8)  # 남색 선 + 움직이는 파란 화살표 + 부딪힌 빨간 화살표 모두 장애물(12/9 22:12 색 화살표를 빈칸으로 봐 하트 잃음). 회색 점(≈215)은 제외
+    m = (g < 170).astype(np.uint8)  # 파란(움직이는·힌트) 화살표도 장애물(12/9 23:48 파랑을 빈칸으로 봐 하트 2개 잃음). 꽉 찬 파란 «힌트» 버튼만 아래에서 지움
+    bl = blue_mask(img, win)
+    n, _, st, _ = cv2.connectedComponentsWithStats(bl)
+    for i in range(1, n):
+        x, y, bw, bh, a = st[i]
+        if a > 3000 and a > 0.6 * bw * bh: m[y:y + bh, x:x + bw] = 0  # 남색 선 + 움직이는 파란 화살표 + 부딪힌 빨간 화살표 모두 장애물(12/9 22:12 색 화살표를 빈칸으로 봐 하트 잃음). 회색 점(≈215)은 제외
     lav = ((w[..., 0] > 240) & (w[..., 2] > 225) & (w[..., 2] < 245) & (w[..., 0] - w[..., 2] >= 7)).astype(np.uint8)
     n, _, st, _ = cv2.connectedComponentsWithStats(lav)
     for i in range(1, n):
