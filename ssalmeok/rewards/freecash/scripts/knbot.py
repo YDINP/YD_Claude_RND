@@ -153,9 +153,15 @@ def main(dur):
                 continue
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         # 아이템 안내(화면 어둡고 오른쪽에 초록 화살표 → FREE 아이템 버튼) → 아이템 버튼 탭
-        ar = img[960:1200, 2000:2160].reshape(-1, 3).astype(int)
-        if img[100:1700, 740:2200].mean() < 75 and ((ar[:, 1] > 170) & (ar[:, 0] < 100) & (ar[:, 2] < 150)).mean() > 0.08:
-            tap(2084, 1410); log('booster tutorial -> FREE item'); time.sleep(3); continue
+        if img[100:1700, 740:2200].mean() < 75:
+            # 어두운 화면의 초록 화살표(아래를 가리킴) → 그 아래 230px 의 아이템 버튼
+            g = ((img[..., 1] > 170) & (img[..., 0] < 100) & (img[..., 2] < 150)).astype(np.uint8)
+            g[:900] = 0; g[:, :740] = 0; g[:, 2200:] = 0
+            n, _, st, c = cv2.connectedComponentsWithStats(g)
+            arrows = [st[i] for i in range(1, n) if 60 < st[i][2] < 220 and 120 < st[i][3] < 320]
+            if arrows:
+                x, y, w, h, _ = max(arrows, key=lambda r: r[4])
+                tap(x + w // 2, y + h + 230); log('booster tutorial -> item', (x + w // 2, y + h + 230)); time.sleep(3); continue
         pfs = platforms(img); pf = pfs[0] if pfs else None
         best = None
         for py, x0, x1 in pfs:
