@@ -12,6 +12,7 @@ BOARD = (WIN[0], WIN[1] + 70, WIN[2], WIN[3])
 PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
+ARTURN = 120  # 180초 중 Arrows 몫(코디 12/9 22:34: 슬라임 골드 벽이면 Arrows 우선)
 TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -85,8 +86,8 @@ def main(dur):
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
         if payguard.vending_guard('arbot', log): continue
         ph = time.time() % 180
-        if ph >= 60:
-            if int(ph) // 10 in (6, 12): log('slime turn')
+        if ph >= ARTURN:
+            if int(ph) // 10 in (12, 15): log('slime turn')
             time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
         ta = top_act()
