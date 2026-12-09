@@ -5,7 +5,7 @@ export default async (ctx) => {
   for (const pg of [1, 2, 3]) {
     await p.goto(U + '&page=' + pg, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(3000);
     out.push(...await p.evaluate(() => [...document.querySelectorAll('a[href*="fnum="]')].map(a => {
-      const m = a.href.match(/fnum=(\d+)/); let box = a; for (let i = 0; i < 6 && (box.innerText || '').trim().length < 25 && box.parentElement; i++) box = box.parentElement;
+      const m = a.href.match(/fnum=([\w-]+)/); let box = a; for (let i = 0; i < 6 && (box.innerText || '').trim().length < 25 && box.parentElement; i++) box = box.parentElement;
       return { h: m ? m[1] : a.href, t: (box.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 220) };
     })));
   }

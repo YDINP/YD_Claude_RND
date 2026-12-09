@@ -30,7 +30,8 @@ export default async (ctx) => {
         const ch = (S.choice || []).find(([k]) => !used.has('c:' + k) && q.includes(k));
         if (ch) {
           const r = it.locator('[role=radio],[role=checkbox]').filter({ has: p.locator(`[data-value="${ch[1]}"]`) }).first();
-          const r2 = (await r.count()) ? r : it.getByRole('radio', { name: ch[1], exact: true });
+          const rr = it.getByRole('radio', { name: ch[1], exact: true });
+          const r2 = (await r.count()) ? r : (await rr.count()) ? rr : it.getByRole('checkbox', { name: ch[1], exact: true });
           await r2.click(); used.add('c:' + ch[0]); log.push(`p${page} choice ${ch[0].slice(0, 15)} = ${ch[1].slice(0, 20)}`);
         }
       }
