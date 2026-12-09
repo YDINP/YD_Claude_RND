@@ -15,6 +15,7 @@ def board_mask(img, win):
             x, y, bw, bh = st[i][:4]; m[max(0, y - 4):y + bh + 4, max(0, x - 4):x + bw + 4] = 0
     m[:int(0.09 * (y1 - y0))] = 0  # 하트 줄
     m[int(0.95 * (y1 - y0)):] = 0
+    m[-260:, -300:] = 0  # 오른쪽 아래 «#» 격자 버튼(넓은 창, 12/9 23:39 화살표 머리로 오인)
     return m
 
 def moving(img, win):
@@ -31,14 +32,16 @@ def moving(img, win):
     # 꽉 찬 파란 덩어리(«힌트» 버튼)는 제외, 가는 선(움직이는 화살표)만 셈 — 12/9 22:25 힌트 버튼을 움직임으로 보고 L6 내내 대기
     return int(sum(st[i][4] for i in range(1, n) if st[i][4] < 0.5 * st[i][2] * st[i][3] and max(st[i][2], st[i][3]) >= 60))  # 글자(≤45px)는 제외, 긴 선만(12/9 22:50 «핀치하세요» 글자로 무한 대기)
 
-def gloves(m):
-    # 핀치 튜토리얼 손 그림: 굵은 윤곽(5x5 열림에 남는 큰 덩어리, 화살표 머리는 8px 남짓) → 상자 목록
-    o = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+def gloves(m, sc=1.0):
+    # 핀치 튜토리얼 손 그림: 굵은 윤곽(5x5 열림에 남는 큰 덩어리, 화살표 머리는 8px 남짓) → 상자 목록. sc = 선 굵기 배율(큰 판)
+    k = int(round(5 * sc)) + (2 if sc > 1 else 0)
+    o = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
     n, _, st, _ = cv2.connectedComponentsWithStats(o)
-    return [(x - 15, y - 15, x + w + 15, y + h + 15) for x, y, w, h, a in (st[i] for i in range(1, n)) if a > 500 and w > 60 and h > 60]
+    p = int(15 * sc)
+    return [(x - p, y - p, x + w + p, y + h + p) for x, y, w, h, a in (st[i] for i in range(1, n)) if a > 500 * sc * sc and w > 60 * sc and h > 60 * sc]
 
-def heads(m):
-    gl = gloves(m)
+def _heads(m, sc=1.0):
+    gl = gloves(m, sc)
     dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
     thin = m > 0
     for x0, y0, x1, y1 in gl: thin[max(0, y0):y1, max(0, x0):x1] = False
@@ -51,14 +54,15 @@ def heads(m):
         arms = {}
         for k, (dx, dy) in DIRS.items():
             # 꼬리 쪽 = 선이 이어지는 쪽 → 머리 방향은 반대. 꺾인 모서리는 선이 두 방향이라 제외
-            arms[k] = sum(m[int(cy - dy * d), int(cx - dx * d)] for d in range(5, 12)
+            rng = range(int(5 * sc), int(12 * sc))
+            arms[k] = sum(m[int(cy - dy * d), int(cx - dx * d)] for d in rng
                           if 0 <= int(cy - dy * d) < m.shape[0] and 0 <= int(cx - dx * d) < m.shape[1])
-        strong = [k for k, s in arms.items() if s >= 5]
+        strong = [k for k, s in arms.items() if s >= 0.7 * len(rng)]
         if any(x0 <= cx <= x1 and y0 <= cy <= y1 for x0, y0, x1, y1 in gl): continue  # 손 그림 안은 무시
         if len(strong) == 1: out.append((int(cx), int(cy), strong[0]))
     return out
 
-def free(m, h, gap=6, band=2):
+def _free(m, h, gap=6, band=2):
     cx, cy, k = h
     dx, dy = DIRS[k]
     H, W = m.shape
@@ -80,3 +84,24 @@ if __name__ == '__main__':
     m = board_mask(img, win)
     hs = heads(m)
     for h in hs: print(h, 'free' if free(m, h) else 'blocked')
+
+_cache = {}
+def _norm(m):
+    # 판이 크게 그려지면(넓은 창 L15~, 선 폭 ~19px) 작은 판 굵기로 줄여서 판정 — f=0.86/중앙값(12/9 23:41 실측: 0.18 에서 11/11)
+    k = id(m)
+    if k in _cache and _cache[k][0] is m: return _cache[k][1], _cache[k][2]
+    dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    lw = float(np.median(dt[m > 0])) if (m > 0).any() else 1.0
+    f = 1.0 if lw <= 2.2 else 0.86 / lw
+    ms = m if f == 1.0 else (cv2.resize(m.astype(np.float32), None, fx=f, fy=f, interpolation=cv2.INTER_AREA) > 0.5).astype(np.uint8)
+    _cache.clear(); _cache[k] = (m, f, ms)
+    return f, ms
+
+def heads(m):
+    f, ms = _norm(m)
+    return [(int(round(x / f)), int(round(y / f)), d) for x, y, d in _heads(ms)]
+
+def free(m, h, gap=6, band=2):
+    f, ms = _norm(m)
+    x, y, d = h
+    return _free(ms, (int(round(x * f)), int(round(y * f)), d), gap, band)
