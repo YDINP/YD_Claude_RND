@@ -215,12 +215,12 @@ def main(dur):
                 # L33 손 클리어 공략(12/9): 열이 많을 땐 바깥 끝 열의 맨 위 칸부터 1발씩(위층·가장자리 우선),
                 # 3열 이하로 남으면 가장 높은 열의 맨 아래 칸을 가운데 쪽 옆면에서 쳐 연쇄 붕괴
                 if len(xs) > 3:
-                    bx = max(xs, key=lambda x: (abs(x - cx), height(img, x, py)))
-                    hgt = max(1, height(img, bx, py)); ty = py - 92 - 45 * (hgt - 1)
+                    col = max(xs, key=lambda x: (abs(x - cx), height(img, x, py)))
+                    hgt = max(1, height(img, col, py)); ty = py - 92 - 45 * (hgt - 1); bx = col
                 else:
-                    bx = max(xs, key=lambda x: height(img, x, py)); ty = target_y(img, bx, py)
-                col = bx; bx = bx + (-22 if bx > cx else 22)
-                best = (len(xs), (bx, ty), col if len(xs) <= 3 else bx)
+                    col = max(xs, key=lambda x: height(img, x, py)); ty = target_y(img, col, py)
+                    bx = col + (-22 if col > cx else 22)  # 옆면 치기는 3열 이하일 때만
+                best = (len(xs), (bx, ty), col)  # dead 는 열의 원래 x 로(어긋난 x 를 넣어 같은 열을 계속 쏘던 것, 12/10 00:31)
         if best:
             key = (best[1][0], best[1][1], best[0])
             rep = rep + 1 if key == last_key else 0; last_key = key
