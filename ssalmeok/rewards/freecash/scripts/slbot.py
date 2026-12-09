@@ -74,7 +74,8 @@ def safe_tap(img, x, y, ocr, why=''):
         crop = img[max(0, y - ry):y + ry, _W[0]:_W[0] + _W[2]]  # 가로는 창 전체(가격이 배너 오른쪽 끝에 있음)
         big = cv2.resize(crop, None, fx=3, fy=3) if crop.shape[1] < 300 else crop
         t = ' '.join(ocr.readtext(big, detail=0))
-        if re.search(r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}', t):
+        pat = r'[₩]\s*\d' if why == 'pinkx' else r'[₩W]\s*\d|\d\s*[,.]\s*\d{3}|\d{4,}'  # 분홍 동그라미 X 는 결제 버튼이 아님 — 옆 능력치(8.484 등)로 막히던 것(12/9 18:27 새 콘텐츠 팝업에 갇힘), ₩ 만 봄
+        if re.search(pat, t):
             log('SKIP paid area', why, (x, y), t[:40]); return False
     tap(x, y); return True
 
