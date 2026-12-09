@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "transport": "remote",
+  "model": "suno-v5",
+  "task": "task_pUMOC4CXeOHJj4lu1oxDM9hgMi7JbnS7",
+  "out": "C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹/reports/공모전/경북_AI캐롤송/음원/후보/c01.mp3",
+  "second": "C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹/reports/공모전/경북_AI캐롤송/음원/후보/c01-b.mp3",
+  "sunoTaskId": "d32f085f404e9a882dd96d2910891d50",
+  "audioIds": [
+    "d57c014e-f5cf-4ffa-89b7-f1e2a834940f",
+    "e78c0e3e-fb18-4e99-9b2c-f6bc99c7842a"
+  ],
+  "prompt": "[Intro]\n\n[Verse 1]\n할머니 댁 처마 끝에\n주황 불이 줄줄이 켜졌네\n콘센트도 없는데\n바람 불면 반짝 흔들려\n\n[Pre-Chorus]\n하나 둘 깎아 매단 감이\n찬 바람에 달아지는 밤\n\n[Chorus]\n우리 집 트리는 곶감 트리\n처마 끝에 매단 주황 전구\n기다린 만큼 달아지는 건\n크리스마스도 곶감도 똑같대\n메리 메리 곶감 트리\n\n[Verse 2]\n서울 간 손주 오는 날\n달력에 동그라미 쳐 놓고\n말랑말랑 익어 갈 즈음\n대문 밖에 발소리\n\n[Pre-Chorus]\n눈 대신 하얀 분이 내려\n감 위에도 소복 쌓였네\n\n[Chorus]\n우리 집 트리는 곶감 트리\n처마 끝에 매단 주황 전구\n기다린 만큼 달아지는 건\n크리스마스도 곶감도 똑같대\n메리 메리 곶감 트리\n\n[Outro]\n메리 메리 곶감 트리\n올해도 달게 기다릴게\n[End]",
+  "action": null,
+  "instrumental": false,
+  "style": "Korean Christmas carol, warm acoustic pop, 112 BPM, 4/4, major key. Sleigh bells, celesta and glockenspiel sparkle over plucked acoustic guitar, upright bass and soft brushed drums; a gayageum plucks a short answering figure after each vocal line. Female solo vocal, warm bright mid register, smiling tone, clear Korean diction. Short song under two minutes: two-bar intro, no instrumental break, the chorus lifts with handclaps and bells, ends cleanly on the final tag.",
+  "title": "Orange Lights on the Eaves",
+  "tracks": [
+    {
+      "audio_id": "d57c014e-f5cf-4ffa-89b7-f1e2a834940f",
+      "duration": 128.8,
+      "title": "Orange Lights on the Eaves",
+      "tags": "Korean Christmas carol, warm acoustic pop, 112 BPM, 4/4, major key. Sleigh bells, celesta and glockenspiel sparkle over plucked acoustic guitar, upright bass and soft brushed drums; a gayageum plucks a short answering figure after each vocal line. Female solo vocal, warm bright mid register, smiling tone, clear Korean diction. Short song under two minutes: two-bar intro, no instrumental break, the chorus lifts with handclaps and bells, ends cleanly on the final tag."
+    },
+    {
+      "audio_id": "e78c0e3e-fb18-4e99-9b2c-f6bc99c7842a",
+      "duration": 139.92,
+      "title": "Orange Lights on the Eaves",
+      "tags": "Korean Christmas carol, warm acoustic pop, 112 BPM, 4/4, major key. Sleigh bells, celesta and glockenspiel sparkle over plucked acoustic guitar, upright bass and soft brushed drums; a gayageum plucks a short answering figure after each vocal line. Female solo vocal, warm bright mid register, smiling tone, clear Korean diction. Short song under two minutes: two-bar intro, no instrumental break, the chorus lifts with handclaps and bells, ends cleanly on the final tag."
+    }
+  ],
+  "result": null,
+  "createdAt": "2026-12-09T02:54:08.119Z"
+}
