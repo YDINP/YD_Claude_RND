@@ -155,7 +155,7 @@ def main(dur):
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
                 tap(*bb); log('play button', bb); tried = {}; nofree = 0; lvl_t = time.time(); safe = False; time.sleep(2.5); continue
             idle += 1
-            if not hp_now and idle % 3 == 0: tap(WIN[0] + 164, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
+            if not hp_now and idle % 3 == 0: tap(WIN[0] + 300, WIN[3] - 85); log('home tab')  # 설정 등 다른 탭이면 홈으로
             if idle % 5 == 0: log('idle (no arrows, no button)', idle)
             if idle >= 30: log('STALL'); idle = 0
             time.sleep(2); continue
