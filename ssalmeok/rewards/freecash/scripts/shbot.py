@@ -37,6 +37,10 @@ def tap(x, y):
     if priceguard.price_near(int(x), int(y), log=log): return  # 가격 글자 근처는 안 누름(06:06 결제 시트)
     subprocess.run([ADB, 'shell', f'input tap 2650 900; sleep 0.3; input tap {int(x)} {int(y)}'])
 
+AUTO_REF = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'sh_auto.png'), np.uint8), 1)
+def in_battle(img):  # 전체 화면 전투(본편·도전): 카드 왼쪽 위 «AUTO» 글자가 밝게 보임. 팝업이 덮으면 어두워져 점수 0.5 이상
+    return cv2.matchTemplate(img[985:1047, 1120:1245], AUTO_REF, cv2.TM_SQDIFF_NORMED).min() < 0.15
+
 def green(px):
     b, g, r = (int(v) for v in px)
     return g > 170 and g - r > 80 and g - b > 80
@@ -140,9 +144,14 @@ def main(dur):
             # 홈 키는 슬라임 이동식 작업을 없애고 전체 화면으로 새로 띄움(04:33) → 홈 대신 슬라임을 앞으로 가져와 SH 를 일시정지(onPause 저장)
             subprocess.run([ADB, 'shell', 'am start -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True); time.sleep(2)  # 홈이 슬라임 이동식 창도 숨김(04:31) → 슬라임 먼저 되살리고 SH 를 맨 앞으로
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(4); log('pause->back (save)'); continue
-        if FS and img[1590:1625, 1450:1490, 1].mean() < 170:  # 전투 화면 아님(밝은 S 버튼 없음: 팝업·상점 제안·로딩) → 카드·합동 자리 막 탭 금지(06:06 결제 시트, 결제 안 됨)
-            main.nb = getattr(main, 'nb', 0) + 1; log('not battle (S dim) -> no blind taps', main.nb)
-            if main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
+        hit = [x for x in UPG if green(img[UPG_Y, x])]  # 강화는 전투 판정과 무관(초록 + price_near 통과)
+        if hit:
+            x = hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0
+            log('upgrade', UPG.index(x), 'green', len(hit))
+            time.sleep(1.5)
+        if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
+            main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
+            if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
                 subprocess.run([ADB, 'shell', 'input keyevent 4']); log('not battle 8x -> back')
             time.sleep(4); continue
@@ -152,17 +161,13 @@ def main(dur):
         if FS and time.time() > getattr(main, 'jr_next', 0):  # 여정 보상(무료 시간 보상): 아이콘 → 청구하기(초록일 때만) → 계속하기 → 분홍 X
             main.jr_next = time.time() + 300
             subprocess.run([ADB, 'shell', 'input tap 2140 594']); time.sleep(3); j = shot()
-            if j is not None and green(j[1444, 1466]):
-                subprocess.run([ADB, 'shell', 'input tap 1466 1444']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(2); log('journey reward'); j = shot()
-            if j is not None and j[174, 1832][2] > 180 and j[174, 1832][1] < 110:
+            for _ in range(3):  # 밀린 보상이 여러 개면 연달아
+                if j is None or not green(j[1444, 1466]): break
+                subprocess.run([ADB, 'shell', 'input tap 1466 1444']); time.sleep(5); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(2); log('journey reward'); j = shot()  # 영웅 토큰 연출은 길어서 계속하기 두 번
+            if j is not None and j[150, 1810][2] > 180 and j[150, 1810][1] < 110:  # X 가운데는 흰 글자 → 분홍 바탕 쪽을 봄
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); time.sleep(2)
             continue
-        hit = [x for x in UPG if green(img[UPG_Y, x])]
-        if hit:
-            x = hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0
-            log('upgrade', UPG.index(x), 'green', len(hit))
-            time.sleep(1.5)
-        else:
+        if not hit:
             idle += 1
             if idle % 5 == 0: log('idle', idle)
             if idle % 5 == 0: subprocess.run([ADB, 'shell', 'input tap 2650 900'])
