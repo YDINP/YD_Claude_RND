@@ -24,6 +24,8 @@ def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
 
+PAUSE = 'D:/Temp/freecash-work/t1/dd.pause'
+
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def top_act():
@@ -74,6 +76,7 @@ def choose(cur, grid, heights):
 def main(dur):
     end = time.time() + dur; since = None; drops = 0; idle = 0
     while time.time() < end:
+        if os.path.exists(PAUSE): since = None; time.sleep(10); continue  # 다른 게임 손작업 중(12/9 슬라임 스킬 창 위로 Drop Merge 를 다시 켬)
         ta = top_act()
         if PKG not in ta or 'Unity' not in ta and 'Main' not in ta and 'Activity' not in ta.split('/')[-1]:
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
