@@ -13,7 +13,7 @@ PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
 ARTURN = 150  # 180초 중 Arrows 몫(사용자 12/9 23:10: 슬라임 골드 벽 → 150/30)
-BATCH = 8
+BATCH = 6
 TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -70,7 +70,7 @@ def green_button(img):
     big = [i for i in range(1, n) if st[i][4] > 8000 and st[i][2] > 250]
     if not big: return None
     i = max(big, key=lambda i: st[i][4])
-    return int(c[i][0]) + x0, int(c[i][1]) + y0
+    return int(c[i][0]) + x0, int(c[i][1]) + y0, int(st[i][3])
 
 def hearts(img):
     x0, y0, x1, y1 = WIN
@@ -134,7 +134,7 @@ def main(dur):
         hs = arparse.heads(m) if hp_now else []  # 하트 줄이 보일 때만 판(12/9 22:00 설정 화면 아이콘을 화살표로 보고 누름)
         if not hs:
             gb = green_button(img)
-            if gb: tap(gb[0], gb[1] + 120); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue
+            if gb: tap(gb[0], gb[1] + int(gb[2] * 1.2)); log('out of hearts -> restart level (not ad continue)', gb); tried = {}; time.sleep(4); continue  # 버튼 높이 비례(넓은 창에서 120px 고정은 초록 '계속'=광고를 누름, 12/9 23:42)
             bb = blue_button(img)
             if bb and bb[1] > WIN[1] + (WIN[3] - WIN[1]) // 2:
                 tap(*bb); log('play button', bb); tried = {}; nofree = 0; time.sleep(2.5); continue
@@ -176,7 +176,7 @@ def main(dur):
         if len(hs) == len(pick):
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
             time.sleep(1.2); continue  # 끝 화면 «플레이»는 다음 바퀴에서 바로
-        time.sleep(0.4)
+        time.sleep(0.7)  # 0.4 에서 하트 잃어 한 단계 되돌림(12/9 23:42)
 
 if __name__ == '__main__':
     import botlock; botlock.take('arbot', jitter=2, gap=0.25); main(int(sys.argv[1]))

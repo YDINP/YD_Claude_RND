@@ -30,7 +30,7 @@ def moving(img, win):
     b &= keep  # 판 둘레 안만(«어려움»·«핀치하세요» 파란 글자 제외)
     n, _, st, _ = cv2.connectedComponentsWithStats(b)
     # 꽉 찬 파란 덩어리(«힌트» 버튼)는 제외, 가는 선(움직이는 화살표)만 셈 — 12/9 22:25 힌트 버튼을 움직임으로 보고 L6 내내 대기
-    return int(sum(st[i][4] for i in range(1, n) if st[i][4] < 0.5 * st[i][2] * st[i][3] and max(st[i][2], st[i][3]) >= 60))  # 글자(≤45px)는 제외, 긴 선만(12/9 22:50 «핀치하세요» 글자로 무한 대기)
+    return int(sum(st[i][4] for i in range(1, n) if (st[i][4] < 0.5 * st[i][2] * st[i][3] or max(st[i][2], st[i][3]) > 3 * min(st[i][2], st[i][3])) and max(st[i][2], st[i][3]) >= 60))  # 큰 판의 굵은 직선은 꽉 차 보여도 가늘고 길면 움직이는 화살표(12/9 23:42)  # 글자(≤45px)는 제외, 긴 선만(12/9 22:50 «핀치하세요» 글자로 무한 대기)
 
 def gloves(m, sc=1.0):
     # 핀치 튜토리얼 손 그림: 굵은 윤곽(5x5 열림에 남는 큰 덩어리, 화살표 머리는 8px 남짓) → 상자 목록. sc = 선 굵기 배율(큰 판)
