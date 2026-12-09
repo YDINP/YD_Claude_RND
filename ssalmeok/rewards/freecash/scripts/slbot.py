@@ -140,7 +140,7 @@ def main(dur):
         img = shot()
         if img is not None:
             (a0, b0), (a1, b1) = M(738, 0), M(2208, 1840)
-            if img[b0:b1, a0:a1].mean() < 35:
+            if img[b0:b1, a0:a1].mean() < 35 and pinkx(img) is None:  # 어두운 팝업 배경(새 콘텐츠 «연금술» 등)은 절전 화면이 아님 — 분홍 X 가 있으면 아래에서 닫기
                 # 게임 자체 절전 화면(검은 바탕 «밀어서 절전 모드 해제») → 밀어서 해제
                 (sx, sy), (ex, ey) = M(1140, 1346), M(2080, 1346)  # 손잡이(슬라임 아이콘) 왼쪽 끝에서 시작해야 풀림
                 subprocess.run([ADB, 'shell', f'input swipe {sx} {sy} {ex} {ey} 900']); log('unlock power save'); time.sleep(2); continue
