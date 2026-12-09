@@ -218,9 +218,7 @@ def main(dur):
         idle += 1
         if idle % 3 == 0:
             # «Tap To Continue»(연속 출석·상자 등) — 화면 아래 글자 줄을 한 번 누름
-            m = img[200:1700, 740:2200].mean()
-            if m < 60: log('dark screen (ad?) — skip tap', int(m))  # 광고 화면의 스토어 카드·설치 버튼 오탭 방지
-            else: tap(1472, 1680); log('tap to continue?')
+            tap(1472, 1680); log('tap to continue?')  # 광고(AppLovin 등)는 위 top_act 가드가 먼저 걸러냄 — 어두운 화면 막기는 «How to Play» 같은 게임 안내도 막아서 뺌
         if idle % 5 == 0: log('idle', idle)
         if idle >= 30: log('STALL no blocks/button'); idle = 0
         time.sleep(2)
