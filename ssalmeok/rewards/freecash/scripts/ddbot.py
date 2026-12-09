@@ -14,6 +14,7 @@ _REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
 def _ld(n): return cv2.imdecode(np.fromfile(os.path.join(_REF, n), np.uint8), 1)
 T_RESTART, T_X, T_GOAL, T_NO = _ld('dd_restart.png'), _ld('dd_x.png'), _ld('dd_goal.png'), _ld('dd_nothanks.png')  # «목표 512 — 게임 시작» 포함  # 게임 결과의 «게임 시작», 팝업 닫기 X
 T_MENU = _ld('dd_menu.png')  # 메인 메뉴 Arcade 버튼
+T_PRESS = _ld('dd_press.png')  # 판 시작 «목표 2048 — 눌러서 시작»
 
 def find(img, t, region, th=0.85):
     x0, y0, x1, y1 = region
@@ -102,6 +103,8 @@ def main(dur):
         if nb: tap(*nb); log('big number popup -> no thanks', nb); time.sleep(3); continue
         m = find(img, T_MENU, (1150, 1150, 1800, 1400))  # 메인 메뉴(Arcade 버튼) → 위쪽 «게임 시작»
         if m: tap(1472, 907); log('menu -> game start'); time.sleep(5); continue
+        ps = find(img, T_PRESS, (1200, 1200, 1750, 1500))
+        if ps: subprocess.run([ADB, 'shell', 'input tap 2650 900; sleep 0.4; input tap 1472 1350']); log('press to start'); time.sleep(3); continue
         g = find(img, T_GOAL, (1100, 950, 1850, 1250))
         if g: tap(*g); log('goal -> start', g); time.sleep(3); continue
         xb = find(img, T_X, (1600, 150, 2000, 600))
