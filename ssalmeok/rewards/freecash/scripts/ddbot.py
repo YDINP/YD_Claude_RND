@@ -12,7 +12,7 @@ CUR = (1472, 290)                # 지금 떨어뜨릴 블록
 import os
 _REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
 def _ld(n): return cv2.imdecode(np.fromfile(os.path.join(_REF, n), np.uint8), 1)
-T_RESTART, T_X, T_GOAL = _ld('dd_restart.png'), _ld('dd_x.png'), _ld('dd_goal.png')  # «목표 512 — 게임 시작» 포함  # 게임 결과의 «게임 시작», 팝업 닫기 X
+T_RESTART, T_X, T_GOAL, T_NO = _ld('dd_restart.png'), _ld('dd_x.png'), _ld('dd_goal.png'), _ld('dd_nothanks.png')  # «목표 512 — 게임 시작» 포함  # 게임 결과의 «게임 시작», 팝업 닫기 X
 
 def find(img, t, region, th=0.85):
     x0, y0, x1, y1 = region
@@ -89,6 +89,8 @@ def main(dur):
         # 게임 끝 화면을 먼저 확인(12/9 14:27 결과 화면 파란 제목을 블록으로 읽고 y900 을 눌러 다른 게임 광고 «Unbolt it» 스토어가 열림)
         b = find(img, T_RESTART, (1100, 1150, 1850, 1600))
         if b: tap(*b); log('game result -> restart', b); time.sleep(4); continue
+        nb = find(img, T_NO, (1100, 1150, 1850, 1550))  # «큰 숫자를 만드셨어요!» — 광고 «받기 x2» 말고 «20 괜찮아요»
+        if nb: tap(*nb); log('big number popup -> no thanks', nb); time.sleep(3); continue
         g = find(img, T_GOAL, (1100, 950, 1850, 1250))
         if g: tap(*g); log('goal -> start', g); time.sleep(3); continue
         xb = find(img, T_X, (1600, 150, 2000, 600))
