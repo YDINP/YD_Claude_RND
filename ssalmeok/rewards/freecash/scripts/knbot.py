@@ -166,7 +166,9 @@ def main(dur):
                 log('ad stuck 5min -> force-stop + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
             log('not game screen', ta, ad_wait)
             if 'knockout' not in ta:
-                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game')
+                # 광고가 스토어로 넘기면 게임을 다시 띄워도 같은 광고가 이어져 다시 스토어로 감(12/9 12:30·12:44) → 바로 강제 종료 후 재시작
+                if 'vending' in ta: subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2); ad_since = None; ad_wait = 0
+                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
             elif ad_wait >= 12:
                 if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
