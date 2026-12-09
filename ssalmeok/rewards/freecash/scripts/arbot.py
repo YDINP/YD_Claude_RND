@@ -13,7 +13,7 @@ PAUSE = 'D:/Temp/freecash-work/t1/ar.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
 LEVEL = 'D:/Temp/freecash-work/t1/ar_level.txt'
 ARTURN = 150  # 180초 중 Arrows 몫(사용자 12/9 23:10: 슬라임 골드 벽 → 150/30)
-BATCH = 4
+BATCH = 8
 TAP_DY = 18  # 이동식 창에서 게임이 터치를 18px 위로 읽음(12/9 22:20 실측: 화살표 머리를 누르면 위쪽 화살표가 움직임)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -90,17 +90,19 @@ def cross(a, b, pad=6):
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None; lp = 0
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
-        if payguard.vending_guard('arbot', log): continue
+        lp += 1
+        chk = lp % 4 == 1 or since is not None  # 결제 가드·맨 위 화면 확인은 4바퀴에 1번(바퀴마다 dumpsys 2번 = ~1초, 사용자 속도 요청 12/9 23:25)
+        if chk and payguard.vending_guard('arbot', log): continue
         ph = time.time() % 180
         if ph >= ARTURN:
             if int(ph) // 10 in (15, 17): log('slime turn')
             time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
-        ta = top_act()
+        ta = top_act() if chk else PKG + ACT
         if PKG not in ta or ACT.split('.')[-1] not in ta:
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
             if PKG not in ta and not ta.startswith('com.android') and time.time() - since < 5:
@@ -160,13 +162,14 @@ def main(dur):
         for a in free:
             if len(pick) >= BATCH: break
             if all(not cross(ray(a, W, H), ray(b, W, H)) for b in pick): pick.append(a)
-        for x, y, k in pick:
-            tried[(x, y)] = tried.get((x, y), 0) + 1
-            tap(x + BOARD[0], y + BOARD[1] + TAP_DY)
+        for x, y, k in pick: tried[(x, y)] = tried.get((x, y), 0) + 1
+        # 묶음을 adb 한 번에(탭마다 adb 호출 ~0.2초 절약), 탭 사이 0.25초 — 흔들림 ±2px 는 botlock 이 각 탭에 적용
+        subprocess.run([ADB, 'shell', '; sleep 0.25; '.join(f'input tap {x + BOARD[0]} {y + BOARD[1] + TAP_DY}' for x, y, k in pick)])
+        log('tap', len(pick), '/', len(hs))
         if len(hs) == len(pick):
             level += 1; open(LEVEL, 'w').write(str(level)); log('level clear?', level, int(time.time() - lvl_t), 's'); lvl_t = time.time()
             time.sleep(1.2); continue  # 끝 화면 «플레이»는 다음 바퀴에서 바로
-        time.sleep(0.7)
+        time.sleep(0.4)
 
 if __name__ == '__main__':
-    import botlock; botlock.take('arbot', jitter=2); main(int(sys.argv[1]))
+    import botlock; botlock.take('arbot', jitter=2, gap=0.25); main(int(sys.argv[1]))
