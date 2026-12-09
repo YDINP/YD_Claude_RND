@@ -6,7 +6,7 @@ import cv2, numpy as np
 ADB = 'adb'
 PKG = 'com.loomgames.pixelflow'
 BOARD = (1185, 355, 1770, 895)   # 픽셀 판(x0,y0,x1,y1) — 밖의 연한 컨베이어를 흰색으로 읽지 않게 안쪽만
-SLOT = (1080, 1180, 1870, 1345)  # 대기 칸 5개 줄
+SLOT = (1080, 1090, 1870, 1345)  # 대기 칸 5개 줄 + 그 위 대기열(12/9 L16 여기 돼지를 눌러야 나감)
 FRONT = (1080, 1350, 1870, 1470)  # 맨 앞 돼지 줄
 PAUSE = 'D:/Temp/freecash-work/t1/pf.pause'
 FOCUS = 'D:/Temp/freecash-work/t1/pf.focus'
