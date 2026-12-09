@@ -7,8 +7,18 @@ import cv2, numpy as np
 ADB = 'adb'
 PKG = 'com.superbox.aos.drop2048'
 COLS = [1165, 1320, 1472, 1627, 1781]
-ROW0, ROWH, NROW = 1379, 147, 7  # 맨 아래 줄 가운데 y, 줄 높이
+ROW0, ROWH, NROW = 1379, 153, 7  # 맨 아래 줄 가운데 y, 줄 높이
 CUR = (1472, 290)                # 지금 떨어뜨릴 블록
+import os
+_REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
+def _ld(n): return cv2.imdecode(np.fromfile(os.path.join(_REF, n), np.uint8), 1)
+T_RESTART, T_X, T_GOAL = _ld('dd_restart.png'), _ld('dd_x.png'), _ld('dd_goal.png')  # «목표 512 — 게임 시작» 포함  # 게임 결과의 «게임 시작», 팝업 닫기 X
+
+def find(img, t, region, th=0.85):
+    x0, y0, x1, y1 = region
+    r = cv2.matchTemplate(img[y0:y1, x0:x1], t, cv2.TM_CCOEFF_NORMED)
+    _, mx, _, loc = cv2.minMaxLoc(r)
+    return (x0 + loc[0] + t.shape[1] // 2, y0 + loc[1] + t.shape[0] // 2) if mx > th else None
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -31,23 +41,35 @@ def color(img, x, y, r=18):
 def is_tile(c):
     return c.max() - c.min() > 45 or c.mean() > 170  # 칸 바탕은 짙은 회색(채도 낮음)
 
-def board(img):
-    tops, heights = [], []
-    for x in COLS:
-        h = 0; top = None
-        for k in range(NROW):
-            c = color(img, x, ROW0 - k * ROWH)
-            if is_tile(c): h = k + 1; top = c
-            else: break
-        tops.append(top); heights.append(h)
-    return tops, heights
+def cell(img, col, k):
+    c = color(img, COLS[col], ROW0 - k * ROWH)
+    return c if is_tile(c) else None
 
-def choose(cur, tops, heights):
-    same = [i for i, t in enumerate(tops) if t is not None and np.abs(t - cur).max() < 28]
-    if same: return min(same, key=lambda i: heights[i]), 'merge'
-    ok = [i for i in range(5) if heights[i] < NROW]
-    if not ok: return None, 'full'
-    return min(ok, key=lambda i: (heights[i], abs(i - 2))), 'low'
+def board(img):
+    grid = [[cell(img, x, k) for k in range(NROW)] for x in range(5)]
+    heights = []
+    for col in grid:
+        h = 0
+        while h < NROW and col[h] is not None: h += 1
+        heights.append(h)
+    return grid, heights
+
+def same(a, b): return a is not None and b is not None and np.abs(a - b).max() < 28
+
+def choose(cur, grid, heights):
+    # 점수: 바로 아래 같은 수 +3, 떨어질 자리 좌우에 같은 수 +2씩, 낮은 열일수록 조금 더(쌓임 방지), 꽉 찬 열 제외
+    best = None
+    for i in range(5):
+        h = heights[i]
+        if h >= NROW: continue
+        sc = 0
+        if h > 0 and same(grid[i][h - 1], cur): sc += 3
+        for j in (i - 1, i + 1):
+            if 0 <= j < 5 and h < NROW and same(grid[j][h], cur): sc += 2
+        sc -= h * 0.3 + abs(i - 2) * 0.05
+        if best is None or sc > best[0]: best = (sc, i)
+    if best is None: return None, 'full'
+    return best[1], 'score %.1f' % best[0]
 
 def main(dur):
     end = time.time() + dur; since = None; drops = 0; idle = 0
@@ -64,14 +86,22 @@ def main(dur):
         since = None
         img = shot()
         if img is None: time.sleep(2); continue
+        # 게임 끝 화면을 먼저 확인(12/9 14:27 결과 화면 파란 제목을 블록으로 읽고 y900 을 눌러 다른 게임 광고 «Unbolt it» 스토어가 열림)
+        b = find(img, T_RESTART, (1100, 1150, 1850, 1600))
+        if b: tap(*b); log('game result -> restart', b); time.sleep(4); continue
+        g = find(img, T_GOAL, (1100, 950, 1850, 1250))
+        if g: tap(*g); log('goal -> start', g); time.sleep(3); continue
+        xb = find(img, T_X, (1600, 150, 2000, 600))
+        if xb: tap(*xb); log('close popup (X)', xb); time.sleep(3); continue
         cur = color(img, *CUR, r=22)
         if not is_tile(cur):
+            # 게임 끝: «게임 오버»(망치 100코인·₩ 할인 팝업) → 회색 X 만, «게임 결과» → 파란 «게임 시작» 만. ₩·광고 제거·다른 게임 «플레이» 는 안 누름
             idle += 1
             if idle % 5 == 0: log('no current tile (menu/popup?)', idle)
             time.sleep(3); continue
         idle = 0
-        tops, hs = board(img)
-        i, why = choose(cur, tops, hs)
+        grid, hs = board(img)
+        i, why = choose(cur, grid, hs)
         if i is None: log('board full', hs); time.sleep(5); continue
         tap(COLS[i], 900); drops += 1
         log('drop', i, why, 'heights', hs)
