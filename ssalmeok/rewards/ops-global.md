@@ -1,67 +1,82 @@
-# 해외 리워드 플랫폼 운영 — 1회차 (12/8)
+# 해외 리워드 플랫폼 운영 — 2회차 (12/9)
 
-9301 크롬(contest 프로필)에서 확인함. 시각은 12/8 오후 2시 무렵 KST. 환산은 1달러 ≈ 1,400원. 개인정보 값은 적지 않음.
+9301 크롬(contest 프로필)에서 확인함. 12/9 낮 12시 무렵 KST. 환산은 1달러 ≈ 1,400원. 개인정보 값은 적지 않음. 1회차(12/8) 내용 중 바뀌지 않은 것은 그대로 옮김.
+
+- 12시 무렵 9301에 주소 없는 빈 탭 하나가 CDP에 응답하지 않아 Playwright 연결(`cdp-run.mjs`)이 전부 타임아웃 났다. 남의 탭일 수 있어 닫지 않고, 내 탭만 만들어 붙는 raw CDP 도구(`D:/Temp/ssalmeok-ops/global/d9/rcdp.mjs`)로 우회했다.
+- 12:09 크롬이 꺼졌다(원인 모름). 30초 넘게 비어 있어 `agent-chrome.ps1 -Name contest`로 다시 띄웠고, **그 전에 열려 있던 탭(UserTesting·Ipsos·Toluna·크라우드웍스·Userlytics·이벤트하우스·패널나우)은 복원되지 않았다.** 로그인 세션은 남아 있다.
 
 ## 사이트별 현황
 
 | 사이트 | 로그인 | 잔액(≈원) | 출금 기준·방법 | A 기능 (워커) | B 기능 (태블릿) | C 기능 (사용자) | 오늘 한 일 |
 |---|---|---|---|---|---|---|---|
-| PrizeRebel | 됨 (Google 세션) | 15pt = $0.15 ≈ 210원 | 브론즈 최소 $10(1,000pt), 실버부터 $5. PayPal·Amazon·은행(ACH)·Venmo·코인 등. PayPal 출금에는 PayPal 이메일 등록 필요 | 없음. 무료 스핀·출석 없음. Raffle은 응모 1장에 10pt를 써야 해서 안 함 | 오퍼월 6개(RevenueUniverse·inBrain·Tapjoy·Adscend·ayeT·ToroX). PC로 보면 웹 오퍼와 게임이 섞여 나옴. 안드로이드 전용 목록은 태블릿에서 확인 | 설문(Samplicio.us·inBrain·Spectrum 등), 프로필 설문(30일에 한 번만 수정 가능), 이름·배송지(비밀번호 확인 필요) | 로그인·잔액·일일 챌린지 조건 확인, 오퍼월 목록 수집 |
-| TimeBucks | 됨 (Google 세션) | $0.301 ≈ 421원 (가입 보너스 $0.30 + 출석 $0.001) | $3.00 이상이면 평일 자동 지급(뉴욕 시각 23:59 마감). 지급 수단은 Settings → Payment Method에서 고름(아직 설정 안 함) | **Daily Streak 체크인**(1~9일차는 조건 없음, 10일차부터 그 사이 적립 실적이 있어야 받음, 90일차 $5.50/일). **Hourly Crown**(5분에 한 번 누를 수 있고, 매시 정각에 왕관을 쥔 사람이 받음. 운에 가까움) | Games 탭: 안드로이드 65개, iOS 43개(PC에서 둘 다 보임). Offerwalls: Prime Earn(+20%)·Torox·ayeT·MyChips·RevU·Adscend·HangMyAds·TimeWall·AdtoWall | **프로필 완성**(성별·우편번호·주(State) 등 6칸, 끝나야 Tasks·Surveys 탭이 열림), 설문, 지급 수단 등록 | **Daily Streak 1일차 체크인 완료(+$0.001)**, Crown 1회 시도(다른 사람이 뺏어감), 게임 목록 수집 |
-| ySense | 됨 (이메일 세션). 단 Account Summary는 비밀번호를 다시 넣어야 열림 | $0.00 | 보이는 수단은 PayPal EUR €5~€100($5.80~)뿐 | 없음. Daily Checklist는 하루 설문 2개 또는 오퍼 2개를 끝내야 보너스가 나오고, 3일 연속이면 Streak 보너스 | Play 탭(안드로이드로 설정함): 3개(Doomsday $116.90, Lords Mobile $85.50, Game of Thrones $154.26). 모두 과금형 전략 게임. Offer wall: RevU·TOROX(새 창으로만 열려서 목록은 못 읽음) | 설문(아래 표), Survey Profile(10문항당 $0.02), 비밀번호 재확인 | 로그인·체크리스트 조건 확인, Play 기본 기기를 Android로 설정 |
-| Userlytics | **안 됨**. 테스터 로그인(dashboard.userlytics.com/tester)에 이메일과 비밀번호를 넣어야 함 | — | (로그인 후 확인) | 없음 | 없음 | 메일로 온 정보로 로그인, 테스터 프로필, 연습 테스트, 사용성 테스트 전부 | 로그인 화면까지만 확인 |
-| Mindrift (Toloka) | 됨 (mindrift.toloka.ai, 이름 표시됨) | $0 | (첫 정산 때 확인) | 없음 | 없음 | **프로필 완성**(CV 업로드나 직접 입력), 아래 프로젝트 4개와 자격 작업 4개는 전부 사람이 직접(AI 사용 금지) | 로그인·열린 프로젝트 확인 |
+| PrizeRebel | 됨 (Google 세션) | 15pt = $0.15 ≈ 210 | 브론즈 최소 $10(1,000pt), 실버부터 $5. PayPal·Amazon·은행(ACH)·Venmo·코인 등. PayPal 출금에는 PayPal 이메일 등록 필요 | 없음. 무료 스핀·출석 없음. Raffle은 응모 1장에 10pt를 써야 함 | 오퍼월 6개(RevenueUniverse·inBrain·Tapjoy·Adscend·ayeT·ToroX). PC 화면엔 기기 표시가 없음 → 태블릿에서 확인 | 설문 2개(아래 표). Profile Questionnaire는 12/9 저장됨(30일 잠금) | 잔액·일일 챌린지 확인 |
+| TimeBucks | 됨 (Google 세션) | Rewards $0.121 + Bonus $0.400 = **$0.521 ≈ 729** | $3.00 이상이면 평일 자동 지급(서버 시각 23:59 마감). 남은 금액 $2.48. 지급 수단은 Settings → Payment Method(아직 안 정함) | **Daily Streak 체크인**(24시간 쿨다운, 1~9일차는 조건 없음). **Hourly Crown** 1회(5분 쿨다운, 운) | Games 탭 113개(안드로이드 68·iOS 45, 카드의 기기 아이콘으로 구분). **진행 중: Legendale(L4 달성)·Goblin Miner** — 태블릿2가 12/9 새벽에 시작, Rewards $0.121은 Legendale 마일스톤. Offerwalls 9개 | 설문 132개(합계 $110.74, 일부 +20%), 프로필은 12/9 저장됨. Tasks 탭 367개($16.41)는 가입·소셜 팔로우·구독·Gmail 새로 만들기·PC 게임 설치뿐이라 **전부 안 함**(가입=게이트, 소셜=금지, 계정 생성=다중 계정) | 잔액·Weekly Checklist 확인, 게임 목록을 기기별로 다시 뽑음, Crown 시도(버튼이 안 떠서 못 누름), **Daily Streak 2일차 체크인 못 함**(아래 「오늘 한 일 추가」) |
+| ySense | 됨 (이메일 세션). Account Summary는 비밀번호 재입력 필요 | $0.00 | PayPal EUR €5~€100($5.80~) | 없음. Daily Checklist는 하루 설문 2개 또는 오퍼 2개 완료 → 보너스, 3일 연속이면 Streak | Play 탭(Android 설정): Doomsday $116.90·Lords Mobile $85.50·Game of Thrones $154.26 — 전부 과금형 전략이라 제외. Offer wall RevU($35)·TOROX($22.10)는 새 창으로만 열림 | 설문 5개(아래 표), Survey Profile 다음 문항 「Do you own a motorcycle?」(Yes/No만, 건너뛰기 없음) | 체크리스트·설문 목록 확인 |
+| Userlytics | **됨** (사용자가 12/9 11:55 보안 코드로 로그인) | — | PayPal 이메일로 지급(프로필의 Payment Account 칸) | 없음 | 없음 | 프로필 33%: Basic은 「사용 언어」 1칸만 비어 있음, Advanced는 8칸 중 7칸 비어 있음(기기·OS·브라우저·학력·통화·가구 소득·고용 형태). 사용성 테스트 전부 | 로그인 확인, 프로필 빈칸 셈. **지금 열린 테스트 없음**(「프로필에 맞는 초대 없음」) |
+| Mindrift (Toloka) | 됨 (12/9 세션이 풀려 있어 「Continue with Google」로 다시 들어감, 비밀번호 없음) | $0 | 첫 정산 때 확인 | 없음 | 없음 | **프로필 완성**(CV 업로드나 직접 입력), 아래 프로젝트·자격 작업 전부 사람이 직접(AI 사용 금지) | 로그인·열린 프로젝트 확인. 새 프로젝트 1개(AI 영상 비교) |
 
 ### Mindrift 지금 열린 일 (전부 C)
 | 이름 | 보상 | 조건·메모 |
 |---|---|---|
-| Search Engine SBS Preference [KR] | 작업당 ~$0.25 | 한국 거주·한국어. 지도 검색 결과 두 개를 5점 척도로 비교하고 이유를 2~3문장으로 씀. 지침은 영어. 자격 3단계. 복사·AI로 쓴 코멘트는 불합격 |
-| [Feather] 설명하며 녹화하는 영상 | 작업당 ~$0.17 (승인된 영상 시간당 $5) | 손으로 하는 활동을 녹화하고 말로 설명. 자격 3단계 |
-| Quick Selfie Task (폰 전용, 약 10분) | 작업당 ~$2.00 | 셀카 8장과 예전 본인 사진 5~16장을 얼굴 중복 판별 연구에 쓰도록 동의해야 함. **얼굴 생체정보 제공이라 사용자 판단 필요** |
-| Which image is better? | 작업당 ~$0.80 | PC 전용. 외부 플랫폼 온보딩 필요 |
-| 자격 작업: Kids New 2 / Selfie Video Collection 2 / Smile Photos(현재 1장 + 어릴 때 4장) / Upload Selfies p.2 | 각 ~$0.30~$0.35 | 전부 본인·가족 사진이나 영상 제공 → 사용자 판단 |
+| **Compare two AI-generated videos** (12/9 새로 보임) | 작업당 ~$0.20, 첫 작업 +$0.54 | 자격 2단계. AI가 만든 영상 두 개를 비교 |
+| Search Engine SBS Preference [KR] | 작업당 ~$0.25 | 한국 거주·한국어. 지도 검색 결과 두 목록을 5점 척도로 비교하고 이유 2~3문장. 지침 영어. 자격 3단계. 복사·AI 작성 코멘트 불합격 |
+| [Feather] 설명하며 녹화하는 영상 | 작업당 ~$0.17 (승인 영상 시간당 $5) | 손으로 하는 활동을 녹화·설명. 자격 3단계 |
+| Quick Selfie Task (폰 전용, 약 10분) | 작업당 ~$2.00 | 셀카 8장 + 예전 본인 사진 5~16장을 얼굴 중복 판별 연구에 쓰는 데 동의해야 함. **얼굴 생체정보 제공이라 사용자 판단** |
+| 자격 작업: Kids New 2 / Selfie Video Collection 2 / Upload Selfies p.2 | 각 ~$0.30~$0.35 | 본인·가족 사진·영상 제공 → 사용자 판단 (12/8에 있던 Smile Photos·Which image is better는 목록에서 빠짐) |
 
-## 지금 열린 설문·테스트 (원/분 높은 순)
+## 지금 열린 설문·테스트 (원/분 높은 순, 상위 15)
 
-설문 링크는 열지 않았음. 목록에 보이는 보상과 시간만 옮김.
+설문 링크는 열지 않았다. 목록에 보이는 보상과 시간만 옮김. TimeBucks는 제공사 이름이 카드에 없어 「TimeBucks 설문」으로 적고, +20% 붙은 건 붙은 값으로 셌다.
 
-| 사이트 | 내용 | 보상(≈원) | 분 | 원/분 |
-|---|---|---|---|---|
-| ySense | PureSpectrum 2304681 | $4.50 ≈ 6,300 | 14 | ≈450 |
-| Mindrift | Quick Selfie Task (얼굴 사진 제공) | $2.00 ≈ 2,800 | 10 | ≈280 |
-| ySense | Samplicio.us 2304157 | $3.26 ≈ 4,564 | 30 | ≈152 |
-| TimeBucks | NEW SURVEY (프로필 완성 설문) | $0.10 ≈ 140 | 1 | ≈140 |
-| ySense | 홈 화면 설문 | $5.00 ≈ 7,000 | 60 | ≈117 |
-| Mindrift | Search Engine SBS [KR] (자격 통과 후, 한 건 몇 분) | $0.25 ≈ 350 | ~3 (추정) | ≈117 |
-| ySense | Sample Cube 2328003 | $0.62 ≈ 868 | 10 | ≈87 |
-| ySense | 홈 화면 설문 ×2 | $0.50 ≈ 700 | 10 | ≈70 |
-| ySense | 홈 화면 설문 | $1.50 ≈ 2,100 | 30 | ≈70 |
-| PrizeRebel | Survey #99991024 | 30pt ≈ 420 | 10 | ≈42 |
-| PrizeRebel | Survey #99991025 | 15pt ≈ 210 | 5 | ≈42 |
-| ySense | Profile 설문 (Unlock Surveys) | $0.05 ≈ 70 | 5 | ≈14 |
+| # | 사이트 | 내용 | 보상(≈원) | 분 | 원/분 |
+|---|---|---|---|---|---|
+| 1 | TimeBucks | 설문 | $1.31 ≈ 1,834 | 1 | ≈1,834 |
+| 2 | TimeBucks | 설문 | $0.85 ≈ 1,190 | 1 | ≈1,190 |
+| 3 | TimeBucks | 설문 | $0.83 ≈ 1,162 | 1 | ≈1,162 |
+| 4 | TimeBucks | 설문 | $1.61 ≈ 2,254 | 3 | ≈751 |
+| 5 | TimeBucks | 설문 | $0.77 ≈ 1,078 | 2 | ≈539 |
+| 6 | TimeBucks | 설문 | $1.95 ≈ 2,730 | 6 | ≈455 |
+| 7 | ySense | PureSpectrum 2304681 (영어) | $4.50 ≈ 6,300 | 14 | ≈450 |
+| 8 | TimeBucks | 설문 ×2 | $0.31 ≈ 434 | 1 | ≈434 |
+| 9 | TimeBucks | 설문 | $1.47 ≈ 2,058 | 5 | ≈412 |
+| 10 | TimeBucks | 설문 | $0.48 ≈ 672 | 2 | ≈336 |
+| 11 | TimeBucks | 설문 | $0.70 ≈ 980 | 3 | ≈327 |
+| 12 | Mindrift | Quick Selfie Task (얼굴 사진 제공) | $2.00 ≈ 2,800 | 10 | ≈280 |
+| 13 | TimeBucks | 설문 | $1.95 ≈ 2,730 | 10 | ≈273 |
+| 14 | TimeBucks | 설문 (+20%) | $2.34 ≈ 3,276 | 13 | ≈252 |
+| 15 | TimeBucks | 설문 (+20%) | $1.95 ≈ 2,730 | 11 | ≈248 |
 
-- Selfie는 얼굴 생체정보를 넘기는 일이라 할지 말지 사용자가 정해야 한다.
-- ySense 설문은 영어로만 나옴. 탈락(스크리너 아웃)이 잦은 편이라 실제 원/분은 이보다 낮다.
+그 아래: ySense Samplicio.us $3.26/30분(≈152), ySense 홈 $5.00/60분(≈117), ySense Sample Cube $0.62/10분(≈87), ySense $0.50/10분·$1.50/30분(≈70), PrizeRebel #99991024 30pt/10분·#99991025 15pt/5분(≈42), ySense Profile $0.05/5분(≈14).
+
+- TimeBucks의 «1분» 설문은 목록 표시값이다. 스크리너에서 떨어지는 일이 잦고 실제 시간은 더 길 수 있다. TimeBucks에서 사용자가 먼저 해 볼 만한 건 1~6번.
+- ySense·PrizeRebel 설문은 영어. Selfie는 생체정보라 할지 말지 사용자가 정한다.
 
 ## 매일 루틴 초안
 
 | 사이트 | 워커(A) 단계 | 분 | 일일 보너스 받는 최소 조건 |
 |---|---|---|---|
-| TimeBucks | Earn → Daily Streak → Check In. 24시간 쿨다운이라 같은 시각(오후 2시 무렵)에 할 것 | 1 | 1~9일차는 체크인만 하면 됨. **10일차(12/17)부터는 직전 체크인 이후 적립 실적이 있어야 함**(보너스의 몇 배를 벌어야 하는 식). 그 전에 프로필을 완성하고 설문·오퍼를 하나라도 해야 연속 기록이 이어짐 |
-| TimeBucks | Hourly Crown 1회(선택). 정각 직전에 누른 사람이 가져가므로 기대값은 낮음 | 1 | 없음(최근 활동 조건이 붙을 수 있음) |
-| PrizeRebel | 잔액·일일 챌린지 확인만 | 1 | Daily Challenge: 그날 93pt를 벌면 +6pt. Streak: 평일 5일 연속 실적이면 +30pt. 둘 다 설문·오퍼 실적이 있어야 함 |
-| ySense | 체크리스트 확인만 | 1 | 하루 설문 2개 또는 오퍼 2개 완료. 3일 연속이면 Streak 보너스 |
-| Mindrift | My projects에서 새 프로젝트 확인 | 1 | 없음 |
-| 메일 | gmail_recent로 다섯 사이트 메일 제목 확인 | 1 | — |
+| TimeBucks | Earn → Daily Streak → Check In. 24시간 쿨다운이라 **매일 오후 3시 무렵** 한 번(12/8 14:45, 12/9 14:45 이후) | 1 | 1~9일차는 체크인만. **10일차(12/17 무렵)부터는 직전 체크인 이후 적립 실적이 있어야 함**(보너스의 몇 배). 태블릿2의 Legendale·Goblin Miner 마일스톤이 실적으로 잡히면 이어짐 — 12/17 전 Rewards가 매일 오르는지 볼 것 |
+| TimeBucks | Weekly Checklist 확인 (월요일 0시 서버 시각 초기화) | 0 | 주간 적립 $1 → +$0.03, $3 → +$0.05, $5 → +$0.10, $10 → +$0.50 (보너스·추천 제외). 12/9 기준 $0.121 |
+| TimeBucks | Hourly Crown 1회(선택). 정각 직전 누른 사람이 가져감, 하루 18,000번 넘게 눌림 | 1 | 기대값 거의 0 — 빠져도 됨 |
+| PrizeRebel | 잔액·Daily Challenge 확인만 | 1 | Daily Challenge: 그날 109pt(날마다 바뀜) 벌면 +6pt. Streak: 평일 5일 연속 실적이면 +30pt |
+| ySense | 체크리스트 확인만 | 1 | 하루 설문 2개 또는 오퍼 2개. 3일 연속이면 Streak |
+| Userlytics | 대시보드 Test Invitations 확인 | 1 | 없음 (초대는 메일로도 옴) |
+| Mindrift | Explore에서 새 프로젝트 확인. 세션이 자주 풀리면 「Continue with Google」 | 1 | 없음 |
+| 메일 | Gmail에서 다섯 사이트 메일 제목 확인 (TimeBucks 마일스톤 메일로 태블릿 진행이 보임) | 1 | — |
 
-워커만 돌리면 하루 5분 정도에 TimeBucks 출석 몇 원이 전부다. 실제 돈은 사용자의 설문·프로필(C)과 태블릿 게임 오퍼(B)에서 나온다.
+워커만 돌리면 하루 7분에 TimeBucks 출석 몇 원이다. 실제 돈은 사용자의 설문(C)과 태블릿 게임 오퍼(B)에서 나온다.
 
 ## 사용자가 할 일 (예상 분)
 
-1. **TimeBucks 프로필 완성** (성별·우편번호·주 등) — 3분. Tasks·Surveys 탭이 열리고 $0.10 설문도 이것. 12/17 전에 실적 하나를 만들어야 출석 연속이 안 끊김.
-2. **TimeBucks 지급 수단 등록** (Settings → Payment Method) — 2분. $3이 되면 자동 지급.
-3. **Userlytics 로그인** (메일 「등록해 주셔서 감사합니다」에 온 정보) → 테스터 프로필과 연습 테스트 — 15~20분.
-4. **Mindrift 프로필 완성** (CV 업로드나 직접 입력) — 10분. 그다음 Search Engine SBS [KR] 자격 3단계 — 20~30분. 셀카·사진류 작업을 할지 정하기(생체정보 제공).
-5. **ySense** Survey Profile 질문 답하기(10문항당 $0.02, 설문 매칭이 늘어남) — 10분. 그 뒤 PureSpectrum $4.50/14분부터.
-6. **PrizeRebel** Profile Questionnaire(30일에 한 번만 수정 가능) — 10분. PayPal 출금을 쓸 거면 PayPal 이메일 등록(비밀번호 확인 필요).
-7. 프로필 본인 정보(성별·우편번호 등)를 `ssalmeok/rewards/profile.local.md`에 적어 두면 다음 회차에 워커가 TimeBucks 칸을 채울 수 있음(우편번호·성별은 지금 pii에 없음).
+0. **TimeBucks Daily Streak 2일차 체크인** (오늘 14:45 이후, Earn → Daily Streak → Check In) — 10초. 워커가 못 누름(아래).
+1. **TimeBucks 설문** 1~6번(위 표) — 목록상 1~6분짜리. 하나라도 끝나면 Daily Streak 10일차 조건 걱정이 줄고 Weekly $1 보너스에도 가까워짐 — 15분.
+2. **TimeBucks 지급 수단 등록** (Settings → Payment Method) — 2분. $3이 되면 평일 자동 지급.
+3. **Userlytics 프로필** Basic 「사용 언어」(한국어·영어 수준) + Advanced 7칸 — 5분. 33%라 초대가 안 오는 중.
+4. **Mindrift 프로필 완성**(CV 업로드나 직접 입력) — 10분. 그다음 Search Engine SBS [KR] 자격 3단계(20~30분) 또는 새 AI 영상 비교(자격 2단계). 셀카·사진류는 할지 정하기.
+5. **ySense** Survey Profile(오토바이 보유부터, 10문항당 $0.02) — 10분. 12/8 「게임 기기」 오답 수정은 비밀번호 필요. 그다음 PureSpectrum $4.50/14분.
+6. **PrizeRebel** 설문 2개(영어, 5~10분) — 선택. PayPal 출금을 쓸 거면 PayPal 이메일 등록(비밀번호 확인 필요).
+7. TimeBucks Tasks 탭의 PC 게임(War Thunder $3.82/43분·Crossout $3.51/30분·Enlisted $2.95/43분)은 이메일 가입 + PC 설치라 워커가 안 함. 하려면 사용자가 직접.
+
+## 오늘 한 일 추가 (TimeBucks 출석)
+
+- Daily Streak 2일차 체크인은 **못 함**. 14:45에 열리는데, 대기 타이머가 14:08 PC 메모리 부족으로 정리돼 워커를 오래 붙잡지 않고 끝냄. **사용자 또는 다음 회차가 오늘 14:45~내일 14:45 사이에 Earn → Daily Streak → Check In** 한 번(12/8 기준 24시간 안에 안 누르면 연속이 끊길 수 있음, +$0.002).
