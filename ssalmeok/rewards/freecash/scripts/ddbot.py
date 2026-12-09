@@ -79,9 +79,10 @@ def main(dur):
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue  # 다른 게임 손작업 중(12/9 슬라임 스킬 창 위로 Drop Merge 를 다시 켬)
         ta = top_act()
-        if PKG not in ta or '.ads.' in ta or 'Unity' not in ta and 'Main' not in ta and 'Activity' not in ta.split('/')[-1]:
+        # 게임은 UnityPlayerActivity 하나뿐. 12/9 15:10 Moloco 플레이어블 광고(FullscreenWebviewActivity)를 게임으로 읽고 광고 속을 탭함
+        if PKG not in ta or 'UnityPlayerActivity' not in ta:
             since = since or time.time(); log('not game screen', ta, int(time.time() - since))
-            if time.time() - since > 300:
+            if time.time() - since > (300 if '.ads.' in ta or PKG not in ta else 60):  # Moloco·AppLovin 등은 BACK·X 없음 → 1분 뒤 재시작
                 subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2)
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
                 log('restart app'); since = None; time.sleep(20)
@@ -111,12 +112,13 @@ def main(dur):
         if not is_tile(cur):
             # 게임 끝: «게임 오버»(망치 100코인·₩ 할인 팝업) → 회색 X 만, «게임 결과» → 파란 «게임 시작» 만. ₩·광고 제거·다른 게임 «플레이» 는 안 누름
             idle += 1
-            if idle % 5 == 0: log('no current tile (menu/popup?)', idle)
+            if idle % 5 == 0: log('no current tile (menu/popup?)', idle); subprocess.run([ADB, 'shell', 'input tap 2650 900'])  # 광고 닫힌 뒤 검은 화면 = 포커스 없음
             time.sleep(3); continue
         idle = 0
         grid, hs = board(img)
         i, why = choose(cur, grid, hs)
-        if i is None: log('board full', hs); time.sleep(5); continue
+        if i is None:  # 빨간 시작 화면(SUPERBOX)도 '가득'으로 읽힘 — 포커스가 슬라임에 있으면 Unity 가 멈춰 안 넘어감 → 빈 가장자리 포커스 탭
+            log('board full', hs); subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(5); continue
         tap(COLS[i], 900); drops += 1
         log('drop', i, why, 'heights', hs)
         time.sleep(1.6)
