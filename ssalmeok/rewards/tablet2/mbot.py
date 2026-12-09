@@ -61,10 +61,20 @@ def adb(*a, out=False):
 end = time.time() + mins * 60
 n = 0
 last_ok = time.time()
+warned = False
+prev_loop = time.time()
 while time.time() < end:
+    _rg.paywall(_orig_run, _orig_sleep)   # 탭과 무관하게 매 바퀴 Play 결제 시트·스토어가 앞이면 즉시 뒤로 + STALL
+    if time.time() - prev_loop > 90 or os.path.exists("D:/Temp/freecash-work/t2/pause.mbot"): last_ok = time.time()   # 손 조작 일시정지 중·직후엔 퀘스트 칸 없음을 세지 않음
+    prev_loop = time.time()
     img = _grab(LIVE)
-    if time.time() - last_ok >= 60:
-        print(time.strftime("%H:%M:%S"), "STALL no-quest 60s", flush=True); last_ok = time.time()
+    noq = time.time() - last_ok
+    if noq >= 300:   # 퀘스트 칸이 5분째 안 보임 = 보스 패배·던전 끝 화면에 갇힘 → 오른쪽 «나가기» → «확인»
+        adb("shell", "input", "tap", str(x0 + 800), str(y0 + 878)); time.sleep(2.5)
+        adb("shell", "input", "tap", str(x0 + 533), str(y0 + 986))
+        print(time.strftime("%H:%M:%S"), "STALL no-quest 5min -> exit/confirm", flush=True); last_ok = time.time(); warned = False
+    elif noq >= 60 and not warned:   # 던전·월드보스 자동 전투 중엔 퀘스트 칸이 없음 → 기다림
+        print(time.strftime("%H:%M:%S"), "no quest panel (dungeon/boss?) - wait", flush=True); warned = True
     if img is not None and img.shape[1] > img.shape[0]:
         ay, ax = y0 + AUTO_AT[1], x0 + AUTO_AT[0]
         sub = img[ay - 30:ay + AUTO.shape[0] + 30, ax - 30:ax + AUTO.shape[1] + 30]
@@ -84,6 +94,6 @@ while time.time() < end:
                 adb("shell", "input", "tap", str(x0 + TAP[0]), str(y0 + TAP[1]))
                 n += 1
                 print(time.strftime("%H:%M:%S"), "quest tap", n, round(float(score), 2), flush=True)
-                last_ok = time.time()
+                last_ok = time.time(); warned = False
     time.sleep(gap)
 print("done", n)

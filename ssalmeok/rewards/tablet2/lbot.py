@@ -73,20 +73,36 @@ def energy(win):   # 밝은 파랑 말풍선 덩어리(폭·높이 30~130, 꽉 �
     return None
 
 
+def ready(win):   # 생산 건물 아래 다 만든 물건(노란 테두리 동그라미) → 눌러 거두기. 보석 근처는 제외
+    hsv = cv2.cvtColor(win, cv2.COLOR_BGR2HSV); m = cv2.inRange(hsv, (18, 150, 180), (35, 255, 255)); m[:850] = 0; m[1050:] = 0
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for x, y, w, h, a in st[1:]:
+        if 90 <= w <= 170 and abs(w - h) < 25 and 0.2 * w * h < a < 0.75 * w * h:
+            if (cv2.inRange(hsv[max(0, y - 40):y + h + 40, max(0, x - 40):x + w + 40], (135, 120, 120), (165, 255, 255)) > 0).mean() > 0.01: continue
+            return int(x + w / 2), int(y + h / 2)
+    return None
+
+
 def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «적용» 같은 작은 버튼 포함
     m = cv2.inRange(cv2.cvtColor(win, cv2.COLOR_BGR2HSV), (40, 150, 100), (75, 255, 255)); m[:700] = 0
     _, _, st, _ = cv2.connectedComponentsWithStats(m)
     for x, y, w, h, a in st[1:]:
         if 70 <= w <= 400 and 35 <= h <= 120 and a > 0.6 * w * h:
             r = win[y:y + h, x:x + w]
+            nb = cv2.cvtColor(win[max(0, y - 60):y + h + 60, max(0, x - 60):x + w + 60], cv2.COLOR_BGR2HSV)
+            if (cv2.inRange(nb, (135, 120, 120), (165, 255, 255)) > 0).mean() > 0.01: continue   # 근처에 보석(보라) = 보석 쓰는 버튼(칸 열기·가속) → 절대 안 누름
             if (r.min(axis=2) > 185).mean() > 0.02:   # 버튼 글씨(밝은 흰색)가 있어야 버튼. 덤불·잔디 오인 방지
                 return int(x + w / 2), int(y + h / 2)
     return None
 
 
+gtaps, gblock = [], []
+skip_off, skips = 0, []
+qn = 1
 end = time.time() + mins * 60
 prev, still, n, last_obj, last_full, same, last_arrow, last_quest = None, 0, 0, 0, 0, 0, None, 0
 while time.time() < end:
+    _rg.paywall(_orig_run, _orig_sleep)   # 탭과 무관하게 매 바퀴 Play 결제 시트·스토어가 앞이면 즉시 뒤로 + STALL
     img = _grab(LIVE)
     if time.time() - last_full > 90:   # 화살표는 스트림 화질로 안 잡혀 90초마다 한 번 원본 캡처(네트워크로 ~20초 걸림)
         last_full = time.time()
@@ -111,18 +127,26 @@ while time.time() < end:
             print(time.strftime("%H:%M:%S"), "STALL arrow repeat", loc, flush=True); same = 0; time.sleep(60); continue
         tap(loc[0] + 40, loc[1] + 170); n += 1   # 화살표 끝(+120) 바로 아래. 너무 멀면 배치 중 물건을 밀어냄
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
-    elif greenbtn(win):
+    elif ready(win):
+        tap(*ready(win)); print(time.strftime("%H:%M:%S"), "collect", flush=True)
+    elif greenbtn(win) and not any(abs(greenbtn(win)[0] - b[0]) < 40 and abs(greenbtn(win)[1] - b[1]) < 40 and time.time() < b[2] for b in gblock):
         tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
+        g = greenbtn(win); gtaps = [t for t in gtaps if time.time() - t[2] < 20 and abs(t[0] - g[0]) < 40 and abs(t[1] - g[1]) < 40] + [(g[0], g[1], time.time())]
+        if len(gtaps) >= 4: gblock.append((g[0], g[1], time.time() + 180)); gtaps = []; print(time.strftime("%H:%M:%S"), "green block 3min", g, flush=True)   # 같은 초록 버튼 4번 눌러도 그대로(생산 칸 가득 등) → 3분 무시
     elif time.time() - last_obj > 6 and energy(win):     # 번개 말풍선 붙은 물건(나무·바위) = 에너지로 치울 수 있음
         x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
-    elif (lambda c: abs(c[0] - 174) < 20 and abs(c[1] - 214) < 20 and abs(c[2] - 232) < 20)(win[36:42, 700:780].reshape(-1, 3).mean(0)):
+    elif time.time() > skip_off and (lambda c: abs(c[0] - 174) < 20 and abs(c[1] - 214) < 20 and abs(c[2] - 232) < 20)(win[36:42, 700:780].reshape(-1, 3).mean(0)) and (cv2.cvtColor(win[28:68, 700:790], cv2.COLOR_BGR2GRAY) < 120).mean() > 0.03:   # 글씨(어두운 픽셀) 있어야 — 크림색 기둥 오인 방지
         tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
+        skips = [t for t in skips if time.time() - t < 20] + [time.time()]
+        if len(skips) >= 3: skip_off = time.time() + 300; skips = []; print(time.strftime("%H:%M:%S"), "skip off 5min (오인)", flush=True)
     elif (box.min() > 195 or box2.min() > 195) and dark > 0.02:   # 대사 상자 = 밝은 크림색 + 어두운 글씨. 안개는 글씨가 없음
         tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
     elif time.time() - max(last_act, last_quest) > 40:   # 40초 넘게 아무 동작도 없으면(물결 애니메이션 때문에 화면 정지로는 못 잡음)   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
         last_quest = time.time()
-        tap(94, 99); time.sleep(2.5); tap(422, 147)
-        print(time.strftime("%H:%M:%S"), "quest magnifier", flush=True)
+        qn = (qn + 1) % 2   # 임무 둘을 번갈아(첫 임무가 재료 부족으로 막혀도 둘째 진행)
+        tap(94, 99 + 64 * qn); time.sleep(2.5); tap(422, 147 + 62 * qn); time.sleep(3)
+        tap(W // 2, H // 2); time.sleep(0.8); tap(W // 2, H // 2)   # 돋보기가 가운데로 옮긴 대상(수리할 건물 등)을 눌러 창 열기 → 다음 바퀴에 연두 «적용»·«주기»
+        print(time.strftime("%H:%M:%S"), "quest magnifier", qn, flush=True)
     small = cv2.resize(win, (85, 134)).astype(np.int16)
     if prev is not None and np.abs(small - prev).mean() < 1.5:
         still += 1

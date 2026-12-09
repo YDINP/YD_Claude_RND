@@ -123,13 +123,20 @@ def blobs(hsv, lo, hi, amin, amax):
 rounds = [0]
 
 
+def upgrades(win):   # 작업장 위 연두 «+N 최대» 업그레이드 버튼(살 수 있을 때만 연두, 못 사면 회색)
+    m = cv2.inRange(cv2.cvtColor(win[150:1040], cv2.COLOR_BGR2HSV), (38, 150, 150), (70, 255, 255))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    _, _, st, _ = cv2.connectedComponentsWithStats(m)
+    return [(int(x + w / 2), int(150 + y + h / 2)) for x, y, w, h, a in st[1:] if 110 <= w <= 200 and 70 <= h <= 130 and a > 0.5 * w * h]
+
+
 def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수정)로 끌어다 놓기. 이미 캐는 중이면 같은 자리라 무해
     hsv = cv2.cvtColor(win, cv2.COLOR_BGR2HSV)
     gobs = blobs(hsv, (35, 80, 80), (55, 255, 255), 300, 4500)
     gobs = [g for g in gobs if not (g[0] < 140 and g[1] < 720)]   # 왼쪽 물약 실험실의 초록 병 제외
     obs = blobs(hsv, (85, 120, 150), (100, 255, 255), 2000, 6000)
     obs += [o for o in blobs(hsv, (135, 60, 235), (160, 255, 255), 600, 6000) if o[0] > 130]   # 밝은 보라 수정(보석 장애물), 왼쪽 물약 실험실 제외
-    obs = [o for o in obs if not (o[0] > 720 and o[1] < 300)]   # 오른쪽 위 파란 설정 버튼 제외
+    obs = [o for o in obs if not (o[0] > 720 and o[1] < 300) and not (o[0] > 680 and 380 < o[1] < 600)]   # 오른쪽 위 파란 설정 버튼·오른쪽 분홍 물약병 제외(같은 칸 반복 원인)
     rounds[0] += 1
     if rounds[0] % 5 == 0:   # 화면이 위로 밀려 집·상자가 안 보이게 됨 → 오른쪽 가장자리 바위를 위로 쓸어 아래쪽으로 되돌림
         subprocess.run(["adb", "shell", "input", "swipe", str(X0 + 840), str(Y0 + 1150), str(X0 + 840), str(Y0 + 450), "500"], capture_output=True)
@@ -152,8 +159,12 @@ def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수�
 
 end = time.time() + mins * 60
 prev, still, n, trail, last_assign, xs, last_next, last_adchk, ad_since = None, 0, 0, [], 0, 0, 0, 0, 0
+hb = [0, {}]
 while time.time() < end:
+    _rg.paywall(_orig_run, _orig_sleep)   # 탭과 무관하게 매 바퀴 Play 결제 시트·스토어가 앞이면 즉시 뒤로 + STALL
+    if time.time() - hb[0] > 120: hb[0] = time.time(); print(time.strftime("%H:%M:%S"), "hb", hb[1], flush=True); hb[1] = {}
     img = _grab(LIVE)
+    hb[1]["img"] = hb[1].get("img", 0) + (img is None or img.shape[1] < img.shape[0])
     if img is None or img.shape[1] < img.shape[0]:
         time.sleep(gap); continue
     win = img[Y0:Y0 + H, X0:X0 + W]
@@ -202,6 +213,8 @@ while time.time() < end:
             tap(*xclose(win)); xs = 0; print(time.strftime("%H:%M:%S"), "close popup", flush=True)
     elif time.time() - last_assign > 12:
         last_assign = time.time(); assign(win)
+        for ux, uy in upgrades(win)[:2]:
+            tap(ux, uy); print(time.strftime("%H:%M:%S"), "station up", (ux, uy), flush=True); time.sleep(1)
         u = win[1070:1110, 370:480].reshape(-1, 3).mean(0)
         if u[1] > 130 and u[1] - u[0] > 80:              # 집 업그레이드 버튼이 연두색 = 살 수 있음
             tap(424, 1092); print(time.strftime("%H:%M:%S"), "house up", flush=True)
@@ -215,6 +228,7 @@ while time.time() < end:
             tap(*HIRE); print(time.strftime("%H:%M:%S"), "hire", flush=True)
         else:
             tap(*FOCUS)   # 이 게임은 창 포커스를 잃으면 멈춤 → 오른쪽 아래 바위(빈 곳)를 눌러 포커스 되찾기
+    hb[1]["loop"] = hb[1].get("loop", 0) + 1; hb[1]["sinceA"] = int(time.time() - last_assign)
     small = cv2.resize(win, (88, 144)).astype(np.int16)
     if prev is not None and np.abs(small - prev).mean() < 1.5:
         still += 1
