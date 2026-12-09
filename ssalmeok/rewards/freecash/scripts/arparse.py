@@ -24,7 +24,7 @@ def moving(img, win):
     b &= keep  # 판 둘레 안만(«어려움»·«핀치하세요» 파란 글자 제외)
     n, _, st, _ = cv2.connectedComponentsWithStats(b)
     # 꽉 찬 파란 덩어리(«힌트» 버튼)는 제외, 가는 선(움직이는 화살표)만 셈 — 12/9 22:25 힌트 버튼을 움직임으로 보고 L6 내내 대기
-    return int(sum(st[i][4] for i in range(1, n) if st[i][4] < 0.5 * st[i][2] * st[i][3]))
+    return int(sum(st[i][4] for i in range(1, n) if st[i][4] < 0.5 * st[i][2] * st[i][3] and max(st[i][2], st[i][3]) >= 60))  # 글자(≤45px)는 제외, 긴 선만(12/9 22:50 «핀치하세요» 글자로 무한 대기)
 
 def heads(m):
     dt = cv2.distanceTransform(m, cv2.DIST_L2, 3)

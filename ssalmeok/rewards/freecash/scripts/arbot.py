@@ -80,7 +80,7 @@ def focus_spot(m):
     return (x + BOARD[0], y + BOARD[1]) if d[y, x] > 30 else None
 
 def main(dur):
-    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3
+    end = time.time() + dur; since = None; idle = 0; nofree = 0; tried = {}; level = 0; lvl_t = time.time(); hp = 3; mv_since = None
     if os.path.exists(LEVEL): level = int(open(LEVEL).read().strip() or 0)
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
@@ -128,10 +128,19 @@ def main(dur):
         if hp_now < hp: log('HEART LOST', hp, '->', hp_now)
         hp = hp_now
         free = [x for x in hs if arparse.free(m, x) and tried.get(x[:2], 0) < 2]
-        if arparse.moving(img, BOARD) > 200: time.sleep(0.8); continue  # 파란(움직이는) 화살표가 지나가는 중
+        if arparse.moving(img, BOARD) > 200 and time.time() - (mv_since or time.time()) < 20:  # 파란(움직이는) 화살표가 지나가는 중 — 20초 넘으면 오인으로 보고 무시
+            mv_since = mv_since or time.time(); time.sleep(0.8); continue
+        if mv_since and time.time() - mv_since >= 20: log('moving >20s, ignore')
+        mv_since = None
         if not free:
             nofree += 1  # 찍어서 누르지 않음(12/9 22:12 찍기 탭으로 하트 2개 잃음)
             if nofree % 10 == 3: log('no free arrow', len(hs), 'heads')
+            if nofree % 4 == 2:
+                # 핀치 튜토리얼 손 그림이 화살표 머리를 가림(L6~) → 빈 곳에서 끌어 판을 옮김(손 그림은 화면에 고정, 12/9 22:42 실측)
+                fs = focus_spot(m)
+                if fs:
+                    dy = 200 if (nofree // 4) % 2 == 0 else -200
+                    subprocess.run([ADB, 'shell', f'input swipe {fs[0]} {fs[1]} {fs[0]} {fs[1] + dy} 400']); log('pan board', dy)
             time.sleep(1.5); continue
         nofree = 0
         x, y, k = free[0]
