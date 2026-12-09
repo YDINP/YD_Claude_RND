@@ -91,3 +91,12 @@
 
 ## 공략 문서와의 관계
 - 메인 저장소 `reports/공모전/freecash_공략/`(xp_hero.md·mystery_town.md·disney_solitaire.md)에 게임별 조사 결과, `reports/공모전/freecash_설문조사_조사.md`, 플랫폼 분석은 `reports/benchmark/freecash_오퍼월_구조.md`(hi5games 보완점). 커밋 e4359324. 이 HANDOFF 는 실행 상태만 담음 — 공략·수치 근거는 그쪽 문서 참조.
+
+## 태블릿1 현황 (12/9 14:50)
+- 상시 2칸: 슬라임(slbot, 작은 이동식 창 `SL_WIN="5 1180 401 650"`) + Drop Merge(ddbot) 또는 Knock Out(knbot, 하트 있을 때).
+- 슬라임: 켜둠 ~12A/분 vs 방치 상자 2.95A/분(591분 1.74B) → 켜둘 것. 방치 상자는 slbot 이 안 받으니 1~2시간마다 손으로. 스킬 일괄 합성·6칸 장착 완료(12/9). 보너스 광고(AppLovin)는 뒤로가 안 먹으니 받지 말 것.
+  - 슬라임이 전체 화면 작업으로 다시 뜨면 `am task resize` 가 안 먹음 → force-stop 후 `am start --windowingMode 5 -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension` 로 다시 띄우고 slbot 재기동.
+- Drop Merge(com.superbox.aos.drop2048, TimeBucks 목표 «Reach block 1e/1o/1y»): 최고 8,228점·블록 1024. 탭은 motionevent 만 먹음. 결과·목표·큰 숫자 팝업·X 는 `ref/dd_*.png` 템플릿으로 먼저 처리. 메인 메뉴 «게임 시작»은 아직 손으로. 손작업 중엔 `D:/Temp/freecash-work/t1/dd.pause` 파일을 만들어 두면 봇이 멈춤.
+- Knock Out: L32 까지, L33 3패(아래 회색 판·기둥 밑동은 옆 타격으로 안 움직임). 하트 0 이면 보상형 광고 +1 허용(X/재시작으로 닫기).
+- 보류: 마작 블라스트(mbbot, 트레이 판정 실패 반복), 머지 냥카페(광고 많고 다른 앱 오탭 — 코디 결정 b).
+- 광고 SDK(AppLovin·InMobi·Moloco·unity3d.ads)는 뒤로가 안 먹고 X 없는 엔드카드 반복 → force-stop+재실행만. 광고 화면 가운데·아래 배너(y>1650) 탭 금지, 포커스 탭은 (2650,900)/(2800,300) 만.
