@@ -105,7 +105,9 @@ def main(dur):
         if g: tap(*g); log('goal -> start', g); time.sleep(3); continue
         xb = find(img, T_X, (1600, 150, 2000, 600))
         if xb: tap(*xb); log('close popup (X)', xb); time.sleep(3); continue
-        cur = color(img, *CUR, r=22)
+        # 다음 블록은 마지막으로 떨어뜨린 열 위로 옮겨 다님(12/9 15:04 x1573 에 있어 가운데만 보다 헛돌이) → y290 줄에서 색 덩어리 찾기
+        row = img[CUR[1], 1100:1860].astype(int); xs = np.where(row.max(1) - row.min(1) > 45)[0]
+        cur = color(img, 1100 + int(xs.mean()), CUR[1], r=22) if len(xs) > 15 else color(img, *CUR, r=22)
         if not is_tile(cur):
             # 게임 끝: «게임 오버»(망치 100코인·₩ 할인 팝업) → 회색 X 만, «게임 결과» → 파란 «게임 시작» 만. ₩·광고 제거·다른 게임 «플레이» 는 안 누름
             idle += 1
