@@ -121,6 +121,16 @@ def main(dur):
             main.mk_pending = 0; main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10)); log('medkit ad started')
         if PKG not in ta or 'SingularUnityActivity' not in ta:
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
+            if 'GrantPermissionsActivity' in ta and time.time() > getattr(main, 'perm_next', 0):  # SH 재실행마다 권한 팝업(16:14·16:43·17:09) → '허용 안함' 글자를 확인한 버튼만 탭(허용은 절대 금지, 코디 17:1x)
+                main.perm_next = time.time() + 20
+                x = subprocess.run([ADB, 'shell', 'uiautomator dump /sdcard/sh_perm.xml >/dev/null 2>&1; cat /sdcard/sh_perm.xml'], capture_output=True, text=True, encoding='utf-8', errors='ignore').stdout
+                for nd in re.findall(r'<node [^>]*>', x):
+                    tx = re.search(r' text="([^"]*)"', nd); rid = re.search(r'resource-id="([^"]*)"', nd); bd = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', nd)
+                    t_ = tx.group(1) if tx else ''
+                    if bd and re.fullmatch(r"\s*(허용 안함|허용 안 함|거부|Don.t allow|Deny)\s*", t_) and not re.search(r'allow_button|allow_foreground|allow_always|allow_one_time', rid.group(1) if rid else ''):
+                        a, b, c, d = map(int, bd.groups()); subprocess.run([ADB, 'shell', f'input tap {(a + c) // 2} {(b + d) // 2}']); log('permission popup: deny', repr(t_)); time.sleep(2); break
+                else: log('permission popup: deny button not found')
+                continue
             if 'com.android.vending' in ta and not os.path.exists('D:/Temp/freecash-work/t1/applovin.flag') or 'com.android.vending' in ta and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/applovin.flag') > 60:
                 # Play 스토어가 최상위(광고 클릭 등): 어떤 탭도 금지. 뒤로 1회 → 남으면 스토어 작업 제거 → SH 앞으로 (코디 06:43)
                 sh_back(); time.sleep(3)
