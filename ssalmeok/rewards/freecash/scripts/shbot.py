@@ -297,6 +297,21 @@ def main(dur):
             if j is not None and j[150, 1810][2] > 180 and j[150, 1810][1] < 110:  # X 가운데는 흰 글자 → 분홍 바탕 쪽을 봄
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); time.sleep(2)
             continue
+        if FS and time.time() > getattr(main, 'st_next', 0):  # 벤처스 스토리라인(코디 13:1x — #026 은 100킬 완료인데 '청구하기' 안 눌러 3시간 정체): 미션 초록 청구 → 빨간 점 상자 열기
+            main.st_next = time.time() + 1800
+            subprocess.run([ADB, 'shell', 'input tap 1640 1605']); time.sleep(3)
+            if 'SingularUnityActivity' in top_act():
+                subprocess.run([ADB, 'shell', 'input tap 1780 226']); time.sleep(2)
+                subprocess.run([ADB, 'shell', 'input tap 1474 1380']); time.sleep(2); m = shot(); n = 0
+                for y in (580, 744, 910, 1076):  # 미션 줄마다 오른쪽 버튼: 초록 «청구하기» 만(노란 «VIP로 업그레이드» 는 유료라 안 누름)
+                    if m is not None and green(m[y, 1660]) and green(m[y, 1790]):
+                        tap(1724, y); time.sleep(4); tap(1474, 1246); time.sleep(2); n += 1; m = shot()
+                subprocess.run([ADB, 'shell', 'input tap 1474 150']); time.sleep(2); b = shot()
+                for bx in (1316, 1476, 1630, 1790):  # 상자 위 빨간 점 = 열 수 있음
+                    if b is not None and ((b[1440:1475, bx + 10:bx + 50, 2] > 200) & (b[1440:1475, bx + 10:bx + 50, 1] < 60)).sum() > 20:
+                        tap(bx, 1490); time.sleep(2); tap(1474, 700); time.sleep(4); tap(1474, 1246); time.sleep(3); n += 1; b = shot()
+                log('storyline: claimed', n)
+            subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); time.sleep(2); continue
         if not hit:
             idle += 1
             if idle % 5 == 0: log('idle', idle)
