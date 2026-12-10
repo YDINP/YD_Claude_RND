@@ -226,6 +226,9 @@ def main(dur):
                 main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
+            if green(img[932, 1730]) and green(img[932, 1650]):  # 본사 팀 화면 «전투를 시작하려면 살아있는 영웅 1명 필요»(10:54, 3분 재실행 뒤) → 확인 → 다음 영웅 HP 회복(키트 0 이면 키트 팝업 처리로)
+                tap(1730, 932); time.sleep(2); hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
+                tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
             px = img[1246, 1474]
             if px[1] > 200 and px[2] < 160 and px[0] < 100 and img[1246, 1420][1] > 200:  # 보상(키트 등) 받은 뒤 초록 '계속하기'
                 tap(1474, 1246); log('reward continue'); time.sleep(2); continue
