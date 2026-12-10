@@ -275,7 +275,12 @@ def main(dur):
                 open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ SH 전투 아님 {main.nb}회 연속 — t1/sh_nb20.jpg' + chr(10)); log('ALERT not battle', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
-                sh_back(); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('not battle 8x -> back + S')  # 벤처스·본사 화면에선 뒤로가 안 먹음(13:22 스토리라인 화면 20회) → 하단 S 탭으로 전투 복귀
+                sh_back(); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('not battle 8x -> back + S'); time.sleep(1); d_ = shot()
+                if d_ is not None and green(d_[932, 1730]) and green(d_[932, 1650]):  # S 탭 직후 «살아있는 영웅 필요» 창(몇 초 뒤 사라져 놓침, 13:36) → 확인 → 본사 → 키트 모였으면 3명 회복 → S
+                    tap(1730, 932); time.sleep(2); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(3)
+                    if kit_gate(shot(), 3):
+                        for hx in ((1480, 406), (1200, 580), (1760, 580)): tap(*hx); time.sleep(2)
+                        subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('hq: healed 3 -> S')  # 벤처스·본사 화면에선 뒤로가 안 먹음(13:22 스토리라인 화면 20회) → 하단 S 탭으로 전투 복귀
             time.sleep(4); continue
         main.nb = 0
         if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
