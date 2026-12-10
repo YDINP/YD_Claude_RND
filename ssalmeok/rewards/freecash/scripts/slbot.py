@@ -202,6 +202,7 @@ def main(dur):
                         if time.time() - stage_since > 3600: log('STALL stage', txt, '60min — 치명타 확률·소환·퀘스트 수동 점검 필요(12/9 11:30 치명타 Lv1 방치가 원인이었음)'); stage_since = time.time()
                     else: stage_since = time.time()
                     prev = txt; continue
+                log('stage OCR reject', n, 'prev', prev); continue  # 범위 밖(10:12 57→764)은 버림 — 아래 지역 OCR 로 떨어지면 오독이 prev 를 덮었음
             # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
             (a0, b0), (a1, b1) = M(1180, 100), M(1760, 180)
             crop = cv2.resize(img[b0:b1, a0:a1], None, fx=1 / SC, fy=1 / SC)  # 작은 창이면 확대해서 읽기

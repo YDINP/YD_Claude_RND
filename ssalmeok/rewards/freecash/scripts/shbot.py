@@ -74,6 +74,8 @@ def main(dur):
         if 'slimeidle' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:  # 포커스가 슬라임이면 SH 가 탭을 안 받음(#011 튜토리얼 멈춤의 원인)
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(2); log('focus -> SH')
         ta = top_act()
+        if ('AdActivity' in ta or 'applovin' in ta.lower()) and time.time() - getattr(main, 'mk_pending', 0) < 60:  # 키트 광고가 실제로 뜸 → 30분 규칙 시각 기록
+            main.mk_pending = 0; main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10)); log('medkit ad started')
         if PKG not in ta or 'SingularUnityActivity' not in ta:
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
             if 'com.android.vending' in ta and not os.path.exists('D:/Temp/freecash-work/t1/applovin.flag') or 'com.android.vending' in ta and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/applovin.flag') > 60:
@@ -201,8 +203,10 @@ def main(dur):
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
                 if time.time() - getattr(main, 'mk_ad', 0) > 1800:
-                    main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10))
-                    subprocess.run([ADB, 'shell', 'input tap 1472 1026']); log('medkit ad x4'); time.sleep(5); continue
+                    tr = [t for t in getattr(main, 'mk_tries', []) if time.time() - t < 600]
+                    if len(tr) < 3:  # 광고가 안 열리면(10:13 탭 후 팝업 그대로) 10분에 3번까지 다시 — 30분 규칙 시각은 광고가 실제로 뜰 때만 기록
+                        main.mk_tries = tr + [time.time()]; main.mk_pending = time.time(); main.rw_until = time.time() + 45
+                        subprocess.run([ADB, 'shell', 'input tap 1472 1026']); log('medkit ad x4 try', len(tr) + 1); time.sleep(8); continue
                 subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ad: no (30min rule)'); time.sleep(2); continue
             row = img[1180].astype(int); mk = (row[:, 2] > 240) & (row[:, 1] < 70) & (row[:, 0] > 130); med = []; st = None  # «HP 회복» 진분홍 버튼 덩어리(배경 분홍보다 진함, 영웅 2·3명 배치 모두)
             for xx in range(740, 2210):
