@@ -224,13 +224,18 @@ def main(dur):
                 open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ 슬라임 메인 아님 {off}회 — t1/sl_nm20.png' + chr(10))
                 rtap(*P(60, 1795), 3); rtap(*P(205, 1785), 2); rtap(*P(338, 1767), 2); log('not main 20 -> home/X cycle'); continue
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
+            nav = [t for t in getattr(main, 'nav', []) if time.time() - t < 300]; main.nav = nav
+            if len(nav) >= 6:  # 코디 19:4x: '홈 탭'·'분홍 X' 5분 안 6회 넘음 = 왕복 루프(19:0x~19:30 광산 25분) → 광산 나가기 1회 → 4초 뒤 아직이면 BACK, 잡일 30분 중단
+                main.nav = []; chores.next = time.time() + 1800; rtap(*P(340, 1793), 4); i2 = shot()
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2)  # 종료 대화상자가 뜨면 위 quit dialog 처리가 '취소'
+                log('nav loop detected -> mine exit + BACK, chores paused 30min'); open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + ' 슬라임 화면 왕복 루프 감지 → 광산 나가기+뒤로, 잡일 30분 중단' + chr(10)); continue
             if off == 1 and 'SL_WIN' in os.environ and time.time() - getattr(main, 'px_at', 0) > 15:  # 19:0x~19:30 광산 나가기(분홍) 직후 홈 탭이 다시 광산으로 보내 25분 왕복 → 분홍 X 직후엔 홈 탭 생략  # 마을(연구·광산) 화면에서 초록 «광산» 을 눌러 광산↔마을 왕복하던 루프(12/9 18:08) → 먼저 왼쪽 아래 홈(슬라임) 탭
-                tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
+                main.nav = getattr(main, 'nav', []) + [time.time()]; tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
             gb = green_btn(img, ocr)
             if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
             if px and 170 <= px[0] <= 250 and 1600 <= px[1] <= 1810 and (priceguard.ad_near(px[0], px[1], img=img, log=log) or priceguard.price_near(px[0], px[1], img=img, log=log)): log('SKIP pink X in ad/paid zone', px); px = None  # 하단 가운데 분홍 X(09:12 스토어 열림, 09:52 1648 통과)는 주변에 광고·가격 글자 없을 때만
-            if px and safe_tap(img, *px, ocr, 'pinkx'): main.px_at = time.time(); log('close pink X', px); time.sleep(4); continue
+            if px and safe_tap(img, *px, ocr, 'pinkx'): main.px_at = time.time(); main.nav = getattr(main, 'nav', []) + [time.time()]; log('close pink X', px); time.sleep(4); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
         if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0):
