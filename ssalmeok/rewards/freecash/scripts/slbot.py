@@ -227,6 +227,7 @@ def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + �
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
+    chores.next = time.time() + 240  # 코디 03:4x: 시작하자마자 잡일(5분)로 단계 기록이 비던 것 → 첫 단계 읽기 뒤로 미룸
     end = time.time() + dur; ad_since = None; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time() - (1801 if os.environ.get('SL_STUCK') else 0)  # SL_STUCK=1 = 이미 정체 중으로 시작 / SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
         if payguard.vending_guard('slbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
