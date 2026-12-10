@@ -41,8 +41,11 @@ def heroes():  # 코디 06:1x: burst 마다 무장 4명 레벨업·진급(동전
     subprocess.run([ADB, 'shell', 'input tap 1937 1760']); time.sleep(2); log('heroes: level up round')
 
 def collect():  # 코디 07:4x: 오토수익은 '수익 수령' 해야 경험이 들어감 — 07:38 1시간 9분 미수령 발견. 전장 복귀 → 상자 → 창 제목 확인 → 수령
-    subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; input tap 1937 1760']); time.sleep(3)
-    subprocess.run([ADB, 'shell', 'input tap 1067 1420']); time.sleep(2.5); im = shot()
+    for att in range(3):  # 08:1x 결과 화면(확인/다음 스테이지)이 덮고 있으면 상자가 안 보임 → 확인 → 주성 → 출정 순으로 전장 복귀 후 재시도
+        pre = 'input tap 1241 1640; sleep 2; input tap 1067 1760; sleep 2.5; ' if att else ''
+        subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; {pre}input tap 1937 1760']); time.sleep(3)
+        subprocess.run([ADB, 'shell', 'input tap 1067 1420']); time.sleep(2.5); im = shot()
+        if im is not None and priceguard.price_near(1471, 256, 200, 50, img=im, log=lambda *a: None, pat=re.compile(r'오토|수익')): break
     if im is not None and priceguard.price_near(1471, 256, 200, 50, img=im, log=lambda *a: None, pat=re.compile(r'오토|수익')):
         subprocess.run([ADB, 'shell', 'input tap 1671 1420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1472 330']); time.sleep(1.5)
         subprocess.run([ADB, 'shell', 'input tap 1471 1580']); log('auto income collected'); time.sleep(1.5); return True
