@@ -80,6 +80,13 @@ def main(dur):
             continue
         img = shot()
         if img is None: time.sleep(3); continue
+        sm_ = cv2.resize(img[:, 737:2207], (49, 61)).astype(int)  # 코디 07:4x: 같은 화면 90초면 멈춤(연결 끊김, 오늘 3회) → 최근앱 제거·재실행
+        if getattr(main, 'fz', None) is not None and abs(sm_ - main.fz).mean() < 1.5:
+            if time.time() - main.fz_at > 90:
+                for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
+                    if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
+                time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('frozen 90s -> relaunch'); main.fz = None; time.sleep(45); continue
+        else: main.fz = sm_; main.fz_at = time.time()
         if time.time() - getattr(main, 'col', time.time()) > 900: main.col = time.time(); collect(); continue  # burst 중 15분마다 수령
         main.col = getattr(main, 'col', time.time())
         if time.time() - snap > 300:
