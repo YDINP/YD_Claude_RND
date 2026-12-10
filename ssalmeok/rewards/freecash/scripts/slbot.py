@@ -157,6 +157,19 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
         for yy in range(P(0, 1585)[1], P(0, 1760)[1], 3):
             if (img[yy:yy + 14, x0:x1].min(axis=2) > 200).sum() > 80: base = yy + 7; break
         if base: break
+    if base is None and img is not None:  # 코디 04:3x: 아이콘 색 판정 실패('crit rows not found') → 줄 이름 글자 '치명타 피해'를 OCR 로 찾음
+        fx = P(327, 0)[0]; runs = []; cur = None
+        for yy in range(P(0, 1585)[1], P(0, 1760)[1], 2):  # 버튼(초록/회색) 세로 구간 → 줄 중심들
+            r_ = img[yy, fx - 40:fx + 40].astype(int); on = (((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean() > 0.5) or (((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15) & (r_[:, 1] > 40) & (r_[:, 1] < 140)).mean() > 0.5)
+            if on and cur is None: cur = yy
+            if not on and cur is not None: runs.append((cur + yy) // 2); cur = None
+        mg_ = []
+        for r0 in runs:
+            if mg_ and r0 - mg_[-1][-1] < 30: mg_[-1].append(r0)
+            else: mg_.append([r0])
+        runs = [sum(g) // len(g) for g in mg_]
+        for c_ in runs:  # 치명타 피해 값은 '2.58A%' 처럼 단위 글자+% (확률·더블샷은 숫자%)
+            if priceguard.price_near(P(110, 0)[0], c_, 70, 22, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): base = c_ - 45; log('crit rows: value OCR at', c_); break
     if base is None: log('crit rows: lock text band not found'); [subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']) for _ in range(2)]; return
     rows = tuple(r for r in ((P(327, 0)[0], base + 45, 200, 'crit dmg'),) if r[1] < P(0, 1760)[1])  # 22:4x 길드 창설 화면이 두 번 열림 — 더블샷(+95) 탭이 아래 탭 줄(길드)에 닿은 것으로 보임 → 더블샷 제외(단가 x1.2 라 가치도 낮음), 탭 y 는 1760 위만
     for (rx, ry, n, name) in rows:  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
@@ -317,7 +330,10 @@ def main(dur):
         main.upg = getattr(main, 'upg', 0) + 1
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         ui = shot(); ao = atk_open(ui)
-        if ao is not False and ui is not None and time.time() - getattr(main, 'cd_at', 0) > 180:  # 공격 버튼이 회색(골드 부족)이면 치명타 피해 우선(코디 21:5x)
+        stuck10 = time.time() - stage_since > 600  # 코디 04:3x: 같은 단계 10분 넘으면 공격 한 줄만이 아니라 치명 확률·피해도(3분마다)
+        if stuck10 and ui is not None and time.time() - getattr(main, 'cd_at', 0) > 180:
+            main.cd_at = time.time(); cx2, cy2 = P(330, 1740); subprocess.run([ADB, 'shell', ';'.join([f'input tap {cx2} {cy2}; sleep 0.1'] * 20)]); crit_dmg(); log('stuck 10min -> crit rate x20 + crit dmg')
+        elif ao is not False and ui is not None and time.time() - getattr(main, 'cd_at', 0) > 180:  # 공격 버튼이 회색(골드 부족)이면 치명타 피해 우선(코디 21:5x)
             ax_, ay_ = P(300, 1600); bb_, gg_, rr_ = (int(v) for v in ui[ay_, ax_])
             if abs(bb_ - gg_) < 15 and abs(gg_ - rr_) < 15: main.cd_at = time.time(); crit_dmg()
         if ao is True and not getattr(main, 'unl', False):  # 공격 해제 기록(코디 18:3x: SH 는 22시 Thunder 별 뒤 재개 — 플래그는 그대로)
