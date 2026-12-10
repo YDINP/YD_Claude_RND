@@ -251,6 +251,8 @@ def main(dur):
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
+            if img[700, 1300][0] > 180 and img[700, 1300][2] < 80 and img[1026, 1430][0] > 150 and img[1026, 1430][2] < 60:  # 키트 팝업의 파란 티켓 «x4» 변형(광고 횟수 소진 무렵, 14:57) — 티켓 쓰지 않고 «아니오»
+                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ticket popup -> no'); time.sleep(2); continue
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
                 if time.time() - getattr(main, 'mk_ad', 0) > 1800:
                     tr = [t for t in getattr(main, 'mk_tries', []) if time.time() - t < 600]
