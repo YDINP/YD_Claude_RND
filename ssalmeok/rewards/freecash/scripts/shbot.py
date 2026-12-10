@@ -226,6 +226,8 @@ def main(dur):
                     gi = shot(); main.gc_next = time.time() + 20
                     if gi is not None and priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
                         subprocess.run([ADB, 'shell', 'input tap 1674 150']); log('google ad: top Close'); time.sleep(3); continue
+                    if gi is not None and priceguard.price_near(1472, 1634, 120, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1472, 1634, 120, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
+                        subprocess.run([ADB, 'shell', 'input tap 1472 1634']); log('google ad: end card Close'); time.sleep(3); continue  # 22:37 섯다 끝 카드: 설치하기 아래 'Close' 글자(3분 갇힘)
                 if 'AdActivity' in ta and el > (300 if time.time() - getattr(main, 'mk_ad', 0) < 600 else 180):  # 구글 광고 3분 넘게 안 닫힘 → 최근 앱 제거·재실행(force-stop 아님, 코디 16:34)
                     t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
                     if t:
