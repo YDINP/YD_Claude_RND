@@ -295,7 +295,7 @@ def main(dur):
         else:
             for _ in range(3): tap(*M(*ATK)); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
         if ao is False: tap(*M(*HP)); time.sleep(1.2)  # 코디 20:5x: 공격 열려 있으면 체력 투자 안 함(화력 아님) / 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
-        cx_, cy_ = M(1816, 1640); subprocess.run([ADB, 'shell', ';'.join([f'input tap {cx_} {cy_}; sleep 0.1'] * 20)]); time.sleep(0.5)  # 넷째 줄 치명타 확률 — 코디 22:2x: 1순위로 라운드마다 20탭(잠기면 무해)
+        cx_, cy_ = P(330, 1740);  # 22:5x M(1816,1640)=(299,1759) 은 아래 탭 줄(길드 아이콘 284,1790) 바로 위라 20탭 중 길드 화면이 열림(22:40·22:49·22:54) → 버튼 가운데 위쪽으로 subprocess.run([ADB, 'shell', ';'.join([f'input tap {cx_} {cy_}; sleep 0.1'] * 20)]); time.sleep(0.5)  # 넷째 줄 치명타 확률 — 코디 22:2x: 1순위로 라운드마다 20탭(잠기면 무해)
         img = shot()
         safe_tap(img, *M(*CLOSE), ocr, 'close'); time.sleep(1.0)
         if 'SL_WIN' not in os.environ: safe_tap(img, *M(1472, 1736), ocr, 'bottomX'); time.sleep(1.0)  # 작은 창에선 이 자리가 열린 길드 탭(12/9 20:17 길드 가입 화면 왕복) / 월드맵 등 큰 창의 아래쪽 분홍 X(평소엔 잠긴 가운데 탭 = 무해)
