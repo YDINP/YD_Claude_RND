@@ -201,6 +201,8 @@ def main(dur):
                     if priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
                         subprocess.run([ADB, 'shell', 'input tap 1674 150']); log('google ad: top Close'); time.sleep(3); continue
             log('not game screen', ta, ad_wait)
+            if 'midnite' in ta:  # SH 화면·SH 광고가 위(23:36 SH 광고 위로 KO 재실행) → 덮지 않고 대기
+                time.sleep(8); continue
             if 'knockout' not in ta:
                 # 광고가 스토어로 넘기면 게임을 다시 띄워도 같은 광고가 이어져 다시 스토어로 감(12/9 12:30·12:44) → 바로 강제 종료 후 재시작
                 if 'vending' in ta:  # 광고가 연 스토어 → 스토어 작업만 제거(force-stop 금지)
@@ -298,14 +300,14 @@ def main(dur):
             key = (best[1][0], best[1][1], best[0])
             rep = rep + 1 if key == last_key else 0; last_key = key
             if rep >= 3: dead.add(best[2]); log('dead column (3 shots no change)', best[2]); rep = 0; continue  # 같은 자리 3번 쏴도 그대로면 빈 자리
-            main.last_img = img; tap(*best[1]); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
+            main.last_img = img; tap(*best[1]); level_start = level_start if shots else time.time(); shots += 1; idle = 0; log('shoot base', best[1], 'cols', best[0], 'platforms', len(pfs)); time.sleep(2.8); continue
         pts = [p for p in blocks(img) if (any(q[1] - 20 < p[0] < q[2] + 20 and q[0] - 700 < p[1] < q[0] for q in pfs) if pfs else (1050 < p[0] < 1900 and p[1] > 600))]  # 받침대 못 찾으면 나무(왼쪽)·아치(오른쪽)·하늘 오인 제외
         if pts:
             cx = 1472
             top = min(p[1] for p in pts)
             row = [p for p in pts if p[1] < top + 40]
             t = max(row, key=lambda p: abs(p[0] - cx))
-            tap(*t); shots += 1; idle = 0; log('shoot', t, 'blocks', len(pts)); time.sleep(2.6); continue
+            tap(*t); level_start = level_start if shots else time.time(); shots += 1; idle = 0; log('shoot', t, 'blocks', len(pts)); time.sleep(2.6); continue
         idle += 1
         if idle % 3 == 0:
             # «Tap To Continue»(연속 출석·상자 등) — 화면 아래 글자 줄을 한 번 누름
