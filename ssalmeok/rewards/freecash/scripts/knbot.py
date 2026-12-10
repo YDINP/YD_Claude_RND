@@ -165,14 +165,29 @@ def main(dur):
         ta = top_act()
         if 'KnockOutActivity' not in ta:
             ad_wait += 1; ad_since = ad_since or time.time()
-            if time.time() - ad_since > 300:  # 12/9 10:34 닫기 버튼 없는 광고(BACK 무시)가 6분 반복 → 앱 재시작
-                subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2)
-                subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
-                log('ad stuck 5min -> force-stop + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
+            if os.path.exists('D:/Temp/freecash-work/t1/pf.focus') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 60 and 'midnite' in ta:
+                time.sleep(5); continue  # SH 가 30분 무료 수령 중(shbot 이 pf.focus 갱신) → 끼어들지 않음
+            if time.time() - ad_since > 180 and PKG in ta:  # 광고 3분 넘음 → 최근 앱에서 제거·재실행(force-stop 금지, 코디 규칙)
+                for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
+                    if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
+                time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
+                log('ad stuck 3min -> removed from recents + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
+            if 'AdActivity' in ta and time.time() - ad_since > 30 and time.time() > getattr(main, 'ga_next', 0):  # 구글 광고 ▶|·Close (shbot 과 같은 판정)
+                main.ga_next = time.time() + 15; gi = shot()
+                if gi is not None:
+                    b = gi[164:204, 2110:2150].astype(int); wh = (b.min(axis=2) > 200).sum(); dk = (b.max(axis=2) < 80).sum()
+                    if gi[160, 812].min() > 235 and gi[184, 790].min() > 235 and gi[184, 812].max() < 90: subprocess.run([ADB, 'shell', 'input tap 812 184']); log('google ad: left skip'); time.sleep(3); continue
+                    if 40 < wh < 300 and dk > 900: subprocess.run([ADB, 'shell', 'input tap 2130 184']); log('google ad: right skip'); time.sleep(3); continue
+                    import priceguard
+                    if priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
+                        subprocess.run([ADB, 'shell', 'input tap 1674 150']); log('google ad: top Close'); time.sleep(3); continue
             log('not game screen', ta, ad_wait)
             if 'knockout' not in ta:
                 # 광고가 스토어로 넘기면 게임을 다시 띄워도 같은 광고가 이어져 다시 스토어로 감(12/9 12:30·12:44) → 바로 강제 종료 후 재시작
-                if 'vending' in ta: subprocess.run([ADB, 'shell', f'am force-stop {PKG}']); time.sleep(2); ad_since = None; ad_wait = 0
+                if 'vending' in ta:  # 광고가 연 스토어 → 스토어 작업만 제거(force-stop 금지)
+                    for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
+                        if 'com.android.vending' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
+                    time.sleep(2); ad_since = None; ad_wait = 0
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
             elif ad_wait >= 12:
                 if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
