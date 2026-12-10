@@ -169,7 +169,7 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
             else: mg_.append([r0])
         runs = [sum(g) // len(g) for g in mg_]
         for c_ in runs:  # 치명타 피해 값은 '2.58A%' 처럼 단위 글자+% (확률·더블샷은 숫자%)
-            if priceguard.price_near(P(110, 0)[0], c_, 70, 22, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): base = c_ - 45; log('crit rows: value OCR at', c_); break
+            if priceguard.price_near(P(110, 0)[0], c_ + 12, 75, 28, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): base = c_ - 45; log('crit rows: value OCR at', c_); break
     if base is None: log('crit rows: lock text band not found'); [subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']) for _ in range(2)]; return
     rows = tuple(r for r in ((P(327, 0)[0], base + 45, 200, 'crit dmg'),) if r[1] < P(0, 1760)[1])  # 22:4x 길드 창설 화면이 두 번 열림 — 더블샷(+95) 탭이 아래 탭 줄(길드)에 닿은 것으로 보임 → 더블샷 제외(단가 x1.2 라 가치도 낮음), 탭 y 는 1760 위만
     for (rx, ry, n, name) in rows:  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
@@ -188,8 +188,8 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
                     if mg_ and r0 - mg_[-1][-1] < 30: mg_[-1].append(r0)
                     else: mg_.append([r0])
                 for c_ in [sum(g) // len(g) for g in mg_]:
-                    if priceguard.price_near(P(110, 0)[0], c_, 70, 22, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): ty = c_; break
-                if ty is None: log('crit rows not found at', name, round(gr, 2), round(gy, 2)); break
+                    if priceguard.price_near(P(110, 0)[0], c_ + 12, 75, 28, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): ty = c_; break
+                if ty is None: cv2.imwrite('D:/Temp/freecash-work/t1/sl_crit_fail.png', img); log('crit rows not found at', name, round(gr, 2), round(gy, 2), 'runs', [sum(g) // len(g) for g in mg_]); break
                 log('crit rows: value OCR at', ty)  # 초록(가능)·회색(골드 부족) 버튼이 아니면 줄 위치가 어긋난 것 → 안 누름
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {tx} {ty}; sleep 0.08'] * n)]); log('chore:', name, 'x', n)
     for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 다시 맨 위(공격·체력 줄)
