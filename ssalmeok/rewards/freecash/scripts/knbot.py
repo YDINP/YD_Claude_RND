@@ -190,7 +190,7 @@ def main(dur):
                     time.sleep(2); ad_since = None; ad_wait = 0
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
             elif time.time() - ad_since >= 3 and ad_wait % 2 == 1:  # 코디 18:5x: 판 사이 전면 광고는 3초 뒤부터 BACK(전엔 12회≈100초)
-                if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
+                if not focused(): log('ad: focus elsewhere -> no BACK (no focus tap on ad, 19:21 store opened twice)')  # 광고 위 포커스 회수 탭이 광고를 눌러 스토어가 열림
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
             time.sleep(8); continue
         ad_wait = 0
