@@ -132,6 +132,12 @@ def red_dots(img, x0, y0, x1, y1):  # 빨간 알림 점(카드 왼쪽 위) 중�
     return [(int(cen[i][0]) + x0, int(cen[i][1]) + y0) for i in range(1, n) if 12 <= st[i][4] <= 400]
 
 def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + 광산 개발 보상 + 패스 일일 퀘(무료분)
+    rtap(*P(46, 1255), 3); img = shot(); cx, cy = P(125, 1605)  # 방치 보상 상자(왼쪽 위) → 초록 «확인»만(보너스 광고·₩ 상품 안 누름) — 15:3x 720분 221B
+    if img is not None and img[cy, cx][1] > 150 and img[cy, cx][2] < 120 and img[cy, cx][0] < 140:
+        rtap(cx, cy); log('chore: idle reward'); chores.grew = True  # 옆 ₩ 상품 글자 때문에 가격 가드가 막아 위치 고정 탭
+        rtap(*P(205, 1770), 2); ax, ay = P(330, 1600)
+        subprocess.run([ADB, 'shell', ';'.join([f'input tap {ax} {ay}; sleep 0.15'] * 80)])  # 받은 골드를 바로 공격 강화
+    rtap(*P(205, 1770), 2)
     rtap(*P(60, 1795), 3)  # 홈 탭 → 슬라임 창
     for slot in ((275, 1315), (330, 1315)):  # 무기·방어구
         rtap(*P(*slot), 2.5); img = shot()
