@@ -180,7 +180,7 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
             if gr < 0.3 and gy < 0.3:  # 아이콘으로 찾은 줄이 어긋남 → 버튼 줄 + 값 'nA%' OCR 로 다시
                 ty = None; fx = P(327, 0)[0]
                 for att in range(2):  # 06:12 치명 피해 줄이 창 아래 끝(y>1760)에 걸려 못 찾음 → 한 번 더 천천히 올려 재탐색
-                  if att: subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2); img = shot() if shot else img
+                  if att: s0, s1 = P(200, 1740), P(200, 1690); subprocess.run([ADB, 'shell', f'input swipe {s0[0]} {s0[1]} {s1[0]} {s1[1]} 2500']); time.sleep(2); img = shot()  # 50px 만(140px 는 지나침, 06:13)
                   if img is None or ty is not None: break
                   runs = []; cur = None
                   for yy in range(P(0, 1585)[1], P(0, 1760)[1], 2):
