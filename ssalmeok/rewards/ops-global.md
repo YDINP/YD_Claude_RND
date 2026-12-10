@@ -68,6 +68,9 @@
 
 ## 사용자가 할 일 (예상 분)
 
+- 12/10 프로필 4차: 답안지 새 값이 없어 저장 0. 막힌 필수 문항 10개(Ipsos 9·ySense 1)는 `profile.local.md` 「미응답 질문」에 보기와 함께 정리 — 사용자가 채우면 다음 회차에 입력. 결과표는 `profile-fill.md` 4차.
+
+
 0. **TimeBucks Daily Streak 2일차 체크인** (오늘 14:45 이후, Earn → Daily Streak → Check In) — 10초. 워커가 못 누름(아래).
 1. **TimeBucks 설문** 1~6번(위 표) — 목록상 1~6분짜리. 하나라도 끝나면 Daily Streak 10일차 조건 걱정이 줄고 Weekly $1 보너스에도 가까워짐 — 15분.
 2. **TimeBucks 지급 수단 등록** (Settings → Payment Method) — 2분. $3이 되면 평일 자동 지급.
