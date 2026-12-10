@@ -195,7 +195,9 @@ def main(dur):
                 # 작은 창: 지역 이름 아래 순위 줄의 두루마리 숫자 = 누적 스테이지(목표 900). 창 기준 x+215~265, y+56~80
                 cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 228:_W[0] + 262], None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)  # 두루마리 아이콘 가장자리가 들어가면 2를 9로 읽음
                 n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
-                if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 5):  # 오독(22→93) 거르기: 직전 값에서 0~5 증가만
+                if n.isdigit() and (prev or '').isdigit():  # 두루마리 아이콘 끝이 7 로 붙음(10:12 «64»→«764») → 뒤 1~3자리 중 직전값 0~+10 인 것
+                    n = next((n[-k:] for k in (len(n), 3, 2) if len(n) >= k and 0 <= int(n[-k:]) - int(prev) <= 10), n)
+                if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 10):  # 오독(22→93) 거르기: 직전 값에서 0~10 증가만
                     log('stage', f'{n}/900'); txt = n
                     if txt == prev:
                         log('same stage 2min')
