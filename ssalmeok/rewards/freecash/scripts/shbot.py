@@ -33,13 +33,11 @@ def top_act():
     acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
     return acts[0] if acts else ''
 
-def kits(img):  # 위 막대 의료 키트 «N/16» 의 N (easyocr, Windows OCR 은 0 을 9 로 읽음). 못 읽으면 None
+def kits(img):  # 위 막대 의료 키트 «N/16» 의 N — kitocr.py 를 따로 띄워 읽음(봇 메모리 2GB→수백 MB). 못 읽으면 None
     try:
-        if not hasattr(kits, 'rd'):
-            import easyocr; kits.rd = easyocr.Reader(['en'], gpu=True, verbose=False)
-        t = ''.join(kits.rd.readtext(cv2.resize(img[76:102, 1335:1395], None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), allowlist='0123456789/', detail=0))
-        t = t.split('/')[0] if '/' in t else (t[:-2] if len(t) >= 3 and t.endswith('16') else t)
-        return int(t) if t.isdigit() and int(t) <= 16 else None
+        f = 'D:/Temp/freecash-work/t1/kit_now.png'; cv2.imencode('.png', img)[1].tofile(f)
+        t = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kitocr.py'), f], capture_output=True, text=True, timeout=60).stdout.strip().splitlines()
+        return int(t[-1]) if t and t[-1].isdigit() else None
     except Exception: return None
 
 def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모일 때까지 SH 차례를 슬라임에. 키트 0 + 광고 가능이면 통과(팝업→광고)
