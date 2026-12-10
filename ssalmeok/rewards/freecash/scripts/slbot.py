@@ -145,7 +145,7 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
     for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 목록 맨 위로
     a, b = P(200, 1740); c, d = P(200, 1600); subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2)  # 천천히 140px → 치명타 피해·더블샷 줄
     img = shot()
-    for (rx, ry, n, name) in ((327, 1647, 60, 'crit dmg'), (327, 1697, 15, 'double shot')):
+    for (rx, ry, n, name) in ((327, 1647, 200, 'crit dmg'), (327, 1697, 5, 'double shot')):  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
         tx, ty = P(rx, ry)
         if img is not None:
             r_ = img[ty - 8:ty + 8, tx - 40:tx + 40].reshape(-1, 3).astype(int)  # 버튼 글자(검정) 피해 영역 비율로(20:57 글자 픽셀 (0,0,0) 로 오판)
