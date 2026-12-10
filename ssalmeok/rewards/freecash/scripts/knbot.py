@@ -205,6 +205,13 @@ def main(dur):
             ok = ('level' in tl) or ('free' in tl) or any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or tl in ('continue', 'next', 'ok') or tl.startswith('cla') or tl.startswith('cont')  # Claim 을 Clafm 으로 읽음
             if paid or not ok:
                 log('SKIP green button (not whitelisted/paid)', txt)
+                if 'lives' in tl:  # 목숨 0 'Out of Lives'(19:18~ 37회 헛돎): 다음 목숨 타이머만큼 대기, 코인/광고 목숨은 안 씀
+                    import priceguard
+                    t_ = priceguard.price_near(1473, 890, 120, 35, img=img, log=lambda *a: None, pat=re.compile(r'(\d{1,2})\s*[:.]\s*(\d{2})'))
+                    mm = re.search(r'(\d{1,2})\s*[:.]\s*(\d{2})', t_ or ''); w_ = int(mm.group(1)) * 60 + int(mm.group(2)) + 5 if mm else 120
+                    rx = red_x(img)
+                    if rx: tap(*rx)
+                    log('out of lives -> wait', w_, 's (next life timer', mm.group(0) if mm else '?', ')'); time.sleep(min(w_, 1800)); continue
                 if 'playon' in tl: main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
                 else:
                     rx = red_x(img)
