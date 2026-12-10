@@ -154,7 +154,7 @@ def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + �
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
-    end = time.time() + dur; ad_since = None; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time()  # SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
+    end = time.time() + dur; ad_since = None; last_ocr = 0; prev = os.environ.get('SL_STAGE'); last_hp = None; hand_rep = 0; off = 0; stage_since = time.time() - (1801 if os.environ.get('SL_STUCK') else 0)  # SL_STUCK=1 = 이미 정체 중으로 시작 / SL_STAGE = 시작 스테이지(첫 OCR 오독 방지)
     while time.time() < end:
         if payguard.vending_guard('slbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         try:  # 포커스 교대: Pixel Flow 차례(pfbot 가 pf.focus 를 막 갱신)면 슬라임 창을 건드리지 않음
@@ -212,8 +212,11 @@ def main(dur):
             if px and safe_tap(img, *px, ocr, 'pinkx'): log('close pink X', px); time.sleep(3); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
-        if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0): chores.next = time.time() + 1800; chores(); continue
-        tap(*M(1470, 222 if 'SL_WIN' not in os.environ else 275)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대. 작은 창은 UI 가 비례로 안 줄어 아이콘이 아래(275)에 — 222 면 랭킹 줄을 눌러 랭킹 화면이 열림
+        if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0): chores.next = time.time() + (900 if time.time() - stage_since > 1800 else 1800); chores(); continue
+        stuck = time.time() - stage_since > 1800  # 같은 단계 30분 넘음(코디 13:4x): 보스 재도전은 15분에 1번, 나머지는 강화·장비
+        if not stuck or time.time() > getattr(main, 'boss_next', 0):
+            if stuck: main.boss_next = time.time() + 900; log('stuck: boss try (15min)')
+            tap(*M(1470, 222 if 'SL_WIN' not in os.environ else 275)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대. 작은 창은 UI 가 비례로 안 줄어 아이콘이 아래(275)에 — 222 면 랭킹 줄을 눌러 랭킹 화면이 열림
         qx, qy = M(*QUEST); qi = shot()
         if qi is not None:
             q = qi[qy - 4:qy + 4, qx - 60:qx - 20].reshape(-1, 3).astype(int)
@@ -242,7 +245,7 @@ def main(dur):
                     log('stage', f'{n}/900'); txt = n
                     if txt == prev:
                         log('same stage 2min')
-                        if time.time() - stage_since > 3600: log('STALL stage', txt, '60min — 치명타 확률·소환·퀘스트 수동 점검 필요(12/9 11:30 치명타 Lv1 방치가 원인이었음)'); stage_since = time.time()
+                        if time.time() - stage_since > 3600 and time.time() > getattr(main, 'stall_log', 0): log('STALL stage', txt, '60min — 치명타 확률·소환·퀘스트 수동 점검 필요(12/9 11:30 치명타 Lv1 방치가 원인이었음)'); main.stall_log = time.time() + 3600
                     else: stage_since = time.time()
                     prev = txt; continue
                 log('stage OCR reject', n, 'prev', prev); continue  # 범위 밖(10:12 57→764)은 버림 — 아래 지역 OCR 로 떨어지면 오독이 prev 를 덮었음
