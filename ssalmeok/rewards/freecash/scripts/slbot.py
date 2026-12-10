@@ -148,10 +148,12 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
         subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2); img = shot()
         if img is None: continue
         x0, _ = P(135, 0); x1, _ = P(290, 0)
-        fx, fy = P(327, 1647); r_ = img[fy - 8:fy + 8, fx - 40:fx + 40].reshape(-1, 3).astype(int)
-        ic = img[fy - 12:fy + 12, P(40, 0)[0] - 15:P(40, 0)[0] + 15].reshape(-1, 3).astype(int)  # 치명타 피해 아이콘 = 주황 불꽃
-        if (((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean() > 0.3 or ((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15)).mean() > 0.3) and ((ic[:, 2] > 200) & (ic[:, 1] > 90) & (ic[:, 1] < 190) & (ic[:, 0] < 90)).mean() > 0.08:
-            base = fy - 45; break  # 21:59 치명타 확률 해제 뒤엔 흰 잠금 띠가 사라져 띠 방식이 다른 줄을 잡음 → 고정 위치 + 불꽃 아이콘 먼저
+        for fy in range(P(0, 1590)[1], P(0, 1740)[1], 4):  # 22:5x 고정 위치(1647)가 어긋남 → 세로로 훑어 '주황 불꽃 아이콘 + 오른쪽 초록/회색 버튼' 줄을 찾음
+            fx = P(327, 0)[0]; r_ = img[fy - 8:fy + 8, fx - 40:fx + 40].reshape(-1, 3).astype(int)
+            ic = img[fy - 12:fy + 12, P(40, 0)[0] - 15:P(40, 0)[0] + 15].reshape(-1, 3).astype(int)
+            if (((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean() > 0.3 or ((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15)).mean() > 0.3) and ((ic[:, 2] > 200) & (ic[:, 1] > 90) & (ic[:, 1] < 190) & (ic[:, 0] < 90)).mean() > 0.1:
+                base = fy - 45; break
+        if base: break
         for yy in range(P(0, 1585)[1], P(0, 1760)[1], 3):
             if (img[yy:yy + 14, x0:x1].min(axis=2) > 200).sum() > 80: base = yy + 7; break
         if base: break
