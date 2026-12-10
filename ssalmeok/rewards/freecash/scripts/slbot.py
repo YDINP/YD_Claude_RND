@@ -168,7 +168,30 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {tx} {ty}; sleep 0.08'] * n)]); log('chore:', name, 'x', n)
     for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 다시 맨 위(공격·체력 줄)
 
+def daily_free():  # 코디 00:3x: 숨은 무료분 — 일일 퀘스트 '모두 받기'(광고 ▶ 줄 제외) + 도감 4탭 초록 '강화'(무료). 12/11 00:2x 38.9C→92.7C
+    def gr(im, x, y): b_, g_, r_ = (int(v) for v in im[y, x]); return g_ > 150 and r_ < 140 and b_ < 150
+    rtap(365, 1258, 3); im = shot()  # 오른쪽 첫 아이콘 = 일일 퀘스트
+    if im is not None and gr(im, 207, 1717) and not priceguard.price_near(207, 1600, 200, 150, img=im, log=lambda *a: None):
+        rtap(207, 1717, 3)
+        for _ in range(5): rtap(207, 1503, 1.2)  # 젬 상자 강화 탭
+        rtap(207, 1714, 2.5); rtap(207, 1650, 2); log('chore: daily quest claim all')
+    rtap(207, 1782, 2.5)
+    rtap(365, 1296, 3)  # 오른쪽 둘째 아이콘 = 도감
+    n = 0
+    for tx in (56, 133, 207, 280):
+        rtap(tx, 1777, 2)
+        for _ in range(6):
+            im = shot(); hit = None
+            if im is None: break
+            for y in range(1380, 1720, 6):
+                if gr(im, 300, y) and gr(im, 340, y) and gr(im, 316, y): hit = y + 8; break
+            if not hit or priceguard.price_near(316, hit, 120, 30, img=im, log=lambda *a: None): break
+            rtap(316, hit, 1.8); n += 1
+    rtap(354, 1777, 2.5); log('chore: collection upgrades', n)
+
 def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + 광산 개발 보상 + 패스 일일 퀘(무료분)
+    try: daily_free()
+    except Exception as e: log('daily_free error', e)
     rtap(*P(46, 1255), 3); img = shot(); cx, cy = P(125, 1605)  # 방치 보상 상자(왼쪽 위) → 초록 «확인»만(보너스 광고·₩ 상품 안 누름) — 15:3x 720분 221B
     if img is not None and img[cy, cx][1] > 150 and img[cy, cx][2] < 120 and img[cy, cx][0] < 140:
         rtap(cx, cy); log('chore: idle reward'); chores.grew = True  # 옆 ₩ 상품 글자 때문에 가격 가드가 막아 위치 고정 탭
