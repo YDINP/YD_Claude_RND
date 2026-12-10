@@ -337,9 +337,11 @@ def main(dur):
                 # 작은 창: 지역 이름 아래 순위 줄의 두루마리 숫자 = 누적 스테이지(목표 900). 창 기준 x+215~265, y+56~80
                 cr = cv2.resize(img[_W[1] + 56:_W[1] + 80, _W[0] + 228:_W[0] + 262], None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)  # 두루마리 아이콘 가장자리가 들어가면 2를 9로 읽음
                 n = ''.join(ocr.readtext(cr, allowlist='0123456789', detail=0))
+                mx_ = 1 + int((time.time() - getattr(main, 'st_ok', time.time())) / 60)  # 03:3x 전투력 4배 뒤 2분에 여러 단계 → +1 제한이면 영영 거부(101 고정) → 경과 분당 +1 허용
                 if n.isdigit() and (prev or '').isdigit():  # 두루마리 아이콘 끝이 7 로 붙음(10:12 «64»→«764») → 뒤 1~3자리 중 직전값 0~+10 인 것
-                    n = next((n[-k:] for k in (len(n), 3, 2) if len(n) >= k and 0 <= int(n[-k:]) - int(prev) <= 1), n)
-                if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= 1):  # 22:4x 81→83 같은 오독이 +10 범위로 통과 → 2분 간격엔 +1 까지만  # 오독(22→93) 거르기: 직전 값에서 0~10 증가만
+                    n = next((n[-k:] for k in (len(n), 3, 2) if len(n) >= k and 0 <= int(n[-k:]) - int(prev) <= mx_), n)
+                if n.isdigit() and (not (prev or '').isdigit() or 0 <= int(n) - int(prev) <= mx_):
+                    main.st_ok = time.time()  # 22:4x 81→83 같은 오독이 +10 범위로 통과 → 2분 간격엔 +1 까지만  # 오독(22→93) 거르기: 직전 값에서 0~10 증가만
                     log('stage', f'{n}/900'); txt = n
                     if txt == prev:
                         log('same stage 2min')
@@ -351,7 +353,10 @@ def main(dur):
                 if hm and (prev or '').isdigit():
                     h = hm.group(0)
                     if getattr(main, 'hdr', None) is None: main.hdr = h
-                    if h != main.hdr: main.hdr = h; txt = str(int(prev) + 1); log('stage', f'{txt}/900', '(header', h + ')'); stage_since = time.time(); prev = txt; continue
+                    if h != main.hdr:
+                        o_ = re.match(r'(\d+)-(\d+)', main.hdr); d_ = int(hm.group(2)) - int(o_.group(2)) if o_ and o_.group(1) == hm.group(1) else 1  # 같은 장이면 M 차이만큼(2-4→2-8 = +4)
+                        d_ = d_ if 1 <= d_ <= 10 else 1; main.st_ok = time.time()
+                        main.hdr = h; txt = str(int(prev) + d_); log('stage', f'{txt}/900', '(header', h + ')'); stage_since = time.time(); prev = txt; continue
                     log('stage', f'{prev}/900', '(header', h + ')'); log('same stage 2min'); continue
                 log('stage OCR reject', n, 'prev', prev); continue  # 범위 밖(10:12 57→764)은 버림 — 아래 지역 OCR 로 떨어지면 오독이 prev 를 덮었음
             # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
