@@ -146,6 +146,8 @@ def main(dur):
         if ('AdActivity' in ta or 'applovin' in ta.lower()) and time.time() - getattr(main, 'mk_pending', 0) < 60:  # 키트 광고가 실제로 뜸 → 30분 규칙 시각 기록
             main.mk_pending = 0; main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10)); log('medkit ad started')
         if PKG not in ta or 'SingularUnityActivity' not in ta:
+            if 'com.combo.knockout' in ta and 'AdActivity' not in ta and 'applovin' not in ta.lower():  # 키트 대기 중 Knock Out 이 앞에 있음 → 키트 차면 SH 를 바로 앞으로(코디 23:1x)
+                subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); log('knockout on top -> SH front'); time.sleep(3); since = None; continue
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))
             if 'GrantPermissionsActivity' in ta and time.time() > getattr(main, 'perm_next', 0):  # SH 재실행마다 권한 팝업(16:14·16:43·17:09) → '허용 안함' 글자를 확인한 버튼만 탭(허용은 절대 금지, 코디 17:1x)
                 main.perm_next = time.time() + 20

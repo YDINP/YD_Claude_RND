@@ -164,7 +164,12 @@ def main(dur):
     except (OSError, ValueError): pass
     end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0; ad_wait = 0; ad_since = None
     while time.time() < end:
-        if payguard.vending_guard('knbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
+        if payguard.vending_guard('knbot', log): continue
+        try:  # 코디 23:1x: SH 가 키트 대기(sh_yield 갱신) 중일 때만 Knock Out — 키트 차면 SH 가 앞으로 가져감
+            if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sh_yield') > 20:
+                if time.time() - getattr(main, 'yl_log', 0) > 600: main.yl_log = time.time(); log('SH active -> wait')
+                time.sleep(10); continue
+        except OSError: pass  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         # 12/9 10:28 광고 카드가 탭돼 Play 스토어로 넘어감 → 게임 화면(KnockOutActivity)이 아니면 탭하지 않는다
         ta = top_act()
         if 'KnockOutActivity' not in ta:
