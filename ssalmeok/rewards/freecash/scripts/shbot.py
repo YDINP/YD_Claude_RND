@@ -1,6 +1,6 @@
 # Superheroes Idle RPG(games.midnite.sid) 방치 보조: 초록이 된 강화 버튼(체력·공격·특수 공격·수입)만 누름.
 # 아래 배너(y>1650)·광고 화면 가운데는 안 누름. 게임 화면 = SingularUnityActivity 만, 그 밖은 1분 뒤 재시작.
-import subprocess, time, sys
+import subprocess, time, sys, re
 import cv2, numpy as np
 import priceguard
 
@@ -135,12 +135,15 @@ def main(dur):
                         time.sleep(3); xi = shot()
                         if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120:  # 흰 × + 어두운 원이 보일 때만(없는데 누르면 광고 눌려 스토어 다시 열림, 08:24)
                             subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
-                        else: log('applovin: no X yet')
+                        else:
+                            log('applovin: no X yet')
+                            ni = priceguard.price_near(1650, 1530, 300, 80, img=xi, log=lambda *a: None, pat=re.compile(r'Not interested|관심 없음')) if xi is not None else None
+                            if ni: subprocess.run([ADB, 'shell', 'input tap 1650 1530']); log('applovin: end card not interested'); time.sleep(3)  # 끝 카드 «Not interested»(설치 아님) 뒤에 X 가 뜸(11:35 수동 확인)
                         st = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'slimeidle' in l and 'taskId=' in l]
                         if st: subprocess.run([ADB, 'shell', f'am task resize {st[0]} 5 1180 406 1830'])
                         time.sleep(3)
-                        if el <= 180: continue  # 3분 넘으면 아래 재실행으로(08:29 X 없이 계속 돌던 것)
-                    if el > 180:  # 이 광고는 X 가 안 나옴 → 3분이면 최근 앱 제거·재실행(코디 04:45, 저장 유도가 있어 손실 작음)
+                        if el <= (300 if time.time() - getattr(main, 'mk_ad', 0) < 600 else 180): continue  # 보상형 키트 광고는 5분까지 X 기다림(12:54 3분 재실행으로 보상 놓침) / 3분 넘으면 아래 재실행으로(08:29 X 없이 계속 돌던 것)
+                    if el > (300 if time.time() - getattr(main, 'mk_ad', 0) < 600 else 180):  # 이 광고는 X 가 안 나옴 → 3분이면 최근 앱 제거·재실행(코디 04:45, 저장 유도가 있어 손실 작음)
                         t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
                         if t:
                             subprocess.run([ADB, 'shell', f'am stack remove {t[0]}']); log('applovin 3min: removed from recents'); open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' applovin ' + str(el) + chr(10)); time.sleep(3)
