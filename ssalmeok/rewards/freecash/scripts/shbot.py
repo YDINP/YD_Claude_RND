@@ -197,23 +197,27 @@ def main(dur):
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
-            if img[1026, 1472][2] > 200 and img[1026, 1472][1] < 80 and img[1026, 1472][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
+            if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
                 if time.time() - getattr(main, 'mk_ad', 0) > 1800:
                     main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10))
                     subprocess.run([ADB, 'shell', 'input tap 1472 1026']); log('medkit ad x4'); time.sleep(5); continue
-                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); log('medkit ad: no (30min rule)'); time.sleep(2); continue
+                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ad: no (30min rule)'); time.sleep(2); continue
             row = img[1180].astype(int); mk = (row[:, 2] > 240) & (row[:, 1] < 70) & (row[:, 0] > 130); med = []; st = None  # «HP 회복» 진분홍 버튼 덩어리(배경 분홍보다 진함, 영웅 2·3명 배치 모두)
             for xx in range(740, 2210):
                 if mk[xx] and st is None: st = xx
                 if not mk[xx] and st is not None:
                     if xx - st > 100: med.append((st + xx) // 2)
                     st = None
+            if med and time.time() < getattr(main, 'mk_wait', 0): med = []  # 키트 0 이면 충전(약 1분 40초)까지 HP 회복 누르지 않음
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1190); time.sleep(2)
                 main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
+            if main.nb and main.nb % 20 == 0:  # 오래 전투 아님 → 화면 저장 + decision.log 경보(코디 09:35)
+                subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb20.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb20.png', 'D:/Temp/freecash-work/t1/sh_nb20.png'], capture_output=True)
+                open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ SH 전투 아님 {main.nb}회 연속 — t1/sh_nb20.png' + chr(10)); log('ALERT not battle', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
                 sh_back(); log('not battle 8x -> back')
