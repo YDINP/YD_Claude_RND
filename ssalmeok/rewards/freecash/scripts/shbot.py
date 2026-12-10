@@ -249,6 +249,9 @@ def main(dur):
                 if not kit_gate(shot(), 3): continue
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
+            hp_ = img[480, 1472]
+            if FS and hp_[2] > 190 and hp_[1] < 110 and hp_[0] > 140 and green(img[1054, 1624]):  # 전체 화면 리뷰 창 «이 게임을 좋아하시나요?» → 나중에(12:04)
+                tap(1314, 1054); log('review later (fs)'); time.sleep(2); continue
             px = img[1246, 1474]
             if px[1] > 200 and px[2] < 160 and px[0] < 100 and img[1246, 1420][1] > 200:  # 보상(키트 등) 받은 뒤 초록 '계속하기'
                 tap(1474, 1246); log('reward continue'); time.sleep(2); continue
