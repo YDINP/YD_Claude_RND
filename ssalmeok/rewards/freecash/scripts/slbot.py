@@ -119,6 +119,38 @@ def keep_window():
     if got != want:
         subprocess.run([ADB, 'shell', f'am task resize {m.group(1)} {want[0]} {want[1]} {want[2]} {want[3]}']); log('window moved', got, '-> resize', want)
 
+def P(x, y): return _W[0] + x - 5, _W[1] + y - 1180  # 작은 창(5,1180) 기준으로 잰 화면 좌표(12/10 11:2x 손작업)
+
+def rtap(x, y, w=2.0):  # 위치를 아는 닫기·탭 버튼(가격 가드 생략 — 패스 X 옆에 ₩ 글자가 있어 가드가 막음)
+    open('D:/Temp/freecash-work/t1/sl_busy', 'w').write(str(time.time()))  # shbot 이 이 동안 포커스를 안 가져감
+    fx, fy = M(1470, 300)
+    subprocess.run([ADB, 'shell', ('' if focused() else f'input tap {fx} {fy}; sleep 0.3; ') + f'input tap {int(x)} {int(y)}']); time.sleep(w)
+
+def red_dots(img, x0, y0, x1, y1):  # 빨간 알림 점(카드 왼쪽 위) 중심들
+    m = ((img[y0:y1, x0:x1, 2] > 200) & (img[y0:y1, x0:x1, 1] < 70) & (img[y0:y1, x0:x1, 0] < 70)).astype(np.uint8)
+    n, _, st, cen = cv2.connectedComponentsWithStats(m)
+    return [(int(cen[i][0]) + x0, int(cen[i][1]) + y0) for i in range(1, n) if 12 <= st[i][4] <= 400]
+
+def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + 광산 개발 보상 + 패스 일일 퀘(무료분)
+    rtap(*P(60, 1795), 3)  # 홈 탭 → 슬라임 창
+    for slot in ((275, 1315), (330, 1315)):  # 무기·방어구
+        rtap(*P(*slot), 2.5); img = shot()
+        if img is None: continue
+        gx0, gy0 = P(40, 1440); gx1, gy1 = P(375, 1690)
+        for d in red_dots(img, gx0, gy0, gx1, gy1)[:2]:
+            tap(d[0] + 18, d[1] + 17); time.sleep(1.5); i2 = shot()
+            bx, by = P(150, 1405)
+            if i2 is not None and i2[by, bx][0] > 200 and i2[by, bx][2] < 120: tap(bx, by); log('chore: equip', slot, d); time.sleep(1.5)
+        img = shot(); mx, my = P(265, 1735)
+        if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
+            tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: bulk merge', slot)
+        rtap(*P(205, 1785))
+    rtap(*P(60, 1795), 3)  # 슬라임 창 닫기
+    rtap(*P(175, 1795), 3); rtap(*P(300, 1660), 3)  # 마을 → 광산
+    rtap(*P(285, 1315), 2.5); tap(*P(205, 1767)); time.sleep(2); rtap(*P(205, 1767)); rtap(*P(338, 1767)); log('chore: mine rewards')
+    rtap(*P(340, 1795), 3); rtap(*P(50, 1795), 3); rtap(*P(60, 1795), 3)  # 광산 나가기 → 홈 → 슬라임 창 닫기
+    rtap(*P(45, 1390), 3); rtap(*P(295, 1322), 2); rtap(*P(338, 1475), 2); rtap(*P(355, 1795), 2); log('chore: pass daily quest')  # 패스 → 퀘스트 탭 → 첫 칸(완료분만 받아짐) → X
+
 def main(dur):
     import easyocr, re
     ocr = easyocr.Reader(['en'], gpu=True, verbose=False)
@@ -172,6 +204,7 @@ def main(dur):
             if px and safe_tap(img, *px, ocr, 'pinkx'): log('close pink X', px); time.sleep(3); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
+        if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0): chores.next = time.time() + 1800; chores(); continue
         tap(*M(1470, 222 if 'SL_WIN' not in os.environ else 275)); time.sleep(1.0)  # 보스에 지면 뜨는 빨간 보스 아이콘(«다시 도전!» 글자 위) = 재도전, 평소엔 진행 막대. 작은 창은 UI 가 비례로 안 줄어 아이콘이 아래(275)에 — 222 면 랭킹 줄을 눌러 랭킹 화면이 열림
         qx, qy = M(*QUEST); qi = shot()
         if qi is not None:

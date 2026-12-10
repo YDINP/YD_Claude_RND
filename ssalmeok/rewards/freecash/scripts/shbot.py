@@ -77,6 +77,7 @@ def main(dur):
     except (OSError, ValueError, NameError): pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if os.path.exists('D:/Temp/freecash-work/t1/sl_busy') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sl_busy') < 20: time.sleep(3); continue  # slbot 잡일(장비·광산·패스) 중
         if time.time() < getattr(main, 'mk_wait', 0):  # 전멸+키트 0+광고 불가 → 키트 찰 때까지 SH 차례를 슬라임에 넘김(코디 09:50)
             open('D:/Temp/freecash-work/t1/sh_yield', 'w').write(str(time.time())); time.sleep(5); continue
         ph = time.time() % 180
@@ -114,7 +115,7 @@ def main(dur):
                 el = int(time.time() - since)
                 if 'applovin' in ta.lower() and FS and el >= 30 and time.time() - getattr(main, 'mk_ad', 0) < 300:  # 보상형 키트 광고(AppLovin): 끝나면 X 가 뜸 → 스토어 넘기기 전에 X 만 확인(10:17·10:50 3분 재실행으로 보상 놓침)
                     xi = shot()
-                    if xi is not None and xi[140, 2876].min() > 200 and xi[140, 2850].max() < 120:
+                    if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120:
                         subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin rewarded: X'); time.sleep(3); continue
                     if xi is not None and el // 30 != getattr(main, 'al_shot', -1): main.al_shot = el // 30; cv2.imencode('.jpg', cv2.resize(xi, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/sh_al_{el // 30 * 30}.jpg')  # X 자리 학습용
                     if el < 170: time.sleep(4); continue
@@ -132,7 +133,7 @@ def main(dur):
                     if vt: log('applovin: store task removed', vt)
                     if vt and FS:  # 전체 화면: 스토어 다녀오면 오른쪽 위 X 가 생김(05:24 확인) → X, 커진 슬라임 창은 원래 자리로
                         time.sleep(3); xi = shot()
-                        if xi is not None and xi[140, 2876].min() > 200 and xi[140, 2850].max() < 120:  # 흰 × + 어두운 원이 보일 때만(없는데 누르면 광고 눌려 스토어 다시 열림, 08:24)
+                        if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120:  # 흰 × + 어두운 원이 보일 때만(없는데 누르면 광고 눌려 스토어 다시 열림, 08:24)
                             subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
                         else: log('applovin: no X yet')
                         st = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'slimeidle' in l and 'taskId=' in l]
