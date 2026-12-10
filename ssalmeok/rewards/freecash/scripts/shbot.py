@@ -258,7 +258,7 @@ def main(dur):
                         subprocess.run([ADB, 'shell', 'input tap 1472 1026']); time.sleep(4); a_ = shot()
                         if a_ is not None: cv2.imencode('.jpg', cv2.resize(a_, (1472, 920)))[1].tofile('D:/Temp/freecash-work/t1/sh_ticket_after.jpg')
                         k_ = kits(a_) if a_ is not None else None; log('medkit ticket used -> kits', k_)
-                        if k_: main.tk_ok = time.time()
+                        if k_ or (a_ is not None and green(a_[1246, 1420])): main.tk_ok = time.time()  # 15:23 확인: 티켓 1개 → 키트 4개 + 초록 '계속하기'
                         open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' SH 키트 팝업 파란 티켓 사용 → 키트 {k_} (전후 화면 t1/sh_ticket_*.jpg)' + chr(10)); continue
                 subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ticket popup -> no'); time.sleep(2); continue
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
