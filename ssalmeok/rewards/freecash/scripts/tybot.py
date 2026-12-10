@@ -58,6 +58,10 @@ def main(dur):
             elif k == 2 and tap(1471, 1580, img): log('price screen -> close X (guarded)')
             else: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('price on screen -> BACK')
             time.sleep(3); continue
+        r_ = img[1480:1570, 1750:1850].reshape(-1, 3).astype(int)  # 전장 '도전' 노란 원 — 없으면 메뉴 화면
+        field = ((r_[:, 2] > 200) & (r_[:, 1] > 150) & (r_[:, 0] < 120)).mean() > 0.3
+        main.off = 0 if field else getattr(main, 'off', 0) + 1
+        if main.off and main.off % 20 == 0 and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
         if tap(x, y, img) and nm != 'empty': log(nm)
         time.sleep(2.5)
