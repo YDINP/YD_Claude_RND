@@ -319,7 +319,7 @@ def main(dur):
             if med and not kit_gate(img, len(med)): time.sleep(2); continue  # 키트 0 이면 충전(약 1분 40초)까지 HP 회복 누르지 않음
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1190); time.sleep(2)
-                main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
+                main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); main.last_heal = time.time(); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1230]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             if green(img[932, 1730]) and green(img[932, 1650]):  # 본사 팀 화면 «전투를 시작하려면 살아있는 영웅 1명 필요»(10:54, 3분 재실행 뒤) → 확인 → 다음 영웅 HP 회복(키트 0 이면 키트 팝업 처리로)
@@ -327,10 +327,18 @@ def main(dur):
                 if not kit_gate(shot(), 3): continue
                 time.sleep(1.5); kq = kits(shot())
                 if kq is None:  # 본사 화면엔 키트 칸이 없음(17:20 확인) → 벤처스 탭(위에 N/16 표시)에서 읽고 본사로 복귀
-                    subprocess.run([ADB, 'shell', 'input tap 1640 1605']); time.sleep(2.5); kq = kits(shot()); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(2.5)
+                    A = f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1; sleep 1; '  # 포커스가 슬라임이면 탭 전환이 안 먹음(17:32 벤처스 탭 후에도 본사 화면)
+                    for _ in range(2):
+                        subprocess.run([ADB, 'shell', A + 'input tap 1640 1605']); time.sleep(3); kq = kits(shot())
+                        if kq is not None: break
+                    subprocess.run([ADB, 'shell', A + 'input tap 1324 1604']); time.sleep(2.5)
+                if kq is None and time.time() - getattr(main, 'last_heal', time.time()) > 2160:  # 코디 17:3x: 그래도 못 읽으면 마지막 회복 뒤 36분(키트 약 12분/개 × 3) 지났을 때만 회복 탭
+                    kq = 3; log('kits est 3 (no read, last heal', int((time.time() - getattr(main, 'last_heal', 0)) / 60), 'min ago)')
                 if not kq: main.mk_wait = time.time() + 120; log('hq: kits', kq, '-> no heal tap (0 kits = ad heal, 16:43·17:06·17:15)'); continue  # 키트 0/못 읽음에서 회복 버튼 = 광고 회복(AppLovin·구글 전면, 3분 갇힘)
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
-                tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
+                tap(*hx); main.last_heal = time.time(); log('hq: no living hero -> heal', hx, 'kits', kq); time.sleep(3)
+                if any(k in top_act() for k in ('AdActivity', 'applovin', 'AppLovin')): sh_back(); main.last_heal = time.time(); log('hq heal opened an ad -> back, estimate reset')  # 회복 탭이 광고 회복이면 바로 끊음
+                continue
             if green(img[1460, 1540]) and green(img[1460, 1690]) and not os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo'):  # 레벨 끝 화면 초록 «계속하다»(영웅이 살아 있음) — 회복 뒤가 아닌 경우엔 누를 길이 없었음(12:36)
                 tap(1614, 1480); log('level end -> continue'); time.sleep(3); continue
             hp_ = img[480, 1472]
