@@ -334,9 +334,14 @@ def main(dur):
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
         if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0):
-            chores.next = time.time() + (900 if time.time() - stage_since > 1800 else 1800); chores.grew = False; chores()
+            chores.next = time.time() + (900 if (time.time() - stage_since > 1800 or os.environ.get('SL_LIGHT')) else 1800); chores.grew = False; chores()
             if chores.grew: stage_since = time.time(); main.boss_next = 0; log('grew -> stall timer reset, boss now')  # 코디 14:5x: 성장했으면 바로 보스
             continue
+        if os.environ.get('SL_LIGHT'):  # 코디 06:5x: 슬라임 '잡일만' 모드 — 15분마다 잡일(방치 수령·강화·치명)만, 그 사이엔 손대지 않음
+            if time.time() - getattr(main, 'lt', 0) > 900:
+                main.lt = time.time(); ax_, ay_ = M(*ATK); cx2, cy2 = P(330, 1740)
+                subprocess.run([ADB, 'shell', ';'.join([f'input tap {ax_} {ay_}; sleep 0.12'] * 40 + [f'input tap {cx2} {cy2}; sleep 0.12'] * 20)]); log('light: atk x40 + crit rate x20')
+            if time.time() - last_ocr < 600: time.sleep(30); continue  # 10분에 한 번은 아래로 내려가 단계 OCR 기록
         stuck = time.time() - stage_since > 1800  # 같은 단계 30분 넘음(코디 13:4x): 보스 재도전은 15분에 1번, 나머지는 강화·장비
         if not stuck or time.time() > getattr(main, 'boss_next', 0):
             if stuck: main.boss_next = time.time() + 900; log('stuck: boss try (15min)')
