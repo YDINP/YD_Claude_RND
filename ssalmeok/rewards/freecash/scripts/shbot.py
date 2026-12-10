@@ -44,6 +44,7 @@ def kits(img):  # 위 막대 의료 키트 «N/16» 의 N (easyocr, Windows OCR 
 
 def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모일 때까지 SH 차례를 슬라임에. 키트 0 + 광고 가능이면 통과(팝업→광고)
     k = kits(img)
+    if k is None: time.sleep(1.5); k = kits(shot())  # 창이 막 닫혀 어두운 화면이면 못 읽음(12:58 본사 화면에서 키트 0 인데 회복 탭) → 한 번 더
     if k is None: return True
     if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800: return True
     if k >= min(3, need): return True
