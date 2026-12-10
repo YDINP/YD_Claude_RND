@@ -272,6 +272,8 @@ def main(dur):
             b_, c_ = img[by_, bx_], img[cy_, cx_]
             if b_[0] > 180 and b_[2] < 120 and c_[2] > 180 and c_[0] > 90 and c_[1] < 140:  # «게임 종료 하시겠습니까?» (어딘가의 뒤로) → 취소(12:24, 28회 갇힘)
                 rtap(cx_, cy_); log('quit dialog -> cancel'); off = 0; continue
+            if off % 20 == 10:  # 코디 04:2x: 리그 '이름 변경' 팝업에 30분 갇힘 → 10회면 BACK + 오른쪽 아래 나가기 문
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); time.sleep(2); rtap(*P(350, 1772), 2); log('not main 10 -> BACK + exit door'); continue
             if off % 20 == 0:  # 20회 연속 메인 아님 → 화면 저장 + 홈 탭 + 아래 X 순회(코디 12:25)
                 cv2.imencode('.png', img[_W[1] - 30:_W[1] + _W[3] + 10, 0:_W[0] + _W[2] + 50])[1].tofile('D:/Temp/freecash-work/t1/sl_nm20.png')
                 open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ 슬라임 메인 아님 {off}회 — t1/sl_nm20.png' + chr(10))
