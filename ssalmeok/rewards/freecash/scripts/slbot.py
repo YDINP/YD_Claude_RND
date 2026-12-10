@@ -387,11 +387,12 @@ def main(dur):
                 if hm and (prev or '').isdigit():
                     h = hm.group(0)
                     if getattr(main, 'hdr', None) is None: main.hdr = h
-                    if h != main.hdr:
+                    if h != main.hdr and os.environ.get('SL_HDR_COUNT'):  # 05:2x 두루마리 숫자(101)는 지역이 바뀌어도 그대로 → 머리말로 +1 하면 가짜 진척(107). 기본은 머리말 기록만
                         o_ = re.match(r'(\d+)-(\d+)', main.hdr); d_ = int(hm.group(2)) - int(o_.group(2)) if o_ and o_.group(1) == hm.group(1) else 1  # 같은 장이면 M 차이만큼(2-4→2-8 = +4)
                         d_ = d_ if 1 <= d_ <= 10 else 1; main.st_ok = time.time()
                         main.hdr = h; txt = str(int(prev) + d_); log('stage', f'{txt}/900', '(header', h + ')'); stage_since = time.time(); prev = txt; continue
-                    log('stage', f'{prev}/900', '(header', h + ')'); log('same stage 2min'); continue
+                    if h != getattr(main, 'hdr_seen', None): main.hdr_seen = h; open('D:/Temp/freecash-work/t1/slime_header.txt', 'w').write(h); stage_since = time.time()
+                    main.hdr = h; log('stage', f'{prev}/900', '(header', h + ')'); log('same stage 2min'); continue
                 log('stage OCR reject', n, 'prev', prev); continue  # 범위 밖(10:12 57→764)은 버림 — 아래 지역 OCR 로 떨어지면 오독이 prev 를 덮었음
             # «몬스터 숲 1-5» 글꼴은 한글 OCR 이 못 읽음 → 숫자만 읽고 마지막 «N-M» (한글 끝 획이 숫자로 붙으면 앞 숫자 한 자리 잘림 주의)
             (a0, b0), (a1, b1) = M(1180, 100), M(1760, 180)
