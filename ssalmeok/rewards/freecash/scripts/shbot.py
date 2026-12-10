@@ -60,7 +60,7 @@ def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모�
     k = kits(img)
     if k is None: time.sleep(1.5); k = kits(shot())  # 창이 막 닫혀 어두운 화면이면 못 읽음(12:58 본사 화면에서 키트 0 인데 회복 탭) → 한 번 더
     if k is None: return True
-    if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800: return True
+    if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800 and getattr(main, 'ad_day', '') != time.strftime('%m%d'): return True  # 오늘 광고 기회 다 쓰면(파란 티켓 팝업 '아니오') 키트 0 에서 팝업 반복 안 함(16:16~21)
     if k >= min(3, need): return True
     if time.time() > getattr(main, 'vd_next', 0): main.vd_next = time.time() + 1800; ventures_claim()
     main.nb = 0; main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
@@ -259,10 +259,10 @@ def main(dur):
                         if a_ is not None: cv2.imencode('.jpg', cv2.resize(a_, (1472, 920)))[1].tofile('D:/Temp/freecash-work/t1/sh_ticket_after.jpg')
                         still = a_ is not None and a_[700, 1300][0] > 180 and a_[700, 1300][2] < 80  # 팝업 그대로면 실패(오늘 남은 기회 0 — 15:54 '4' 를 x4 글자에서 읽어 연속 성공으로 착각)
                         k_ = None if still else (kits(a_) if a_ is not None else None); log('medkit ticket used -> kits', k_, 'popup still' if still else '')
-                        if still: main.tk_ok = 0; main.tk_tried = True; subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100
+                        if still: main.tk_ok = 0; main.tk_tried = True; main.ad_day = time.strftime('%m%d'); subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100
                         elif k_ or (a_ is not None and green(a_[1246, 1420])): main.tk_ok = time.time()  # 15:23 확인: 티켓 1개 → 키트 4개 + 초록 '계속하기'
                         open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' SH 키트 팝업 파란 티켓 사용 → 키트 {k_} (전후 화면 t1/sh_ticket_*.jpg)' + chr(10)); continue
-                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ticket popup -> no'); time.sleep(2); continue
+                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; main.ad_day = time.strftime('%m%d'); log('medkit ticket popup -> no'); time.sleep(2); continue
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
                 if time.time() - getattr(main, 'mk_ad', 0) > 1800:
                     tr = [t for t in getattr(main, 'mk_tries', []) if time.time() - t < 600]
