@@ -7,7 +7,8 @@ import payguard
 
 ADB = 'adb'
 PKG = 'com.combo.knockout'
-ADSTOP = 'D:/Temp/freecash-work/t1/kn_adstop.txt'  # 보상형 광고 X 미출현 2연속이면 그날 중단
+ADSTOP = 'D:/Temp/freecash-work/t1/kn_adstop.txt'
+RWFILE = 'D:/Temp/freecash-work/t1/kn_rw_at.txt'  # 보상형 시각 — 재시작해도 30분 규칙 유지(19:41·19:51 재시작으로 10분 만에 2번)  # 보상형 광고 X 미출현 2연속이면 그날 중단
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -159,6 +160,8 @@ def button_text(img, gb):
     return ' '.join(_ocr.readtext(img[y - 60:y + 60, x - 300:x + 300], detail=0))
 
 def main(dur):
+    try: main.rw_at = float(open(RWFILE).read()); main.rw_fail = int(open(RWFILE + '.fail').read())
+    except (OSError, ValueError): pass
     end = time.time() + dur; idle = 0; shots = 0; level_start = time.time(); dead = set(); last_key = None; rep = 0; ad_wait = 0; ad_since = None
     while time.time() < end:
         if payguard.vending_guard('knbot', log): continue  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
@@ -173,7 +176,7 @@ def main(dur):
                     if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                 time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
                 if 0 <= ad_since - getattr(main, 'rw_at', 0) < 30:  # 보상형으로 뜬 광고만(19:47 판 사이 전면 광고를 보상형 실패로 셈)
-                    main.rw_fail = getattr(main, 'rw_fail', 0) + 1; log('rewarded ad stuck (no X)', main.rw_fail)
+                    main.rw_fail = getattr(main, 'rw_fail', 0) + 1; open(RWFILE + '.fail', 'w').write(str(main.rw_fail)); log('rewarded ad stuck (no X)', main.rw_fail)
                     if main.rw_fail >= 2: open(ADSTOP, 'w').write(time.strftime('%m%d')); log('knockout rewarded ads stopped for today')
                 log('ad stuck 3min -> removed from recents + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
             if 'AdActivity' in ta and time.time() - ad_since > 30 and time.time() > getattr(main, 'ga_next', 0):  # 구글 광고 ▶|·Close (shbot 과 같은 판정)
@@ -196,7 +199,7 @@ def main(dur):
             elif time.time() < getattr(main, 'rw_until', 0): pass  # 보상형 광고(목숨) 중엔 BACK 금지 — 끝까지 봐야 보상
             elif 'applovin' in ta.lower() and 0 <= ad_since - getattr(main, 'rw_at', 0) < 30:  # 보상형 AppLovin 끝: 오른쪽 위 흰 X(어두운 원)만
                 xi = shot()
-                if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120: subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('rewarded applovin: X'); main.rw_fail = 0
+                if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120: subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('rewarded applovin: X'); main.rw_fail = 0; open(RWFILE + '.fail', 'w').write('0')
             elif time.time() - ad_since >= 3 and ad_wait % 2 == 1:  # 코디 18:5x: 판 사이 전면 광고는 3초 뒤부터 BACK(전엔 12회≈100초)
                 if not focused(): subprocess.run([ADB, 'shell', f'am start -n {PKG}/.KnockOutActivity'], capture_output=True); time.sleep(1); log('ad: focus via am start (no tap on ad)')  # 화면 탭 없이 포커스만  # 광고 위 포커스 회수 탭이 광고를 눌러 스토어가 열림
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
@@ -219,7 +222,7 @@ def main(dur):
                     mm = re.search(r'(\d{1,2})\s*[:.]\s*(\d{2})', t_ or ''); w_ = int(mm.group(1)) * 60 + int(mm.group(2)) + 5 if mm else 120
                     stop = os.path.exists(ADSTOP) and open(ADSTOP).read().strip() == time.strftime('%m%d')
                     if not stop and time.time() - getattr(main, 'rw_at', 0) > 1800 and priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'Free\s*Life', re.I)) and not priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'₩|KRW|\d{3,}')):
-                        main.rw_at = time.time(); main.rw_until = time.time() + 75; tap(1517, 1367); log('lives: rewarded "1 Free Life" (30min rule)'); time.sleep(8); continue  # 코디 19:4x 허용
+                        main.rw_at = time.time(); open(RWFILE, 'w').write(str(main.rw_at)); main.rw_until = time.time() + 75; tap(1517, 1367); log('lives: rewarded "1 Free Life" (30min rule)'); time.sleep(8); continue  # 코디 19:4x 허용
                     rx = red_x(img)
                     if rx: tap(*rx)
                     log('out of lives -> wait', w_, 's (next life timer', mm.group(0) if mm else '?', ')'); time.sleep(min(w_, 1800)); continue

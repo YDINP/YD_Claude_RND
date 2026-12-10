@@ -235,6 +235,9 @@ def main(dur):
             if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
             if px and 170 <= px[0] <= 250 and 1600 <= px[1] <= 1810 and (priceguard.ad_near(px[0], px[1], img=img, log=log) or priceguard.price_near(px[0], px[1], img=img, log=log)): log('SKIP pink X in ad/paid zone', px); px = None  # 하단 가운데 분홍 X(09:12 스토어 열림, 09:52 1648 통과)는 주변에 광고·가격 글자 없을 때만
+            if px and px[0] > 300:  # 홈 화면(강화 줄이 보임)인데 메인 판정만 실패한 경우 오른쪽 아래 분홍 = 상점 아이콘 → 누르면 상점→홈 왕복(19:4x)
+                hx_, hy_ = P(300, 1640); b_, g_, r_ = (int(v) for v in img[hy_, hx_])
+                if (g_ > 140 and g_ - r_ > 80) or (abs(b_ - g_) < 12 and abs(g_ - r_) < 12 and 40 < g_ < 120): log('SKIP pink at shop icon (home screen visible)', px); px = None
             if px and safe_tap(img, *px, ocr, 'pinkx'): main.px_at = time.time(); main.nav = getattr(main, 'nav', []) + [time.time()]; log('close pink X', px); time.sleep(4); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
