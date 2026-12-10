@@ -256,6 +256,8 @@ def main(dur):
                 if not kit_gate(shot(), 3): continue
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
+            if green(img[1460, 1540]) and green(img[1460, 1690]) and not os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo'):  # 레벨 끝 화면 초록 «계속하다»(영웅이 살아 있음) — 회복 뒤가 아닌 경우엔 누를 길이 없었음(12:36)
+                tap(1614, 1480); log('level end -> continue'); time.sleep(3); continue
             hp_ = img[480, 1472]
             if FS and hp_[2] > 190 and hp_[1] < 110 and hp_[0] > 140 and green(img[1054, 1624]):  # 전체 화면 리뷰 창 «이 게임을 좋아하시나요?» → 나중에(12:04)
                 tap(1314, 1054); log('review later (fs)'); time.sleep(2); continue
