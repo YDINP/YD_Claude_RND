@@ -37,8 +37,9 @@ def main(dur):
     while time.time() < end:
         if payguard.vending_guard('tybot', log): continue
         now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
-        if now - bs >= 900: main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start')
-        if now - bs > 180:
+        if now - bs >= 900 or (now - bs > getattr(main, 'blen', 180) + 20 and yield_fresh()):  # 코디 04:4x: SH 가 키트 대기(sh_yield)면 바로 12분 burst, 끝나면 SH 가 키트 다시 확인
+            main.blen = 720 if yield_fresh() else 180; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
+        if now - bs > getattr(main, 'blen', 180):
             if os.path.exists(T + 'sh.pause') and open(T + 'sh.pause').read().strip() == 'toy':
                 os.remove(T + 'sh.pause'); subprocess.run([ADB, 'shell', 'am start -n games.midnite.sid/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1']); log('toy burst end -> SH')
             time.sleep(10); continue
