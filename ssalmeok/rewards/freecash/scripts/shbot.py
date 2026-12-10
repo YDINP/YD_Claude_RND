@@ -182,6 +182,9 @@ def main(dur):
                     gi = shot(); main.ga_next = time.time() + 15
                     if gi is not None and ((gi[160, 812].min() > 235 and gi[184, 790].min() > 235 and gi[184, 812].max() < 90 and 220 < gi[184, 2000].mean() < 245) or (gi[184, 812].min() > 170 and gi[160, 812].max() < 70 and gi[184, 790].max() < 70 and gi[184, 770].max() < 70)):  # 흰 원+검은 아이콘(12:30) 또는 어두운 원+흰 아이콘(14:42 Lords Mobile)
                         subprocess.run([ADB, 'shell', 'input tap 812 184']); log('google ad: skip/close'); time.sleep(3); continue
+                    if gi is not None:  # 오른쪽 위 어두운 원 «▶|»(17:06 트릭컬 광고, 3분 갇힘) — 흰 글리프 조금 + 원 대부분 어두움
+                        b = gi[164:204, 2110:2150].astype(int); wh = (b.min(axis=2) > 200).sum(); dk = (b.max(axis=2) < 80).sum()
+                        if 40 < wh < 300 and dk > 900: subprocess.run([ADB, 'shell', 'input tap 2130 184']); log('google ad: right skip', wh, dk); time.sleep(3); continue
                 if 'AdActivity' in ta and FS and el >= 30 and time.time() > getattr(main, 'gc_next', 0) and time.time() > getattr(main, 'rw_until', 0):  # 구글 광고 위 띠 «Close | 설치하기»(16:27 한게임포커, 5분 갇힘): Close 글자만 확인 후 탭, 설치하기(x≥1850)는 안 닿게 좁게 읽음
                     gi = shot(); main.gc_next = time.time() + 20
                     if gi is not None and priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
