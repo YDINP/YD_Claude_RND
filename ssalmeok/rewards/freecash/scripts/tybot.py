@@ -28,6 +28,18 @@ def tap(x, y, img):
     if priceguard.price_near(x, y, img=img, log=log): return False
     subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; input tap {x} {y}']); return True
 
+def heroes():  # 코디 06:1x: burst 마다 무장 4명 레벨업·진급(동전·보라 재료만, 가격 글자 있으면 tap 가드가 막음)
+    seq = [(1237, 1760), (1341, 1528), (1101, 520)]
+    for x, y in seq: subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; input tap {x} {y}']); time.sleep(2.5)
+    for h in range(5):
+        for _ in range(4): subprocess.run([ADB, 'shell', 'input tap 1467 1546']); time.sleep(1.6)
+        im = shot()
+        if im is not None and priceguard.price_near(1471, 414, 150, 40, img=im, log=lambda *a: None, pat=re.compile(r'진급')):
+            if tap(1471, 1136, im): log('hero advance'); time.sleep(2.5); subprocess.run([ADB, 'shell', 'input tap 1472 330']); time.sleep(1.5)
+        subprocess.run([ADB, 'shell', 'input tap 1931 1030']); time.sleep(2)
+    for _ in range(2): subprocess.run([ADB, 'shell', 'input tap 1047 1740']); time.sleep(2)
+    subprocess.run([ADB, 'shell', 'input tap 1937 1760']); time.sleep(2); log('heroes: level up round')
+
 def yield_fresh():
     try: return time.time() - os.path.getmtime(T + 'sh_yield') < 20
     except OSError: return False
@@ -39,6 +51,8 @@ def main(dur):
         now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
         if now - bs >= 900 or (now - bs > getattr(main, 'blen', 180) + 20 and yield_fresh()):  # 코디 04:4x: SH 가 키트 대기(sh_yield)면 바로 12분 burst, 끝나면 SH 가 키트 다시 확인
             main.blen = 720 if yield_fresh() else 180; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
+            try: heroes()
+            except Exception as e: log('heroes error', e)
         if now - bs > getattr(main, 'blen', 180):
             if os.path.exists(T + 'sh.pause') and open(T + 'sh.pause').read().strip() == 'toy':
                 li = shot()  # 코디 06:0x: burst 끝마다 레벨 칸 저장(작은 숫자라 OCR 불가 → 보고 때 눈으로)
@@ -67,7 +81,7 @@ def main(dur):
         r_ = img[1480:1570, 1750:1850].reshape(-1, 3).astype(int)  # 전장 '도전' 노란 원 — 없으면 메뉴 화면
         field = ((r_[:, 2] > 200) & (r_[:, 1] > 150) & (r_[:, 0] < 120)).mean() > 0.3
         main.off = 0 if field else getattr(main, 'off', 0) + 1
-        if main.off and main.off % 20 == 0 and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
+        if main.off and main.off % 5 == 0 and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
         if tap(x, y, img) and nm != 'empty': log(nm)
         time.sleep(2.5)
