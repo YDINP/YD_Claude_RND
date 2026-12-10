@@ -189,7 +189,7 @@ def main(dur):
                         if 'com.android.vending' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                     time.sleep(2); ad_since = None; ad_wait = 0
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
-            elif ad_wait >= 12:
+            elif time.time() - ad_since >= 3 and ad_wait % 2 == 1:  # 코디 18:5x: 판 사이 전면 광고는 3초 뒤부터 BACK(전엔 12회≈100초)
                 if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
             time.sleep(8); continue
@@ -204,14 +204,15 @@ def main(dur):
             ok = ('level' in tl) or ('free' in tl) or any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or tl in ('continue', 'next', 'ok') or tl.startswith('cla') or tl.startswith('cont')  # Claim 을 Clafm 으로 읽음
             if paid or not ok:
                 log('SKIP green button (not whitelisted/paid)', txt)
-                if 'playon' in tl: tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
+                if 'playon' in tl: main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
                 else:
                     rx = red_x(img)
                     if rx: tap(*rx); log('close paid offer (red X)', rx); time.sleep(4)
                     else: time.sleep(20)
                 continue
-            m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart'))
+            m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or getattr(main, 'lost', False); main.lost = False  # 18:51 이어하기 포기→광고→'Level 34' 버튼을 클리어로 잘못 셈
             main.tries = getattr(main, 'tries', 0) + 1
+            if m_: open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1))  # 다음 판 버튼 'Level N' = 지금 할 판 → progress.log 용
             log('level', getattr(main, 'lv', '?'), 'try', main.tries, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'fail' if fail else 'clear')  # 코디 18:4x: 판당 시도·시간 기록
             if fail: main.fails = getattr(main, 'fails', 0) + 1
             else: main.fails = 0; main.tries = 0
