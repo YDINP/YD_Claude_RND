@@ -249,6 +249,9 @@ def main(dur):
         main.upg = getattr(main, 'upg', 0) + 1
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         ui = shot(); ao = atk_open(ui)
+        if ao is True and os.path.exists('D:/Temp/freecash-work/t1/sh_slime_first'):  # 공격 해제 → SH 원래 배분 복귀(코디 18:1x)
+            os.remove('D:/Temp/freecash-work/t1/sh_slime_first'); log('attack unlocked -> sh_slime_first off')
+            open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + ' 슬라임 공격력 잠금 해제 → SH 원래 배분 복귀' + chr(10))
         if ao is False and main.upg % 10 == 1: log('attack locked (HP Lv 1500 needed) -> HP x30')
         if ao is False: hx, hy = M(*HP); subprocess.run([ADB, 'shell', ';'.join([f'input tap {hx} {hy}; sleep 0.12'] * 30)])  # 코디 17:0x: 잠김이면 체력을 골드 닿는 데까지 몰아서(17:03 11.5B → 체력 +31Lv 로 소진)
         else:

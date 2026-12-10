@@ -72,6 +72,20 @@ def al_fail():  # 키트 보상형 AppLovin 이 X 없이 끝나 보상 못 받�
     if main.al_fails >= 2:
         main.ad_day = time.strftime('%m%d'); open('D:/Temp/freecash-work/t1/sh_adstop.txt', 'w').write(main.ad_day); log('medkit ads stopped for today')
 
+def storyline_claim():  # 벤처스 스토리라인 미션 초록 청구 + 상자(30분마다)
+    subprocess.run([ADB, 'shell', 'input tap 1640 1605']); time.sleep(3)
+    if 'SingularUnityActivity' in top_act():
+        subprocess.run([ADB, 'shell', 'input tap 1780 226']); time.sleep(2)
+        subprocess.run([ADB, 'shell', 'input tap 1474 1380']); time.sleep(2); m = shot(); n = 0
+        for y in (580, 744, 910, 1076):  # 미션 줄마다 오른쪽 버튼: 초록 «청구하기» 만(노란 «VIP로 업그레이드» 는 유료라 안 누름)
+            if m is not None and green(m[y, 1660]) and green(m[y, 1790]):
+                tap(1724, y); time.sleep(4); tap(1474, 1246); time.sleep(2); n += 1; m = shot()
+        subprocess.run([ADB, 'shell', 'input tap 1474 150']); time.sleep(2); b = shot()
+        for bx in (1316, 1476, 1630, 1790):  # 상자 위 빨간 점 = 열 수 있음
+            if b is not None and ((b[1440:1475, bx + 10:bx + 50, 2] > 200) & (b[1440:1475, bx + 10:bx + 50, 1] < 60)).sum() > 20:
+                tap(bx, 1490); time.sleep(2); tap(1474, 700); time.sleep(4); tap(1474, 1246); time.sleep(3); n += 1; b = shot()
+        log('storyline: claimed', n)
+
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
     if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
         subprocess.run([ADB, 'shell', 'input keyevent 4'])
@@ -103,6 +117,12 @@ def main(dur):
     except OSError: pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if os.path.exists('D:/Temp/freecash-work/t1/sh_slime_first'):  # 코디 18:1x: 슬라임 공격 해제(체력 1500)까지 SH 회복·전투 중지, 30분마다 무료 보상만, 포커스는 전부 슬라임
+            if time.time() > getattr(main, 'sf_next', 0):
+                main.sf_next = time.time() + 1800; open(FOCUS, 'w').write(str(time.time()))
+                subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(2)
+                if 'SingularUnityActivity' in top_act(): ventures_claim(); storyline_claim(); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('slime-first: free claims done')
+            open('D:/Temp/freecash-work/t1/sh_yield', 'w').write(str(time.time())); time.sleep(5); continue
         if os.path.exists('D:/Temp/freecash-work/t1/sl_busy') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sl_busy') < 20: time.sleep(3); continue  # slbot 잡일(장비·광산·패스) 중
         if time.time() < getattr(main, 'mk_wait', 0):  # 전멸+키트 0+광고 불가 → 키트 찰 때까지 SH 차례를 슬라임에 넘김(코디 09:50)
             open('D:/Temp/freecash-work/t1/sh_yield', 'w').write(str(time.time())); time.sleep(5); continue
@@ -383,18 +403,7 @@ def main(dur):
             continue
         if FS and time.time() > getattr(main, 'st_next', 0):  # 벤처스 스토리라인(코디 13:1x — #026 은 100킬 완료인데 '청구하기' 안 눌러 3시간 정체): 미션 초록 청구 → 빨간 점 상자 열기
             main.st_next = time.time() + 1800
-            subprocess.run([ADB, 'shell', 'input tap 1640 1605']); time.sleep(3)
-            if 'SingularUnityActivity' in top_act():
-                subprocess.run([ADB, 'shell', 'input tap 1780 226']); time.sleep(2)
-                subprocess.run([ADB, 'shell', 'input tap 1474 1380']); time.sleep(2); m = shot(); n = 0
-                for y in (580, 744, 910, 1076):  # 미션 줄마다 오른쪽 버튼: 초록 «청구하기» 만(노란 «VIP로 업그레이드» 는 유료라 안 누름)
-                    if m is not None and green(m[y, 1660]) and green(m[y, 1790]):
-                        tap(1724, y); time.sleep(4); tap(1474, 1246); time.sleep(2); n += 1; m = shot()
-                subprocess.run([ADB, 'shell', 'input tap 1474 150']); time.sleep(2); b = shot()
-                for bx in (1316, 1476, 1630, 1790):  # 상자 위 빨간 점 = 열 수 있음
-                    if b is not None and ((b[1440:1475, bx + 10:bx + 50, 2] > 200) & (b[1440:1475, bx + 10:bx + 50, 1] < 60)).sum() > 20:
-                        tap(bx, 1490); time.sleep(2); tap(1474, 700); time.sleep(4); tap(1474, 1246); time.sleep(3); n += 1; b = shot()
-                log('storyline: claimed', n)
+            storyline_claim()
             subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); time.sleep(2); continue
         if not hit:
             idle += 1
