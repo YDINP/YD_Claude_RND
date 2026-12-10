@@ -170,7 +170,8 @@ def main(dur):
                     if vt and FS:  # 전체 화면: 스토어 다녀오면 오른쪽 위 X 가 생김(05:24 확인) → X, 커진 슬라임 창은 원래 자리로
                         time.sleep(3); xi = shot()
                         if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120:  # 흰 × + 어두운 원이 보일 때만(없는데 누르면 광고 눌려 스토어 다시 열림, 08:24)
-                            subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X')
+                            subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin: X'); time.sleep(3)
+                            if 'applovin' not in top_act().lower(): since = None; continue  # X 로 닫혔는데 바로 아래 3분 규칙이 최근 앱 제거·재실행까지 함(17:19:11→16)
                         else:
                             log('applovin: no X yet')
                             ni = priceguard.price_near(1650, 1530, 300, 80, img=xi, log=lambda *a: None, pat=re.compile(r'Not interested|관심 없음')) if xi is not None else None
@@ -324,6 +325,8 @@ def main(dur):
             if green(img[932, 1730]) and green(img[932, 1650]):  # 본사 팀 화면 «전투를 시작하려면 살아있는 영웅 1명 필요»(10:54, 3분 재실행 뒤) → 확인 → 다음 영웅 HP 회복(키트 0 이면 키트 팝업 처리로)
                 tap(1730, 932); time.sleep(2); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(2)  # 벤처스 화면에서도 뜸(13:25) → 영웅 카드가 있는 본사 탭으로
                 if not kit_gate(shot(), 3): continue
+                time.sleep(1.5); kq = kits(shot())
+                if not kq: main.mk_wait = time.time() + 120; log('hq: kits', kq, '-> no heal tap (0 kits = ad heal, 16:43·17:06·17:15)'); continue  # 키트 0/못 읽음에서 회복 버튼 = 광고 회복(AppLovin·구글 전면, 3분 갇힘)
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
             if green(img[1460, 1540]) and green(img[1460, 1690]) and not os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo'):  # 레벨 끝 화면 초록 «계속하다»(영웅이 살아 있음) — 회복 뒤가 아닌 경우엔 누를 길이 없었음(12:36)
