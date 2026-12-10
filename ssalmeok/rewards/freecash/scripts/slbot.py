@@ -261,9 +261,12 @@ def main(dur):
             if off == 1 and 'SL_WIN' in os.environ and time.time() - getattr(main, 'px_at', 0) > 15:  # 19:0x~19:30 광산 나가기(분홍) 직후 홈 탭이 다시 광산으로 보내 25분 왕복 → 분홍 X 직후엔 홈 탭 생략  # 마을(연구·광산) 화면에서 초록 «광산» 을 눌러 광산↔마을 왕복하던 루프(12/9 18:08) → 먼저 왼쪽 아래 홈(슬라임) 탭
                 main.nav = getattr(main, 'nav', []) + [time.time()]; tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
             gb = green_btn(img, ocr)
-            if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
+            if gb and off % 2 == 1:  # 코디 00:0x: 창 어디든 가격·구매·소환 글자가 있으면 초록 금지(23:58 소환 '10회 소환' → ₩3,000 부족 팝업, 23:57 '마지막 구매 기회 ₩17,000')
+                bad = priceguard.price_near(_W[0] + _W[2] // 2, _W[1] + _W[3] // 2, _W[2] // 2, _W[3] // 2, img=img, log=lambda *a: None, pat=re.compile(r'[₩₩]|\d\s*원|KRW|구매|구입|소환|결제|\d{1,3}[,.]\d{3}'))
+                if bad: log('SKIP green button: price/purchase/summon text on screen', repr(bad[:40])); gb = None
+                else: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
-            if px and 170 <= px[0] <= 250 and 1600 <= px[1] <= 1810 and (priceguard.ad_near(px[0], px[1], img=img, log=log) or priceguard.price_near(px[0], px[1], img=img, log=log)): log('SKIP pink X in ad/paid zone', px); px = None  # 하단 가운데 분홍 X(09:12 스토어 열림, 09:52 1648 통과)는 주변에 광고·가격 글자 없을 때만
+            if px and 170 <= px[0] <= 250 and 1600 <= px[1] <= 1810 and priceguard.ad_near(px[0], px[1], img=img, log=log): log('SKIP pink X in ad zone', px); px = None  # 코디 00:0x: 구매 팝업(₩ 근처)은 분홍 X 로 닫는 게 맞음 — 가격 글자로는 막지 않음(00:00 ₩3,000 팝업에서 30회 헛돎)  # 하단 가운데 분홍 X(09:12 스토어 열림, 09:52 1648 통과)는 주변에 광고·가격 글자 없을 때만
             if px and px[0] > 300:  # 홈 화면(강화 줄이 보임)인데 메인 판정만 실패한 경우 오른쪽 아래 분홍 = 상점 아이콘 → 누르면 상점→홈 왕복(19:4x)
                 hx_, hy_ = P(300, 1640); b_, g_, r_ = (int(v) for v in img[hy_, hx_])
                 if (g_ > 140 and g_ - r_ > 80) or (abs(b_ - g_) < 12 and abs(g_ - r_) < 12 and 40 < g_ < 120): log('SKIP pink at shop icon (home screen visible)', px); px = None
