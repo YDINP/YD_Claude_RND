@@ -168,7 +168,7 @@ def main(dur):
             gb = green_btn(img, ocr)
             if gb and off % 2 == 1: tap(*gb); log('tap green button', gb); time.sleep(3); continue
             px = pinkx(img)
-            if px and 170 <= px[0] <= 250 and 1680 <= px[1] <= 1810: log('SKIP pink X in ad/paid zone', px); px = None  # 하단 가운데 광고·유료 영역(09:12 스토어 열림)
+            if px and 170 <= px[0] <= 250 and 1600 <= px[1] <= 1810 and (priceguard.ad_near(px[0], px[1], img=img, log=log) or priceguard.price_near(px[0], px[1], img=img, log=log)): log('SKIP pink X in ad/paid zone', px); px = None  # 하단 가운데 분홍 X(09:12 스토어 열림, 09:52 1648 통과)는 주변에 광고·가격 글자 없을 때만
             if px and safe_tap(img, *px, ocr, 'pinkx'): log('close pink X', px); time.sleep(3); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0

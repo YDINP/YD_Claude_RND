@@ -9,7 +9,7 @@ LAST = None
 _cache = {}
 
 
-def price_near(x, y, rx=260, ry=150, img=None, log=print):
+def price_near(x, y, rx=260, ry=150, img=None, log=print, pat=PRICE):
     img = LAST if img is None else img
     if img is None:
         return None
@@ -24,8 +24,15 @@ def price_near(x, y, rx=260, ry=150, img=None, log=print):
         r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', WINOCR, '-Path', f.replace('/', '\\')], capture_output=True, timeout=20)
         if len(_cache) > 500: _cache.clear()
         _cache[key] = r.stdout.decode('utf-8', errors='ignore').strip()
-    m = PRICE.search(_cache[key])
+    m = pat.search(_cache[key])
     if m:
         log('GUARD price text near tap (%d,%d): %r -> skipped' % (x, y, _cache[key][:60]))
         return _cache[key]
     return None
+
+
+AD = re.compile(r"설치|다운로드|Install|INSTALL|Download|광고|AD|Google Play|열기|OPEN|Open")
+
+
+def ad_near(x, y, rx=200, ry=110, img=None, log=print):
+    return price_near(x, y, rx, ry, img, log, AD)
