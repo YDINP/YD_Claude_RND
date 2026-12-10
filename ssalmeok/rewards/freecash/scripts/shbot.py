@@ -71,7 +71,7 @@ def main(dur):
             for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
                 if 'slimeidle' in l and 'taskId=' in l and 'bounds=[5,1180][406,1830]' not in l:
                     subprocess.run([ADB, 'shell', 'am task resize ' + l.split('taskId=')[1].split(':')[0] + ' 5 1180 406 1830']); log('slime window restored')
-        if 'slimeidle' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:  # 포커스가 슬라임이면 SH 가 탭을 안 받음(#011 튜토리얼 멈춤의 원인)
+        if 'slimeidle' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1] and not any(k in top_act() for k in ('applovin', 'AdActivity')):  # 광고 중 am start 는 SH 를 광고 위로 올려 키트 팝업 '아니오'를 누르게 함(10:17:47)  # 포커스가 슬라임이면 SH 가 탭을 안 받음(#011 튜토리얼 멈춤의 원인)
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(2); log('focus -> SH')
         ta = top_act()
         if ('AdActivity' in ta or 'applovin' in ta.lower()) and time.time() - getattr(main, 'mk_pending', 0) < 60:  # 키트 광고가 실제로 뜸 → 30분 규칙 시각 기록
