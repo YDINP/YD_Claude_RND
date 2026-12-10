@@ -149,6 +149,9 @@ def main(dur):
                             if t2 and not FS: subprocess.run([ADB, 'shell', f'am task resize {t2[0]} 420 30 2940 1835'])
                             since = None
                     continue
+                if 'AdActivity' in ta and el // 60 != getattr(main, 'ga_shot', -1) and el >= 40:  # 구글 광고가 뒤로에 안 닫혀 5분 재시작(12:00·12:18) → 닫기 자리 학습용 화면
+                    main.ga_shot = el // 60; gi = shot()
+                    if gi is not None: cv2.imencode('.jpg', cv2.resize(gi, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/sh_ga_{el // 60}.jpg')
                 if 'AdActivity' in ta and el >= 5 and time.time() > getattr(main, 'rw_until', 0) and (el // 30) != getattr(main, 'lastb', -1):  # 보상형(스킬) 광고는 끝까지(45초) 뒤로 금지 — 07:20 뒤로 눌러 보상 놓침
                     main.lastb = el // 30
                     p2 = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True).stdout
