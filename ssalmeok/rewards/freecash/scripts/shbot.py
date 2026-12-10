@@ -323,6 +323,9 @@ def main(dur):
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
             if green(img[1605, 1580]) and green(img[1620, 1700]):  # 벤처스 탭이 켜져 있음 → 전투(S)로(16:51 벤처스 주간 화면을 키트 티켓 팝업으로 오인)
                 subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('ventures -> S'); time.sleep(3); continue
+            ven_ = any(img[226, x][2] > 200 and img[226, x][1] > 150 and img[226, x][0] < 90 for x in (1157, 1366, 1574, 1782))  # 03:57 벤처스 주간 보상 팝업(파란 판)을 키트 티켓 팝업으로 오인 → 티켓 실패로 굳어 'no' 반복
+            if ven_ and (img[700, 1300][0] > 180 and img[700, 1300][2] < 80):
+                subprocess.run([ADB, 'shell', 'input tap 1471 1250']); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('ventures reward popup -> continue + S'); time.sleep(3); continue
             if img[700, 1300][0] > 180 and img[700, 1300][2] < 80 and img[1026, 1430][0] > 150 and img[1026, 1430][2] < 60:  # 키트 팝업의 파란 티켓 «x4» 변형(광고 횟수 소진 무렵, 14:57) — 티켓 쓰지 않고 «아니오»
                 if (not getattr(main, 'tk_tried', False) or time.time() - getattr(main, 'tk_ok', 0) < 7200) and time.time() > getattr(main, 'tk_next', 0):  # 코디 15:1x: 파란 티켓(무료 재화)이면 티켓으로 키트 — 가격 글자 없을 때만, 실패하면 그 뒤론 '아니오'
                     if not priceguard.price_near(1472, 1026, 300, 120, img=img, log=log):
