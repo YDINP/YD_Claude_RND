@@ -177,7 +177,7 @@ def main(dur):
                 time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
                 if 0 <= ad_since - getattr(main, 'rw_at', 0) < 30:  # 보상형으로 뜬 광고만(19:47 판 사이 전면 광고를 보상형 실패로 셈)
                     main.rw_fail = getattr(main, 'rw_fail', 0) + 1; open(RWFILE + '.fail', 'w').write(str(main.rw_fail)); log('rewarded ad stuck (no X)', main.rw_fail)
-                    if main.rw_fail >= 2: open(ADSTOP, 'w').write(time.strftime('%m%d')); log('knockout rewarded ads stopped for today')
+                    if main.rw_fail >= 2 or 'applovin' in ta.lower(): open(ADSTOP, 'w').write(time.strftime('%m%d')); log('knockout rewarded ads stopped for today')  # 코디 20:3x: AppLovin 은 X 미출현 1회면 그날 중단(구글은 2회)
                 log('ad stuck 3min -> removed from recents + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
             if 'AdActivity' in ta and time.time() - ad_since > 30 and time.time() > getattr(main, 'ga_next', 0):  # 구글 광고 ▶|·Close (shbot 과 같은 판정)
                 main.ga_next = time.time() + 15; gi = shot()
@@ -230,7 +230,7 @@ def main(dur):
                     rx = red_x(img)
                     if rx: tap(*rx)
                     log('out of lives -> wait', w_, 's (next life timer', mm.group(0) if mm else '?', ')'); time.sleep(min(w_, 1800)); continue
-                if 'playon' in tl: main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
+                if 'playon' in tl: cv2.imencode('.jpg', cv2.resize(img, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/kn_fail_{getattr(main, "lv", 0)}_{time.strftime("%H%M")}.jpg'); main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
                 else:
                     rx = red_x(img)
                     if rx: tap(*rx); log('close paid offer (red X)', rx); time.sleep(4)

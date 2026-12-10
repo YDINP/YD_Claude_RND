@@ -69,7 +69,7 @@ def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모�
 def al_fail():  # 키트 보상형 AppLovin 이 X 없이 끝나 보상 못 받음 → 2회 연속이면 그날 키트 광고 중단, 무료 키트원만(코디 16:4x)
     if time.time() - getattr(main, 'mk_ad', 0) > 600: return
     main.al_fails = getattr(main, 'al_fails', 0) + 1; log('medkit applovin fail', main.al_fails)
-    if main.al_fails >= 2:
+    if main.al_fails >= 1:  # 코디 20:3x: AppLovin X 미출현 1회면 그날 키트 광고 중단
         main.ad_day = time.strftime('%m%d'); open('D:/Temp/freecash-work/t1/sh_adstop.txt', 'w').write(main.ad_day); log('medkit ads stopped for today')
 
 def storyline_claim():  # 벤처스 스토리라인 미션 초록 청구 + 상자(30분마다)
