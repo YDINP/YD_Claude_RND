@@ -50,7 +50,11 @@ def main(dur):
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
         if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
-            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('price on screen -> BACK'); time.sleep(3); continue
+            main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3  # 01:54 오토수익 창(위 배너 16000KRW)은 BACK 으로 안 닫힘 → 가격에서 먼 '수익 수령'·아래 X 를 가드 거쳐 탭
+            if k == 1 and tap(1671, 1420, img): log('price screen -> collect income (guarded)')
+            elif k == 2 and tap(1471, 1580, img): log('price screen -> close X (guarded)')
+            else: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('price on screen -> BACK')
+            time.sleep(3); continue
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
         if tap(x, y, img) and nm != 'empty': log(nm)
         time.sleep(2.5)
