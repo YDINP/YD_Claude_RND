@@ -146,6 +146,9 @@ def main(dur):
         if ('AdActivity' in ta or 'applovin' in ta.lower()) and time.time() - getattr(main, 'mk_pending', 0) < 60:  # 키트 광고가 실제로 뜸 → 30분 규칙 시각 기록
             main.mk_pending = 0; main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10)); log('medkit ad started')
         if PKG not in ta or 'SingularUnityActivity' not in ta:
+            if 'com.combo.knockout' in ta and os.path.exists('D:/Temp/freecash-work/t1/kn_busy') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/kn_busy') < 30:  # Knock Out 판 진행 중(최대 4분) → 끝날 때까지 SH 복귀 미룸(코디 23:3x)
+                if time.time() - getattr(main, 'knb_log', 0) > 120: main.knb_log = time.time(); log('knockout mid-level -> SH front deferred')
+                time.sleep(10); since = None; continue
             if 'com.combo.knockout' in ta and 'AdActivity' not in ta and 'applovin' not in ta.lower():  # 키트 대기 중 Knock Out 이 앞에 있음 → 키트 차면 SH 를 바로 앞으로(코디 23:1x)
                 subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); log('knockout on top -> SH front'); time.sleep(3); since = None; continue
             since = since or time.time(); main.last_ta = ta; log('not game screen', ta, int(time.time() - since))

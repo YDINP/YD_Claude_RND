@@ -166,12 +166,19 @@ def main(dur):
     while time.time() < end:
         if payguard.vending_guard('knbot', log): continue
         try:  # 코디 23:1x: SH 가 키트 대기(sh_yield 갱신) 중일 때만 Knock Out — 키트 차면 SH 가 앞으로 가져감
-            if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sh_yield') > 20:
+            midlv = shots > 0 and time.time() - level_start < 240  # 코디 23:3x: 판 도중이면 끝날 때까지(최대 4분) SH 복귀 미룸 — 버리면 목숨 손해
+            if midlv: open('D:/Temp/freecash-work/t1/kn_busy', 'w').write(str(int(level_start)))
+            elif os.path.exists('D:/Temp/freecash-work/t1/kn_busy'): os.remove('D:/Temp/freecash-work/t1/kn_busy')
+            if not midlv and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sh_yield') > 20:
                 if time.time() - getattr(main, 'yl_log', 0) > 600: main.yl_log = time.time(); log('SH active -> wait')
                 time.sleep(10); continue
         except OSError: pass  # Play 스토어·결제 시트가 위면 뒤로+5분 정지
         # 12/9 10:28 광고 카드가 탭돼 Play 스토어로 넘어감 → 게임 화면(KnockOutActivity)이 아니면 탭하지 않는다
         ta = top_act()
+        if shots and 'knockout' not in ta.lower() and 'AdActivity' not in ta and 'applovin' not in ta.lower():
+            try:
+                if time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sh_yield') > 20: log('level', getattr(main, 'lv', '?'), 'shots', shots, 'result', 'interrupted (SH took front)'); shots = 0; continue
+            except OSError: pass
         if 'KnockOutActivity' not in ta:
             ad_wait += 1; ad_since = ad_since or time.time(); main.ad_last = time.time()
             if os.path.exists('D:/Temp/freecash-work/t1/pf.focus') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 60 and 'midnite' in ta:
@@ -242,8 +249,18 @@ def main(dur):
                     else: time.sleep(20)
                 continue
             m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or getattr(main, 'lost', False); main.lost = False  # 18:51 이어하기 포기→광고→'Level 34' 버튼을 클리어로 잘못 셈
+            if shots == 0 and getattr(main, 'claim', None):  # Claim 다음 시작 버튼이 'Level N+1' 이어야 클리어 확정
+                cl = main.claim; main.claim = None; nl = int(m_.group(1)) if m_ else None
+                log('level', cl[0], 'try', cl[1], 'shots', cl[2], 'sec', cl[3], 'result', 'clear' if nl and isinstance(cl[0], int) and nl == cl[0] + 1 else 'clear? (next btn ' + txt + ')')
             if shots == 0: log('start/retry button (no shots) -> not counted'); m_ and open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1)); main.lv = int(m_.group(1)) if m_ else getattr(main, 'lv', '?'); tap(*gb); level_start = time.time(); time.sleep(5); continue  # Claim 뒤 시작 버튼을 클리어로 두 번 셈(19:04)
-            main.tries = getattr(main, 'tries', 0) + 1
+            main.tries = getattr(main, 'tries', 0) + 1; lv0 = getattr(main, 'lv', '?')
+            if not fail and tl.startswith('cla'):  # 코디 23:3x: 클리어는 Claim 화면 + 다음 'Level N+1' 둘 다 볼 때만 → 여기선 보류
+                main.claim = (lv0, main.tries, shots, int(time.time() - level_start)); main.fails = 0; main.tries = 0
+                log('claim screen -> clear pending', lv0, 'shots', shots); tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
+            if not fail and not (m_ and isinstance(lv0, int) and int(m_.group(1)) == lv0 + 1):  # 같은 레벨 버튼 등 = 중단된 판(SH 복귀 등), 클리어로 세지 않음
+                main.tries -= 1; log('level', lv0, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'interrupted', 'btn', txt)
+                if m_: main.lv = int(m_.group(1))
+                tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
             if m_: open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1))  # 다음 판 버튼 'Level N' = 지금 할 판 → progress.log 용
             log('level', getattr(main, 'lv', '?'), 'try', main.tries, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'fail' if fail else 'clear')  # 코디 18:4x: 판당 시도·시간 기록
             if fail: main.fails = getattr(main, 'fails', 0) + 1
