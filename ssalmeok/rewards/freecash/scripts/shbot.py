@@ -40,12 +40,29 @@ def kits(img):  # 위 막대 의료 키트 «N/16» 의 N — kitocr.py 를 따�
         return int(t[-1]) if t and t[-1].isdigit() else None
     except Exception: return None
 
+def ventures_claim():  # 키트 대기 중(코디 14:25): 벤처스 매일·주간 탭의 초록 «청구하기» 만 한 줄씩(청구 뒤 같은 자리가 노란 «VIP로 업그레이드» 로 바뀜 → 매번 다시 확인, 14:28 VIP 창 뜬 원인)
+    open(FOCUS, 'w').write(str(time.time()))
+    A = f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1; sleep 1; '
+    subprocess.run([ADB, 'shell', A + 'input tap 1640 1605']); time.sleep(3); n = 0
+    if 'SingularUnityActivity' not in top_act(): return
+    for tab in (1366, 1574):  # 매일 · 주간
+        subprocess.run([ADB, 'shell', A + f'input tap {tab} 226']); time.sleep(2)
+        for _ in range(6):
+            m = shot(); hit = None
+            for y in (408, 574, 740, 906, 1074, 1240, 1406):
+                if m is not None and green(m[y, 1660]) and green(m[y, 1790]) and not priceguard.price_near(1724, y, 120, 40, img=m, log=log): hit = y; break
+            if not hit: break
+            subprocess.run([ADB, 'shell', A + f'input tap 1724 {hit}']); time.sleep(3); subprocess.run([ADB, 'shell', A + 'input tap 1474 1246']); time.sleep(2); n += 1
+            open(FOCUS, 'w').write(str(time.time()))
+    log('ventures daily/weekly: claimed', n)
+
 def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모일 때까지 SH 차례를 슬라임에. 키트 0 + 광고 가능이면 통과(팝업→광고)
     k = kits(img)
     if k is None: time.sleep(1.5); k = kits(shot())  # 창이 막 닫혀 어두운 화면이면 못 읽음(12:58 본사 화면에서 키트 0 인데 회복 탭) → 한 번 더
     if k is None: return True
     if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800: return True
     if k >= min(3, need): return True
+    if time.time() > getattr(main, 'vd_next', 0): main.vd_next = time.time() + 1800; ventures_claim()
     main.nb = 0; main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
 
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
