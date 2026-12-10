@@ -194,6 +194,14 @@ def main(dur):
         # 같은 자리 3번 눌러도 그대로면 그 «손가락»은 무시(파란 헬멧 등 오인) — 자리가 바뀔 때까지 평소 처리
         if img is not None and not is_main(img):
             off += 1
+            bx_, by_ = P(112, 1530); cx_, cy_ = P(225, 1530)
+            b_, c_ = img[by_, bx_], img[cy_, cx_]
+            if b_[0] > 180 and b_[2] < 120 and c_[2] > 180 and c_[0] > 90 and c_[1] < 140:  # «게임 종료 하시겠습니까?» (어딘가의 뒤로) → 취소(12:24, 28회 갇힘)
+                rtap(cx_, cy_); log('quit dialog -> cancel'); off = 0; continue
+            if off % 20 == 0:  # 20회 연속 메인 아님 → 화면 저장 + 홈 탭 + 아래 X 순회(코디 12:25)
+                cv2.imencode('.png', img[_W[1] - 30:_W[1] + _W[3] + 10, 0:_W[0] + _W[2] + 50])[1].tofile('D:/Temp/freecash-work/t1/sl_nm20.png')
+                open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ 슬라임 메인 아님 {off}회 — t1/sl_nm20.png' + chr(10))
+                rtap(*P(60, 1795), 3); rtap(*P(205, 1785), 2); rtap(*P(338, 1767), 2); log('not main 20 -> home/X cycle'); continue
             # 메인이 아니면 아래쪽 X 만, 3번째엔 상점 나가기 문(오른쪽 아래) — 상점 안 ₩ 버튼 근처는 누르지 않음
             if off == 1 and 'SL_WIN' in os.environ:  # 마을(연구·광산) 화면에서 초록 «광산» 을 눌러 광산↔마을 왕복하던 루프(12/9 18:08) → 먼저 왼쪽 아래 홈(슬라임) 탭
                 tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
