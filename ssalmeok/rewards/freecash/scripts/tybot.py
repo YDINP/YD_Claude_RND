@@ -1,6 +1,6 @@
 # 토이 삼국(com.jsjskr.google) — SH 키트 대기(sh_yield 20초 안 갱신) 동안만 전체 화면으로 진행.
 # 대화는 빈 자리 탭으로 넘기고 '도전'을 누름. 가격·구매 글자가 근처면 탭하지 않고 BACK.
-import subprocess, time, sys, os
+import subprocess, time, sys, os, re
 import cv2, numpy as np
 import payguard, priceguard
 
@@ -10,7 +10,7 @@ ACT = PKG + '/com.cocos.game.AppActivity'
 T = 'D:/Temp/freecash-work/t1/'
 CHALLENGE = (1797, 1530)
 NEUTRAL = (1472, 1160)
-CYCLE = [(1472, 330, 'empty'), (1937, 1760, 'march'), (1797, 1525, 'challenge'), (1667, 1560, 'sortie'), (1701, 1640, 'next stage'), (1471, 1640, 'confirm1'), (1241, 1640, 'confirm'), (1472, 330, 'empty'), (1217, 1530, 'quest'), (1890, 180, 'skip'), (1047, 320, 'login reward'), (1472, 330, 'empty'), (1047, 560, '1000 draw gift'), (1472, 330, 'empty'), (1897, 500, 'chapter reward'), (1472, 330, 'empty'), (1067, 1420, 'idle chest'), (1472, 330, 'empty'), (1047, 1740, 'back')]  # 01:5x 전장 왼쪽 무료 아이콘(특가첫충전 y≈800 은 제외)  # 01:39 결과 화면: 확인(왼쪽)·다음 스테이지(오른쪽), 왼쪽 아래 퀘스트 바  # 01:2x 주성 화면에서 '출정'(오른쪽 아래)으로 전장 복귀  # 대화 넘기기·도전·출전·확인·SKIP (01:2x 튜토리얼 실측)
+CYCLE = [(1472, 330, 'empty'), (1937, 1760, 'march'), (1797, 1525, 'challenge'), (1667, 1560, 'sortie'), (1701, 1640, 'next stage'), (1471, 1640, 'confirm1'), (1241, 1640, 'confirm'), (1472, 330, 'empty'), (1217, 1530, 'quest'), (1890, 180, 'skip'), (1897, 500, 'chapter reward'), (1472, 330, 'empty'), (1067, 1420, 'idle chest'), (1472, 330, 'empty')]  # 02:00 왼쪽 위 아이콘·뒤로 탭 제거: 주성 화면에선 그 자리가 '충전'(1047,320)·'특가첫충전'(1047,560) → 원보 충전 상점이 열렸음(결제 없음)  # 01:39 결과 화면: 확인(왼쪽)·다음 스테이지(오른쪽), 왼쪽 아래 퀘스트 바  # 01:2x 주성 화면에서 '출정'(오른쪽 아래)으로 전장 복귀  # 대화 넘기기·도전·출전·확인·SKIP (01:2x 튜토리얼 실측)
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -50,7 +50,10 @@ def main(dur):
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
         if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
-            main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3  # 01:54 오토수익 창(위 배너 16000KRW)은 BACK 으로 안 닫힘 → 가격에서 먼 '수익 수령'·아래 X 를 가드 거쳐 탭
+            main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3
+            auto_ = priceguard.price_near(1471, 256, 200, 50, img=img, log=lambda *a: None, pat=re.compile(r'오토|수익'))
+            if not auto_: k = 0 if main.pc % 3 else 3  # 상점 등 다른 가격 화면: BACK, 3번째마다 왼쪽 아래 뒤로 화살표(가드)
+            if k == 3 and tap(1047, 1696, img): log('price screen -> back arrow (guarded)'); time.sleep(3); continue  # 01:54 오토수익 창(위 배너 16000KRW)은 BACK 으로 안 닫힘 → 가격에서 먼 '수익 수령'·아래 X 를 가드 거쳐 탭
             if k == 1 and tap(1671, 1420, img): log('price screen -> collect income (guarded)')
             elif k == 2 and tap(1471, 1580, img): log('price screen -> close X (guarded)')
             else: subprocess.run([ADB, 'shell', 'input keyevent 4']); log('price on screen -> BACK')
