@@ -210,6 +210,13 @@ def main(dur):
                     if rx: tap(*rx); log('close paid offer (red X)', rx); time.sleep(4)
                     else: time.sleep(20)
                 continue
+            m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart'))
+            main.tries = getattr(main, 'tries', 0) + 1
+            log('level', getattr(main, 'lv', '?'), 'try', main.tries, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'fail' if fail else 'clear')  # 코디 18:4x: 판당 시도·시간 기록
+            if fail: main.fails = getattr(main, 'fails', 0) + 1
+            else: main.fails = 0; main.tries = 0
+            if m_: main.lv = int(m_.group(1))
+            if main.fails and main.fails % 3 == 0: log('3 fails in a row -> switch aim (center-first)')
             log('level end -> next', gb, 'shots', shots, 'btn', txt); tap(*gb); dead = set(); shots = 0; idle = 0; level_start = time.time(); time.sleep(5); continue
         # 아이템 안내(화면 어둡고 오른쪽에 초록 화살표 → FREE 아이템 버튼) → 아이템 버튼 탭
         if img[100:1700, 740:2200].mean() < 75:
@@ -230,7 +237,8 @@ def main(dur):
                 # L33 손 클리어 공략(12/9): 열이 많을 땐 바깥 끝 열의 맨 위 칸부터 1발씩(위층·가장자리 우선),
                 # 3열 이하로 남으면 가장 높은 열의 맨 아래 칸을 가운데 쪽 옆면에서 쳐 연쇄 붕괴
                 if len(xs) > 3:
-                    col = max(xs, key=lambda x: (abs(x - cx), height(img, x, py)))
+                    if (getattr(main, 'fails', 0) // 3) % 2: col = min(xs, key=lambda x: (abs(x - cx), -height(img, x, py)))  # 3연패마다 조준 바꿈: 가운데 열부터
+                    else: col = max(xs, key=lambda x: (abs(x - cx), height(img, x, py)))
                     hgt = max(1, height(img, col, py)); ty = py - 92 - 45 * (hgt - 1); bx = col
                 else:
                     col = max(xs, key=lambda x: height(img, x, py)); ty = target_y(img, col, py)
