@@ -220,6 +220,10 @@ def main(dur):
                     import priceguard
                     t_ = priceguard.price_near(1473, 890, 120, 35, img=img, log=lambda *a: None, pat=re.compile(r'(\d{1,2})\s*[:.]\s*(\d{2})'))
                     mm = re.search(r'(\d{1,2})\s*[:.]\s*(\d{2})', t_ or ''); w_ = int(mm.group(1)) * 60 + int(mm.group(2)) + 5 if mm else 120
+                    ct = priceguard.price_near(1230, 107, 90, 30, img=img, log=lambda *a: None, pat=re.compile(r'\d+')); coins = int(re.sub(r'\D', '', ct)) if ct and re.sub(r'\D', '', ct) else None
+                    open('D:/Temp/freecash-work/t1/kn_coins.log', 'a').write(time.strftime('%H:%M') + f' {coins}' + chr(10)); log('lives screen coins', coins)
+                    if coins and coins >= 900 and re.search(r'5\s*lives\s*900', txt.lower()) and not re.search(r'₩|원|krw|\$', txt.lower()):  # 코디 20:0x: 게임 코인(무료 재화)으로 목숨 5개 — 현금 기호 없을 때만
+                        tap(*gb); log('lives: bought 5 lives with', 900, 'coins (had', coins, ')'); time.sleep(4); continue
                     stop = os.path.exists(ADSTOP) and open(ADSTOP).read().strip() == time.strftime('%m%d')
                     if not stop and time.time() - getattr(main, 'rw_at', 0) > 1800 and priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'Free\s*Life', re.I)) and not priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'₩|KRW|\d{3,}')):
                         main.rw_at = time.time(); open(RWFILE, 'w').write(str(main.rw_at)); main.rw_until = time.time() + 75; tap(1517, 1367); log('lives: rewarded "1 Free Life" (30min rule)'); time.sleep(8); continue  # 코디 19:4x 허용
