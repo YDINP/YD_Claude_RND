@@ -140,12 +140,26 @@ def red_dots(img, x0, y0, x1, y1):  # 빨간 알림 점(카드 왼쪽 위) 중�
     n, _, st, cen = cv2.connectedComponentsWithStats(m)
     return [(int(cen[i][0]) + x0, int(cen[i][1]) + y0) for i in range(1, n) if 12 <= st[i][4] <= 400]
 
+def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투력 7.26C→13.2C, 77 돌파)·더블샷이 2.5h 방치 → 잡일마다 몰아서
+    x, y = P(200, 1600); x2, y2 = P(200, 1800)
+    for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 목록 맨 위로
+    a, b = P(200, 1740); c, d = P(200, 1600); subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2)  # 천천히 140px → 치명타 피해·더블샷 줄
+    img = shot()
+    for (rx, ry, n, name) in ((327, 1647, 60, 'crit dmg'), (327, 1697, 15, 'double shot')):
+        tx, ty = P(rx, ry)
+        if img is not None:
+            bb, gg, rr = (int(v) for v in img[ty, tx])
+            if not ((gg > 140 and gg - rr > 80) or (abs(bb - gg) < 15 and abs(gg - rr) < 15 and 40 < gg < 140)): log('crit rows not found at', name, (bb, gg, rr)); break  # 초록(가능)·회색(골드 부족) 버튼이 아니면 줄 위치가 어긋난 것 → 안 누름
+        subprocess.run([ADB, 'shell', ';'.join([f'input tap {tx} {ty}; sleep 0.08'] * n)]); log('chore:', name, 'x', n)
+    for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 다시 맨 위(공격·체력 줄)
+
 def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + 광산 개발 보상 + 패스 일일 퀘(무료분)
     rtap(*P(46, 1255), 3); img = shot(); cx, cy = P(125, 1605)  # 방치 보상 상자(왼쪽 위) → 초록 «확인»만(보너스 광고·₩ 상품 안 누름) — 15:3x 720분 221B
     if img is not None and img[cy, cx][1] > 150 and img[cy, cx][2] < 120 and img[cy, cx][0] < 140:
         rtap(cx, cy); log('chore: idle reward'); chores.grew = True  # 옆 ₩ 상품 글자 때문에 가격 가드가 막아 위치 고정 탭
         rtap(*P(205, 1770), 2); ax, ay = P(330, 1600) if atk_open(shot()) is not False else P(330, 1650)
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {ax} {ay}; sleep 0.15'] * 80)])  # 받은 골드를 바로 공격 강화
+    rtap(*P(205, 1770), 2); crit_dmg()
     rtap(*P(205, 1770), 2)
     rtap(*P(60, 1795), 3)  # 홈 탭 → 슬라임 창
     for slot in ((275, 1315), (330, 1315)):  # 무기·방어구
@@ -264,7 +278,7 @@ def main(dur):
         if ao is False: hx, hy = M(*HP); subprocess.run([ADB, 'shell', ';'.join([f'input tap {hx} {hy}; sleep 0.12'] * 30)])  # 코디 17:0x: 잠김이면 체력을 골드 닿는 데까지 몰아서(17:03 11.5B → 체력 +31Lv 로 소진)
         else:
             for _ in range(3): tap(*M(*ATK)); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
-        tap(*M(*HP)); time.sleep(1.2)  # 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
+        if ao is False: tap(*M(*HP)); time.sleep(1.2)  # 코디 20:5x: 공격 열려 있으면 체력 투자 안 함(화력 아님) / 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
         tap(*M(1816, 1640)); time.sleep(1.2)  # 넷째 줄(공격속도/치명타 확률)
         img = shot()
         safe_tap(img, *M(*CLOSE), ocr, 'close'); time.sleep(1.0)
