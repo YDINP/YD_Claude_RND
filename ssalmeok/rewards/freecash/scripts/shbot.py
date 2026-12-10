@@ -48,13 +48,14 @@ def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모�
     if k is None: return True
     if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800: return True
     if k >= min(3, need): return True
-    main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
+    main.nb = 0; main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
 
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
     if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
         subprocess.run([ADB, 'shell', 'input keyevent 4'])
 
 def tap(x, y):
+    if FS and y > 1650: log('SKIP tap in bottom banner', x, y); return  # 하단 광고 배너(설치하기) 절대 금지(코디 13:25)
     if priceguard.price_near(int(x), int(y), log=log): return  # 가격 글자 근처는 안 누름(06:06 결제 시트)
     subprocess.run([ADB, 'shell', (f'input tap {int(x)} {int(y)}' if FS else f'input tap 2650 900; sleep 0.3; input tap {int(x)} {int(y)}')])  # 전체 화면에선 2650,900 이 커진 슬라임 창일 수 있어 안 누름
 
@@ -256,7 +257,7 @@ def main(dur):
             if green(img[1028, 1230]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             if green(img[932, 1730]) and green(img[932, 1650]):  # 본사 팀 화면 «전투를 시작하려면 살아있는 영웅 1명 필요»(10:54, 3분 재실행 뒤) → 확인 → 다음 영웅 HP 회복(키트 0 이면 키트 팝업 처리로)
-                tap(1730, 932); time.sleep(2)
+                tap(1730, 932); time.sleep(2); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(2)  # 벤처스 화면에서도 뜸(13:25) → 영웅 카드가 있는 본사 탭으로
                 if not kit_gate(shot(), 3): continue
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
@@ -274,7 +275,7 @@ def main(dur):
                 open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ SH 전투 아님 {main.nb}회 연속 — t1/sh_nb20.jpg' + chr(10)); log('ALERT not battle', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
-                sh_back(); log('not battle 8x -> back')
+                sh_back(); time.sleep(2); subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('not battle 8x -> back + S')  # 벤처스·본사 화면에선 뒤로가 안 먹음(13:22 스토리라인 화면 20회) → 하단 S 탭으로 전투 복귀
             time.sleep(4); continue
         main.nb = 0
         if 'SingularUnityActivity' not in top_act(): continue  # 화면 찍은 뒤 광고가 막 떴으면 막 탭 안 함(06:40 스토어 열림)
