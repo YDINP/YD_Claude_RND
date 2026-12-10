@@ -65,6 +65,12 @@ def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모�
     if time.time() > getattr(main, 'vd_next', 0): main.vd_next = time.time() + 1800; ventures_claim()
     main.nb = 0; main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
 
+def al_fail():  # 키트 보상형 AppLovin 이 X 없이 끝나 보상 못 받음 → 2회 연속이면 그날 키트 광고 중단, 무료 키트원만(코디 16:4x)
+    if time.time() - getattr(main, 'mk_ad', 0) > 600: return
+    main.al_fails = getattr(main, 'al_fails', 0) + 1; log('medkit applovin fail', main.al_fails)
+    if main.al_fails >= 2:
+        main.ad_day = time.strftime('%m%d'); open('D:/Temp/freecash-work/t1/sh_adstop.txt', 'w').write(main.ad_day); log('medkit ads stopped for today')
+
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
     if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
         subprocess.run([ADB, 'shell', 'input keyevent 4'])
@@ -92,6 +98,8 @@ def main(dur):
         ts = [l.split()[0] for l in open('D:/Temp/freecash-work/t1/sh_ads.log') if 'medkit ad start' in l]
         if ts: main.mk_ad = datetime.datetime.combine(datetime.date.today(), datetime.time.fromisoformat(ts[-1])).timestamp()
     except (OSError, ValueError, NameError): pass
+    try: main.ad_day = open('D:/Temp/freecash-work/t1/sh_adstop.txt').read().strip()  # 재시작해도 '오늘 키트 광고 중단' 유지
+    except OSError: pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
         if os.path.exists('D:/Temp/freecash-work/t1/sl_busy') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/sl_busy') < 20: time.sleep(3); continue  # slbot 잡일(장비·광산·패스) 중
@@ -133,7 +141,7 @@ def main(dur):
                 if 'applovin' in ta.lower() and FS and el >= 30 and time.time() - getattr(main, 'mk_ad', 0) < 300:  # 보상형 키트 광고(AppLovin): 끝나면 X 가 뜸 → 스토어 넘기기 전에 X 만 확인(10:17·10:50 3분 재실행으로 보상 놓침)
                     xi = shot()
                     if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120:
-                        subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin rewarded: X'); time.sleep(3); continue
+                        subprocess.run([ADB, 'shell', 'input tap 2876 140']); main.al_fails = 0; log('applovin rewarded: X'); time.sleep(3); continue
                     if xi is not None and el // 30 != getattr(main, 'al_shot', -1): main.al_shot = el // 30; cv2.imencode('.jpg', cv2.resize(xi, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/sh_al_{el // 30 * 30}.jpg')  # X 자리 학습용
                     if el < 170: time.sleep(4); continue
                 if 'applovin' in ta.lower() and el >= 120 and time.time() > getattr(main, 'al_next', 0):
@@ -163,7 +171,7 @@ def main(dur):
                     if el > (300 if time.time() - getattr(main, 'mk_ad', 0) < 600 else 180):  # 이 광고는 X 가 안 나옴 → 3분이면 최근 앱 제거·재실행(코디 04:45, 저장 유도가 있어 손실 작음)
                         t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
                         if t:
-                            subprocess.run([ADB, 'shell', f'am stack remove {t[0]}']); log('applovin 3min: removed from recents'); open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' applovin ' + str(el) + chr(10)); time.sleep(3)
+                            subprocess.run([ADB, 'shell', f'am stack remove {t[0]}']); log('applovin 3min: removed from recents'); al_fail()  ; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' applovin ' + str(el) + chr(10)); time.sleep(3)
                             subprocess.run([ADB, 'shell', f'am start --windowingMode {1 if FS else 5} -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(8)
                             t2 = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
                             if t2 and not FS: subprocess.run([ADB, 'shell', f'am task resize {t2[0]} 420 30 2940 1835'])
@@ -278,7 +286,7 @@ def main(dur):
                         open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' SH 키트 팝업 파란 티켓 사용 → 키트 {k_} (전후 화면 t1/sh_ticket_*.jpg)' + chr(10)); continue
                 subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; main.ad_day = time.strftime('%m%d'); log('medkit ticket popup -> no'); time.sleep(2); continue
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
-                if time.time() - getattr(main, 'mk_ad', 0) > 1800:
+                if time.time() - getattr(main, 'mk_ad', 0) > 1800 and getattr(main, 'ad_day', '') != time.strftime('%m%d'):
                     tr = [t for t in getattr(main, 'mk_tries', []) if time.time() - t < 600]
                     if len(tr) < 3:  # 광고가 안 열리면(10:13 탭 후 팝업 그대로) 10분에 3번까지 다시 — 30분 규칙 시각은 광고가 실제로 뜰 때만 기록
                         main.mk_tries = tr + [time.time()]; main.mk_pending = time.time(); main.rw_until = time.time() + 45
