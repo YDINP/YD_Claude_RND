@@ -156,7 +156,7 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
             if (img[yy:yy + 14, x0:x1].min(axis=2) > 200).sum() > 80: base = yy + 7; break
         if base: break
     if base is None: log('crit rows: lock text band not found'); [subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']) for _ in range(2)]; return
-    rows = ((P(327, 0)[0], base + 45, 200, 'crit dmg'), (P(327, 0)[0], base + 95, 5, 'double shot'))
+    rows = tuple(r for r in ((P(327, 0)[0], base + 45, 200, 'crit dmg'),) if r[1] < P(0, 1760)[1])  # 22:4x 길드 창설 화면이 두 번 열림 — 더블샷(+95) 탭이 아래 탭 줄(길드)에 닿은 것으로 보임 → 더블샷 제외(단가 x1.2 라 가치도 낮음), 탭 y 는 1760 위만
     for (rx, ry, n, name) in rows:  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
         tx, ty = rx, ry
         if img is not None:
