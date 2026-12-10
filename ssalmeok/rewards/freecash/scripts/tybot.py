@@ -49,11 +49,14 @@ def main(dur):
     while time.time() < end:
         if payguard.vending_guard('tybot', log): continue
         now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
-        if now - bs >= 900 or (now - bs > getattr(main, 'blen', 180) + 20 and yield_fresh()):  # 코디 04:4x: SH 가 키트 대기(sh_yield)면 바로 12분 burst, 끝나면 SH 가 키트 다시 확인
-            main.blen = 720 if yield_fresh() else 180; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
+        bl_ = getattr(main, 'blen', 1800)
+        if now - bs >= bl_ + 900 or (now - bs > bl_ + 20 and yield_fresh()):  # 코디 06:4x: 토이 메인 30분, SH 는 키트 확인·전투 최대 15분(키트 부족이면 바로 토이로)
+            main.blen = 1800; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
+            for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():  # SH 를 최근앱에서 내려 메모리 확보(force-stop 아님)
+                if 'games.midnite.sid' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]]); log('SH task removed (memory)')
             try: heroes()
             except Exception as e: log('heroes error', e)
-        if now - bs > getattr(main, 'blen', 180):
+        if now - bs > getattr(main, 'blen', 1800):
             if os.path.exists(T + 'sh.pause') and open(T + 'sh.pause').read().strip() == 'toy':
                 li = shot()  # 코디 06:0x: burst 끝마다 레벨 칸 저장(작은 숫자라 OCR 불가 → 보고 때 눈으로)
                 if li is not None: cv2.imwrite(T + 'ty_lv.png', cv2.resize(li[20:110, 840:1100], None, fx=2, fy=2)); log('toy Lv snapshot t1/ty_lv.png')
