@@ -96,6 +96,12 @@ def main(dur):
                 log('restart app'); since = None; time.sleep(25)
             else:
                 el = int(time.time() - since)
+                if 'applovin' in ta.lower() and FS and el >= 30 and time.time() - getattr(main, 'mk_ad', 0) < 300:  # 보상형 키트 광고(AppLovin): 끝나면 X 가 뜸 → 스토어 넘기기 전에 X 만 확인(10:17·10:50 3분 재실행으로 보상 놓침)
+                    xi = shot()
+                    if xi is not None and xi[140, 2876].min() > 200 and xi[140, 2850].max() < 120:
+                        subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('applovin rewarded: X'); time.sleep(3); continue
+                    if xi is not None and el // 30 != getattr(main, 'al_shot', -1): main.al_shot = el // 30; cv2.imencode('.jpg', cv2.resize(xi, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/sh_al_{el // 30 * 30}.jpg')  # X 자리 학습용
+                    if el < 170: time.sleep(4); continue
                 if 'applovin' in ta.lower() and el >= 120 and time.time() > getattr(main, 'al_next', 0):
                     # AppLovin: 뒤로 무시·X 없음 → 왼쪽 위 «▶| Google Play»(스토어) → 뒤로 1 → 끝 화면 오른쪽 위 X (arbot 검증 순서, 설치·광고 가운데 금지)
                     main.al_next = time.time() + 60
