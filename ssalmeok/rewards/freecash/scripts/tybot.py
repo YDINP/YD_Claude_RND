@@ -98,8 +98,20 @@ def main(dur):
             t_ = priceguard.price_near(1560, 1042, 260, 50, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*/\s*\d+'))
             if t_:
                 main.st_at = time.time(); m1 = re.search(r'(\d+)\s*/\s*(\d+)', t_); lv_ = re.search(r'레벨\D{0,3}(\d+)', t_)
-                cp = priceguard.price_near(1040, 134, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'\d{3,}'))
-                line = f"toy Lv {lv_.group(1) if lv_ else '?'} 경험 {m1.group(1)}/{m1.group(2)} 전투력 {re.sub(r'[^0-9]', '', cp or '') or '?'}"
+                sg = priceguard.price_near(1471, 955, 260, 25, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*-\s*\d+')); sg_ = re.search(r'(\d+)\s*-\s*(\d+)', sg or '')  # 코디 08:4x: 스테이지·승패 기록, 같은 스테이지 3연패 = 벽
+                stg = f'{sg_.group(1)}-{sg_.group(2)}' if sg_ else '?'
+                rs = '패' if (stg != '?' and stg == getattr(main, 'lstg', None)) else '승'  # '승/패' 글씨는 OCR 안 됨 → 결과 화면에서 스테이지가 그대로면 패(못 넘음)
+                if rs == '패' and stg == getattr(main, 'lstg', None): main.ls = getattr(main, 'ls', 0) + 1
+                elif rs == '패': main.ls = 1
+                else: main.ls = 0; main.wall = False
+                main.lstg = stg
+                if main.ls == 3:
+                    log('toy 3 losses at', stg, '-> power-up round'); open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy 3연패 {stg} → 편성·무장 레벨업·진급 한 바퀴' + chr(10))
+                    try: heroes()
+                    except Exception as e: log('heroes error', e)
+                if main.ls >= 6 and not getattr(main, 'wall', False):
+                    main.wall = True; open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy wall {stg} (6연패) → 방치만(오토수익 수령), 30분마다 1회 재도전' + chr(10)); log('toy wall', stg)
+                line = f"toy Lv {lv_.group(1) if lv_ else '?'} 경험 {m1.group(1)}/{m1.group(2)} 스테이지 {stg} {rs}{' 연패' + str(main.ls) if main.ls else ''}"
                 open(T + 'toy_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + line); log(line)
         if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
             main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3
@@ -115,6 +127,8 @@ def main(dur):
         main.off = 0 if field else getattr(main, 'off', 0) + 1
         if main.off and main.off % 12 == 0 and not priceguard.price_near(1471, 206, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r"번째s*턴")) and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
+        if getattr(main, 'wall', False) and nm in ('challenge', 'sortie', 'next stage', 'auto formation') and time.time() - getattr(main, 'wall_try', 0) < 1800: time.sleep(2); continue  # 벽: 도전 안 함(30분마다 1회만)
+        if getattr(main, 'wall', False) and nm == 'sortie': main.wall_try = time.time()
         if tap(x, y, img) and nm != 'empty': log(nm)
         time.sleep(2.5)
 
