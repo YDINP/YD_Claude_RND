@@ -41,6 +41,8 @@ def main(dur):
             main.blen = 720 if yield_fresh() else 180; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
         if now - bs > getattr(main, 'blen', 180):
             if os.path.exists(T + 'sh.pause') and open(T + 'sh.pause').read().strip() == 'toy':
+                li = shot()  # 코디 06:0x: burst 끝마다 레벨 칸 저장(작은 숫자라 OCR 불가 → 보고 때 눈으로)
+                if li is not None: cv2.imwrite(T + 'ty_lv.png', cv2.resize(li[20:110, 840:1100], None, fx=2, fy=2)); log('toy Lv snapshot t1/ty_lv.png')
                 os.remove(T + 'sh.pause'); subprocess.run([ADB, 'shell', 'am start -n games.midnite.sid/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1']); log('toy burst end -> SH')
             time.sleep(10); continue
         ta = top_act()
