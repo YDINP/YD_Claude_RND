@@ -36,8 +36,11 @@ def main(dur):
     end = time.time() + dur; n = 0; snap = 0
     while time.time() < end:
         if payguard.vending_guard('tybot', log): continue
-        if os.environ.get('TY_GATE') and not yield_fresh():  # 코디 01:2x: 토이 삼국 > SH — 기본은 상시
-            if time.time() - getattr(main, 'wl', 0) > 600: main.wl = time.time(); log('SH active -> wait')
+        now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
+        if now - bs >= 900: main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start')
+        if now - bs > 180:
+            if os.path.exists(T + 'sh.pause') and open(T + 'sh.pause').read().strip() == 'toy':
+                os.remove(T + 'sh.pause'); subprocess.run([ADB, 'shell', 'am start -n games.midnite.sid/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1']); log('toy burst end -> SH')
             time.sleep(10); continue
         ta = top_act()
         if PKG not in ta:
