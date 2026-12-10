@@ -86,6 +86,12 @@ def storyline_claim():  # 벤처스 스토리라인 미션 초록 청구 + 상�
                 tap(bx, 1490); time.sleep(2); tap(1474, 700); time.sleep(4); tap(1474, 1246); time.sleep(3); n += 1; b = shot()
         log('storyline: claimed', n)
 
+def safe_continue():  # 21:46 여정 보상 뒤 맹목 '계속하기' 탭 직후 Play 스토어 열림 → 그 자리에 가격·광고 글자가 있으면 안 누름
+    m = shot()
+    if m is None or 'SingularUnityActivity' not in top_act(): log('safe_continue: not game screen -> skip'); return
+    if priceguard.price_near(1474, 1246, img=m, log=log) or priceguard.ad_near(1474, 1246, img=m, log=log): log('safe_continue: price/ad text -> skip'); return
+    subprocess.run([ADB, 'shell', 'input tap 1474 1246'])
+
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
     if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
         subprocess.run([ADB, 'shell', 'input keyevent 4'])
@@ -397,7 +403,7 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'input tap 2140 594']); time.sleep(3); j = shot()
             for _ in range(3):  # 밀린 보상이 여러 개면 연달아
                 if j is None or not green(j[1444, 1466]): break
-                subprocess.run([ADB, 'shell', 'input tap 1466 1444']); time.sleep(5); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1474 1246']); time.sleep(2); log('journey reward'); j = shot()  # 영웅 토큰 연출은 길어서 계속하기 두 번
+                subprocess.run([ADB, 'shell', 'input tap 1466 1444']); time.sleep(5); safe_continue(); time.sleep(3); safe_continue(); time.sleep(2); log('journey reward'); j = shot()  # 영웅 토큰 연출은 길어서 계속하기 두 번
             if j is not None and j[150, 1810][2] > 180 and j[150, 1810][1] < 110:  # X 가운데는 흰 글자 → 분홍 바탕 쪽을 봄
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); time.sleep(2)
             continue
