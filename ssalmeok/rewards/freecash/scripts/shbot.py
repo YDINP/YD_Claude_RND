@@ -173,13 +173,27 @@ def main(dur):
                     gi = shot(); main.ga_next = time.time() + 15
                     if gi is not None and ((gi[160, 812].min() > 235 and gi[184, 790].min() > 235 and gi[184, 812].max() < 90 and 220 < gi[184, 2000].mean() < 245) or (gi[184, 812].min() > 170 and gi[160, 812].max() < 70 and gi[184, 790].max() < 70 and gi[184, 770].max() < 70)):  # 흰 원+검은 아이콘(12:30) 또는 어두운 원+흰 아이콘(14:42 Lords Mobile)
                         subprocess.run([ADB, 'shell', 'input tap 812 184']); log('google ad: skip/close'); time.sleep(3); continue
+                if 'AdActivity' in ta and FS and el >= 30 and time.time() > getattr(main, 'gc_next', 0) and time.time() > getattr(main, 'rw_until', 0):  # 구글 광고 위 띠 «Close | 설치하기»(16:27 한게임포커, 5분 갇힘): Close 글자만 확인 후 탭, 설치하기(x≥1850)는 안 닿게 좁게 읽음
+                    gi = shot(); main.gc_next = time.time() + 20
+                    if gi is not None and priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=re.compile(r'^\s*(Close|닫기)\s*$')) and not priceguard.price_near(1674, 150, 90, 30, img=gi, log=lambda *a: None, pat=priceguard.AD):
+                        subprocess.run([ADB, 'shell', 'input tap 1674 150']); log('google ad: top Close'); time.sleep(3); continue
+                if 'AdActivity' in ta and el > (300 if time.time() - getattr(main, 'mk_ad', 0) < 600 else 180):  # 구글 광고 3분 넘게 안 닫힘 → 최근 앱 제거·재실행(force-stop 아님, 코디 16:34)
+                    t = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if PKG in l and 'taskId=' in l]
+                    if t:
+                        cv2.imencode('.jpg', cv2.resize(shot(), (1472, 920)))[1].tofile('D:/Temp/freecash-work/t1/sh_ga_stuck.jpg')
+                        subprocess.run([ADB, 'shell', f'am stack remove {t[0]}']); log('google ad 3min: removed from recents'); open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' google stuck ' + str(el) + chr(10)); time.sleep(3)
+                        subprocess.run([ADB, 'shell', f'am start --windowingMode {1 if FS else 5} -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(8)
+                        st = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'slimeidle' in l and 'taskId=' in l]
+                        if st: subprocess.run([ADB, 'shell', f'am task resize {st[0]} 5 1180 406 1830'])
+                        since = None; continue
                 if 'AdActivity' in ta and el // 60 != getattr(main, 'ga_shot', -1) and el >= 40:  # 구글 광고가 뒤로에 안 닫혀 5분 재시작(12:00·12:18) → 닫기 자리 학습용 화면
                     main.ga_shot = el // 60; gi = shot()
                     if gi is not None: cv2.imencode('.jpg', cv2.resize(gi, (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/sh_ga_{el // 60}.jpg')
                 if 'AdActivity' in ta and el >= 5 and time.time() > getattr(main, 'rw_until', 0) and (el // 30) != getattr(main, 'lastb', -1):  # 보상형(스킬) 광고는 끝까지(45초) 뒤로 금지 — 07:20 뒤로 눌러 보상 놓침
                     main.lastb = el // 30
                     p2 = subprocess.run([ADB, 'shell', 'dumpsys window | grep mFocusedWindow'], capture_output=True, text=True).stdout
-                    if PKG in p2: sh_back(); log('ad back')  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
+                    if PKG in p2: sh_back(); log('ad back')
+                    else: log('ad back skipped: focus', p2.strip()[-60:])  # 16:27 광고 5분 동안 뒤로 0회 — 원인 기록용  # 광고: 30초마다 뒤로(포커스가 이 게임일 때만), 설치 버튼·광고 가운데는 안 누름
                 time.sleep(5)
             continue
         if since and getattr(main, 'last_ta', ''): open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' ad ' + main.last_ta.split('/')[-1] + ' ' + str(int(time.time() - since)) + chr(10))
