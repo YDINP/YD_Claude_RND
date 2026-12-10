@@ -230,7 +230,7 @@ def main(dur):
                     rx = red_x(img)
                     if rx: tap(*rx)
                     log('out of lives -> wait', w_, 's (next life timer', mm.group(0) if mm else '?', ')'); time.sleep(min(w_, 1800)); continue
-                if 'playon' in tl: cv2.imencode('.jpg', cv2.resize(getattr(main, 'last_img', img), (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/kn_fail_{getattr(main, "lv", 0)}_{time.strftime("%H%M")}.jpg'); main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
+                if 'playon' in tl: cv2.imencode('.jpg', cv2.resize(getattr(main, 'last_img', img), (1472, 920)))[1].tofile(f'D:/Temp/freecash-work/t1/kn_fail_{re.sub(r"\D", "", str(getattr(main, "lv", ""))) or "x"}_{time.strftime("%H%M")}.jpg'); main.lost = True; tap(1904, 308); log('close Continue? (X) — 이어하기 포기'); time.sleep(4)
                 else:
                     rx = red_x(img)
                     if rx: tap(*rx); log('close paid offer (red X)', rx); time.sleep(4)
