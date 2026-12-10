@@ -312,6 +312,8 @@ def main(dur):
                 log('nav loop detected -> mine exit + BACK, chores paused 30min'); open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + ' 슬라임 화면 왕복 루프 감지 → 광산 나가기+뒤로, 잡일 30분 중단' + chr(10)); continue
             if off == 1 and 'SL_WIN' in os.environ and time.time() - getattr(main, 'px_at', 0) > 15:  # 19:0x~19:30 광산 나가기(분홍) 직후 홈 탭이 다시 광산으로 보내 25분 왕복 → 분홍 X 직후엔 홈 탭 생략  # 마을(연구·광산) 화면에서 초록 «광산» 을 눌러 광산↔마을 왕복하던 루프(12/9 18:08) → 먼저 왼쪽 아래 홈(슬라임) 탭
                 main.nav = getattr(main, 'nav', []) + [time.time()]; tap(_W[0] + 47, _W[1] + 615); log('home tab'); time.sleep(3); continue
+            if priceguard.price_near(*P(205, 1238), 80, 18, img=img, log=lambda *a: None, pat=re.compile(r'방치\s*보상')):  # 05:0x 방치 보상 창(아래 ₩39,900 배너)에서 초록 '확인'을 가격 가드가 막아 nav loop → 위치 고정 '확인'(왼쪽)만
+                cx_, cy_ = P(125, 1611); rtap(cx_, cy_, 2); rtap(*P(207, 1780), 2); log('idle reward popup -> confirm (left, not bonus ad)'); continue
             gb = green_btn(img, ocr)
             if gb and off % 2 == 1:  # 코디 00:0x: 창 어디든 가격·구매·소환 글자가 있으면 초록 금지(23:58 소환 '10회 소환' → ₩3,000 부족 팝업, 23:57 '마지막 구매 기회 ₩17,000')
                 bad = priceguard.price_near(_W[0] + _W[2] // 2, _W[1] + _W[3] // 2, _W[2] // 2, _W[3] // 2, img=img, log=lambda *a: None, pat=re.compile(r'[₩₩]|\d\s*원|KRW|구매|구입|소환|결제|\d{1,3}[,.]\d{3}'))
