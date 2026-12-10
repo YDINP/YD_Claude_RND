@@ -7,6 +7,7 @@ import payguard
 
 ADB = 'adb'
 PKG = 'com.combo.knockout'
+ADSTOP = 'D:/Temp/freecash-work/t1/kn_adstop.txt'  # 보상형 광고 X 미출현 2연속이면 그날 중단
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -171,6 +172,9 @@ def main(dur):
                 for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
                     if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                 time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
+                if time.time() - getattr(main, 'rw_at', 0) < 600:
+                    main.rw_fail = getattr(main, 'rw_fail', 0) + 1; log('rewarded ad stuck (no X)', main.rw_fail)
+                    if main.rw_fail >= 2: open(ADSTOP, 'w').write(time.strftime('%m%d')); log('knockout rewarded ads stopped for today')
                 log('ad stuck 3min -> removed from recents + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
             if 'AdActivity' in ta and time.time() - ad_since > 30 and time.time() > getattr(main, 'ga_next', 0):  # 구글 광고 ▶|·Close (shbot 과 같은 판정)
                 main.ga_next = time.time() + 15; gi = shot()
@@ -189,6 +193,10 @@ def main(dur):
                         if 'com.android.vending' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                     time.sleep(2); ad_since = None; ad_wait = 0
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
+            elif time.time() < getattr(main, 'rw_until', 0): pass  # 보상형 광고(목숨) 중엔 BACK 금지 — 끝까지 봐야 보상
+            elif 'applovin' in ta.lower() and time.time() - getattr(main, 'rw_at', 0) < 600:  # 보상형 AppLovin 끝: 오른쪽 위 흰 X(어두운 원)만
+                xi = shot()
+                if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120: subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('rewarded applovin: X'); main.rw_fail = 0
             elif time.time() - ad_since >= 3 and ad_wait % 2 == 1:  # 코디 18:5x: 판 사이 전면 광고는 3초 뒤부터 BACK(전엔 12회≈100초)
                 if not focused(): log('ad: focus elsewhere -> no BACK (no focus tap on ad, 19:21 store opened twice)')  # 광고 위 포커스 회수 탭이 광고를 눌러 스토어가 열림
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
@@ -209,6 +217,9 @@ def main(dur):
                     import priceguard
                     t_ = priceguard.price_near(1473, 890, 120, 35, img=img, log=lambda *a: None, pat=re.compile(r'(\d{1,2})\s*[:.]\s*(\d{2})'))
                     mm = re.search(r'(\d{1,2})\s*[:.]\s*(\d{2})', t_ or ''); w_ = int(mm.group(1)) * 60 + int(mm.group(2)) + 5 if mm else 120
+                    stop = os.path.exists(ADSTOP) and open(ADSTOP).read().strip() == time.strftime('%m%d')
+                    if not stop and time.time() - getattr(main, 'rw_at', 0) > 1800 and priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'Free\s*Life', re.I)) and not priceguard.price_near(1517, 1367, 200, 45, img=img, log=lambda *a: None, pat=re.compile(r'₩|KRW|\d{3,}')):
+                        main.rw_at = time.time(); main.rw_until = time.time() + 75; tap(1517, 1367); log('lives: rewarded "1 Free Life" (30min rule)'); time.sleep(8); continue  # 코디 19:4x 허용
                     rx = red_x(img)
                     if rx: tap(*rx)
                     log('out of lives -> wait', w_, 's (next life timer', mm.group(0) if mm else '?', ')'); time.sleep(min(w_, 1800)); continue
