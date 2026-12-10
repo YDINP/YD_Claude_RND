@@ -33,6 +33,22 @@ def top_act():
     acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
     return acts[0] if acts else ''
 
+def kits(img):  # 위 막대 의료 키트 «N/16» 의 N (easyocr, Windows OCR 은 0 을 9 로 읽음). 못 읽으면 None
+    try:
+        if not hasattr(kits, 'rd'):
+            import easyocr; kits.rd = easyocr.Reader(['en'], gpu=True, verbose=False)
+        t = ''.join(kits.rd.readtext(cv2.resize(img[76:102, 1335:1395], None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC), allowlist='0123456789/', detail=0))
+        t = t.split('/')[0] if '/' in t else (t[:-2] if len(t) >= 3 and t.endswith('16') else t)
+        return int(t) if t.isdigit() and int(t) <= 16 else None
+    except Exception: return None
+
+def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모일 때까지 SH 차례를 슬라임에. 키트 0 + 광고 가능이면 통과(팝업→광고)
+    k = kits(img)
+    if k is None: return True
+    if k == 0 and time.time() - getattr(main, 'mk_ad', 0) > 1800: return True
+    if k >= min(3, need): return True
+    main.mk_wait = time.time() + 120; log('kits', k, '< need', min(3, need), '-> wait (slime turn)'); return False
+
 def sh_back():  # 뒤로는 포커스가 SH 일 때만(슬라임에 가면 종료 대화상자, 08:34·07:3x)
     if 'midnite' in (subprocess.run([ADB, 'shell', 'dumpsys window | grep mCurrentFocus'], capture_output=True, text=True).stdout.splitlines() or [''])[-1]:
         subprocess.run([ADB, 'shell', 'input keyevent 4'])
@@ -220,14 +236,17 @@ def main(dur):
                 if not mk[xx] and st is not None:
                     if xx - st > 100: med.append((st + xx) // 2)
                     st = None
-            if med and time.time() < getattr(main, 'mk_wait', 0): med = []  # 키트 0 이면 충전(약 1분 40초)까지 HP 회복 누르지 않음
+            if med and time.time() < getattr(main, 'mk_wait', 0): med = []
+            if med and not kit_gate(img, len(med)): time.sleep(2); continue  # 키트 0 이면 충전(약 1분 40초)까지 HP 회복 누르지 않음
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1190); time.sleep(2)
                 main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             if green(img[932, 1730]) and green(img[932, 1650]):  # 본사 팀 화면 «전투를 시작하려면 살아있는 영웅 1명 필요»(10:54, 3분 재실행 뒤) → 확인 → 다음 영웅 HP 회복(키트 0 이면 키트 팝업 처리로)
-                tap(1730, 932); time.sleep(2); hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
+                tap(1730, 932); time.sleep(2)
+                if not kit_gate(shot(), 3): continue
+                hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
             px = img[1246, 1474]
             if px[1] > 200 and px[2] < 160 and px[0] < 100 and img[1246, 1420][1] > 200:  # 보상(키트 등) 받은 뒤 초록 '계속하기'
