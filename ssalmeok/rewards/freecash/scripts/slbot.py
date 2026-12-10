@@ -249,7 +249,7 @@ def main(dur):
         main.upg = getattr(main, 'upg', 0) + 1
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         ui = shot(); ao = atk_open(ui)
-        if ao is False and main.upg % 10 == 1: log('attack locked (HP Lv 1500 needed) -> HP x4')
+        if ao is False and main.upg % 10 == 1: log('attack locked (HP Lv 1500 needed) -> HP x30')
         if ao is False: hx, hy = M(*HP); subprocess.run([ADB, 'shell', ';'.join([f'input tap {hx} {hy}; sleep 0.12'] * 30)])  # 코디 17:0x: 잠김이면 체력을 골드 닿는 데까지 몰아서(17:03 11.5B → 체력 +31Lv 로 소진)
         else:
             for _ in range(3): tap(*M(*ATK)); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1

@@ -326,6 +326,8 @@ def main(dur):
                 tap(1730, 932); time.sleep(2); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(2)  # 벤처스 화면에서도 뜸(13:25) → 영웅 카드가 있는 본사 탭으로
                 if not kit_gate(shot(), 3): continue
                 time.sleep(1.5); kq = kits(shot())
+                if kq is None:  # 본사 화면엔 키트 칸이 없음(17:20 확인) → 벤처스 탭(위에 N/16 표시)에서 읽고 본사로 복귀
+                    subprocess.run([ADB, 'shell', 'input tap 1640 1605']); time.sleep(2.5); kq = kits(shot()); subprocess.run([ADB, 'shell', 'input tap 1324 1604']); time.sleep(2.5)
                 if not kq: main.mk_wait = time.time() + 120; log('hq: kits', kq, '-> no heal tap (0 kits = ad heal, 16:43·17:06·17:15)'); continue  # 키트 0/못 읽음에서 회복 버튼 = 광고 회복(AppLovin·구글 전면, 3분 갇힘)
                 hx = [(1480, 406), (1200, 580), (1760, 580)][getattr(main, 'hq_i', 0) % 3]; main.hq_i = getattr(main, 'hq_i', 0) + 1
                 tap(*hx); log('hq: no living hero -> heal', hx); time.sleep(3); continue
