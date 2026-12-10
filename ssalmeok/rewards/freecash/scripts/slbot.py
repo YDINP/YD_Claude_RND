@@ -145,6 +145,9 @@ def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + �
         if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
             tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: bulk merge', slot)
         rtap(*P(205, 1785))
+    rtap(*P(145, 1735), 2.5); img = shot(); mx, my = P(265, 1680)  # 스킬 탭 → 일괄 합성(빨간 점일 때만, 14:0x 에픽 스킬 2개 올라 73 돌파)
+    if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
+        tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: skill bulk merge')
     rtap(*P(60, 1795), 3)  # 슬라임 창 닫기
     rtap(*P(175, 1795), 3); rtap(*P(300, 1660), 3)  # 마을 → 광산
     rtap(*P(285, 1315), 2.5); tap(*P(205, 1767)); time.sleep(2); rtap(*P(205, 1767)); rtap(*P(338, 1767)); log('chore: mine rewards')
@@ -222,6 +225,8 @@ def main(dur):
             q = qi[qy - 4:qy + 4, qx - 60:qx - 20].reshape(-1, 3).astype(int)
             if ((q[:, 2] > 200) & (q[:, 1] > 150) & (q[:, 0] < 130)).mean() > 0.5:  # 노란 «받기» 바일 때만(12/9 17:50 '슬라임 레벨 달성' 같은 이동형 퀘스트를 매 턴 눌러 도감 창만 오가며 강화를 못 함)
                 tap(qx, qy); log('quest claim'); time.sleep(1.5)
+        main.upg = getattr(main, 'upg', 0) + 1
+        if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*ATK)); time.sleep(1.2)
         tap(*M(*HP)); time.sleep(1.2)
