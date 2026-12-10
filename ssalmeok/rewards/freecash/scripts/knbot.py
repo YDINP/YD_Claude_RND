@@ -172,7 +172,7 @@ def main(dur):
                 for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
                     if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                 time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True)
-                if time.time() - getattr(main, 'rw_at', 0) < 600:
+                if 0 <= ad_since - getattr(main, 'rw_at', 0) < 30:  # 보상형으로 뜬 광고만(19:47 판 사이 전면 광고를 보상형 실패로 셈)
                     main.rw_fail = getattr(main, 'rw_fail', 0) + 1; log('rewarded ad stuck (no X)', main.rw_fail)
                     if main.rw_fail >= 2: open(ADSTOP, 'w').write(time.strftime('%m%d')); log('knockout rewarded ads stopped for today')
                 log('ad stuck 3min -> removed from recents + relaunch'); ad_since = None; ad_wait = 0; time.sleep(20); continue
@@ -194,11 +194,11 @@ def main(dur):
                     time.sleep(2); ad_since = None; ad_wait = 0
                 subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('relaunch game'); time.sleep(20 if 'vending' in ta else 0)
             elif time.time() < getattr(main, 'rw_until', 0): pass  # 보상형 광고(목숨) 중엔 BACK 금지 — 끝까지 봐야 보상
-            elif 'applovin' in ta.lower() and time.time() - getattr(main, 'rw_at', 0) < 600:  # 보상형 AppLovin 끝: 오른쪽 위 흰 X(어두운 원)만
+            elif 'applovin' in ta.lower() and 0 <= ad_since - getattr(main, 'rw_at', 0) < 30:  # 보상형 AppLovin 끝: 오른쪽 위 흰 X(어두운 원)만
                 xi = shot()
                 if xi is not None and xi[140, 2876].min() > 170 and xi[140, 2850].max() < 120: subprocess.run([ADB, 'shell', 'input tap 2876 140']); log('rewarded applovin: X'); main.rw_fail = 0
             elif time.time() - ad_since >= 3 and ad_wait % 2 == 1:  # 코디 18:5x: 판 사이 전면 광고는 3초 뒤부터 BACK(전엔 12회≈100초)
-                if not focused(): log('ad: focus elsewhere -> no BACK (no focus tap on ad, 19:21 store opened twice)')  # 광고 위 포커스 회수 탭이 광고를 눌러 스토어가 열림
+                if not focused(): subprocess.run([ADB, 'shell', f'am start -n {PKG}/.KnockOutActivity'], capture_output=True); time.sleep(1); log('ad: focus via am start (no tap on ad)')  # 화면 탭 없이 포커스만  # 광고 위 포커스 회수 탭이 광고를 눌러 스토어가 열림
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
             time.sleep(8); continue
         ad_wait = 0
