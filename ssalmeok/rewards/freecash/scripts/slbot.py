@@ -143,10 +143,18 @@ def red_dots(img, x0, y0, x1, y1):  # 빨간 알림 점(카드 왼쪽 위) 중�
 def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투력 7.26C→13.2C, 77 돌파)·더블샷이 2.5h 방치 → 잡일마다 몰아서
     x, y = P(200, 1600); x2, y2 = P(200, 1800)
     for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 목록 맨 위로
-    a, b = P(200, 1740); c, d = P(200, 1600); subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2)  # 천천히 140px → 치명타 피해·더블샷 줄
-    img = shot()
-    for (rx, ry, n, name) in ((327, 1647, 200, 'crit dmg'), (327, 1697, 5, 'double shot')):  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
-        tx, ty = P(rx, ry)
+    a, b = P(200, 1740); c, d = P(200, 1600); img = None; base = None
+    for k in range(3):  # 코디 21:5x: 천천히 140px 씩 최대 3회 → '치명타 피해 Lv800 달성 시' 흰 잠금 글자 띠를 찾아 그 아래 줄 = 치명타 피해
+        subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2); img = shot()
+        if img is None: continue
+        x0, _ = P(135, 0); x1, _ = P(290, 0)
+        for yy in range(P(0, 1585)[1], P(0, 1760)[1], 3):
+            if (img[yy:yy + 14, x0:x1].min(axis=2) > 200).sum() > 80: base = yy + 7; break
+        if base: break
+    if base is None: log('crit rows: lock text band not found'); [subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']) for _ in range(2)]; return
+    rows = ((P(327, 0)[0], base + 45, 200, 'crit dmg'), (P(327, 0)[0], base + 95, 5, 'double shot'))
+    for (rx, ry, n, name) in rows:  # 21:1x 비용 추정: 치명타 피해 Lv800 까지 약 2.3B(싸다, 확률 줄 해제), 더블샷은 레벨당 x1.2 라 1001 은 불가 → 치명타 피해 우선
+        tx, ty = rx, ry
         if img is not None:
             r_ = img[ty - 8:ty + 8, tx - 40:tx + 40].reshape(-1, 3).astype(int)  # 버튼 글자(검정) 피해 영역 비율로(20:57 글자 픽셀 (0,0,0) 로 오판)
             gr = ((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean(); gy = ((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15) & (r_[:, 1] > 40) & (r_[:, 1] < 140)).mean()
@@ -272,6 +280,9 @@ def main(dur):
         main.upg = getattr(main, 'upg', 0) + 1
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         ui = shot(); ao = atk_open(ui)
+        if ao is not False and ui is not None and time.time() - getattr(main, 'cd_at', 0) > 180:  # 공격 버튼이 회색(골드 부족)이면 치명타 피해 우선(코디 21:5x)
+            ax_, ay_ = P(300, 1600); bb_, gg_, rr_ = (int(v) for v in ui[ay_, ax_])
+            if abs(bb_ - gg_) < 15 and abs(gg_ - rr_) < 15: main.cd_at = time.time(); crit_dmg()
         if ao is True and not getattr(main, 'unl', False):  # 공격 해제 기록(코디 18:3x: SH 는 22시 Thunder 별 뒤 재개 — 플래그는 그대로)
             main.unl = True; log('attack unlocked'); main.boss_next = 0
             open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + ' 슬라임 공격력 잠금 해제(체력 1500) → 공격 연속·보스' + chr(10))
