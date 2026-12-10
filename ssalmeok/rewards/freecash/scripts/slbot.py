@@ -119,6 +119,13 @@ def keep_window():
     if got != want:
         subprocess.run([ADB, 'shell', f'am task resize {m.group(1)} {want[0]} {want[1]} {want[2]} {want[3]}']); log('window moved', got, '-> resize', want)
 
+def atk_open(img):  # 공격력 강화 버튼이 밝은 초록이면 열림, 어두운 초록(잠금 글자 위)이면 잠김(체력 Lv 마디). 못 읽으면 None
+    if img is None: return None
+    x, y = P(300, 1600); b, g, r = (int(v) for v in img[y, x])
+    if g > 140 and g - r > 80: return True
+    if g < 100 and g - r > 25: return False
+    return None
+
 def P(x, y): return _W[0] + x - 5, _W[1] + y - 1180  # 작은 창(5,1180) 기준으로 잰 화면 좌표(12/10 11:2x 손작업)
 
 def rtap(x, y, w=2.0):  # 위치를 아는 닫기·탭 버튼(가격 가드 생략 — 패스 X 옆에 ₩ 글자가 있어 가드가 막음)
@@ -135,7 +142,7 @@ def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + �
     rtap(*P(46, 1255), 3); img = shot(); cx, cy = P(125, 1605)  # 방치 보상 상자(왼쪽 위) → 초록 «확인»만(보너스 광고·₩ 상품 안 누름) — 15:3x 720분 221B
     if img is not None and img[cy, cx][1] > 150 and img[cy, cx][2] < 120 and img[cy, cx][0] < 140:
         rtap(cx, cy); log('chore: idle reward'); chores.grew = True  # 옆 ₩ 상품 글자 때문에 가격 가드가 막아 위치 고정 탭
-        rtap(*P(205, 1770), 2); ax, ay = P(330, 1600)
+        rtap(*P(205, 1770), 2); ax, ay = P(330, 1600) if atk_open(shot()) is not False else P(330, 1650)
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {ax} {ay}; sleep 0.15'] * 80)])  # 받은 골드를 바로 공격 강화
     rtap(*P(205, 1770), 2)
     rtap(*P(60, 1795), 3)  # 홈 탭 → 슬라임 창
@@ -239,9 +246,9 @@ def main(dur):
                 tap(qx, qy); log('quest claim'); time.sleep(1.5)
         main.upg = getattr(main, 'upg', 0) + 1
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
-        tap(*M(*ATK)); time.sleep(1.2)
-        tap(*M(*ATK)); time.sleep(1.2)
-        tap(*M(*ATK)); time.sleep(1.2)  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
+        ui = shot(); ao = atk_open(ui)
+        if ao is False and main.upg % 10 == 1: log('attack locked (HP Lv 1500 needed) -> HP x4')
+        for _ in range(3): tap(*M(*(ATK if ao is not False else HP))); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
         tap(*M(*HP)); time.sleep(1.2)  # 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
         tap(*M(1816, 1640)); time.sleep(1.2)  # 넷째 줄(공격속도/치명타 확률)
         img = shot()
