@@ -24,6 +24,12 @@ def vending_guard(bot, log=print, adb='adb'):
         if not billing and time.time() - float(open(FLAG).read().strip()) < 60: return False
     except (OSError, ValueError):
         pass
+    if not billing:  # 광고(AdActivity·AppLovin)가 스스로 넘긴 스토어 → 스토어 작업만 빼고 정지·경보 없이 계속(코디 12:15, 결제 시트는 예외)
+        acts = subprocess.run([adb, 'shell', 'dumpsys activity activities | grep -E "AdActivity|AppLovinFullscreenActivity"'], capture_output=True, text=True).stdout
+        if acts.strip():
+            vt = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([adb, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'com.android.vending' in l and 'taskId=' in l]
+            for t in vt: subprocess.run([adb, 'shell', f'am stack remove {t}'])
+            if vt: log(f'PAYGUARD store from ad -> store task removed {vt}, no pause'); return True
     subprocess.run([adb, 'shell', 'input keyevent 4'])
     time.sleep(1)
     subprocess.run([adb, 'shell', 'input keyevent 4'])
