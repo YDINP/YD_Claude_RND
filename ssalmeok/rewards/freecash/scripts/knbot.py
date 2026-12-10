@@ -237,7 +237,7 @@ def main(dur):
                     else: time.sleep(20)
                 continue
             m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or getattr(main, 'lost', False); main.lost = False  # 18:51 이어하기 포기→광고→'Level 34' 버튼을 클리어로 잘못 셈
-            if shots == 0 and not fail: log('start button (no shots) -> not counted'); m_ and open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1)); main.lv = int(m_.group(1)) if m_ else getattr(main, 'lv', '?'); tap(*gb); level_start = time.time(); time.sleep(5); continue  # Claim 뒤 시작 버튼을 클리어로 두 번 셈(19:04)
+            if shots == 0: log('start/retry button (no shots) -> not counted'); m_ and open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1)); main.lv = int(m_.group(1)) if m_ else getattr(main, 'lv', '?'); tap(*gb); level_start = time.time(); time.sleep(5); continue  # Claim 뒤 시작 버튼을 클리어로 두 번 셈(19:04)
             main.tries = getattr(main, 'tries', 0) + 1
             if m_: open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1))  # 다음 판 버튼 'Level N' = 지금 할 판 → progress.log 용
             log('level', getattr(main, 'lv', '?'), 'try', main.tries, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'fail' if fail else 'clear')  # 코디 18:4x: 판당 시도·시간 기록
