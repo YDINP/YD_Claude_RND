@@ -171,7 +171,7 @@ def main(dur):
                     continue
                 if 'AdActivity' in ta and FS and el >= 30 and time.time() > getattr(main, 'ga_next', 0) and time.time() > getattr(main, 'rw_until', 0):  # 구글 광고 왼쪽 위 흰 원 «▶|»(건너뛰기/닫기) — 뒤로에 안 닫혀 5분 재시작(12:00·12:18·12:30)
                     gi = shot(); main.ga_next = time.time() + 15
-                    if gi is not None and gi[160, 812].min() > 235 and gi[184, 790].min() > 235 and gi[184, 812].max() < 90 and 220 < gi[184, 2000].mean() < 245:
+                    if gi is not None and ((gi[160, 812].min() > 235 and gi[184, 790].min() > 235 and gi[184, 812].max() < 90 and 220 < gi[184, 2000].mean() < 245) or (gi[184, 812].min() > 170 and gi[160, 812].max() < 70 and gi[184, 790].max() < 70 and gi[184, 770].max() < 70)):  # 흰 원+검은 아이콘(12:30) 또는 어두운 원+흰 아이콘(14:42 Lords Mobile)
                         subprocess.run([ADB, 'shell', 'input tap 812 184']); log('google ad: skip/close'); time.sleep(3); continue
                 if 'AdActivity' in ta and el // 60 != getattr(main, 'ga_shot', -1) and el >= 40:  # 구글 광고가 뒤로에 안 닫혀 5분 재시작(12:00·12:18) → 닫기 자리 학습용 화면
                     main.ga_shot = el // 60; gi = shot()
