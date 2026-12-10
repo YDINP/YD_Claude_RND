@@ -164,7 +164,7 @@ def main(dur):
         # 12/9 10:28 광고 카드가 탭돼 Play 스토어로 넘어감 → 게임 화면(KnockOutActivity)이 아니면 탭하지 않는다
         ta = top_act()
         if 'KnockOutActivity' not in ta:
-            ad_wait += 1; ad_since = ad_since or time.time()
+            ad_wait += 1; ad_since = ad_since or time.time(); main.ad_last = time.time()
             if os.path.exists('D:/Temp/freecash-work/t1/pf.focus') and time.time() - os.path.getmtime('D:/Temp/freecash-work/t1/pf.focus') < 60 and 'midnite' in ta:
                 time.sleep(5); continue  # SH 가 30분 무료 수령 중(shbot 이 pf.focus 갱신) → 끼어들지 않음
             if time.time() - ad_since > 180 and PKG in ta:  # 광고 3분 넘음 → 최근 앱에서 제거·재실행(force-stop 금지, 코디 규칙)
@@ -193,7 +193,8 @@ def main(dur):
                 if not focused(): subprocess.run([ADB, 'shell', 'input tap 2650 900']); time.sleep(0.5)
                 if focused(): subprocess.run([ADB, 'shell', 'input keyevent 4']); log('ad BACK'); ad_wait = 0
             time.sleep(8); continue
-        ad_wait = 0; ad_since = None
+        ad_wait = 0
+        if ad_since and time.time() - getattr(main, 'ad_last', 0) > 30: ad_since = None  # 19:10 Moloco: BACK 하면 잠깐 게임 화면 → 또 광고, 매번 1 로 초기화돼 3분 규칙이 안 걸림 → 30초 이상 게임 화면일 때만 초기화
         img = shot()
         if img is None: time.sleep(2); continue
         gb = green_button(img)
@@ -211,6 +212,7 @@ def main(dur):
                     else: time.sleep(20)
                 continue
             m_ = re.search(r'level\s*(\d+)', txt.lower()); fail = any(w in tl for w in ('retry', 'tryagain', 'playagain', 'restart')) or getattr(main, 'lost', False); main.lost = False  # 18:51 이어하기 포기→광고→'Level 34' 버튼을 클리어로 잘못 셈
+            if shots == 0 and not fail: log('start button (no shots) -> not counted'); m_ and open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1)); main.lv = int(m_.group(1)) if m_ else getattr(main, 'lv', '?'); tap(*gb); level_start = time.time(); time.sleep(5); continue  # Claim 뒤 시작 버튼을 클리어로 두 번 셈(19:04)
             main.tries = getattr(main, 'tries', 0) + 1
             if m_: open('D:/Temp/freecash-work/t1/kn_level.txt', 'w').write(m_.group(1))  # 다음 판 버튼 'Level N' = 지금 할 판 → progress.log 용
             log('level', getattr(main, 'lv', '?'), 'try', main.tries, 'shots', shots, 'sec', int(time.time() - level_start), 'result', 'fail' if fail else 'clear')  # 코디 18:4x: 판당 시도·시간 기록
