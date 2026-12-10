@@ -51,6 +51,14 @@ def green(px):
 
 def main(dur):
     end = time.time() + dur; since = None; n = 0; idle = 0
+    try:  # 재시작해도 최근 실패 기억(sh_fail.log 의 오늘 시각)
+        import datetime; today = datetime.date.today()
+        main.fails = [datetime.datetime.combine(today, datetime.time.fromisoformat(l.split()[0])).timestamp() for l in open('D:/Temp/freecash-work/t1/sh_fail.log') if l[:2].isdigit()]
+    except (OSError, ValueError): pass
+    try:  # 마지막 의료 키트 광고 시각(30분 규칙)
+        ts = [l.split()[0] for l in open('D:/Temp/freecash-work/t1/sh_ads.log') if 'medkit ad start' in l]
+        if ts: main.mk_ad = datetime.datetime.combine(datetime.date.today(), datetime.time.fromisoformat(ts[-1])).timestamp()
+    except (OSError, ValueError, NameError): pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
         ph = time.time() % 180
@@ -168,11 +176,15 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'am start -n com.loadcomplete.slimeidle/com.loadcomplete.UnityPlayerActivityExtension'], capture_output=True); time.sleep(2)  # 홈이 슬라임 이동식 창도 숨김(04:31) → 슬라임 먼저 되살리고 SH 를 맨 앞으로
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], capture_output=True); time.sleep(4); log('pause->back (save)'); continue
         hit = [x for x in UPG if green(img[UPG_Y, x])] if (not FS or in_battle(img)) else []  # 강화는 전투 화면에서만(08:12 상점 '뒤로' 초록을 강화로 읽고 계속 눌러 상점에 갇힘)
-        if hit and UPG[3] not in hit:  # 수입 강화를 살 돈을 모으려고 다른 강화는 4번 중 1번만
+        fails = [t for t in getattr(main, 'fails', []) if time.time() - t < 1800]; main.fails = fails
+        power = len([t for t in fails if time.time() - t < 600]) >= 2 or (fails and getattr(main, 'power', False))  # 10분에 실패 2회 → 체력·공격 우선, 30분 무실패면 수입 우선으로 복귀(코디 09:08)
+        if power != getattr(main, 'power', False): main.power = power; log('upgrade mode', 'power' if power else 'income')
+        if not power and hit and UPG[3] not in hit:  # 수입 강화를 살 돈을 모으려고 다른 강화는 4번 중 1번만
             main.sv = getattr(main, 'sv', 0) + 1
             if main.sv % 4: hit = []
         if hit:
-            x = UPG[3] if UPG[3] in hit else hit[n % len(hit)]; tap(x, UPG_Y - 40); n += 1; idle = 0  # 수입(현금/초) 강화 먼저(코디 07:56)
+            pref = [UPG[0], UPG[1]] if getattr(main, 'power', False) else [UPG[3]]
+            x = next((u for u in pref if u in hit), hit[n % len(hit)]); tap(x, UPG_Y - 40); n += 1; idle = 0  # 수입 우선(07:56) / 실패 잦으면 체력·공격 우선
             log('upgrade', UPG.index(x), 'green', len(hit))
             time.sleep(1.5)
         if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
@@ -185,6 +197,11 @@ def main(dur):
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
+            if img[1026, 1472][2] > 200 and img[1026, 1472][1] < 80 and img[1026, 1472][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
+                if time.time() - getattr(main, 'mk_ad', 0) > 1800:
+                    main.mk_ad = time.time(); main.rw_until = time.time() + 45; open('D:/Temp/freecash-work/t1/sh_ads.log', 'a').write(time.strftime('%H:%M:%S') + ' medkit ad start' + chr(10))
+                    subprocess.run([ADB, 'shell', 'input tap 1472 1026']); log('medkit ad x4'); time.sleep(5); continue
+                subprocess.run([ADB, 'shell', 'input tap 1470 1384']); log('medkit ad: no (30min rule)'); time.sleep(2); continue
             row = img[1180].astype(int); mk = (row[:, 2] > 240) & (row[:, 1] < 70) & (row[:, 0] > 130); med = []; st = None  # «HP 회복» 진분홍 버튼 덩어리(배경 분홍보다 진함, 영웅 2·3명 배치 모두)
             for xx in range(740, 2210):
                 if mk[xx] and st is None: st = xx
@@ -193,7 +210,7 @@ def main(dur):
                     st = None
             if med:  # 레벨 실패/완료: 쓰러진 영웅 «HP 회복»(무료 의료 키트, 시간 지나면 충전) → 계속하다
                 for x in med: tap(x, 1190); time.sleep(2)
-                open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
+                main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
