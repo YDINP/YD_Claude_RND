@@ -214,10 +214,13 @@ def main(dur):
                 main.fails = getattr(main, 'fails', []) + [time.time()]; open('D:/Temp/freecash-work/t1/sh_fail.log', 'a').write(time.strftime('%H:%M:%S') + ' fail heal ' + str(len(med)) + chr(10)); log('medkit', len(med)); time.sleep(1); tap(1614, 1480); time.sleep(3); continue
             if green(img[1028, 1280]) and img[1028, 1660][0] > 150:  # «다시 오신 것을 환영» 수익 청구하기(옆 파란 젬 버튼·분홍 광고 버튼은 안 누름)
                 tap(1280, 1028); time.sleep(4); tap(1474, 1246); log('welcome claim'); time.sleep(2); continue
+            px = img[1246, 1474]
+            if px[1] > 200 and px[2] < 160 and px[0] < 100 and img[1246, 1420][1] > 200:  # 보상(키트 등) 받은 뒤 초록 '계속하기'
+                tap(1474, 1246); log('reward continue'); time.sleep(2); continue
             main.nb = 0 if hit else getattr(main, 'nb', 0) + 1; log('not battle (no AUTO) -> no blind taps', main.nb)
             if main.nb and main.nb % 20 == 0:  # 오래 전투 아님 → 화면 저장 + decision.log 경보(코디 09:35)
-                subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb20.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb20.png', 'D:/Temp/freecash-work/t1/sh_nb20.png'], capture_output=True)
-                open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ SH 전투 아님 {main.nb}회 연속 — t1/sh_nb20.png' + chr(10)); log('ALERT not battle', main.nb)
+                ok, buf = cv2.imencode('.jpg', cv2.resize(img, (img.shape[1] // 2, img.shape[0] // 2))); buf.tofile('D:/Temp/freecash-work/t1/sh_nb20.tmp'); os.replace('D:/Temp/freecash-work/t1/sh_nb20.tmp', 'D:/Temp/freecash-work/t1/sh_nb20.jpg')
+                open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' ⚠ SH 전투 아님 {main.nb}회 연속 — t1/sh_nb20.jpg' + chr(10)); log('ALERT not battle', main.nb)
             if main.nb and main.nb % 8 == 0:  # 30초 넘게 전투 아님 → 화면 저장 후 뒤로 한 번(팝업 닫기)
                 subprocess.run([ADB, 'shell', 'screencap -p /sdcard/sh_nb.png']); subprocess.run([ADB, 'pull', '/sdcard/sh_nb.png', 'D:/Temp/freecash-work/t1/sh_nb.png'], capture_output=True)
                 sh_back(); log('not battle 8x -> back')
