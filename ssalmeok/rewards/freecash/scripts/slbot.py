@@ -121,6 +121,8 @@ def keep_window():
 
 def atk_open(img):  # 공격력 강화 버튼이 밝은 초록이면 열림, 어두운 초록(잠금 글자 위)이면 잠김(체력 Lv 마디). 못 읽으면 None
     if img is None: return None
+    x0, y0 = P(135, 1596); x1, y1 = P(290, 1614)
+    if (img[y0:y1, x0:x1].min(axis=2) > 200).sum() > 80: return False  # 공격 줄 위 흰 잠금 글자 «체력 Lv N 달성 시 잠금 해제»(17:03 골드 부족이면 버튼이 회색이라 색만으론 못 가림)
     x, y = P(300, 1600); b, g, r = (int(v) for v in img[y, x])
     if g > 140 and g - r > 80: return True
     if g < 100 and g - r > 25: return False
@@ -248,7 +250,9 @@ def main(dur):
         if main.upg % 10 == 1: log('upgrade round', main.upg)  # 코디 14:0x: 강화가 로그에 안 보임 → 10회마다 기록
         ui = shot(); ao = atk_open(ui)
         if ao is False and main.upg % 10 == 1: log('attack locked (HP Lv 1500 needed) -> HP x4')
-        for _ in range(3): tap(*M(*(ATK if ao is not False else HP))); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
+        if ao is False: hx, hy = M(*HP); subprocess.run([ADB, 'shell', ';'.join([f'input tap {hx} {hy}; sleep 0.12'] * 30)])  # 코디 17:0x: 잠김이면 체력을 골드 닿는 데까지 몰아서(17:03 11.5B → 체력 +31Lv 로 소진)
+        else:
+            for _ in range(3): tap(*M(*ATK)); time.sleep(1.2)  # 16:5x 공격력이 '체력 Lv 1500 달성 시 잠금 해제'로 막혀 2.5h 공격 탭이 헛돎 → 잠기면 체력에 몰아줌  # 15:0x 보스전 관찰: 시간 초과(슬라임 생존, 보스 HP 1.67C→~1C 남음) = 화력 부족 → 공격 3 : 체력 1
         tap(*M(*HP)); time.sleep(1.2)  # 공격력은 체력 Lv 마디(900 등)마다 잠김 → 체력도 공격력만큼(12/9 23:40 공격력 900 잠금으로 골드 1.5B 묵힘)
         tap(*M(1816, 1640)); time.sleep(1.2)  # 넷째 줄(공격속도/치명타 확률)
         img = shot()
