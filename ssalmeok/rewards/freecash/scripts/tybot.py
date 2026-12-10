@@ -72,6 +72,13 @@ def main(dur):
         if img is None: time.sleep(3); continue
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
+        if time.time() - getattr(main, 'st_at', 0) > 60:  # 코디 07:1x: 결과 화면 '레벨: N / 경험치: a/b' 를 읽어 progress 용 파일로
+            t_ = priceguard.price_near(1560, 1042, 260, 50, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*/\s*\d+'))
+            if t_:
+                main.st_at = time.time(); m1 = re.search(r'(\d+)\s*/\s*(\d+)', t_); lv_ = re.search(r'레벨\D{0,3}(\d+)', t_)
+                cp = priceguard.price_near(1040, 134, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'\d{3,}'))
+                line = f"toy Lv {lv_.group(1) if lv_ else '?'} 경험 {m1.group(1)}/{m1.group(2)} 전투력 {re.sub(r'[^0-9]', '', cp or '') or '?'}"
+                open(T + 'toy_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + line); log(line)
         if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
             main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3
             auto_ = priceguard.price_near(1471, 256, 200, 50, img=img, log=lambda *a: None, pat=re.compile(r'오토|수익'))
@@ -84,7 +91,7 @@ def main(dur):
         r_ = img[1480:1570, 1750:1850].reshape(-1, 3).astype(int)  # 전장 '도전' 노란 원 — 없으면 메뉴 화면
         field = ((r_[:, 2] > 200) & (r_[:, 1] > 150) & (r_[:, 0] < 120)).mean() > 0.3
         main.off = 0 if field else getattr(main, 'off', 0) + 1
-        if main.off and main.off % 5 == 0 and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
+        if main.off and main.off % 12 == 0 and not priceguard.price_near(1471, 206, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r"번째s*턴")) and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
         if tap(x, y, img) and nm != 'empty': log(nm)
         time.sleep(2.5)
