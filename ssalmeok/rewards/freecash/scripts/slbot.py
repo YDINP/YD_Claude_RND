@@ -178,17 +178,21 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
             r_ = img[ty - 8:ty + 8, tx - 40:tx + 40].reshape(-1, 3).astype(int)  # 버튼 글자(검정) 피해 영역 비율로(20:57 글자 픽셀 (0,0,0) 로 오판)
             gr = ((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean(); gy = ((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15) & (r_[:, 1] > 40) & (r_[:, 1] < 140)).mean()
             if gr < 0.3 and gy < 0.3:  # 아이콘으로 찾은 줄이 어긋남 → 버튼 줄 + 값 'nA%' OCR 로 다시
-                ty = None; fx = P(327, 0)[0]; runs = []; cur = None
-                for yy in range(P(0, 1585)[1], P(0, 1760)[1], 2):
-                    q_ = img[yy, fx - 40:fx + 40].astype(int); on = (((q_[:, 1] > 140) & (q_[:, 1] - q_[:, 2] > 80)).mean() > 0.5) or (((abs(q_[:, 0] - q_[:, 1]) < 15) & (abs(q_[:, 1] - q_[:, 2]) < 15) & (q_[:, 1] > 40) & (q_[:, 1] < 140)).mean() > 0.5)
-                    if on and cur is None: cur = yy
-                    if not on and cur is not None: runs.append((cur + yy) // 2); cur = None
-                mg_ = []
-                for r0 in runs:
-                    if mg_ and r0 - mg_[-1][-1] < 30: mg_[-1].append(r0)
-                    else: mg_.append([r0])
-                for c_ in [sum(g) // len(g) for g in mg_]:
-                    if priceguard.price_near(P(110, 0)[0], c_ + 12, 75, 28, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): ty = c_; break
+                ty = None; fx = P(327, 0)[0]
+                for att in range(2):  # 06:12 치명 피해 줄이 창 아래 끝(y>1760)에 걸려 못 찾음 → 한 번 더 천천히 올려 재탐색
+                  if att: subprocess.run([ADB, 'shell', f'input swipe {a} {b} {c} {d} 2500']); time.sleep(2); img = shot() if shot else img
+                  if img is None or ty is not None: break
+                  runs = []; cur = None
+                  for yy in range(P(0, 1585)[1], P(0, 1760)[1], 2):
+                      q_ = img[yy, fx - 40:fx + 40].astype(int); on = (((q_[:, 1] > 140) & (q_[:, 1] - q_[:, 2] > 80)).mean() > 0.5) or (((abs(q_[:, 0] - q_[:, 1]) < 15) & (abs(q_[:, 1] - q_[:, 2]) < 15) & (q_[:, 1] > 40) & (q_[:, 1] < 140)).mean() > 0.5)
+                      if on and cur is None: cur = yy
+                      if not on and cur is not None: runs.append((cur + yy) // 2); cur = None
+                  mg_ = []
+                  for r0 in runs:
+                      if mg_ and r0 - mg_[-1][-1] < 30: mg_[-1].append(r0)
+                      else: mg_.append([r0])
+                  for c_ in [sum(g) // len(g) for g in mg_]:
+                      if priceguard.price_near(P(110, 0)[0], c_ + 12, 75, 28, img=img, log=lambda *a: None, pat=re.compile(r'\d[A-Z]\s*%')): ty = c_; break
                 if ty is None: cv2.imwrite('D:/Temp/freecash-work/t1/sl_crit_fail.png', img); log('crit rows not found at', name, round(gr, 2), round(gy, 2), 'runs', [sum(g) // len(g) for g in mg_]); break
                 log('crit rows: value OCR at', ty)  # 초록(가능)·회색(골드 부족) 버튼이 아니면 줄 위치가 어긋난 것 → 안 누름
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {tx} {ty}; sleep 0.08'] * n)]); log('chore:', name, 'x', n)
