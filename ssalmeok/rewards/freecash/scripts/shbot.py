@@ -252,6 +252,14 @@ def main(dur):
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
             if img[700, 1300][0] > 180 and img[700, 1300][2] < 80 and img[1026, 1430][0] > 150 and img[1026, 1430][2] < 60:  # 키트 팝업의 파란 티켓 «x4» 변형(광고 횟수 소진 무렵, 14:57) — 티켓 쓰지 않고 «아니오»
+                if not getattr(main, 'tk_tried', False) or time.time() - getattr(main, 'tk_ok', 0) < 7200:  # 코디 15:1x: 파란 티켓(무료 재화)이면 티켓으로 키트 — 가격 글자 없을 때만, 실패하면 그 뒤론 '아니오'
+                    if not priceguard.price_near(1472, 1026, 300, 120, img=img, log=log):
+                        main.tk_tried = True; cv2.imencode('.jpg', cv2.resize(img, (1472, 920)))[1].tofile('D:/Temp/freecash-work/t1/sh_ticket_before.jpg')
+                        subprocess.run([ADB, 'shell', 'input tap 1472 1026']); time.sleep(4); a_ = shot()
+                        if a_ is not None: cv2.imencode('.jpg', cv2.resize(a_, (1472, 920)))[1].tofile('D:/Temp/freecash-work/t1/sh_ticket_after.jpg')
+                        k_ = kits(a_) if a_ is not None else None; log('medkit ticket used -> kits', k_)
+                        if k_: main.tk_ok = time.time()
+                        open('D:/Temp/freecash-work/t1/decision.log', 'a').write(time.strftime('%H:%M') + f' SH 키트 팝업 파란 티켓 사용 → 키트 {k_} (전후 화면 t1/sh_ticket_*.jpg)' + chr(10)); continue
                 subprocess.run([ADB, 'shell', 'input tap 1470 1384']); main.mk_wait = time.time() + 100; log('medkit ticket popup -> no'); time.sleep(2); continue
             if img[1026, 1430][2] > 200 and img[1026, 1430][1] < 80 and img[1026, 1430][0] > 150 and img[700, 1300][0] > 180 and img[700, 1300][2] < 80:  # 의료 키트 0 → «의료 킷 ▶x4» 팝업(파란 판). 보상형 광고는 30분에 1회(코디 09:08), 아니면 «아니오»
                 if time.time() - getattr(main, 'mk_ad', 0) > 1800:
