@@ -1,0 +1,59 @@
+# 토이 삼국(com.jsjskr.google) — SH 키트 대기(sh_yield 20초 안 갱신) 동안만 전체 화면으로 진행.
+# 대화는 빈 자리 탭으로 넘기고 '도전'을 누름. 가격·구매 글자가 근처면 탭하지 않고 BACK.
+import subprocess, time, sys, os
+import cv2, numpy as np
+import payguard, priceguard
+
+ADB = 'adb'
+PKG = 'com.jsjskr.google'
+ACT = PKG + '/com.cocos.game.AppActivity'
+T = 'D:/Temp/freecash-work/t1/'
+CHALLENGE = (1797, 1530)
+NEUTRAL = (1472, 1160)
+CYCLE = [(1100, 1250, 'empty'), (1797, 1525, 'challenge'), (1667, 1560, 'sortie'), (1471, 1640, 'confirm'), (1100, 1250, 'empty'), (1890, 180, 'skip')]  # 대화 넘기기·도전·출전·확인·SKIP (01:2x 튜토리얼 실측)
+
+def shot():
+    b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
+    priceguard.LAST = cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    return priceguard.LAST
+
+def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+def top_act():
+    p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
+    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
+    return acts[0] if acts else ''
+
+def tap(x, y, img):
+    if priceguard.price_near(x, y, img=img, log=log): return False
+    subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; input tap {x} {y}']); return True
+
+def yield_fresh():
+    try: return time.time() - os.path.getmtime(T + 'sh_yield') < 20
+    except OSError: return False
+
+def main(dur):
+    end = time.time() + dur; n = 0; snap = 0
+    while time.time() < end:
+        if payguard.vending_guard('tybot', log): continue
+        if os.environ.get('TY_GATE') and not yield_fresh():  # 코디 01:2x: 토이 삼국 > SH — 기본은 상시
+            if time.time() - getattr(main, 'wl', 0) > 600: main.wl = time.time(); log('SH active -> wait')
+            time.sleep(10); continue
+        ta = top_act()
+        if PKG not in ta:
+            if 'midnite' in ta and 'AdActivity' not in ta and 'applovin' not in ta.lower() or 'launcher' in ta:
+                subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1']); log('toy front'); time.sleep(4)
+            else: time.sleep(5)
+            continue
+        img = shot()
+        if img is None: time.sleep(3); continue
+        if time.time() - snap > 300:
+            snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
+        if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('price on screen -> BACK'); time.sleep(3); continue
+        n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
+        if tap(x, y, img) and nm != 'empty': log(nm)
+        time.sleep(2.5)
+
+if __name__ == '__main__':
+    import botlock; botlock.take('tybot'); main(int(sys.argv[1]))
