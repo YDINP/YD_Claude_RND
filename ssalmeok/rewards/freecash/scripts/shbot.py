@@ -61,6 +61,8 @@ def main(dur):
     except (OSError, ValueError, NameError): pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if time.time() < getattr(main, 'mk_wait', 0):  # 전멸+키트 0+광고 불가 → 키트 찰 때까지 SH 차례를 슬라임에 넘김(코디 09:50)
+            open('D:/Temp/freecash-work/t1/sh_yield', 'w').write(str(time.time())); time.sleep(5); continue
         ph = time.time() % 180
         if ph >= SHTURN: time.sleep(min(10, 180 - ph)); continue
         open(FOCUS, 'w').write(str(time.time()))
