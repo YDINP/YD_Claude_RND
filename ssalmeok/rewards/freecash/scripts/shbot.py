@@ -176,8 +176,8 @@ def main(dur):
             log('upgrade', UPG.index(x), 'green', len(hit))
             time.sleep(1.5)
         if FS and not in_battle(img):  # 전투 표지(카드 옆 «AUTO» 글자 템플릿) 없음: 팝업·상점 제안·레벨 완료·로딩 → 카드·합동 자리 막 탭 금지(06:06 결제 시트)
-            if img[1140, 1612][2] > 200 and img[1140, 1612][1] > 180 and img[1140, 1612][0] < 60 and img[1140, 1290][2] > 180 and img[1140, 1290][1] < 80:  # «무료 보석» 오퍼월 팝업 → 빨간 «괜찮아요»(노란 «제안 보기» 금지)
-                subprocess.run([ADB, 'shell', 'input tap 1290 1140']); log('offerwall: no thanks'); time.sleep(2); continue
+            if img[1140, 1612][2] > 200 and img[1140, 1612][1] > 180 and img[1140, 1612][0] < 60 and img[1140, 1250][2] > 180 and img[1140, 1250][1] < 80:  # «무료 보석» 오퍼월 팝업 → 빨간 «괜찮아요»(노란 «제안 보기» 금지)
+                subprocess.run([ADB, 'shell', 'input tap 1250 1140']); log('offerwall: no thanks'); time.sleep(2); continue
             if img[150, 1810][2] > 180 and img[150, 1810][1] < 110 and img[188, 1300][0] > 120 and img[188, 1300][2] < 120:  # 여정 보상 창(위 띠가 파랑)이 남아 있음 → 분홍 X (뒤로는 안 닫힘). 레벨 실패 화면은 띠가 분홍
                 subprocess.run([ADB, 'shell', 'input tap 1832 174']); log('journey X'); time.sleep(2); continue
             if green(img[1600, 1120]) and green(img[1595, 1100]):  # 상점 탭이 켜져 있음(가격 팝업 위험) → 뒤로로 팝업 닫고 전투 탭(S)
