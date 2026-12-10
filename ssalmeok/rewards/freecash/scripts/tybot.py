@@ -10,7 +10,7 @@ ACT = PKG + '/com.cocos.game.AppActivity'
 T = 'D:/Temp/freecash-work/t1/'
 CHALLENGE = (1797, 1530)
 NEUTRAL = (1472, 1160)
-CYCLE = [(1472, 330, 'empty'), (1937, 1760, 'march'), (1797, 1525, 'challenge'), (1271, 1560, 'auto formation'), (1667, 1560, 'sortie'), (1701, 1640, 'next stage'), (1471, 1640, 'confirm1'), (1241, 1640, 'confirm'), (1472, 330, 'empty'), (1217, 1530, 'quest'), (1890, 180, 'skip'), (1897, 500, 'chapter reward'), (1472, 330, 'empty'), (1067, 1420, 'idle chest'), (1671, 1420, 'collect income'), (1472, 330, 'empty')]  # 02:00 왼쪽 위 아이콘·뒤로 탭 제거: 주성 화면에선 그 자리가 '충전'(1047,320)·'특가첫충전'(1047,560) → 원보 충전 상점이 열렸음(결제 없음)  # 01:39 결과 화면: 확인(왼쪽)·다음 스테이지(오른쪽), 왼쪽 아래 퀘스트 바  # 01:2x 주성 화면에서 '출정'(오른쪽 아래)으로 전장 복귀  # 대화 넘기기·도전·출전·확인·SKIP (01:2x 튜토리얼 실측)
+CYCLE = [(1472, 330, 'empty'), (1937, 1760, 'march'), (1797, 1525, 'challenge'), (1271, 1560, 'auto formation'), (1667, 1560, 'sortie'), (1701, 1640, 'next stage'), (1471, 1640, 'confirm1'), (1241, 1640, 'confirm'), (1472, 330, 'empty'), (1217, 1530, 'quest'), (1890, 180, 'skip'), (1897, 500, 'chapter reward'), (1472, 330, 'empty'), (1472, 330, 'empty')]  # 02:00 왼쪽 위 아이콘·뒤로 탭 제거: 주성 화면에선 그 자리가 '충전'(1047,320)·'특가첫충전'(1047,560) → 원보 충전 상점이 열렸음(결제 없음)  # 01:39 결과 화면: 확인(왼쪽)·다음 스테이지(오른쪽), 왼쪽 아래 퀘스트 바  # 01:2x 주성 화면에서 '출정'(오른쪽 아래)으로 전장 복귀  # 대화 넘기기·도전·출전·확인·SKIP (01:2x 튜토리얼 실측)
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -40,6 +40,14 @@ def heroes():  # 코디 06:1x: burst 마다 무장 4명 레벨업·진급(동전
     for _ in range(2): subprocess.run([ADB, 'shell', 'input tap 1047 1740']); time.sleep(2)
     subprocess.run([ADB, 'shell', 'input tap 1937 1760']); time.sleep(2); log('heroes: level up round')
 
+def collect():  # 코디 07:4x: 오토수익은 '수익 수령' 해야 경험이 들어감 — 07:38 1시간 9분 미수령 발견. 전장 복귀 → 상자 → 창 제목 확인 → 수령
+    subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1; input tap 1937 1760']); time.sleep(3)
+    subprocess.run([ADB, 'shell', 'input tap 1067 1420']); time.sleep(2.5); im = shot()
+    if im is not None and priceguard.price_near(1471, 256, 200, 50, img=im, log=lambda *a: None, pat=re.compile(r'오토|수익')):
+        subprocess.run([ADB, 'shell', 'input tap 1671 1420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1472 330']); time.sleep(1.5)
+        subprocess.run([ADB, 'shell', 'input tap 1471 1580']); log('auto income collected'); time.sleep(1.5); return True
+    log('auto income window not found'); return False
+
 def yield_fresh():
     try: return time.time() - os.path.getmtime(T + 'sh_yield') < 20
     except OSError: return False
@@ -54,6 +62,8 @@ def main(dur):
             main.blen = 1800; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
             for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():  # SH 를 최근앱에서 내려 메모리 확보(force-stop 아님)
                 if 'games.midnite.sid' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]]); log('SH task removed (memory)')
+            try: collect()
+            except Exception as e: log('collect error', e)
             try: heroes()
             except Exception as e: log('heroes error', e)
         if now - bs > getattr(main, 'blen', 1800):
@@ -70,6 +80,8 @@ def main(dur):
             continue
         img = shot()
         if img is None: time.sleep(3); continue
+        if time.time() - getattr(main, 'col', time.time()) > 900: main.col = time.time(); collect(); continue  # burst 중 15분마다 수령
+        main.col = getattr(main, 'col', time.time())
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
         if time.time() - getattr(main, 'st_at', 0) > 60:  # 코디 07:1x: 결과 화면 '레벨: N / 경험치: a/b' 를 읽어 progress 용 파일로
