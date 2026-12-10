@@ -140,17 +140,17 @@ def chores():  # 코디 11:3x: 30분마다 장비 새 장착·일괄 합성 + �
         for d in red_dots(img, gx0, gy0, gx1, gy1)[:2]:
             tap(d[0] + 18, d[1] + 17); time.sleep(1.5); i2 = shot()
             bx, by = P(150, 1405)
-            if i2 is not None and i2[by, bx][0] > 200 and i2[by, bx][2] < 120: tap(bx, by); log('chore: equip', slot, d); time.sleep(1.5)
+            if i2 is not None and i2[by, bx][0] > 200 and i2[by, bx][2] < 120: tap(bx, by); log('chore: equip', slot, d); chores.grew = True; time.sleep(1.5)
         img = shot(); mx, my = P(265, 1735)
         if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
-            tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: bulk merge', slot)
+            tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: bulk merge', slot); chores.grew = True
         rtap(*P(205, 1785))
     rtap(*P(145, 1735), 2.5); img = shot(); mx, my = P(265, 1680)  # 스킬 탭 → 일괄 합성(빨간 점일 때만, 14:0x 에픽 스킬 2개 올라 73 돌파)
     if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
-        tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: skill bulk merge')
+        tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: skill bulk merge'); chores.grew = True
     rtap(*P(205, 1735), 2.5); img = shot()  # 동료 탭 → 일괄 합성(빨간 점일 때만)
     if img is not None and red_dots(img, mx - 60, my - 30, mx - 30, my - 5):
-        tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: companion bulk merge')
+        tap(mx, my); time.sleep(3); rtap(*P(205, 1677)); log('chore: companion bulk merge'); chores.grew = True
     rtap(*P(60, 1795), 3)  # 슬라임 창 닫기
     rtap(*P(175, 1795), 3); rtap(*P(300, 1660), 3)  # 마을 → 광산
     rtap(*P(285, 1315), 2.5); tap(*P(205, 1767)); time.sleep(2); rtap(*P(205, 1767)); rtap(*P(338, 1767)); log('chore: mine rewards')
@@ -218,7 +218,10 @@ def main(dur):
             if px and safe_tap(img, *px, ocr, 'pinkx'): log('close pink X', px); time.sleep(3); continue
             safe_tap(img, *(M(1472, 1480), M(1472, 1736), M(1888, 1750))[off % 3], ocr, 'rotate'); log('not main screen', off); time.sleep(3); continue
         off = 0
-        if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0): chores.next = time.time() + (900 if time.time() - stage_since > 1800 else 1800); chores(); continue
+        if 'SL_WIN' in os.environ and time.time() > getattr(chores, 'next', 0):
+            chores.next = time.time() + (900 if time.time() - stage_since > 1800 else 1800); chores.grew = False; chores()
+            if chores.grew: stage_since = time.time(); main.boss_next = 0; log('grew -> stall timer reset, boss now')  # 코디 14:5x: 성장했으면 바로 보스
+            continue
         stuck = time.time() - stage_since > 1800  # 같은 단계 30분 넘음(코디 13:4x): 보스 재도전은 15분에 1번, 나머지는 강화·장비
         if not stuck or time.time() > getattr(main, 'boss_next', 0):
             if stuck: main.boss_next = time.time() + 900; log('stuck: boss try (15min)')
