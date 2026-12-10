@@ -54,6 +54,7 @@ def ventures_claim():  # 키트 대기 중(코디 14:25): 벤처스 매일·주�
             if not hit: break
             subprocess.run([ADB, 'shell', A + f'input tap 1724 {hit}']); time.sleep(3); subprocess.run([ADB, 'shell', A + 'input tap 1474 1246']); time.sleep(2); n += 1
             open(FOCUS, 'w').write(str(time.time()))
+    subprocess.run([ADB, 'shell', A + f'input tap {S_BTN[0]} {S_BTN[1]}']); time.sleep(2)  # 벤처스 화면에 남으면 파란 판을 티켓 팝업으로 오인(16:51)
     log('ventures daily/weekly: claimed', n)
 
 def kit_gate(img, need):  # 코디 11:08: 키트 3개(쓰러진 수만큼) 모일 때까지 SH 차례를 슬라임에. 키트 0 + 광고 가능이면 통과(팝업→광고)
@@ -273,6 +274,8 @@ def main(dur):
             tx = next((x for x in (1198, 1336) if img[1480, x][2] > 200 and img[1480, x][1] > 140 and img[1480, x][0] < 80), None)  # 팀 편집: 레벨 완료 1198 · 레벨 실패 1336
             if os.path.exists('D:/Temp/freecash-work/t1/sh_team.todo') and tx:  # 레벨 끝 화면 노란 «팀 편집» → 손작업용 멈춤(3번째 영웅 배치)
                 tap(tx, 1480); open(PAUSE, 'w').write('team'); os.remove('D:/Temp/freecash-work/t1/sh_team.todo'); log('team edit ready -> tapped, paused'); continue  # 레벨 끝 화면은 15~30초면 넘어가서 봇이 바로 눌러 둠
+            if green(img[1605, 1580]) and green(img[1620, 1700]):  # 벤처스 탭이 켜져 있음 → 전투(S)로(16:51 벤처스 주간 화면을 키트 티켓 팝업으로 오인)
+                subprocess.run([ADB, 'shell', f'input tap {S_BTN[0]} {S_BTN[1]}']); log('ventures -> S'); time.sleep(3); continue
             if img[700, 1300][0] > 180 and img[700, 1300][2] < 80 and img[1026, 1430][0] > 150 and img[1026, 1430][2] < 60:  # 키트 팝업의 파란 티켓 «x4» 변형(광고 횟수 소진 무렵, 14:57) — 티켓 쓰지 않고 «아니오»
                 if (not getattr(main, 'tk_tried', False) or time.time() - getattr(main, 'tk_ok', 0) < 7200) and time.time() > getattr(main, 'tk_next', 0):  # 코디 15:1x: 파란 티켓(무료 재화)이면 티켓으로 키트 — 가격 글자 없을 때만, 실패하면 그 뒤론 '아니오'
                     if not priceguard.price_near(1472, 1026, 300, 120, img=img, log=log):
