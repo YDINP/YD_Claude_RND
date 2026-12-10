@@ -148,8 +148,9 @@ def crit_dmg():  # 코디 20:5x: 치명타 피해(Lv1 단가 4 → 610, 전투�
     for (rx, ry, n, name) in ((327, 1647, 60, 'crit dmg'), (327, 1697, 15, 'double shot')):
         tx, ty = P(rx, ry)
         if img is not None:
-            bb, gg, rr = (int(v) for v in img[ty, tx])
-            if not ((gg > 140 and gg - rr > 80) or (abs(bb - gg) < 15 and abs(gg - rr) < 15 and 40 < gg < 140)): log('crit rows not found at', name, (bb, gg, rr)); break  # 초록(가능)·회색(골드 부족) 버튼이 아니면 줄 위치가 어긋난 것 → 안 누름
+            r_ = img[ty - 8:ty + 8, tx - 40:tx + 40].reshape(-1, 3).astype(int)  # 버튼 글자(검정) 피해 영역 비율로(20:57 글자 픽셀 (0,0,0) 로 오판)
+            gr = ((r_[:, 1] > 140) & (r_[:, 1] - r_[:, 2] > 80)).mean(); gy = ((abs(r_[:, 0] - r_[:, 1]) < 15) & (abs(r_[:, 1] - r_[:, 2]) < 15) & (r_[:, 1] > 40) & (r_[:, 1] < 140)).mean()
+            if gr < 0.3 and gy < 0.3: log('crit rows not found at', name, round(gr, 2), round(gy, 2)); break  # 초록(가능)·회색(골드 부족) 버튼이 아니면 줄 위치가 어긋난 것 → 안 누름
         subprocess.run([ADB, 'shell', ';'.join([f'input tap {tx} {ty}; sleep 0.08'] * n)]); log('chore:', name, 'x', n)
     for _ in range(2): subprocess.run([ADB, 'shell', f'input swipe {x} {y} {x2} {y2} 300']); time.sleep(1.5)  # 다시 맨 위(공격·체력 줄)
 
