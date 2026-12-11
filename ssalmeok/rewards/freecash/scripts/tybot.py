@@ -40,6 +40,17 @@ def heroes():  # 코디 06:1x: burst 마다 무장 4명 레벨업·진급(동전
     for _ in range(2): subprocess.run([ADB, 'shell', 'input tap 1047 1740']); time.sleep(2)
     subprocess.run([ADB, 'shell', 'input tap 1937 1760']); time.sleep(2); log('heroes: level up round')
 
+def avatar_lv(img):  # 14:2x 결과 화면 경험은 안 읽혀 왼쪽 위 아바타 레벨 숫자(모든 화면에 보임)를 흰 글자만 뽑아 3번 이어 붙여 OCR
+    d = img[37:61, 995:1030]; got = []
+    for t in (200, 215):
+        th = np.where(d.min(axis=2) > t, 0, 255).astype(np.uint8); th = cv2.resize(th, None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)
+        h, w = th.shape; can = np.full((h + 200, w * 3 + 320), 255, np.uint8)
+        for k in range(3): can[100:100 + h, 100 + k * (w + 60):100 + k * (w + 60) + w] = th
+        c = cv2.cvtColor(can, cv2.COLOR_GRAY2BGR); H2, W2 = c.shape[:2]; priceguard._cache.clear()
+        got += re.findall(r'\d+', priceguard.price_near(W2 // 2, H2 // 2, W2 // 2, H2 // 2, img=c, log=lambda *a: None, pat=re.compile(r'.+')) or '')
+    got = [x for x in got if 10 < int(x) < 200]
+    return max(set(got), key=got.count) if got else None
+
 def collect():  # 코디 07:4x: 오토수익은 '수익 수령' 해야 경험이 들어감 — 07:38 1시간 9분 미수령 발견. 전장 복귀 → 상자 → 창 제목 확인 → 수령
     for att in range(3):  # 08:1x 결과 화면(확인/다음 스테이지)이 덮고 있으면 상자가 안 보임 → 확인 → 주성 → 출정 순으로 전장 복귀 후 재시도
         pre = 'input tap 1241 1640; sleep 2; input tap 1067 1760; sleep 2.5; ' if att else ''
@@ -129,7 +140,11 @@ def main(dur):
                 if ls >= 6 and not getattr(main, 'wall', False):
                     main.wall = True; open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy wall {stg} (6연패) → 방치만(오토수익 수령), 30분마다 1회 재도전' + chr(10)); log('toy wall', stg)
                 main.ls = ls
-                line = f"toy {getattr(main, 'lvexp', 'Lv ?')} 스테이지 {stg}{' 연패' + str(ls) if ls else ' 진행'}{' 벽' if getattr(main, 'wall', False) else ''}"
+                al = avatar_lv(img)
+                if al and al != getattr(main, 'alv', None):
+                    if getattr(main, 'alv', None): open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' 토이 레벨업 Lv{al}' + chr(10))
+                    main.alv = al
+                line = f"toy Lv {getattr(main, 'alv', '?')} ({getattr(main, 'lvexp', '?')}) 스테이지 {stg}{' 연패' + str(ls) if ls else ' 진행'}{' 벽' if getattr(main, 'wall', False) else ''}"
                 open(T + 'toy_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + line); log(line)
         if main.off and main.off % 12 == 0 and not priceguard.price_near(1471, 206, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r"번째s*턴")) and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
