@@ -33,7 +33,7 @@ def _hrun(cmd, *a, **k):
         _last_tap[0] = time.time()
     k.setdefault("timeout", 60)   # adb 가 걸려도 봇 전체가 멈추지 않게
     try:
-        return _orig_run(cmd, *a, **k)
+        r = _orig_run(cmd, *a, **k); _rg.giveback(_orig_run, cmd); return r
     except subprocess.TimeoutExpired:
         print(time.strftime("%H:%M:%S"), "adb timeout", flush=True)
         return subprocess.CompletedProcess(cmd, 1, b"", b"")
@@ -99,6 +99,7 @@ def greenbtn(win):   # 아래쪽 초록 버튼(폭 70~400, 높이 35~120) — «
 gtaps, gblock = [], []
 skip_off, skips = 0, []
 qn = 1
+mq, sw = 0, 0
 end = time.time() + mins * 60
 prev, still, n, last_obj, last_full, same, last_arrow, last_quest = None, 0, 0, 0, 0, 0, None, 0
 while time.time() < end:
@@ -125,28 +126,37 @@ while time.time() < end:
         last_arrow = loc
         if same >= 10:   # 같은 자리 화살표를 10번 눌러도 안 넘어감 → 손이 필요(쓸기·끌기·작은 버튼 등)
             print(time.strftime("%H:%M:%S"), "STALL arrow repeat", loc, flush=True); same = 0; time.sleep(60); continue
-        tap(loc[0] + 40, loc[1] + 170); n += 1   # 화살표 끝(+120) 바로 아래. 너무 멀면 배치 중 물건을 밀어냄
+        tap(loc[0] + 40, loc[1] + 170); n += 1; mq = 0   # 화살표 끝(+120) 바로 아래. 너무 멀면 배치 중 물건을 밀어냄
         print(time.strftime("%H:%M:%S"), "arrow", n, round(float(sc), 2), flush=True)
     elif ready(win):
-        tap(*ready(win)); print(time.strftime("%H:%M:%S"), "collect", flush=True)
+        mq = 0; tap(*ready(win)); print(time.strftime("%H:%M:%S"), "collect", flush=True)
     elif greenbtn(win) and not any(abs(greenbtn(win)[0] - b[0]) < 40 and abs(greenbtn(win)[1] - b[1]) < 40 and time.time() < b[2] for b in gblock):
-        tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
+        mq = 0; tap(*greenbtn(win)); print(time.strftime("%H:%M:%S"), "green button", flush=True)   # 레벨업 «대단해요» 등
         g = greenbtn(win); gtaps = [t for t in gtaps if time.time() - t[2] < 20 and abs(t[0] - g[0]) < 40 and abs(t[1] - g[1]) < 40] + [(g[0], g[1], time.time())]
-        if len(gtaps) >= 4: gblock.append((g[0], g[1], time.time() + 180)); gtaps = []; print(time.strftime("%H:%M:%S"), "green block 3min", g, flush=True)   # 같은 초록 버튼 4번 눌러도 그대로(생산 칸 가득 등) → 3분 무시
+        if len(gtaps) >= 4: gblock.append((g[0], g[1], time.time() + 180)); gtaps = []; print(time.strftime("%H:%M:%S"), "green block 3min + close window", g, flush=True); time.sleep(1); tap(812, 40)   # 재료 부족 «주기»·가득 찬 «생산» → 오른쪽 위 빨간 X 로 창 닫고 다른 일   # 같은 초록 버튼 4번 눌러도 그대로(생산 칸 가득 등) → 3분 무시
     elif time.time() - last_obj > 6 and energy(win):     # 번개 말풍선 붙은 물건(나무·바위) = 에너지로 치울 수 있음
-        x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
+        mq = 0; x, y = energy(win); tap(x, y + 150); last_obj = time.time(); print(time.strftime("%H:%M:%S"), "clear", (x, y), flush=True)
     elif time.time() > skip_off and (lambda c: abs(c[0] - 174) < 20 and abs(c[1] - 214) < 20 and abs(c[2] - 232) < 20)(win[36:42, 700:780].reshape(-1, 3).mean(0)) and (cv2.cvtColor(win[28:68, 700:790], cv2.COLOR_BGR2GRAY) < 120).mean() > 0.03:   # 글씨(어두운 픽셀) 있어야 — 크림색 기둥 오인 방지
         tap(745, 48); print(time.strftime("%H:%M:%S"), "skip", flush=True)   # 오른쪽 위 «건너뛰기»(컷신)
         skips = [t for t in skips if time.time() - t < 20] + [time.time()]
         if len(skips) >= 3: skip_off = time.time() + 300; skips = []; print(time.strftime("%H:%M:%S"), "skip off 5min (오인)", flush=True)
     elif (box.min() > 195 or box2.min() > 195) and dark > 0.02:   # 대사 상자 = 밝은 크림색 + 어두운 글씨. 안개는 글씨가 없음
-        tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+        mq = 0; tap(500, H - 80); print(time.strftime("%H:%M:%S"), "dialog", flush=True)
+    elif time.time() - max(last_act, last_quest) > 40 and mq >= 3:   # 돋보기 3번 연속 헛걸음 = 대상이 화면 밖·잠금 → 지도를 돌아가며 끌어 새 할 일(번개·수확물) 찾기
+        last_quest = time.time(); mq = 1
+        dx, dy = [(300, 0), (0, 300), (-300, 0), (0, -300)][sw % 4]; sw += 1
+        cx, cy = X0 + W // 2, Y0 + H // 2
+        tap(796, 48); time.sleep(1.5)   # 돋보기가 연 창(재료 부족 등)이 떠 있으면 끌기가 안 먹음 → 오른쪽 위 X 먼저
+        sx, sy = cx - dx // 2, cy - dy // 2   # input swipe 는 이 창에서 무효(프레임 차 0.08) → motionevent 로 끌기(차 50)
+        mv = "; ".join(f"input motionevent MOVE {sx + dx * i // 4} {sy + dy * i // 4}; sleep 0.1" for i in range(1, 5))
+        subprocess.run(["adb", "shell", f"input motionevent DOWN {sx} {sy}; sleep 0.1; {mv}; sleep 0.3; input motionevent UP {sx + dx} {sy + dy}"], capture_output=True)
+        print(time.strftime("%H:%M:%S"), "explore pan", (dx, dy), flush=True)
     elif time.time() - max(last_act, last_quest) > 40:   # 40초 넘게 아무 동작도 없으면(물결 애니메이션 때문에 화면 정지로는 못 잡음)   # 30초 넘게 할 일이 없으면 왼쪽 위 임무 → 돋보기(화면이 할 일로 이동)
         last_quest = time.time()
         qn = (qn + 1) % 2   # 임무 둘을 번갈아(첫 임무가 재료 부족으로 막혀도 둘째 진행)
         tap(94, 99 + 64 * qn); time.sleep(2.5); tap(422, 147 + 62 * qn); time.sleep(3)
         tap(W // 2, H // 2); time.sleep(0.8); tap(W // 2, H // 2)   # 돋보기가 가운데로 옮긴 대상(수리할 건물 등)을 눌러 창 열기 → 다음 바퀴에 연두 «적용»·«주기»
-        print(time.strftime("%H:%M:%S"), "quest magnifier", qn, flush=True)
+        mq += 1; print(time.strftime("%H:%M:%S"), "quest magnifier", qn, flush=True)
     small = cv2.resize(win, (85, 134)).astype(np.int16)
     if prev is not None and np.abs(small - prev).mean() < 1.5:
         still += 1

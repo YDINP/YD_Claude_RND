@@ -37,6 +37,7 @@
 - 레인 정본 파일만 고친다 (레인 스펙의 「쓰는 파일」). `ssalmeok/STATUS.md`·`LEDGER.md` 는 **코디네이터만** 고친다.
 - 출력 찌꺼기(`*.out`, `dlog_*.txt`, 스크린샷)는 커밋하지 않는다.
 - 커밋은 자기 레인 경로만 지정해 `git add <경로>` → Korean conventional commit. `git add -A`·force push·stash 금지.
+- **쌀먹 현황판**: 응모·제출 1건, 적립, 게임 마일스톤·보상 수령이 생길 때마다 바로 `ssalmeok/dashboard/timeline.md` 끝에 `- MM/DD HH:MM **[레인]** 내용` 한 줄을 추가한다(append 만, 기존 줄 수정 금지, 개인정보·링크 금지). 1분 안에 index.html 에 반영된다.
 - 토큰·비밀번호·주민번호·전화번호를 출력하거나 커밋하지 않는다. 개인정보는 `tools/events/pii.mjs` 에서 읽어 쓴다.
 
 ## 보고 (worker_done)

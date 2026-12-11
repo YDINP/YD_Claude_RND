@@ -1,6 +1,6 @@
 """태블릿2 봇 공용: 같은 자리(±25px) 탭이 30초 안 간격으로 10번 연속이면 «STALL repeat» 를 찍고 60초 쉼(stall-watch 가 세션을 깨움).
 봇의 _hrun(탭 흔들기 훅)에서 흔들기 전 좌표로 부른다. 일부러 반복하는 탭(포커스 되찾기 등)은 EXEMPT 에 넣는다."""
-import os, time
+import os, re, time
 
 EXEMPT = set()
 _last = [None, 0, 0.0]
@@ -20,6 +20,7 @@ def check(x, y, sleep=time.sleep):
 
 
 _pay = [0.0, False]
+OURS = (b"com.goblins.idle.merge.game", b"games.midnite.isa")
 
 
 def paywall(run, sleep=time.sleep):
@@ -29,13 +30,130 @@ def paywall(run, sleep=time.sleep):
         return _pay[1]
     _pay[0] = time.time()
     out = run(["adb", "shell", "dumpsys activity activities | grep topResumedActivity"], capture_output=True).stdout
-    hit = b"com.android.vending" in (out or b"")
+    foc = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""   # 12:4x 코디: 뒤에 남은 작업 말고 지금 입력받는 창(포커스) 기준
+    top = foc.strip() if foc.strip() and not any(k in foc for k in OURS) and b"launcher" not in foc and b"null" not in foc else b""
+    if top and time.time() - _last[2] > 3:   # 12/11 12:3x 코디: 맨 앞이 우리 게임이 아니고 직전 3초 안 우리 탭도 없으면 = 사용자가 연 앱 → 뒤로 금지, 우리 게임이 2분 연속 맨 앞일 때까지 자동 정지
+        print(time.strftime("%H:%M:%S"), "USER app on top -> auto pause (no back):", top.decode("utf-8", "replace").strip()[-90:], flush=True)
+        ok_since = 0
+        while True:
+            f2 = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""
+            if f2.strip() and any(k in f2 for k in OURS):
+                ok_since = ok_since or time.time()
+                if time.time() - ok_since >= 120: break
+            else:
+                ok_since = 0
+            sleep(10)
+        print(time.strftime("%H:%M:%S"), "our game on top 2 min -> auto resume", flush=True)
+        _pay[1] = True; return True
+    hit = b"com.android.vending" in foc   # 뒤에 남은 Play 작업(보이기만 함) 말고 포커스가 Play 일 때만 — 아니면 뒤로가 우리 게임에 들어감
     _a = "D:/Temp/freecash-work/t2/allow.store"   # 총괄이 오퍼 무료 설치 중일 때만 손으로 만듦 — 5분 지나면 무효
     if hit and os.path.exists(_a) and time.time() - os.path.getmtime(_a) < 300:
         hit = False
+    if b"com.android.chrome" in (out or b"") and not hit:   # 12:38 Goblin 안 «Miner Club 일일 보상» 버튼이 Chrome 웹(로그인·쿠키 동의)을 띄움 → 크롬 창 윗막대로 포커스 후 뒤로(내용은 안 누름)
+        m = re.search(rb"taskId=(\d+): com\.android\.chrome\S* bounds=\[(\d+),(\d+)\]", run(["adb", "shell", "am stack list"], capture_output=True).stdout or b"")
+        if m:
+            run(["adb", "shell", "input tap %d %d; sleep 0.6; input keyevent 4" % (int(m.group(2)) + 60, int(m.group(3)) + 25)], capture_output=True)
+            print(time.strftime("%H:%M:%S"), "STALL browser opened -> back, tap skipped", flush=True)
+            sleep(2); _pay[1] = True; return True
     _pay[1] = hit
     if hit:
         run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
         print(time.strftime("%H:%M:%S"), "STALL paywall/store on top -> back, tap skipped", flush=True)
         sleep(3)
     return hit
+
+
+GOBLIN_FOCUS = (985, 1211)   # Goblin(포커스 잃으면 멈춤) 왼쪽 칸 오른쪽 아래 빈 바위
+
+
+def giveback(run, cmd):   # 다른 봇은 포커스를 빌려 쓰고 돌려줌: 탭·끌기 직후 Goblin 빈 곳을 눌러 기본 포커스를 Goblin 으로
+    s = " ".join(map(str, cmd)) if isinstance(cmd, list) else str(cmd)
+    if "input" in s and ("tap" in s or "motionevent" in s or "swipe" in s) and window_ok(run, "com.goblins.idle.merge.game", *GOBLIN_FOCUS) and not price_near(*GOBLIN_FOCUS):   # Goblin 창이 안 보이면 반납 탭도 안 함, 10:00 상점 열린 채 반납 탭이 루비 카드 근처 → 가격 글자 보이면 안 누름
+        run(["adb", "shell", "input", "tap", str(GOBLIN_FOCUS[0]), str(GOBLIN_FOCUS[1])], capture_output=True)
+
+
+_win = {}   # pkg -> (시각, bounds 또는 None)
+
+
+def window_ok(run, pkg, x, y, slot=None):
+    """개인 태블릿 안전: 탭 좌표가 대상 앱의 '보이는' 떠 있는 창 안일 때만 True.
+    창이 숨었거나(visible=false) 없으면 False 를 돌려주고, slot(x0,y0,x1,y1) 이 있으면 앱을 앞으로 가져와 자기 칸으로 resize.
+    3초 캐시(adb 부담). 05:02 Frogs 창이 사라져 홈 화면 아이콘에 탭이 갈 뻔한 일 이후."""
+    t, b = _win.get(pkg, (0, None))
+    if time.time() - t > 3:
+        out = run(["adb", "shell", "am stack list | grep " + pkg], capture_output=True).stdout.decode(errors="ignore")
+        b = None
+        for line in out.splitlines():
+            m = re.search(r"taskId=(\d+).*bounds=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\].*visible=true", line)
+            if m:
+                b = (int(m.group(1)),) + tuple(int(v) for v in m.groups()[1:]); break
+        _win[pkg] = (time.time(), b)
+    if b and slot and max(abs(u - v) for u, v in zip(b[1:], slot)) > 30:
+        print(time.strftime("%H:%M:%S"), "GUARD %s window off-slot %s -> restore" % (pkg, b[1:]), flush=True)
+        b = None
+    if b and b[1] <= x <= b[3] and b[2] <= y <= b[4]:
+        return True
+    print(time.strftime("%H:%M:%S"), "GUARD tap skipped: %s window not visible at (%d,%d)" % (pkg, x, y), flush=True)
+    if slot:
+        out = run(["adb", "shell", "cmd package resolve-activity --brief " + pkg], capture_output=True).stdout.decode(errors="ignore").strip().splitlines()
+        if out:
+            run(["adb", "shell", "am start --windowingMode 5 -n " + out[-1].strip()], capture_output=True); time.sleep(3)
+            o2 = run(["adb", "shell", "am stack list | grep " + pkg], capture_output=True).stdout.decode(errors="ignore")
+            for tid in re.findall(r"taskId=(\d+)", o2)[:1]:
+                run(["adb", "shell", "cmd activity task resize %s %d %d %d %d" % ((tid,) + tuple(slot))], capture_output=True)
+        _win.pop(pkg, None)
+    return False
+
+
+def guard_cmd(run, cmd, pkg, slot=None):
+    """adb 명령이 탭·끌기면 첫 좌표가 pkg 의 보이는 창 안인지 확인. 탭이 아니면 True. Goblin 포커스 반납 탭(GOBLIN_FOCUS)은 Goblin 창으로 확인."""
+    s = " ".join(map(str, cmd)) if isinstance(cmd, list) else str(cmd)
+    m = re.search(r"input (?:tap|swipe|motionevent DOWN) (\d+) (\d+)", s)
+    if not m:
+        return True
+    x, y = int(m.group(1)), int(m.group(2))
+    if (x, y) == GOBLIN_FOCUS:
+        return window_ok(run, "com.goblins.idle.merge.game", x, y)
+    return window_ok(run, pkg, x, y, slot) and not price_near(x, y)
+
+
+PRICE = re.compile(r"KRW|₩|\d{4,}\s*원|\d{1,3},\d{3}(?!\s*[BMKT])")   # 20:11 Goblin 실험실 수입 «912.38M» 을 «912 원» 으로 읽어 오탐 → N원은 네 자리 이상, 쉼표 숫자도 뒤에 게임 재화 단위(B·M·K·T) 붙으면 통과   # 13:03 OCR 이 게임 아이콘을 «10 원» 으로 읽어 오탐 → N원은 세 자리 이상만(실제 가격 ₩2,800·28000 KRW 는 다른 규칙으로도 잡힘)
+SHOP = re.compile(r"KRW|₩|리프|프로그램|프리미엄|상점|패키지|번들|특가")   # 유료 상점·부스터 창 제목·가격   # 태블릿1 payguard 와 같은 기준(쉼표 천 단위·KRW·₩·N원)
+_ocr_cache = {}
+
+
+def price_near(x, y, rx=260, ry=150, pat=None):
+    """탭 좌표(화면 픽셀) 주변 ±rx·±ry 에 가격 글자가 보이면 그 글자, 없으면 None. Windows 내장 OCR(설치 없음, ~0.8초), 같은 화면은 캐시.
+    05:48 Frogs «28000 KRW» 결제 시트 사고 이후 모든 t2 봇 탭 직전 공용 가드."""
+    import sys as _s, hashlib, subprocess as _sp, cv2
+    _s.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "freecash", "scripts"))
+    from livegrab import grab
+    img = grab(os.environ.get("T2_LIVE", "D:/Temp/freecash-work/t2/live"))   # 라이브 스트림(0.06초). 인자 없이 부르면 screencap 17초
+    if img is None:
+        return None
+    h, w = img.shape[:2]
+    crop = img[max(0, y - ry):min(h, y + ry), max(0, x - rx):min(w, x + rx)]
+    if crop.size == 0:
+        return None
+    key = hashlib.md5((cv2.resize(cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY), (12, 7)) // 32).tobytes()).hexdigest()
+    if key in _ocr_cache:
+        t = _ocr_cache[key]
+    else:
+        f = "D:/Temp/freecash-work/t2/ocr_%d.png" % os.getpid()
+        cv2.imwrite(f, crop)
+        try:
+            r = _sp.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(os.path.dirname(os.path.abspath(__file__)), "winocr.ps1"), "-Path", f.replace("/", "\\")], capture_output=True, timeout=10)
+            try:
+                t = r.stdout.decode("utf-8").strip()
+            except UnicodeDecodeError:   # PowerShell 5.1 이 CP949 로 내보냄
+                t = r.stdout.decode("cp949", errors="ignore").strip()
+        except Exception as e:   # OCR 가 멈추면 봇이 죽지 않게 — 안전 쪽(가격 있다고 보고 이번 탭만 건너뜀)
+            print(time.strftime("%H:%M:%S"), "GUARD ocr failed:", type(e).__name__, flush=True)
+            return "OCR_FAIL"
+        if len(_ocr_cache) > 500: _ocr_cache.clear()
+        _ocr_cache[key] = t
+    m = (pat or PRICE).search(t)
+    if m:
+        print(time.strftime("%H:%M:%S"), "GUARD price text near tap (%d,%d) [%s]: %r -> skipped" % (x, y, m.group(0).encode("cp949", "replace").decode("cp949"), t[:60].encode("cp949", "replace").decode("cp949")), flush=True)   # 콘솔·로그 인코딩(cp949)에 없는 글자로 봇이 죽지 않게
+        return t
+    return None
