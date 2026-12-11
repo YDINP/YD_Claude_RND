@@ -48,11 +48,38 @@ def yellow_button(img):
         if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
     return None
 
+def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
+    def t(x, y, w=2):
+        im = shot()
+        if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
+        subprocess.run([ADB, 'shell', f'input tap {x} {y}']); time.sleep(w)
+    t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); t(2137, 150, 4)  # 오른쪽 '훈련' → 관문 상자 → 수령 → 나가기
+    t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승
+    t(1397, 1720, 3); t(1693, 1372, 3)  # 펫 → 일괄주기
+    im = shot()
+    if im is not None and (im[1435:1465, 1878:1908, 2] > 200).mean() > 0.3 and (im[1435:1465, 1878:1908, 1] < 90).mean() > 0.3:  # 도감 아이콘 빨간 점
+        t(1847, 1480, 3)
+        for _ in range(4):
+            im = shot()
+            if im is None: break
+            hsv = cv2.cvtColor(im[150:1700, X0:X0 + W], cv2.COLOR_BGR2HSV)
+            m = cv2.inRange(hsv, (40, 120, 150), (75, 255, 255)) | cv2.inRange(hsv, (8, 150, 200), (20, 255, 255))  # 초록 '활성화'·주황 'Lv업' 원
+            cs = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 6000 < cv2.contourArea(c) < 40000]
+            if not cs: break
+            x, y, w, h = cv2.boundingRect(max(cs, key=cv2.contourArea)); t(X0 + x + w // 2, 150 + y + h // 2, 2); t(1471, 1780, 1.5)
+        t(1877, 40, 2)
+    t(1877, 40, 2); log('power round')
+
 def main(dur):
     end = time.time() + dur; snap = 0; lv_at = 0; q_at = 0
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
         if payguard.vending_guard('hwbot', log=log): continue
+        if time.time() - getattr(main, 'pw_at', time.time() - 1500) > 1800:
+            main.pw_at = time.time()
+            try: power_round()
+            except Exception as e: log('power round error', e)
+            continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
             subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1']); time.sleep(4)
