@@ -58,7 +58,10 @@ def collect():  # 코디 07:4x: 오토수익은 '수익 수령' 해야 경험이
         subprocess.run([ADB, 'shell', 'input tap 1067 1420']); time.sleep(2.5); im = shot()
         if im is not None and priceguard.price_near(1471, 256, 200, 50, img=im, log=lambda *a: None, pat=re.compile(r'오토|수익')): break
     if im is not None and priceguard.price_near(1471, 256, 200, 50, img=im, log=lambda *a: None, pat=re.compile(r'오토|수익')):
-        subprocess.run([ADB, 'shell', 'input tap 1671 1420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1472 330']); time.sleep(1.5)
+        subprocess.run([ADB, 'shell', 'input tap 1671 1420']); time.sleep(3); im = shot()
+        if im is not None and priceguard.price_near(1471, 650, 330, 60, img=im, log=lambda *a: None, pat=re.compile(r'초과|탐방|수령하')):  # 12/11 20:1x '탐방 초과' 확인 창 — 안 누르면 수령 안 됨(오후 내내 미수령), 이번 접속 숨김 체크 후 확인
+            subprocess.run([ADB, 'shell', 'input tap 1299 848']); time.sleep(1); subprocess.run([ADB, 'shell', 'input tap 1663 994']); log('overflow confirm -> ok'); time.sleep(3)
+        subprocess.run([ADB, 'shell', 'input tap 1472 330']); time.sleep(1.5)
         subprocess.run([ADB, 'shell', 'input tap 1471 1580']); log('auto income collected'); time.sleep(1.5); return True
     log('auto income window not found'); return False
 
