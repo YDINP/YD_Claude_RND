@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -79,6 +79,8 @@ def main(dur):
         if re.search(r'상자를|조각을', priceguard.price_near(1471, 1004, 330, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:4x '헌터의 혼' 메뉴(퀘스트 글자가 있어 퀘스트 화면으로 착각, 뒤로도 안 닫힘) → 위 두 상자 받고 오른쪽 위로 닫기
             for xy in ((1777, 1110), (1777, 1110), (1777, 1244), (1777, 1244), (1877, 40)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(1.5)
             log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
+        if re.search(r'종료하시겠', priceguard.price_near(1471, 866, 500, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 17:02 전장에서 뒤로 → '게임을 종료하시겠습니까?' → 돌아가기
+            subprocess.run([ADB, 'shell', 'input tap 1757 972']); log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'관문', priceguard.price_near(1157, 1284, 220, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 16:4x 관문(방치 스테이지) 화면: 상자(방치 보상) → 오른쪽 아래 '도전'. 가격 글자 있으면 가드가 막음
             main.nq = time.time()
             if time.time() - getattr(main, 'gate_at', 0) > 60:
