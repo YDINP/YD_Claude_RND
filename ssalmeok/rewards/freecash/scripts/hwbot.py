@@ -76,6 +76,9 @@ def main(dur):
         if re.search(r'먼지', priceguard.price_near(1471, 1210, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:1x 먼지 닦기 미니게임
             for y in range(540, 1061, 80): subprocess.run([ADB, 'shell', f'input swipe 1260 {y} 1690 {y} 250; input swipe 1690 {y + 40} 1260 {y + 40} 250'])
             log('dust minigame -> wiped'); time.sleep(3); continue
+        if re.search(r'상자를|조각을', priceguard.price_near(1471, 1004, 330, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:4x '헌터의 혼' 메뉴(퀘스트 글자가 있어 퀘스트 화면으로 착각, 뒤로도 안 닫힘) → 위 두 상자 받고 오른쪽 위로 닫기
+            for xy in ((1777, 1110), (1777, 1110), (1777, 1244), (1777, 1244), (1877, 40)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(1.5)
+            log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
         quest_ui = re.search(r'퀘스트|메인|서브', priceguard.price_near(847, 1086, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
         if not quest_ui and re.search(r'나가기', priceguard.price_near(2039, 420, 70, 35, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') and time.time() - getattr(main, 'room_at', 0) > 240:
             main.room_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 2039 420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1647 1066']); log('secret room -> exit'); time.sleep(8); continue  # 14:4x 숨은 방에선 퀘스트 목록이 없어 탭이 이동이 됨 → 4분 머문 뒤 나가기·확인
