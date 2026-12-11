@@ -4,10 +4,11 @@ import os, sys, time, subprocess
 import tybot
 
 T = tybot.T
-WW = 'com.yzlmkr.google/demo.MainActivity'
+WW = os.environ.get('TC_MAIN', 'com.lmdl4399kr.google/com.sy4399.yf5lib.MainActivity')  # 15:1x 헌터W 메인
+PAUSE = os.environ.get('TC_PAUSE', 'hw.pause')
 
 def once():
-    open(T + 'ww.pause', 'w').write('toy collect')
+    open(T + PAUSE, 'w').write('toy collect')
     try:
         for k in range(3):
             if tybot.collect(): break
@@ -15,7 +16,7 @@ def once():
         tybot.log('toy collect round done')
     finally:
         subprocess.run([tybot.ADB, 'shell', f'am start --windowingMode 1 -n {WW} >/dev/null 2>&1'])
-        try: os.remove(T + 'ww.pause')
+        try: os.remove(T + PAUSE)
         except OSError: pass
 
 def main(dur):

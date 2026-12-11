@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -28,6 +28,13 @@ def level(img):  # 아바타 아래 흰 레벨 숫자: 흰 글자만 뽑아 6배
         got += re.findall(r'\d+', priceguard.price_near(W2 // 2, H2 // 2, W2 // 2, H2 // 2, img=c, log=lambda *a: None, pat=re.compile(r'.+')) or '')
     got = [x[:3] for x in got if 0 < int(x[:3]) < 400]
     return max(set(got), key=got.count) if got else None
+
+HAND = cv2.imread(T + 'hw_hand.png')  # 튜토리얼 흰 장갑 손(80x100), 손끝 대상은 왼쪽 위 (-38,-45)
+
+def hand(img):
+    if HAND is None: return None
+    r = cv2.matchTemplate(img[:, X0:X0 + W], HAND, cv2.TM_CCOEFF_NORMED); _, v, _, p = cv2.minMaxLoc(r)
+    return (X0 + p[0] - 38, max(5, p[1] - 45)) if v > 0.75 else None
 
 def yellow_button(img):
     hsv = cv2.cvtColor(img[:, X0:X0 + W], cv2.COLOR_BGR2HSV)
@@ -54,10 +61,25 @@ def main(dur):
         if time.time() - lv_at > 600:
             lv = level(img)
             if lv: lv_at = time.time(); open(T + 'hw_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'hw Lv {lv}'); log('hw Lv', lv)
+        if re.search(r'이벤트|업데이트|테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') or re.search(r'테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 입장 뒤 이벤트 배너 → 오른쪽 위 X
+            subprocess.run([ADB, 'shell', 'input tap 1867 144']); log('banner -> X'); time.sleep(3); continue
+        h = hand(img)
+        if h and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
+            subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
+        ent = None
+        if re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): ent = (1473, 1556)  # 타이틀(서버선택 옆 '게임 입장' 글씨는 장식체라 OCR 안 됨)
+        elif re.search(r'미리보기|게임|입장', priceguard.price_near(1471, 1750, 220, 35, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') and re.search(r'아처|레벨|Lv', priceguard.price_near(1471, 210, 400, 60, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): ent = (1471, 1750)  # 캐릭터 선택
+        if ent: subprocess.run([ADB, 'shell', f'input tap {ent[0]} {ent[1]}']); log('enter game', ent); time.sleep(15); continue  # 15:1x 재로그인 뒤 타이틀·캐릭터 선택 화면
         yb = yellow_button(img)
         if yb and not priceguard.price_near(yb[0], yb[1], 300, 160, img=img, log=log):
             subprocess.run([ADB, 'shell', f'input tap {yb[0]} {yb[1]}']); log('button', yb[2]); time.sleep(2.5); continue
-        if time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
+        if re.search(r'먼지', priceguard.price_near(1471, 1210, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:1x 먼지 닦기 미니게임
+            for y in range(540, 1061, 80): subprocess.run([ADB, 'shell', f'input swipe 1260 {y} 1690 {y} 250; input swipe 1690 {y + 40} 1260 {y + 40} 250'])
+            log('dust minigame -> wiped'); time.sleep(3); continue
+        quest_ui = re.search(r'퀘스트|메인|서브', priceguard.price_near(847, 1086, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
+        if not quest_ui and re.search(r'나가기', priceguard.price_near(2039, 420, 70, 35, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') and time.time() - getattr(main, 'room_at', 0) > 240:
+            main.room_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 2039 420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1647 1066']); log('secret room -> exit'); time.sleep(8); continue  # 14:4x 숨은 방에선 퀘스트 목록이 없어 탭이 이동이 됨 → 4분 머문 뒤 나가기·확인
+        if quest_ui and time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
             q_at = time.time(); subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
         time.sleep(3)
 
