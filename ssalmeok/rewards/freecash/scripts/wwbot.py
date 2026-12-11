@@ -77,7 +77,13 @@ def main(dur):
             snap = time.time(); cv2.imwrite(T + 'ww_now.jpg', cv2.resize(img[Y0:Y0 + H, X0:X0 + W], (W // 2, H // 2))); log('snapshot')
         if FULL and time.time() - lv_at > 600:
             lv = level(img)
-            if lv: lv_at = time.time(); open(T + 'ww_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'ww Lv {lv}'); log('ww Lv', lv)
+            if lv: main.lv_now = lv; lv_at = time.time(); open(T + 'ww_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'ww Lv {lv}'); log('ww Lv', lv)
+        if FULL and time.time() - getattr(main, 'st_at', 0) > 600:  # 13:4x 캐릭터가 울타리 앞에 끼어 1시간 경험 69% 고정(손으로 몇 걸음 옮기니 풀림) → 10분 동안 경험 막대가 그대로면 왼쪽 위로 두 번 걸어 빼고 퀘스트
+            bar = img[104:116, 925:1120]; fill = ((bar[:, :, 1] > 150) & (bar[:, :, 2] < 170)).mean()
+            if abs(fill - getattr(main, 'fill', -1)) < 0.01 and getattr(main, 'lv_prev', None) == getattr(main, 'lv_now', None):
+                for xy in ((1197, 700), (1197, 500)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(4)
+                subprocess.run([ADB, 'shell', 'input tap 917 1344']); log('stuck 10 min -> walk off + quest')
+            main.fill = fill; main.st_at = time.time(); main.lv_prev = getattr(main, 'lv_now', None)
         h = hand(img)
         if h and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
             subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
