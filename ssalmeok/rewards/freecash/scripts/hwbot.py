@@ -183,9 +183,9 @@ def main(dur):
             lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
             if lvgate or main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
                 main.qr = getattr(main, 'qr', 0) + 1; y = (1264, 1360)[main.qr % 2]
-                if re.search(r'시련|임시|미니|커뮤니티|발표|뮤니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 02:05: '게임시련'(미니게임 달리기)은 봇이 못 깸 → 다른 줄
+                if re.search(r'시련|시현|임시|미니|계일|뮤니|류니|신입|발표', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 02:05: '게임시련'(미니게임 달리기)은 봇이 못 깸 → 다른 줄
                     y = 1264 if y == 1360 else 1360
-                    if re.search(r'시련|임시|미니|커뮤니티|발표|뮤니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): log('sub rows are minigame -> skip'); time.sleep(3); continue
+                    if re.search(r'시련|시현|임시|미니|계일|뮤니|류니|신입|발표', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): log('sub rows are minigame -> skip'); time.sleep(3); continue
                 subprocess.run([ADB, 'shell', f'input tap 857 {y}']); log('quest (sub/daily row)', y, 'lv gate' if lvgate else 'qn>=10')
                 if main.qn >= 10: main.qn = 0
             else: subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
