@@ -38,11 +38,11 @@ def hand(img):
 
 def yellow_button(img):
     hsv = cv2.cvtColor(img[:, X0:X0 + W], cv2.COLOR_BGR2HSV)
-    m = cv2.inRange(hsv, (12, 110, 170), (35, 255, 255))
+    m = cv2.inRange(hsv, (12, 110, 150), (35, 255, 255))  # 17:2x 소환 '확인'(연한 금색)을 못 찾음 → 명도 하한 170→150, 면적 8000→5000
     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     for c in sorted(cs, key=cv2.contourArea, reverse=True)[:3]:
         x, y, w, h = cv2.boundingRect(c)
-        if cv2.contourArea(c) < 8000 or not (1.8 < w / max(h, 1) < 7): continue
+        if cv2.contourArea(c) < 5000 or not (1.8 < w / max(h, 1) < 7): continue
         cx, cy = X0 + x + w // 2, y + h // 2
         t = priceguard.price_near(cx, cy, w // 2, h // 2, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
         if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
