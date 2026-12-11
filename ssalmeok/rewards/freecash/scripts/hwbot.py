@@ -101,6 +101,11 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('dungeon exit dialog -> cancel'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'남은 시간', priceguard.price_near(1471, 520, 140, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): main.nq = time.time(); main.same_at = time.time()  # 던전 전투 중(퀘스트 목록 없음): 뒤로·같은 화면 규칙 멈춤
         h = hand(img)
+        if h:  # 코디 00:31: 손 안내 오탐 루프(같은 좌표만 계속) → 같은 칸 5회면 그 칸 10분 무시
+            k_ = (h[0] // 40, h[1] // 40)
+            main.hk = (k_, getattr(main, 'hk', (None, 0))[1] + 1) if getattr(main, 'hk', (None, 0))[0] == k_ else (k_, 1)
+            if main.hk[1] >= 5: main.hign = getattr(main, 'hign', {}); main.hign[k_] = time.time() + 600; main.hk = (None, 0); log('hand same spot 5x -> ignore 10min', h)
+            if time.time() < getattr(main, 'hign', {}).get(k_, 0): h = None
         if h and time.time() > getattr(main, 'q_hold', 0) and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
             subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
         ent = None
