@@ -51,7 +51,7 @@ def yellow_button(img):
 def main(dur):
     end = time.time() + dur; snap = 0; lv_at = 0; q_at = 0
     while time.time() < end:
-        if os.path.exists(T + 'hw.pause'): time.sleep(5); continue
+        if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
         if payguard.vending_guard('hwbot', log=log): continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
