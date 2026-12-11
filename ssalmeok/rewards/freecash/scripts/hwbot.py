@@ -173,7 +173,7 @@ def main(dur):
             main.room_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 2039 420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1647 1066']); log('secret room -> exit'); time.sleep(8); continue  # 14:4x 숨은 방에선 퀘스트 목록이 없어 탭이 이동이 됨 → 4분 머문 뒤 나가기·확인
         main.quest_ui_seen = bool(quest_ui)
         if quest_ui: main.nq = time.time()
-        elif time.time() - getattr(main, 'nq', time.time()) > 300 and time.time() > getattr(main, 'noback', 0):  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 5분 안 보이면 뒤로(16:4x 관문 던전 안에선 목록이 없어 90초면 던전에서 나와 버림)
+        elif time.time() - getattr(main, 'nq', time.time()) > 300 and time.time() > getattr(main, 'noback', 0) and time.time() > getattr(main, 'nosame', 0) and not idle_ok:  # 코디 05:56: 관문 방치·종료창 뒤 30분은 끔  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 5분 안 보이면 뒤로(16:4x 관문 던전 안에선 목록이 없어 90초면 던전에서 나와 버림)
             main.nq = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('no quest ui 5min -> back'); time.sleep(3); continue
         if re.search(r'Lv업|방법', priceguard.price_near(1157, 1086, 130, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:05: 레벨 제한(메인 '62Lv 수락 가능') → 'Lv업 방법' 팝업: 현상금 퀘스트 → 일상 퀴즈 → 훈련 상자 순
             k = getattr(main, 'lvm', 0); main.lvm = k + 1; xy = ((1157, 1170), (1157, 1340), (1157, 1255))[k % 3]
