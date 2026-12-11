@@ -53,6 +53,7 @@ def main(dur):
     while time.time() < end:
         if os.path.exists(T + 'hw.pause'): time.sleep(5); continue
         if payguard.vending_guard('hwbot', log=log): continue
+        if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
             subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1']); time.sleep(4)
         img = shot()
@@ -103,7 +104,7 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'input tap 1757 972']); log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'관문', priceguard.price_near(1157, 1284, 220, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 16:4x 관문(방치 스테이지) 화면: 상자(방치 보상) → 오른쪽 아래 '도전'. 가격 글자 있으면 가드가 막음
             main.nq = time.time()
-            if time.time() - getattr(main, 'gate_at', 0) > 60:
+            if time.time() - getattr(main, 'gate_at', 0) > 60 and not os.path.exists(T + 'hw.hunt'):
                 main.gate_at = time.time()
                 for xy in ((1471, 1140), (1471, 1560), (1793, 1776)):
                     if not priceguard.price_near(xy[0], xy[1], 200, 80, img=img, log=log): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(2)
