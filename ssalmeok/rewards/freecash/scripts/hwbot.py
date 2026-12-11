@@ -16,7 +16,14 @@ def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
     return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
 
-def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+    k = str(a[0]) if a else ''  # 코디 01:25: 같은 동작 5회 연속이면 BACK 키 + decision ⚠ (예: 가방 창에서 'banner -> X' 19회)
+    if k in ('snapshot', 'hw Lv', 'quest', 'power round'): return
+    log.rep = (k, getattr(log, 'rep', ('', 0))[1] + 1) if getattr(log, 'rep', ('', 0))[0] == k else (k, 1)
+    if log.rep[1] == 5:
+        subprocess.run([ADB, 'shell', 'input keyevent 4']); print(time.strftime('%H:%M:%S'), 'same action 5x -> BACK', k, flush=True)
+        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + f' ⚠ 헌터W 같은 동작 5회 연속({k}) → BACK' + chr(10)); log.rep = ('', 0)
 
 def level(img):  # 아바타 아래 흰 레벨 숫자: 흰 글자만 뽑아 6배 확대·3번 이어 붙여 OCR(한 글자는 못 읽음)
     d = img[192:216, 786:832]; got = []
@@ -100,6 +107,8 @@ def main(dur):
         if re.search(r'던전 맵|나가시겠', priceguard.price_near(1471, 880, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:55: 현상금 처치 던전에서 뒤로 → '던전 맵 안에 있습니다. 나가시겠습니까?' 를 노란 '확인'으로 눌러 매번 0/7 로 나옴 → 취소
             subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('dungeon exit dialog -> cancel'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'남은 시간', priceguard.price_near(1471, 520, 140, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): main.nq = time.time(); main.same_at = time.time()  # 던전 전투 중(퀘스트 목록 없음): 뒤로·같은 화면 규칙 멈춤
+        if re.search(r'용량|흡수|정리|사부|아이템', priceguard.price_near(1300, 1650, 420, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 01:25: 가방·사제 등 전체 메뉴(제목 글씨는 장식체라 OCR 안 됨 → 아래 '가방 용량·흡수·정리'·'사부' 글자) → 왼쪽 아래 뒤로 화살표
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('menu window -> BACK'); time.sleep(2); continue
         h = hand(img)
         if h:  # 코디 00:31: 손 안내 오탐 루프(같은 좌표만 계속) → 같은 칸 5회면 그 칸 10분 무시
             k_ = (h[0] // 40, h[1] // 40)
