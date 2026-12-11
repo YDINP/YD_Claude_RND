@@ -67,7 +67,7 @@ def main(dur):
             main.blen = 1800; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
             for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():  # SH 를 최근앱에서 내려 메모리 확보(force-stop 아님)
                 if 'games.midnite.sid' in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]]); log('SH task removed (memory)')
-            try: collect()
+            try: main.col = time.time() if collect() else time.time() - 840
             except Exception as e: log('collect error', e)
             try: heroes()
             except Exception as e: log('heroes error', e)
@@ -92,7 +92,10 @@ def main(dur):
                     if PKG in l and 'taskId=' in l: subprocess.run([ADB, 'shell', 'am stack remove ' + l.split('taskId=')[1].split(':')[0]])
                 time.sleep(3); subprocess.run([ADB, 'shell', f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'], capture_output=True); log('frozen 90s -> relaunch'); main.fz = None; time.sleep(45); continue
         else: main.fz = sm_; main.fz_at = time.time()
-        if time.time() - getattr(main, 'col', time.time()) > 900: main.col = time.time(); collect(); continue  # burst 중 15분마다 수령
+        if time.time() - getattr(main, 'col', time.time()) > 900:
+            main.col = time.time()
+            if not collect(): main.col = time.time() - 840  # 12:1x 6-7 보스전(15턴) 중엔 상자가 안 열려 10:08 뒤 2시간 미수령 → 실패하면 1분 뒤 재시도
+            continue  # burst 중 15분마다 수령
         main.col = getattr(main, 'col', time.time())
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
