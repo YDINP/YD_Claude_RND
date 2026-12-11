@@ -29,12 +29,12 @@ def level(img):  # 아바타 아래 흰 레벨 숫자: 흰 글자만 뽑아 6배
     got = [x[:3] for x in got if 0 < int(x[:3]) < 400]
     return max(set(got), key=got.count) if got else None
 
-HAND = cv2.imread(T + 'hw_hand.png')  # 튜토리얼 흰 장갑 손(80x100), 손끝 대상은 왼쪽 위 (-38,-45)
+HAND = cv2.imread(T + 'hw_hand.png')  # 튜토리얼 흰 장갑 손(80x100), 손끝 대상은 왼쪽 위 (-24,-55), 15:3x 펫 도전 화면에서 다시 뜸
 
 def hand(img):
     if HAND is None: return None
     r = cv2.matchTemplate(img[:, X0:X0 + W], HAND, cv2.TM_CCOEFF_NORMED); _, v, _, p = cv2.minMaxLoc(r)
-    return (X0 + p[0] - 38, max(5, p[1] - 45)) if v > 0.75 else None
+    return (X0 + p[0] - 24, max(5, p[1] - 55)) if v > 0.85 else None
 
 def yellow_button(img):
     hsv = cv2.cvtColor(img[:, X0:X0 + W], cv2.COLOR_BGR2HSV)
