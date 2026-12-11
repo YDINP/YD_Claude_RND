@@ -39,7 +39,7 @@ def hand(img):
     r = cv2.matchTemplate(img[:, X0:X0 + W], HAND, cv2.TM_CCOEFF_NORMED); _, v, _, p = cv2.minMaxLoc(r)
     return (X0 + p[0] - 5, max(5, p[1] - 55)) if v > 0.75 else None
 
-OK = re.compile(r'활성화|확인|받기|수령|장착|강화|모두|획득|시작|계속|입장|도전|레벨업|습득|배우기|선택|완료|닫기')
+OK = re.compile(r'착용|활성화|확인|받기|수령|장착|강화|모두|획득|시작|계속|입장|도전|레벨업|습득|배우기|선택|완료|닫기')
 
 def yellow_button(img):  # 노란 큰 버튼 중 글자가 허용 목록이면 그 가운데(가격 글자는 tap 전 가드)
     hsv = cv2.cvtColor(img[Y0:Y0 + H, X0:X0 + W], cv2.COLOR_BGR2HSV)
@@ -78,11 +78,15 @@ def main(dur):
         if FULL and time.time() - lv_at > 600:
             lv = level(img)
             if lv: main.lv_now = lv; lv_at = time.time(); open(T + 'ww_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'ww Lv {lv}'); log('ww Lv', lv)
-        if FULL and time.time() - getattr(main, 'st_at', 0) > 600:  # 13:4x 캐릭터가 울타리 앞에 끼어 1시간 경험 69% 고정(손으로 몇 걸음 옮기니 풀림) → 10분 동안 경험 막대가 그대로면 왼쪽 위로 두 번 걸어 빼고 퀘스트
+        if FULL and time.time() - getattr(main, 'st_at', 0) > 300:  # 13:4x(5분으로) 캐릭터가 울타리 앞에 끼어 1시간 경험 69% 고정(손으로 몇 걸음 옮기니 풀림) → 10분 동안 경험 막대가 그대로면 왼쪽 위로 두 번 걸어 빼고 퀘스트
             bar = img[104:116, 925:1120]; fill = ((bar[:, :, 1] > 150) & (bar[:, :, 2] < 170)).mean()
             if abs(fill - getattr(main, 'fill', -1)) < 0.01 and getattr(main, 'lv_prev', None) == getattr(main, 'lv_now', None):
-                for xy in ((1197, 700), (1197, 500)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(4)
-                subprocess.run([ADB, 'shell', 'input tap 917 1344']); log('stuck 10 min -> walk off + quest')
+                main.stk = getattr(main, 'stk', 0) + 1
+                if main.stk % 2:  # 13:3x 오염 구역 앞에선 캐릭터 아래 금색 버튼(1473,1056)을 눌러야 보스가 나옴 — 먼저 그걸, 그래도 안 되면 다음번에 걸어 빼기
+                    subprocess.run([ADB, 'shell', 'input tap 1473 1056']); log('stuck 10 min -> zone button')
+                else:
+                    for xy in ((1197, 700), (1197, 500)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(4)
+                    subprocess.run([ADB, 'shell', 'input tap 917 1344']); log('stuck 10 min -> walk off + quest')
             main.fill = fill; main.st_at = time.time(); main.lv_prev = getattr(main, 'lv_now', None)
         if FULL and img[1500:1520, 1100:1850].mean() < 140 and re.search(r'절전', priceguard.price_near(1471, 1510, 300, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 13:28 손 안 대면 절전 화면 → 오른쪽으로 끌어 해제(퀘스트·튜토리얼 진행용)
             subprocess.run([ADB, 'shell', 'input swipe 1227 1366 1800 1366 600']); log('power save -> unlock'); time.sleep(3); continue
