@@ -53,15 +53,15 @@ def yellow_button(img):  # 노란 큰 버튼 중 글자가 허용 목록이면 �
         if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
     return None
 
-def level(img):  # 아바타 아래 작은 레벨 숫자: OCR 이 한 글자를 못 읽어 흑백·6배 확대 후 간격 두고 3번 이어 붙여 읽음, 가장 많이 나온 숫자
-    g = cv2.cvtColor(img[128:156, 856:900], cv2.COLOR_BGR2GRAY); got = []
-    for t in (170, 180, 190, 200):
-        _, th = cv2.threshold(g, t, 255, cv2.THRESH_BINARY_INV); th = cv2.resize(th, None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)
+def level(img):  # 아바타 아래 흰 레벨 숫자(검은 테두리): 흰 픽셀만 뽑아 검은 글자로, 6배 확대해 3번 이어 붙여 OCR(한 글자는 못 읽음), 가장 많이 나온 값
+    d = img[125:160, 858:902]; got = []
+    for t in (200, 215, 230):
+        th = np.where(d.min(axis=2) > t, 0, 255).astype(np.uint8); th = cv2.resize(th, None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)
         h, w = th.shape; can = np.full((h + 200, w * 3 + 320), 255, np.uint8)
         for k in range(3): can[100:100 + h, 100 + k * (w + 60):100 + k * (w + 60) + w] = th
-        c = cv2.cvtColor(can, cv2.COLOR_GRAY2BGR); H2, W2 = c.shape[:2]; priceguard._cache.clear()  # 흑백 캔버스끼리 축소 해시가 같아 캐시된 빈 결과가 돌아옴
+        c = cv2.cvtColor(can, cv2.COLOR_GRAY2BGR); H2, W2 = c.shape[:2]; priceguard._cache.clear()
         got += re.findall(r'\d+', priceguard.price_near(W2 // 2, H2 // 2, W2 // 2, H2 // 2, img=c, log=lambda *a: None, pat=re.compile(r'.+')) or '')
-    got = [x for x in got if 0 < int(x) < 400]
+    got = [x[:3] for x in got if 0 < int(x[:3]) < 400]
     return max(set(got), key=got.count) if got else None
 
 def main(dur):
@@ -94,7 +94,9 @@ def main(dur):
         if getattr(main, 'last', None) is not None and np.abs(sm - main.last).mean() < 4: main.same = getattr(main, 'same', 0) + 1
         else: main.same = 0
         main.last = sm
-        if main.same and main.same % 12 == 0: subprocess.run([ADB, 'shell', f'input tap {P(65, 850)[0]} {P(65, 850)[1]}']); log('same screen -> back arrow'); time.sleep(2.5); continue  # 메뉴(특성 등)에 갇힘 → 왼쪽 아래 뒤로
+        field = img[1300:1380, 760:860].reshape(-1, 3).mean(0)[2] > 100 and FULL and priceguard.price_near(1017, 1300, 200, 30, img=img, log=lambda *a: None, pat=re.compile(r'퀘스트|탐색|진행'))
+        if main.same and main.same % 12 == 0 and not field:  # 13:2x 전장에서 뒤로 자리를 누르면 맵 이동이라 자동 탐색이 끊김 → 퀘스트 상자가 보이면 뒤로 금지
+            subprocess.run([ADB, 'shell', f'input tap {P(65, 850)[0]} {P(65, 850)[1]}']); log('same screen -> back arrow'); time.sleep(2.5); continue
         n += 1; cx, cy, nm = CYCLE[n % len(CYCLE)]; x, y = P(cx, cy)
         if nm == 'dialog' and FULL:
             r_ = img[1180:1400, 900:2050]; wh = ((r_.min(axis=2) > 225)).mean()
