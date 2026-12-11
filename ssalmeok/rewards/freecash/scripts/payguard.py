@@ -34,6 +34,11 @@ def vending_guard(bot, log=print, adb='adb'):
     time.sleep(1)
     subprocess.run([adb, 'shell', 'input keyevent 4'])
     what = '결제 시트' if billing else 'Play 스토어'
+    time.sleep(1)  # 12/11 10:3x 설치 때 남은 스토어 상세 화면이 뒤로 2번에도 안 닫혀 tybot 이 5분 정지만 반복 → 결제 시트가 아니고 아직 위면 스토어 작업 제거
+    if not billing and 'com.android.vending' in subprocess.run([adb, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
+        vt = [l.split('taskId=')[1].split(':')[0] for l in subprocess.run([adb, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines() if 'com.android.vending' in l and 'taskId=' in l]
+        for t in vt: subprocess.run([adb, 'shell', f'am stack remove {t}'])
+        log(f'PAYGUARD store stayed after back -> store task removed {vt}'); _alarm(bot, f'Play 스토어가 뒤로 2번에도 남아 작업 제거 {vt}'); return True
     log(f'PAYGUARD {what} on top -> back, pause 5min')
     _alarm(bot, f'{what} 가 위에 떠서 뒤로 2번, 봇 5분 정지')
     time.sleep(300)

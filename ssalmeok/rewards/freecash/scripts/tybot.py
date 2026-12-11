@@ -21,7 +21,7 @@ def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 def top_act():
     p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
-    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
+    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and 'yzlmkr' not in l and len(l.split()) > 2]  # 12/11 우와 모험단 작은 창도 제외
     return acts[0] if acts else ''
 
 def tap(x, y, img):

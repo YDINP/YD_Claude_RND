@@ -30,7 +30,7 @@ def shot():
 
 def top_act():
     p = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True)
-    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and len(l.split()) > 2]
+    acts = [l.split()[2] for l in p.stdout.splitlines() if 'slimeidle' not in l and 'yzlmkr' not in l and len(l.split()) > 2]  # 12/11 우와 모험단 작은 창도 제외
     return acts[0] if acts else ''
 
 def kits(img):  # 위 막대 의료 키트 «N/16» 의 N — kitocr.py 를 따로 띄워 읽음(봇 메모리 2GB→수백 MB). 못 읽으면 None
