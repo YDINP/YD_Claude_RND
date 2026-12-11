@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -77,8 +77,11 @@ def main(dur):
             for y in range(540, 1061, 80): subprocess.run([ADB, 'shell', f'input swipe 1260 {y} 1690 {y} 250; input swipe 1690 {y + 40} 1260 {y + 40} 250'])
             log('dust minigame -> wiped'); time.sleep(3); continue
         if re.search(r'상자를|조각을', priceguard.price_near(1471, 1004, 330, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:4x '헌터의 혼' 메뉴(퀘스트 글자가 있어 퀘스트 화면으로 착각, 뒤로도 안 닫힘) → 위 두 상자 받고 오른쪽 위로 닫기
-            for xy in ((1777, 1110), (1777, 1110), (1777, 1244), (1777, 1244), (1877, 40)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(1.5)
-            log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
+            for xy in ((1777, 1110), (1777, 1110), (1777, 1244), (1777, 1244)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(1.5)
+            im2 = shot()
+            if im2 is not None and re.search(r'이동', priceguard.price_near(1575, 1116, 90, 30, img=im2, log=lambda *a: None, pat=re.compile(r'.+')) or '') and time.time() - getattr(main, 'mv_at', 0) > 600:  # 18:2x 과제(펫 출전·강화·티어)가 남으면 '이동하기' → 그 화면의 허용 버튼(일괄주기·진급 등)은 아래 노란 버튼 규칙이
+                main.mv_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 1575 1116']); log('hunter soul menu -> go to task'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ 헌터W 헌터의 혼 과제 남음 — 손작업 필요할 수 있음(t1/hw_stuck.jpg)' + chr(10)); cv2.imwrite(T + 'hw_stuck.jpg', cv2.resize(im2[:, X0:X0 + W], (W // 2, 920))); continue
+            subprocess.run([ADB, 'shell', 'input tap 1877 40']); log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
         sm = cv2.resize(img, (48, 30)).astype(int)
         if getattr(main, 'last', None) is not None and np.abs(sm - main.last).mean() < 3: main.same = getattr(main, 'same', 0) + 1
         else: main.same = 0; main.same_at = time.time()
@@ -88,7 +91,10 @@ def main(dur):
         if re.search(r'스토리|가속', priceguard.price_near(1757, 1016, 120, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 스토리 대사 → 대사 상자 탭
             subprocess.run([ADB, 'shell', 'input tap 1471 1150']); log('story -> next'); time.sleep(2); continue
         if time.time() - getattr(main, 'same_at', time.time()) > 120:  # 화면이 2분 그대로면 뒤로(종료 확인 창은 아래에서 '돌아가기')
-            main.same_at = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('same screen 2min -> back'); time.sleep(2); continue
+            main.same_at = time.time(); cv2.imwrite(T + 'hw_stuck.jpg', cv2.resize(img[:, X0:X0 + W], (W // 2, 920)))
+            main.stk = getattr(main, 'stk', 0) + 1
+            if main.stk % 3 == 0: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ 헌터W 같은 화면 6분 — 새 팝업/튜토리얼 의심, t1/hw_stuck.jpg 확인' + chr(10))  # 코디 18:3x: 막힘 빨리 잡기
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('same screen 2min -> back (shot t1/hw_stuck.jpg)'); time.sleep(2); continue
         if re.search(r'종료하시겠', priceguard.price_near(1471, 866, 500, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 17:02 전장에서 뒤로 → '게임을 종료하시겠습니까?' → 돌아가기
             subprocess.run([ADB, 'shell', 'input tap 1757 972']); log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'관문', priceguard.price_near(1157, 1284, 220, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 16:4x 관문(방치 스테이지) 화면: 상자(방치 보상) → 오른쪽 아래 '도전'. 가격 글자 있으면 가드가 막음
