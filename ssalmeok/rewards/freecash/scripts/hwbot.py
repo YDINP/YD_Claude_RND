@@ -79,6 +79,16 @@ def main(dur):
         if re.search(r'상자를|조각을', priceguard.price_near(1471, 1004, 330, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 15:4x '헌터의 혼' 메뉴(퀘스트 글자가 있어 퀘스트 화면으로 착각, 뒤로도 안 닫힘) → 위 두 상자 받고 오른쪽 위로 닫기
             for xy in ((1777, 1110), (1777, 1110), (1777, 1244), (1777, 1244), (1877, 40)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(1.5)
             log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
+        sm = cv2.resize(img, (48, 30)).astype(int)
+        if getattr(main, 'last', None) is not None and np.abs(sm - main.last).mean() < 3: main.same = getattr(main, 'same', 0) + 1
+        else: main.same = 0; main.same_at = time.time()
+        main.last = sm
+        if re.search(r'충전', priceguard.price_near(1471, 1560, 300, 60, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 17:2x '첫 충전 선물' 결제 팝업 — 충전하기는 절대 안 누르고 뒤로
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('top-up popup -> back'); time.sleep(2); continue
+        if re.search(r'스토리|가속', priceguard.price_near(1757, 1016, 120, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 스토리 대사 → 대사 상자 탭
+            subprocess.run([ADB, 'shell', 'input tap 1471 1150']); log('story -> next'); time.sleep(2); continue
+        if time.time() - getattr(main, 'same_at', time.time()) > 120:  # 화면이 2분 그대로면 뒤로(종료 확인 창은 아래에서 '돌아가기')
+            main.same_at = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('same screen 2min -> back'); time.sleep(2); continue
         if re.search(r'종료하시겠', priceguard.price_near(1471, 866, 500, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 17:02 전장에서 뒤로 → '게임을 종료하시겠습니까?' → 돌아가기
             subprocess.run([ADB, 'shell', 'input tap 1757 972']); log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'관문', priceguard.price_near(1157, 1284, 220, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 16:4x 관문(방치 스테이지) 화면: 상자(방치 보상) → 오른쪽 아래 '도전'. 가격 글자 있으면 가드가 막음
