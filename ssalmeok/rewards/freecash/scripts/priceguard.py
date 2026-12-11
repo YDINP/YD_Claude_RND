@@ -21,7 +21,8 @@ def price_near(x, y, rx=260, ry=150, img=None, log=print, pat=PRICE):
     if key not in _cache:
         f = 'D:/Temp/freecash-work/t1/ocr_%d.png' % os.getpid()
         cv2.imwrite(f, crop)
-        r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', WINOCR, '-Path', f.replace('/', '\\')], capture_output=True, timeout=20)
+        try: r = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', WINOCR, '-Path', f.replace('/', '\\')], capture_output=True, timeout=20)
+        except subprocess.TimeoutExpired: return None  # 12/11 15:5x PC 메모리 부족 때 OCR 20초 초과로 hwbot 이 죽음 → 이번 판정만 건너뜀
         if len(_cache) > 500: _cache.clear()
         _cache[key] = r.stdout.decode('utf-8', errors='ignore').strip()
     m = pat.search(_cache[key])

@@ -79,6 +79,9 @@ def main(dur):
         quest_ui = re.search(r'퀘스트|메인|서브', priceguard.price_near(847, 1086, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
         if not quest_ui and re.search(r'나가기', priceguard.price_near(2039, 420, 70, 35, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') and time.time() - getattr(main, 'room_at', 0) > 240:
             main.room_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 2039 420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1647 1066']); log('secret room -> exit'); time.sleep(8); continue  # 14:4x 숨은 방에선 퀘스트 목록이 없어 탭이 이동이 됨 → 4분 머문 뒤 나가기·확인
+        if quest_ui: main.nq = time.time()
+        elif time.time() - getattr(main, 'nq', time.time()) > 90:  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 90초 안 보이면 뒤로
+            main.nq = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('no quest ui 90s -> back'); time.sleep(3); continue
         if quest_ui and time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
             q_at = time.time(); subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
         time.sleep(3)
