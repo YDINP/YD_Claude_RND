@@ -84,6 +84,8 @@ def main(dur):
                 for xy in ((1197, 700), (1197, 500)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(4)
                 subprocess.run([ADB, 'shell', 'input tap 917 1344']); log('stuck 10 min -> walk off + quest')
             main.fill = fill; main.st_at = time.time(); main.lv_prev = getattr(main, 'lv_now', None)
+        if FULL and img[1500:1520, 1100:1850].mean() < 140 and re.search(r'절전', priceguard.price_near(1471, 1510, 300, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 13:28 손 안 대면 절전 화면 → 오른쪽으로 끌어 해제(퀘스트·튜토리얼 진행용)
+            subprocess.run([ADB, 'shell', 'input swipe 1227 1366 1800 1366 600']); log('power save -> unlock'); time.sleep(3); continue
         h = hand(img)
         if h and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
             subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
