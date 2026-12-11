@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'일괄 상승|도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'수락|일괄 상승|도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
@@ -143,8 +143,17 @@ def main(dur):
         if quest_ui: main.nq = time.time()
         elif time.time() - getattr(main, 'nq', time.time()) > 300:  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 5분 안 보이면 뒤로(16:4x 관문 던전 안에선 목록이 없어 90초면 던전에서 나와 버림)
             main.nq = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('no quest ui 5min -> back'); time.sleep(3); continue
+        if re.search(r'Lv업|방법', priceguard.price_near(1157, 1086, 130, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:05: 레벨 제한(메인 '62Lv 수락 가능') → 'Lv업 방법' 팝업: 현상금 퀘스트 → 일상 퀴즈 → 훈련 상자 순
+            k = getattr(main, 'lvm', 0); main.lvm = k + 1; xy = ((1157, 1170), (1157, 1340), (1157, 1255))[k % 3]
+            subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); log('lv-up route', ('bounty', 'quiz', 'training chest')[k % 3]); main.qn = 0; time.sleep(6); continue
         if quest_ui and time.time() > getattr(main, 'q_hold', 0) and time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
-            q_at = time.time(); subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
+            q_at = time.time(); main.qn = getattr(main, 'qn', 0) + 1
+            lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
+            if lvgate or main.qn >= 10:  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
+                main.qr = getattr(main, 'qr', 0) + 1; y = (1264, 1360)[main.qr % 2]
+                subprocess.run([ADB, 'shell', f'input tap 857 {y}']); log('quest (sub/daily row)', y, 'lv gate' if lvgate else 'qn>=10')
+                if main.qn >= 10: main.qn = 0
+            else: subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
         time.sleep(3)
 
 if __name__ == '__main__':
