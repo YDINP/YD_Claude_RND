@@ -67,6 +67,7 @@ def level(img):  # 아바타 아래 흰 레벨 숫자(검은 테두리): 흰 픽
 def main(dur):
     end = time.time() + dur; n = 0; snap = 0; lv_at = 0
     while time.time() < end:
+        if os.path.exists(T + 'ww.pause'): time.sleep(5); continue  # 14:0x 토이 오토수익 수령(30분마다 5분) 동안 양보
         if payguard.vending_guard('wwbot', log=log): continue
         if not in_stack(): relaunch(); continue
         if FULL and PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
