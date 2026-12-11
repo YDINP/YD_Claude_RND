@@ -104,6 +104,10 @@ def main(dur):
             lv = level(img)
             if lv: lv_at = time.time(); open(T + 'hw_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'hw Lv {lv}'); log('hw Lv', lv)
         if re.search(r'이벤트|업데이트|테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') or re.search(r'테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 입장 뒤 이벤트 배너 → 오른쪽 위 X
+            main.bx = [t for t in getattr(main, 'bx', []) if time.time() - t < 120] + [time.time()]
+            if len(main.bx) >= 3 and time.time() > getattr(main, 'noback', 0):  # 코디 02:57: X 가 안 먹는 배너 화면(53회) → 3회째부터 BACK + 스크린샷
+                cv2.imwrite(T + 'hw_banner.jpg', cv2.resize(img[:, X0:X0 + W], (W // 2, 920))); main.bx = []
+                subprocess.run([ADB, 'shell', 'input keyevent 4']); log('banner X 3x -> BACK (shot t1/hw_banner.jpg)'); time.sleep(3); continue
             subprocess.run([ADB, 'shell', 'input tap 1867 144']); log('banner -> X'); time.sleep(3); continue
         if re.search(r'던전 맵|나가시겠', priceguard.price_near(1471, 880, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:55: 현상금 처치 던전에서 뒤로 → '던전 맵 안에 있습니다. 나가시겠습니까?' 를 노란 '확인'으로 눌러 매번 0/7 로 나옴 → 취소
             subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('dungeon exit dialog -> cancel'); main.nq = time.time(); time.sleep(2); continue
