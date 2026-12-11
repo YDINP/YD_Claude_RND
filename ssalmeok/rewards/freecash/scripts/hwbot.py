@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
