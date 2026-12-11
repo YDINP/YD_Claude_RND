@@ -97,6 +97,9 @@ def main(dur):
             if lv: lv_at = time.time(); open(T + 'hw_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'hw Lv {lv}'); log('hw Lv', lv)
         if re.search(r'이벤트|업데이트|테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') or re.search(r'테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 입장 뒤 이벤트 배너 → 오른쪽 위 X
             subprocess.run([ADB, 'shell', 'input tap 1867 144']); log('banner -> X'); time.sleep(3); continue
+        if re.search(r'던전 맵|나가시겠', priceguard.price_near(1471, 880, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:55: 현상금 처치 던전에서 뒤로 → '던전 맵 안에 있습니다. 나가시겠습니까?' 를 노란 '확인'으로 눌러 매번 0/7 로 나옴 → 취소
+            subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('dungeon exit dialog -> cancel'); main.nq = time.time(); time.sleep(2); continue
+        if re.search(r'남은 시간', priceguard.price_near(1471, 520, 140, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): main.nq = time.time(); main.same_at = time.time()  # 던전 전투 중(퀘스트 목록 없음): 뒤로·같은 화면 규칙 멈춤
         h = hand(img)
         if h and time.time() > getattr(main, 'q_hold', 0) and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
             subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
