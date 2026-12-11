@@ -1,15 +1,18 @@
-# 우와 모험단(com.yzlmkr.google) — 코디 12/11 10:1x 슬라임 칸 교체. 슬라임 자리 작은 창(5,1180-406,1830)에서 간단 루프:
-# 대화 넘기기 → 왼쪽 퀘스트 → 자동 → 빈 곳. 가격·구매 글자가 근처면 탭하지 않음. 5분마다 창 스냅샷 t1/ww_now.png.
-import subprocess, time, sys
+# 우와 모험단(com.yzlmkr.google) — 코디 12/11 10:1x 슬라임 칸 교체, 11:0x 1일 마감 보상(L20·L46) 때문에 전체 화면 메인.
+# 튜토리얼 손가락(ww_hand.png) 이 보이면 그 손끝 자리를 탭, 아니면 대화 → 빈 곳 → 퀘스트 → 자동 순환. 가격 글자 근처 탭 금지.
+# 10분마다 'ww Lv N' 기록(t1/ww_state.txt), 5분마다 스냅샷 t1/ww_now.jpg.
+import subprocess, time, sys, os, re
 import cv2, numpy as np
-import priceguard
+import priceguard, payguard
 
 ADB = 'adb'
 PKG = 'com.yzlmkr.google'
 ACT = PKG + '/demo.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
-X0, Y0, W, H = 5, 1180, 401, 650
-CYCLE = [(550, 640, 'dialog'), (90, 672, 'quest'), (680, 772, 'auto'), (367, 300, 'empty'), (90, 672, 'quest'), (550, 640, 'dialog')]  # 세로 화면 735x920 기준 좌표
+FULL = os.environ.get('WW_FULL', '1') == '1'
+X0, Y0, W, H = (737, 0, 1470, 1840) if FULL else (5, 1180, 401, 650)
+CYCLE = [(550, 640, 'dialog'), (367, 690, 'empty'), (90, 672, 'quest'), (680, 772, 'auto'), (90, 672, 'quest'), (550, 640, 'dialog')]  # 세로 화면 735x920 기준
+HAND = cv2.imread(T + 'ww_hand.png')  # 전체 화면 기준 손가락(65x85), 손끝은 왼쪽 위 (-5,-55)
 
 def P(cx, cy): return int(X0 + cx * W / 735), int(Y0 + cy * H / 920)
 
@@ -23,25 +26,68 @@ def in_stack():
     return PKG in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout
 
 def relaunch():
+    if FULL:
+        subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1']); time.sleep(10); log('relaunch full'); return
     subprocess.run([ADB, 'shell', f'am start --windowingMode 5 -n {ACT} >/dev/null 2>&1']); time.sleep(8)
     for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():
         if PKG in l and 'taskId=' in l:
             subprocess.run([ADB, 'shell', f'am task resize {l.split("taskId=")[1].split(":")[0]} {X0} {Y0} {X0 + W} {Y0 + H}']); break
     log('relaunch small window')
 
+def hand(img):
+    if HAND is None or not FULL: return None
+    r = cv2.matchTemplate(img[:, X0:X0 + W], HAND, cv2.TM_CCOEFF_NORMED); _, v, _, p = cv2.minMaxLoc(r)
+    return (X0 + p[0] - 5, max(5, p[1] - 55)) if v > 0.75 else None
+
+OK = re.compile(r'활성화|확인|받기|수령|장착|강화|모두|획득|시작|계속|입장|도전|레벨업|습득|배우기|선택|완료|닫기')
+
+def yellow_button(img):  # 노란 큰 버튼 중 글자가 허용 목록이면 그 가운데(가격 글자는 tap 전 가드)
+    hsv = cv2.cvtColor(img[Y0:Y0 + H, X0:X0 + W], cv2.COLOR_BGR2HSV)
+    m = cv2.inRange(hsv, (15, 120, 190), (35, 255, 255))
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for c in sorted(cs, key=cv2.contourArea, reverse=True)[:3]:
+        x, y, w, h = cv2.boundingRect(c)
+        if cv2.contourArea(c) < 9000 or not (1.6 < w / max(h, 1) < 6): continue
+        cx, cy = X0 + x + w // 2, Y0 + y + h // 2
+        t = priceguard.price_near(cx, cy, w // 2, h // 2, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+        if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
+    return None
+
+def level(img):
+    sub = cv2.resize(img[110:165, 835:915], None, fx=4, fy=4)
+    t = priceguard.price_near(160, 110, 160, 110, img=sub, log=lambda *a: None, pat=re.compile(r'\d+'))
+    m = re.search(r'\d+', t or ''); return m.group(0) if m else None
+
 def main(dur):
-    end = time.time() + dur; n = 0; snap = 0
+    end = time.time() + dur; n = 0; snap = 0; lv_at = 0
     while time.time() < end:
+        if payguard.vending_guard('wwbot', log=log): continue
         if not in_stack(): relaunch(); continue
+        if FULL and PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
+            subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1']); time.sleep(3)
         img = shot()
         if img is None: time.sleep(5); continue
         if time.time() - snap > 300:
-            snap = time.time(); cv2.imwrite(T + 'ww_now.png', img[Y0 - 10:Y0 + H + 10, 0:X0 + W + 10]); log('snapshot')
+            snap = time.time(); cv2.imwrite(T + 'ww_now.jpg', cv2.resize(img[Y0:Y0 + H, X0:X0 + W], (W // 2, H // 2))); log('snapshot')
+        if FULL and time.time() - lv_at > 600:
+            lv = level(img)
+            if lv: lv_at = time.time(); open(T + 'ww_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'ww Lv {lv}'); log('ww Lv', lv)
+        h = hand(img)
+        if h and not priceguard.price_near(h[0], h[1], 160, 90, img=img, log=log):
+            subprocess.run([ADB, 'shell', f'input tap {h[0]} {h[1]}']); log('hand', h); time.sleep(2.5); continue
+        yb = yellow_button(img) if FULL else None
+        if yb and not priceguard.price_near(yb[0], yb[1], 300, 160, img=img, log=log):
+            subprocess.run([ADB, 'shell', f'input tap {yb[0]} {yb[1]}']); log('button', yb[2]); time.sleep(2.5); continue
+        sm = cv2.resize(img, (48, 30)).astype(int)
+        if getattr(main, 'last', None) is not None and np.abs(sm - main.last).mean() < 4: main.same = getattr(main, 'same', 0) + 1
+        else: main.same = 0
+        main.last = sm
+        if main.same and main.same % 12 == 0: subprocess.run([ADB, 'shell', f'input tap {P(65, 850)[0]} {P(65, 850)[1]}']); log('same screen -> back arrow'); time.sleep(2.5); continue  # 메뉴(특성 등)에 갇힘 → 왼쪽 아래 뒤로
         n += 1; cx, cy, nm = CYCLE[n % len(CYCLE)]; x, y = P(cx, cy)
-        if priceguard.price_near(x, y, 120, 80, img=img, log=log): time.sleep(3); continue
+        if priceguard.price_near(x, y, 240 if FULL else 120, 160 if FULL else 80, img=img, log=log): time.sleep(3); continue
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'])
         if nm != 'empty': log(nm)
-        time.sleep(3)
+        time.sleep(2.5)
 
 if __name__ == '__main__':
     import botlock; botlock.take('wwbot'); main(int(sys.argv[1]))
