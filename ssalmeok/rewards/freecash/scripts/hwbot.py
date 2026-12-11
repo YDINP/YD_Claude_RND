@@ -22,6 +22,7 @@ def log(*a):
     if k in ('snapshot', 'hw Lv', 'quest', 'power round'): return
     log.rep = (k, getattr(log, 'rep', ('', 0))[1] + 1) if getattr(log, 'rep', ('', 0))[0] == k else (k, 1)
     if log.rep[1] == 5:
+        if time.time() < getattr(main, 'noback', 0): log.rep = ('', 0); return  # 종료 확인창 뒤 3분은 BACK 금지
         subprocess.run([ADB, 'shell', 'input keyevent 4']); print(time.strftime('%H:%M:%S'), 'same action 5x -> BACK', k, flush=True)
         open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + f' ⚠ 헌터W 같은 동작 5회 연속({k}) → BACK' + chr(10)); log.rep = ('', 0)
 
@@ -107,7 +108,7 @@ def main(dur):
         if re.search(r'던전 맵|나가시겠', priceguard.price_near(1471, 880, 400, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:55: 현상금 처치 던전에서 뒤로 → '던전 맵 안에 있습니다. 나가시겠습니까?' 를 노란 '확인'으로 눌러 매번 0/7 로 나옴 → 취소
             subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('dungeon exit dialog -> cancel'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'남은 시간', priceguard.price_near(1471, 520, 140, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): main.nq = time.time(); main.same_at = time.time()  # 던전 전투 중(퀘스트 목록 없음): 뒤로·같은 화면 규칙 멈춤
-        if re.search(r'용량|흡수|정리|사부|아이템', priceguard.price_near(1300, 1650, 420, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 01:25: 가방·사제 등 전체 메뉴(제목 글씨는 장식체라 OCR 안 됨 → 아래 '가방 용량·흡수·정리'·'사부' 글자) → 왼쪽 아래 뒤로 화살표
+        if time.time() > getattr(main, 'noback', 0) and re.search(r'가방 ?용량|사부 ?찾기', priceguard.price_near(1300, 1650, 420, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 01:4x 채팅 '아이템' 오탐 → 가방 용량·사부 찾기 만  # 코디 01:25: 가방·사제 등 전체 메뉴(제목 글씨는 장식체라 OCR 안 됨 → 아래 '가방 용량·흡수·정리'·'사부' 글자) → 왼쪽 아래 뒤로 화살표
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('menu window -> BACK'); time.sleep(2); continue
         h = hand(img)
         if h:  # 코디 00:31: 손 안내 오탐 루프(같은 좌표만 계속) → 같은 칸 5회면 그 칸 10분 무시
@@ -145,13 +146,13 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('top-up popup -> back'); time.sleep(2); continue
         if re.search(r'스토리|가속', priceguard.price_near(1757, 1016, 120, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 스토리 대사 → 대사 상자 탭
             subprocess.run([ADB, 'shell', 'input tap 1471 1150']); log('story -> next'); time.sleep(2); continue
-        if time.time() - getattr(main, 'same_at', time.time()) > 120:  # 화면이 2분 그대로면 뒤로(종료 확인 창은 아래에서 '돌아가기')
+        if time.time() - getattr(main, 'same_at', time.time()) > 120 and time.time() > getattr(main, 'noback', 0):  # 화면이 2분 그대로면 뒤로(종료 확인 창은 아래에서 '돌아가기')
             main.same_at = time.time(); cv2.imwrite(T + 'hw_stuck.jpg', cv2.resize(img[:, X0:X0 + W], (W // 2, 920)))
             main.stk = getattr(main, 'stk', 0) + 1
             if main.stk % 3 == 0: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ 헌터W 같은 화면 6분 — 새 팝업/튜토리얼 의심, t1/hw_stuck.jpg 확인' + chr(10))  # 코디 18:3x: 막힘 빨리 잡기
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('same screen 2min -> back (shot t1/hw_stuck.jpg)'); time.sleep(2); continue
         if re.search(r'종료하시겠', priceguard.price_near(1471, 866, 500, 40, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 17:02 전장에서 뒤로 → '게임을 종료하시겠습니까?' → 돌아가기
-            subprocess.run([ADB, 'shell', 'input tap 1757 972']); log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
+            subprocess.run([ADB, 'shell', 'input tap 1757 972']); main.noback = time.time() + 180; log('exit dialog -> stay'); main.nq = time.time(); time.sleep(2); continue
         if re.search(r'관문', priceguard.price_near(1157, 1284, 220, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 16:4x 관문(방치 스테이지) 화면: 상자(방치 보상) → 오른쪽 아래 '도전'. 가격 글자 있으면 가드가 막음
             main.nq = time.time()
             if time.time() - getattr(main, 'gate_at', 0) > 60 and not os.path.exists(T + 'hw.hunt'):
@@ -164,7 +165,7 @@ def main(dur):
         if not quest_ui and re.search(r'나가기', priceguard.price_near(2039, 420, 70, 35, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') and time.time() - getattr(main, 'room_at', 0) > 240:
             main.room_at = time.time(); subprocess.run([ADB, 'shell', 'input tap 2039 420']); time.sleep(3); subprocess.run([ADB, 'shell', 'input tap 1647 1066']); log('secret room -> exit'); time.sleep(8); continue  # 14:4x 숨은 방에선 퀘스트 목록이 없어 탭이 이동이 됨 → 4분 머문 뒤 나가기·확인
         if quest_ui: main.nq = time.time()
-        elif time.time() - getattr(main, 'nq', time.time()) > 300:  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 5분 안 보이면 뒤로(16:4x 관문 던전 안에선 목록이 없어 90초면 던전에서 나와 버림)
+        elif time.time() - getattr(main, 'nq', time.time()) > 300 and time.time() > getattr(main, 'noback', 0):  # 15:4x '헌터의 혼' 같은 메뉴에 20분 갇힘 → 퀘스트 목록이 5분 안 보이면 뒤로(16:4x 관문 던전 안에선 목록이 없어 90초면 던전에서 나와 버림)
             main.nq = time.time(); subprocess.run([ADB, 'shell', 'input keyevent 4']); log('no quest ui 5min -> back'); time.sleep(3); continue
         if re.search(r'Lv업|방법', priceguard.price_near(1157, 1086, 130, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 21:05: 레벨 제한(메인 '62Lv 수락 가능') → 'Lv업 방법' 팝업: 현상금 퀘스트 → 일상 퀴즈 → 훈련 상자 순
             k = getattr(main, 'lvm', 0); main.lvm = k + 1; xy = ((1157, 1170), (1157, 1340), (1157, 1255))[k % 3]
