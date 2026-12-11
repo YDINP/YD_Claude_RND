@@ -77,7 +77,7 @@ def main(dur):
         if payguard.vending_guard('hwbot', log=log): continue
         if time.time() - getattr(main, 'bag_at', 0) > 60:  # 코디 21:44: 가방 '최대'면 드롭·퀘스트가 멈춤(21:3x 11분 정체) → 가방 → 흡수 → 흡수. 게임 기본 선택이 2★ 이상(전직·혼 과제용)은 빼고 고름(21:4x 확인)
             main.bag_at = time.time()
-            if re.search(r'최대', priceguard.price_near(1247, 1700, 60, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):
+            if re.search(r'최대', priceguard.price_near(1247, 1700, 60, 30, img=shot(), log=lambda *a: None, pat=re.compile(r'.+')) or ''):
                 for xy, w in (((1247, 1720), 3), ((1655, 1648), 3), ((1471, 1636), 3), ((1471, 1700), 2), ((1877, 148), 2), ((1877, 40), 2)):
                     subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(w)
                 log('bag full -> absorb'); continue
