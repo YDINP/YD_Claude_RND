@@ -11,7 +11,7 @@ ACT = PKG + '/demo.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 FULL = os.environ.get('WW_FULL', '1') == '1'
 X0, Y0, W, H = (737, 0, 1470, 1840) if FULL else (5, 1180, 401, 650)
-CYCLE = [(550, 640, 'dialog'), (367, 690, 'empty'), (90, 672, 'quest'), (550, 640, 'dialog')]  # 11:4x 자동 버튼은 켜고 끄는 토글이라 뺌, 퀘스트는 '자동 탐색 중'이면 안 누름(누르면 탐색이 취소됨)  # 세로 화면 735x920 기준
+CYCLE = [(550, 640, 'dialog'), (90, 672, 'quest')]  # 11:5x 맵을 탭하면 그 자리로 걸어가 자동 탐색이 끊김 → 빈 곳 탭 제거, 대화는 흰 대화 상자가 보일 때만  # 11:4x 자동 버튼은 켜고 끄는 토글이라 뺌, 퀘스트는 '자동 탐색 중'이면 안 누름(누르면 탐색이 취소됨)  # 세로 화면 735x920 기준
 HAND = cv2.imread(T + 'ww_hand.png')  # 전체 화면 기준 손가락(65x85), 손끝은 왼쪽 위 (-5,-55)
 
 def P(cx, cy): return int(X0 + cx * W / 735), int(Y0 + cy * H / 920)
@@ -90,6 +90,9 @@ def main(dur):
         main.last = sm
         if main.same and main.same % 12 == 0: subprocess.run([ADB, 'shell', f'input tap {P(65, 850)[0]} {P(65, 850)[1]}']); log('same screen -> back arrow'); time.sleep(2.5); continue  # 메뉴(특성 등)에 갇힘 → 왼쪽 아래 뒤로
         n += 1; cx, cy, nm = CYCLE[n % len(CYCLE)]; x, y = P(cx, cy)
+        if nm == 'dialog' and FULL:
+            r_ = img[1180:1400, 900:2050]; wh = ((r_.min(axis=2) > 225)).mean()
+            if wh < 0.35: time.sleep(2.5); continue
         if nm == 'quest' and FULL and re.search(r'탐색|진행 중', priceguard.price_near(1017, 1300, 200, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): time.sleep(2.5); continue
         if priceguard.price_near(x, y, 240 if FULL else 120, 160 if FULL else 80, img=img, log=log): time.sleep(3); continue
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'])
