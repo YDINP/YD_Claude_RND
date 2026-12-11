@@ -11,7 +11,7 @@ ACT = PKG + '/demo.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 FULL = os.environ.get('WW_FULL', '1') == '1'
 X0, Y0, W, H = (737, 0, 1470, 1840) if FULL else (5, 1180, 401, 650)
-CYCLE = [(550, 640, 'dialog'), (367, 690, 'empty'), (90, 672, 'quest'), (680, 772, 'auto'), (90, 672, 'quest'), (550, 640, 'dialog')]  # 세로 화면 735x920 기준
+CYCLE = [(550, 640, 'dialog'), (367, 690, 'empty'), (90, 672, 'quest'), (550, 640, 'dialog')]  # 11:4x 자동 버튼은 켜고 끄는 토글이라 뺌, 퀘스트는 '자동 탐색 중'이면 안 누름(누르면 탐색이 취소됨)  # 세로 화면 735x920 기준
 HAND = cv2.imread(T + 'ww_hand.png')  # 전체 화면 기준 손가락(65x85), 손끝은 왼쪽 위 (-5,-55)
 
 def P(cx, cy): return int(X0 + cx * W / 735), int(Y0 + cy * H / 920)
@@ -53,10 +53,16 @@ def yellow_button(img):  # 노란 큰 버튼 중 글자가 허용 목록이면 �
         if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
     return None
 
-def level(img):
-    sub = cv2.resize(img[110:165, 835:915], None, fx=4, fy=4)
-    t = priceguard.price_near(160, 110, 160, 110, img=sub, log=lambda *a: None, pat=re.compile(r'\d+'))
-    m = re.search(r'\d+', t or ''); return m.group(0) if m else None
+def level(img):  # 아바타 아래 작은 레벨 숫자: OCR 이 한 글자를 못 읽어 흑백·6배 확대 후 간격 두고 3번 이어 붙여 읽음, 가장 많이 나온 숫자
+    g = cv2.cvtColor(img[128:156, 856:900], cv2.COLOR_BGR2GRAY); got = []
+    for t in (170, 180, 190, 200):
+        _, th = cv2.threshold(g, t, 255, cv2.THRESH_BINARY_INV); th = cv2.resize(th, None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)
+        h, w = th.shape; can = np.full((h + 200, w * 3 + 320), 255, np.uint8)
+        for k in range(3): can[100:100 + h, 100 + k * (w + 60):100 + k * (w + 60) + w] = th
+        c = cv2.cvtColor(can, cv2.COLOR_GRAY2BGR); H2, W2 = c.shape[:2]; priceguard._cache.clear()  # 흑백 캔버스끼리 축소 해시가 같아 캐시된 빈 결과가 돌아옴
+        got += re.findall(r'\d+', priceguard.price_near(W2 // 2, H2 // 2, W2 // 2, H2 // 2, img=c, log=lambda *a: None, pat=re.compile(r'.+')) or '')
+    got = [x for x in got if 0 < int(x) < 400]
+    return max(set(got), key=got.count) if got else None
 
 def main(dur):
     end = time.time() + dur; n = 0; snap = 0; lv_at = 0
@@ -84,6 +90,7 @@ def main(dur):
         main.last = sm
         if main.same and main.same % 12 == 0: subprocess.run([ADB, 'shell', f'input tap {P(65, 850)[0]} {P(65, 850)[1]}']); log('same screen -> back arrow'); time.sleep(2.5); continue  # 메뉴(특성 등)에 갇힘 → 왼쪽 아래 뒤로
         n += 1; cx, cy, nm = CYCLE[n % len(CYCLE)]; x, y = P(cx, cy)
+        if nm == 'quest' and FULL and re.search(r'탐색|진행 중', priceguard.price_near(1017, 1300, 200, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): time.sleep(2.5); continue
         if priceguard.price_near(x, y, 240 if FULL else 120, 160 if FULL else 80, img=img, log=log): time.sleep(3); continue
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'])
         if nm != 'empty': log(nm)
