@@ -114,6 +114,8 @@ def main(dur):
         if re.search(r'남은 시간', priceguard.price_near(1471, 520, 140, 25, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): main.nq = time.time(); main.same_at = time.time()  # 던전 전투 중(퀘스트 목록 없음): 뒤로·같은 화면 규칙 멈춤
         if time.time() > getattr(main, 'noback', 0) and re.search(r'가방 ?용량|사부 ?찾기', priceguard.price_near(1300, 1650, 420, 30, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 01:4x 채팅 '아이템' 오탐 → 가방 용량·사부 찾기 만  # 코디 01:25: 가방·사제 등 전체 메뉴(제목 글씨는 장식체라 OCR 안 됨 → 아래 '가방 용량·흡수·정리'·'사부' 글자) → 왼쪽 아래 뒤로 화살표
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('menu window -> BACK'); time.sleep(2); continue
+        if re.search(r'돌아가기|인기|최신', priceguard.price_near(1471, 284, 300, 28, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 04:5x 커뮤니티 화면(손 안내가 '글쓰기 +' 를 가리킴 — 게시는 공개 행동이라 금지) → BACK
+            subprocess.run([ADB, 'shell', 'input keyevent 4']); log('community screen -> BACK (no posting)'); time.sleep(2); continue
         h = hand(img)
         if h:  # 코디 00:31: 손 안내 오탐 루프(같은 좌표만 계속) → 같은 칸 5회면 그 칸 10분 무시
             k_ = (h[0] // 40, h[1] // 40)
@@ -181,9 +183,9 @@ def main(dur):
             lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
             if lvgate or main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
                 main.qr = getattr(main, 'qr', 0) + 1; y = (1264, 1360)[main.qr % 2]
-                if re.search(r'시련|임시|미니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 02:05: '게임시련'(미니게임 달리기)은 봇이 못 깸 → 다른 줄
+                if re.search(r'시련|임시|미니|커뮤니티|발표|뮤니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 02:05: '게임시련'(미니게임 달리기)은 봇이 못 깸 → 다른 줄
                     y = 1264 if y == 1360 else 1360
-                    if re.search(r'시련|임시|미니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): log('sub rows are minigame -> skip'); time.sleep(3); continue
+                    if re.search(r'시련|임시|미니|커뮤니티|발표|뮤니', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): log('sub rows are minigame -> skip'); time.sleep(3); continue
                 subprocess.run([ADB, 'shell', f'input tap 857 {y}']); log('quest (sub/daily row)', y, 'lv gate' if lvgate else 'qn>=10')
                 if main.qn >= 10: main.qn = 0
             else: subprocess.run([ADB, 'shell', f'input tap {QUEST[0]} {QUEST[1]}']); log('quest')
