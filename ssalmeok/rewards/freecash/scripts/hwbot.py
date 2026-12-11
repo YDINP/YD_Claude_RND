@@ -112,7 +112,7 @@ def main(dur):
             main.soul = [t for t in getattr(main, 'soul', []) if time.time() - t < 900] + [time.time()]
             if len(main.soul) >= 3:  # 코디 19:12: 퀘스트(혼의 각성)↔헌터의 혼 메뉴 왕복 루프 — 3회째부터 닫지 않고 경고, 15분 동안 퀘스트 탭 멈춤
                 if len(main.soul) == 3: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ 헌터W 헌터의 혼 메뉴 3회 연속 — 과제(관문·상점·탈것·강화) 손작업 필요, t1/hw_stuck.jpg' + chr(10)); cv2.imwrite(T + 'hw_stuck.jpg', cv2.resize(img[:, X0:X0 + W], (W // 2, 920)))
-                main.q_hold = time.time() + 900; subprocess.run([ADB, 'shell', 'input tap 1877 40']); log('hunter soul loop -> warn, quest taps paused 15min'); main.nq = time.time(); continue
+                main.sub_until = time.time() + 900; subprocess.run([ADB, 'shell', 'input tap 1877 40']); log('hunter soul loop -> warn, sub/daily rows 15min'); main.nq = time.time(); continue
             subprocess.run([ADB, 'shell', 'input tap 1877 40']); log('hunter soul menu -> chests + close'); main.nq = time.time(); continue
         sm = cv2.resize(img, (48, 30)).astype(int)
         if getattr(main, 'last', None) is not None and np.abs(sm - main.last).mean() < 3: main.same = getattr(main, 'same', 0) + 1
@@ -149,7 +149,7 @@ def main(dur):
         if quest_ui and time.time() > getattr(main, 'q_hold', 0) and time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
             q_at = time.time(); main.qn = getattr(main, 'qn', 0) + 1
             lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
-            if lvgate or main.qn >= 10:  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
+            if lvgate or main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
                 main.qr = getattr(main, 'qr', 0) + 1; y = (1264, 1360)[main.qr % 2]
                 subprocess.run([ADB, 'shell', f'input tap 857 {y}']); log('quest (sub/daily row)', y, 'lv gate' if lvgate else 'qn>=10')
                 if main.qn >= 10: main.qn = 0
