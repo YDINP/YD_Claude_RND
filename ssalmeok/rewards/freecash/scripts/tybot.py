@@ -57,6 +57,8 @@ def yield_fresh():
 
 def main(dur):
     end = time.time() + dur; n = 0; snap = 0
+    try: main.lvexp = re.search(r'Lv \d+ 경험 \d+/\d+', open(T + 'toy_state.txt', encoding='utf-8').read()).group(0)  # 재시작해도 마지막 레벨·경험 유지
+    except Exception: pass
     while time.time() < end:
         if payguard.vending_guard('tybot', log): continue
         now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
@@ -98,21 +100,7 @@ def main(dur):
             t_ = priceguard.price_near(1560, 1042, 260, 50, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*/\s*\d+'))
             if t_:
                 main.st_at = time.time(); m1 = re.search(r'(\d+)\s*/\s*(\d+)', t_); lv_ = re.search(r'레벨\D{0,3}(\d+)', t_)
-                sg = priceguard.price_near(1471, 955, 260, 25, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*-\s*\d+')); sg_ = re.search(r'(\d+)\s*-\s*(\d+)', sg or '')  # 코디 08:4x: 스테이지·승패 기록, 같은 스테이지 3연패 = 벽
-                stg = f'{sg_.group(1)}-{sg_.group(2)}' if sg_ else '?'
-                rs = '패' if (stg != '?' and stg == getattr(main, 'lstg', None)) else '승'  # '승/패' 글씨는 OCR 안 됨 → 결과 화면에서 스테이지가 그대로면 패(못 넘음)
-                if rs == '패' and stg == getattr(main, 'lstg', None): main.ls = getattr(main, 'ls', 0) + 1
-                elif rs == '패': main.ls = 1
-                else: main.ls = 0; main.wall = False
-                main.lstg = stg
-                if main.ls == 3:
-                    log('toy 3 losses at', stg, '-> power-up round'); open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy 3연패 {stg} → 편성·무장 레벨업·진급 한 바퀴' + chr(10))
-                    try: heroes()
-                    except Exception as e: log('heroes error', e)
-                if main.ls >= 6 and not getattr(main, 'wall', False):
-                    main.wall = True; open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy wall {stg} (6연패) → 방치만(오토수익 수령), 30분마다 1회 재도전' + chr(10)); log('toy wall', stg)
-                line = f"toy Lv {lv_.group(1) if lv_ else '?'} 경험 {m1.group(1)}/{m1.group(2)} 스테이지 {stg} {rs}{' 연패' + str(main.ls) if main.ls else ''}"
-                open(T + 'toy_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + line); log(line)
+                main.lvexp = f"Lv {lv_.group(1) if lv_ else getattr(main, 'lv', '?')} 경험 {m1.group(1)}/{m1.group(2)}"; main.lv = lv_.group(1) if lv_ else getattr(main, 'lv', '?')  # 결과 화면은 순식간에 지나가 가끔만 읽힘 → 레벨·경험만, 스테이지·연패는 전장 미니맵에서
         if priceguard.price_near(1472, 920, 700, 900, img=img, log=lambda *a: None):
             main.pc = getattr(main, 'pc', 0) + 1; k = main.pc % 3
             auto_ = priceguard.price_near(1471, 256, 200, 50, img=img, log=lambda *a: None, pat=re.compile(r'오토|수익'))
@@ -125,11 +113,28 @@ def main(dur):
         r_ = img[1480:1570, 1750:1850].reshape(-1, 3).astype(int)  # 전장 '도전' 노란 원 — 없으면 메뉴 화면
         field = ((r_[:, 2] > 200) & (r_[:, 1] > 150) & (r_[:, 0] < 120)).mean() > 0.3
         main.off = 0 if field else getattr(main, 'off', 0) + 1
+        if field and time.time() - getattr(main, 'ms_at', 0) > 60:  # 코디 09:0x: 결과 화면이 안 읽혀 toy_state 가 멈춤 → 전장 오른쪽 위 미니맵 '…6-5' 로 스테이지, 같은 스테이지 출전 횟수로 연패 추정
+            main.ms_at = time.time(); sg_ = re.search(r'(\d+)\s*-\s*(\d+)', priceguard.price_near(1847, 216, 240, 30, img=img, log=lambda *a: None, pat=re.compile(r'\d+\s*-\s*\d+')) or '')
+            if sg_:
+                stg = f'{sg_.group(1)}-{sg_.group(2)}'
+                if stg != getattr(main, 'lstg', None): main.lstg = stg; main.tries = 0; main.ls = 0; main.wall = False
+                ls = max(0, getattr(main, 'tries', 0) - 1)
+                if ls >= 3 and getattr(main, 'ls', 0) < 3:
+                    log('toy 3 losses at', stg, '-> power-up round'); open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy 3연패 {stg} → 편성·무장 레벨업·진급 한 바퀴' + chr(10))
+                    try: heroes()
+                    except Exception as e: log('heroes error', e)
+                if ls >= 6 and not getattr(main, 'wall', False):
+                    main.wall = True; open(T + 'decision.log', 'a').write(time.strftime('%H:%M') + f' toy wall {stg} (6연패) → 방치만(오토수익 수령), 30분마다 1회 재도전' + chr(10)); log('toy wall', stg)
+                main.ls = ls
+                line = f"toy {getattr(main, 'lvexp', 'Lv ?')} 스테이지 {stg}{' 연패' + str(ls) if ls else ' 진행'}{' 벽' if getattr(main, 'wall', False) else ''}"
+                open(T + 'toy_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + line); log(line)
         if main.off and main.off % 12 == 0 and not priceguard.price_near(1471, 206, 120, 30, img=img, log=lambda *a: None, pat=re.compile(r"번째s*턴")) and tap(1047, 1740, img): log('menu screen -> back arrow'); time.sleep(3); continue  # 02:1x 홍길동 화면에 갇힘
         n += 1; x, y, nm = CYCLE[n % len(CYCLE)]
         if getattr(main, 'wall', False) and nm in ('challenge', 'sortie', 'next stage', 'auto formation') and time.time() - getattr(main, 'wall_try', 0) < 1800: time.sleep(2); continue  # 벽: 도전 안 함(30분마다 1회만)
         if getattr(main, 'wall', False) and nm == 'sortie': main.wall_try = time.time()
-        if tap(x, y, img) and nm != 'empty': log(nm)
+        if tap(x, y, img) and nm != 'empty':
+            log(nm)
+            if nm == 'sortie' and not field: main.tries = getattr(main, 'tries', 0) + 1  # 편성 화면(전장 아님)에서 출전 = 한 번 도전
         time.sleep(2.5)
 
 if __name__ == '__main__':
