@@ -74,6 +74,7 @@ def main(dur):
         if payguard.vending_guard('tybot', log): continue
         now = time.time(); bs = getattr(main, 'bs', 0)  # 코디 02:2x: 15분마다 3분만 토이 삼국(방치 수령·도전), 나머지는 SH
         bl_ = getattr(main, 'blen', 1800)
+        if os.path.exists(T + 'shbot.hold') and bs: main.blen = bl_ = now - bs + 3600  # 코디 20:01: SH 정지 중엔 토이 메인 계속(burst 끝내고 SH 로 넘기지 않음)
         if now - bs >= bl_ + 900 or (now - bs > bl_ + 20 and yield_fresh()):  # 코디 06:4x: 토이 메인 30분, SH 는 키트 확인·전투 최대 15분(키트 부족이면 바로 토이로)
             main.blen = 1800; main.bs = bs = now; open(T + 'sh.pause', 'w').write('toy'); log('toy burst start', main.blen, 's')
             for l in subprocess.run([ADB, 'shell', 'am stack list'], capture_output=True, text=True).stdout.splitlines():  # SH 를 최근앱에서 내려 메모리 확보(force-stop 아님)
@@ -108,6 +109,12 @@ def main(dur):
             if not collect(): main.col = time.time() - 840  # 12:1x 6-7 보스전(15턴) 중엔 상자가 안 열려 10:08 뒤 2시간 미수령 → 실패하면 1분 뒤 재시도
             continue  # burst 중 15분마다 수령
         main.col = getattr(main, 'col', time.time())
+        if time.time() - getattr(main, 'hr_at', time.time()) > 1800:  # 코디 20:01: 메인 중 30분마다 무장 레벨업·진급
+            main.hr_at = time.time()
+            try: heroes()
+            except Exception as e: log('heroes error', e)
+            continue
+        main.hr_at = getattr(main, 'hr_at', time.time())
         if time.time() - snap > 300:
             snap = time.time(); cv2.imwrite(T + 'ty_now.jpg', cv2.resize(img[:, 737:2207], (735, 920))); log('snapshot')
         if time.time() - getattr(main, 'st_at', 0) > 60:  # 코디 07:1x: 결과 화면 '레벨: N / 경험치: a/b' 를 읽어 progress 용 파일로
