@@ -19,7 +19,7 @@ def shot():
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
     k = str(a[0]) if a else ''  # 코디 01:25: 같은 동작 5회 연속이면 BACK 키 + decision ⚠ (예: 가방 창에서 'banner -> X' 19회)
-    if k in ('snapshot', 'hw Lv', 'quest', 'power round'): return
+    if k in ('snapshot', 'hw Lv', 'quest', 'power round', 'quest (sub/daily row)', 'sub rows are minigame -> skip'): return
     log.rep = (k, getattr(log, 'rep', ('', 0))[1] + 1) if getattr(log, 'rep', ('', 0))[0] == k else (k, 1)
     if log.rep[1] == 5:
         if time.time() < getattr(main, 'noback', 0): log.rep = ('', 0); return  # 종료 확인창 뒤 3분은 BACK 금지
