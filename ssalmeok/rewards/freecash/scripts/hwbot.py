@@ -20,7 +20,7 @@ def shot():
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
     k = str(a[0]) if a else ''  # 코디 01:25: 같은 동작 5회 연속이면 BACK 키 + decision ⚠ (예: 가방 창에서 'banner -> X' 19회)
-    if k in ('snapshot', 'hw Lv', 'quest', 'power round', 'quest (sub/daily row)', 'sub rows are minigame -> skip'): return
+    if k in ('snapshot', 'hw Lv', 'quest', 'power round', 'power round start', 'quest (sub/daily row)', 'sub rows are minigame -> skip'): return
     log.rep = (k, getattr(log, 'rep', ('', 0))[1] + 1) if getattr(log, 'rep', ('', 0))[0] == k else (k, 1)
     if log.rep[1] == 5:
         if time.time() < getattr(main, 'noback', 0): log.rep = ('', 0); return  # 종료 확인창 뒤 3분은 BACK 금지
@@ -59,12 +59,12 @@ def yellow_button(img):
 
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
     def t(x, y, w=2):
-        if os.path.exists(T + 'hw.manual'): raise RuntimeError('hw.manual')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
+        if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): raise RuntimeError('hw.manual/pause')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
         if time.time() - power_round.t0 > 1800: raise RuntimeError('round over 30min')  # 라운드 전체 30분 상한(토템 5회 포함) → main 이 BACK·관문 복귀
         im = shot()
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'], timeout=30); time.sleep(w)
-    power_round.t0 = time.time()
+    power_round.t0 = time.time(); log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
     try: done_day = open(T + 'hw_daily.txt').read().strip()  # 재시작해도 하루 한 번(15:50 재시작 뒤 다시 돌았음)
     except Exception: done_day = ''
     if done_day != time.strftime('%m%d'):  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
@@ -149,7 +149,7 @@ def main(dur):
             try: power_round()
             except Exception as e:
                 log('power round error', e)
-                if 'manual' not in str(e):
+                if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
