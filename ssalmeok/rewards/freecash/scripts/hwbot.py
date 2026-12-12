@@ -142,10 +142,25 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
     pw(img)
     m = re.search(r'(\d+)\s*관문', ocr(897, 120, 170, 30))
     if m: old['gate'] = m.group(1)
-    if m and time.time() - getattr(status, 'exp_at', 0) > 1800:  # 코디 15:1x: EXP 막대는 필드에만 있음 → 30분마다 나가기로 잠깐 재고 바로 훈련(관문 방치) 복귀
-        subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4); f_img = shot()
+    if m and time.time() - getattr(status, 'exp_at', 0) > 1500:  # 코디 20:2x: 캐릭터 화면의 정확한 'NNNLv'·'현재 / 최대' 숫자로 Lv·EXP 측정(25분마다), 관문 복귀
+        subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4)
+        subprocess.run([ADB, 'shell', 'input tap 1097 1720']); time.sleep(3); c_img = shot()
+        subprocess.run([ADB, 'shell', 'input tap 1877 40']); time.sleep(2)
         subprocess.run([ADB, 'shell', 'input tap 2149 850']); time.sleep(4)
-        if f_img is not None: img = f_img; pw(img)
+        if c_img is not None:
+            priceguard._cache.clear()  # 캐시 키(12x7 축소)가 '103Lv'와 '104Lv'를 구분 못 해 옛 값이 나옴
+            oc = lambda x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=c_img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+            ml = re.search(r'(\d{2,3})\s*L', oc(1137, 1120, 60, 22))
+            me = re.search(r'(\d+)\s*/\s*(\d+)', oc(1517, 1120, 200, 24).replace(',', ''))
+            mp = re.search(r'(\d{6,7})', oc(1471, 222, 120, 22).replace(',', ''))
+            pmax = int(re.search(r'/(\d+)\)', old.get('exp', '') + ')').group(1)) if re.search(r'/(\d+)\)', old.get('exp', '')) else 0
+            if me and pmax and int(me.group(2)) != pmax:  # 레벨업은 최대 EXP 변화로 판정(OCR이 '104'의 4를 '별'로 읽음). 1레벨당 약 +4,800
+                old['lv'] = str(int(old.get('lv', 103)) + max(1, round((int(me.group(2)) - pmax) / 4800)))
+            elif ml and not pmax: old['lv'] = ml.group(1)
+            if me and int(me.group(2)) > 0: old['exp'] = '%.1f%%(%s/%s)@%s' % (int(me.group(1)) * 100 / int(me.group(2)), me.group(1), me.group(2), time.strftime('%H:%M')); status.exp_at = time.time()
+            if mp: old['power'] = mp.group(1) + '@' + time.strftime('%H:%M')
+            if me:
+                open(T + 'hw_status.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old) + '\n'); return
     lv, prev = level(img), int(old.get("lv", 98))
     lv = int(lv) if lv and str(lv).isdigit() else 0
     if lv and prev <= lv <= prev + 6: old["lv"] = str(lv)  # 상자 수령 한 번에 4레벨 오른 적 있음(98→102)
