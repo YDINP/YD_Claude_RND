@@ -159,6 +159,24 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
     im = shot()
     if im is not None: status(im); main.st_at = time.time()  # 라운드(강화·펫·날개) 뒤 전투력 재측정  # 끝나면 오른쪽 '훈련'으로 관문 방치 복귀
 
+LVT = T + 'hw_lvtable.json'  # 레벨별 최대 EXP 실측표(max → lv). 처음 보는 값은 가까운 실측점과 최근 증가폭으로 추정하고 OCR 레벨과 ±1이면 OCR을 믿고 저장
+
+def lv_of(mx, ocr_lv=''):
+    import json
+    try: tb = {int(k): v for k, v in json.load(open(LVT)).items()}
+    except Exception: tb = {385821: 102, 390550: 103, 395431: 104, 428347: 110}
+    if mx in tb: return tb[mx]
+    pts = sorted(tb.items())
+    lo = max([p for p in pts if p[0] < mx], default=pts[0]); hi = min([p for p in pts if p[0] > mx], default=None)
+    seg = [(pts[i + 1][0] - pts[i][0]) / max(1, pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
+    slope = seg[-1] * 1.03 if seg else 5500
+    est = lo[1] + max(1, round((mx - lo[0]) / slope))
+    if hi and est >= hi[1]: est = hi[1] - 1
+    d = re.sub(r'\D', '', ocr_lv)
+    if len(d) == 3 and abs(int(d) - est) <= 1: est = int(d)
+    tb[mx] = est; json.dump({str(k): v for k, v in tb.items()}, open(LVT, 'w'))
+    return est
+
 def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
     f = T + 'hw_status.txt'
     try: old = dict(kv.split('=', 1) for kv in open(f, encoding='utf-8').read().split()[1:])
@@ -182,10 +200,7 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
             ml = re.search(r'(\d{2,3})\s*L', oc(1137, 1120, 60, 22))
             me = re.search(r'(\d+)\s*/\s*(\d+)', oc(1517, 1120, 200, 24).replace(',', ''))
             mp = re.search(r'(\d{6,7})', oc(1471, 222, 120, 22).replace(',', ''))
-            pmax = int(re.search(r'/(\d+)\)', old.get('exp', '') + ')').group(1)) if re.search(r'/(\d+)\)', old.get('exp', '')) else 0
-            if me and pmax and int(me.group(2)) != pmax:  # 레벨업은 최대 EXP 변화로 판정(OCR이 '104'의 4를 '별'로 읽음). 1레벨당 약 +4,800
-                old['lv'] = str(int(old.get('lv', 103)) + max(1, round((int(me.group(2)) - pmax) / 4800)))
-            elif ml and not pmax: old['lv'] = ml.group(1)
+            if me: old['lv'] = str(lv_of(int(me.group(2)), ml.group(1) if ml else ''))  # 코디 00:1x: 최대 EXP → 레벨 표(실측 누적)로 직접 매핑
             if me and int(me.group(2)) > 0: old['exp'] = '%.1f%%(%s/%s)@%s' % (int(me.group(1)) * 100 / int(me.group(2)), me.group(1), me.group(2), time.strftime('%H:%M')); status.exp_at = time.time()
             if mp: old['power'] = mp.group(1) + '@' + time.strftime('%H:%M')
             if me:
