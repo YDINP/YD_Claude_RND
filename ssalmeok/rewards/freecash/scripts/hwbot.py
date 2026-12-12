@@ -61,6 +61,17 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         im = shot()
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
         subprocess.run([ADB, 'shell', f'input tap {x} {y}']); time.sleep(w)
+    if getattr(power_round, 'day', '') != time.strftime('%m%d'):  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
+        power_round.day = time.strftime('%m%d')
+        has = lambda x, y, rx, ry, pat: re.search(pat, priceguard.price_near(x, y, rx, ry, img=shot(), log=lambda *a: None, pat=re.compile(r'.+')) or '')
+        if has(897, 120, 170, 30, r'관문'): t(2135, 152, 4)  # 관문 방치 화면이면 나가기(필드 아이콘에서만 열림)
+        t(1417, 145, 4)  # 이벤트 → 특혜 패키지
+        if has(1247, 750, 90, 30, r'무료'): t(1247, 750, 3); has(1477, 1040, 120, 40, r'수령') and t(1477, 1040, 3); t(1471, 1780, 2)
+        wd = time.strftime('%a')
+        if wd in ('Sat', 'Sun', 'Mon'): t(1371, 1760, 3); t({'Sat': 1193, 'Sun': 1471, 'Mon': 1749}[wd], 1290, 3); t(1471, 1046, 2)  # 주말 축제 접속 상자(그날 것)
+        t(1877, 40, 3); t(1515, 145, 4); t(1417, 1720, 3); t(1471, 520, 3)  # 혜택 → 대량보상 → 훈련 보상
+        if has(1797, 698, 110, 30, r'수령'): t(1797, 698, 3); t(1471, 1780, 2)
+        t(1877, 40, 3); log('daily rewards')
     t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); t(1793, 1776, 95)  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승
     t(1397, 1720, 3); t(1693, 1372, 3)  # 펫 → 일괄주기
@@ -77,6 +88,22 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             x, y, w, h = cv2.boundingRect(max(cs, key=cv2.contourArea)); t(X0 + x + w // 2, 150 + y + h // 2, 2); t(1471, 1780, 1.5)
         t(1877, 40, 2)
     t(1877, 40, 2); log('power round')
+
+def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
+    f = T + 'hw_status.txt'
+    try: old = dict(kv.split('=', 1) for kv in open(f, encoding='utf-8').read().split()[1:])
+    except Exception: old = {}
+    ocr = lambda x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+    m = re.search(r'(\d{5,7})', ocr(1000, 174, 100, 22).replace(',', ''))
+    if m: old['power'] = m.group(1)
+    m = re.search(r'(\d+)\s*관문', ocr(897, 120, 170, 30))
+    if m: old['gate'] = m.group(1)
+    lv, prev = level(img), int(old.get("lv", 98))
+    lv = int(lv) if lv and str(lv).isdigit() else 0
+    if lv and prev <= lv <= prev + 2: old['lv'] = str(lv)
+    g = np.where((img[1830, 1125:1931, 1] > 150) & (img[1830, 1125:1931, 0] < 130))[0]
+    if len(g) > 20 and g.min() < 10 and len(g) > 0.9 * (g.max() + 1): old['exp'] = '%.1f%%' % ((g.max() + 1) * 100 / 806)  # 필드 화면 아래 초록 EXP 막대(1125~1931)
+    open(f, 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old))
 
 def main(dur):
     end = time.time() + dur; snap = 0; lv_at = 0; q_at = 0
@@ -103,6 +130,7 @@ def main(dur):
         if time.time() - lv_at > 600:
             lv = level(img)
             if lv: lv_at = time.time(); open(T + 'hw_state.txt', 'w', encoding='utf-8').write(time.strftime('%H:%M ') + f'hw Lv {lv}'); log('hw Lv', lv)
+        if time.time() - getattr(main, 'st_at', 0) > 600: main.st_at = time.time(); status(img)  # 코디 14:5x: progress.log 용 Lv·관문·EXP%·전투력
         if re.search(r'이벤트|업데이트|테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '') or re.search(r'테마|신규', priceguard.price_near(1471, 1400, 330, 100, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 입장 뒤 이벤트 배너 → 오른쪽 위 X
             main.bx = [t for t in getattr(main, 'bx', []) if time.time() - t < 120] + [time.time()]
             if len(main.bx) >= 3 and time.time() > getattr(main, 'noback', 0):  # 코디 02:57: X 가 안 먹는 배너 화면(53회) → 3회째부터 BACK + 스크린샷
