@@ -207,11 +207,13 @@ def main(dur):
                 log('bag full -> absorb'); continue
         if time.time() - main.pw_at > 1800:
             main.pw_at = time.time()
+            open(T + 'hw.busy', 'w').write(str(os.getpid()))  # 코디 22:5x: 라운드 중 표시 — Freecash 확인이 끼어들어 관문 전투 중 Chrome 으로 넘어간 적 있음
             try: power_round()
             except Exception as e:
                 log('power round error', e)
                 if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
+            finally: os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
