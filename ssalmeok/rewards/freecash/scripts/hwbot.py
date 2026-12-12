@@ -10,7 +10,7 @@ ACT = PKG + '/com.sy4399.yf5lib.MainActivity'
 T = 'D:/Temp/freecash-work/t1/'
 X0, W = 737, 1470
 QUEST = (877, 1140)
-OK = re.compile(r'Confirm|CONFIRM|수락|일괄 상승|도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
+OK = re.compile(r'Confirm|CONFIRM|수락|일괄 상승|도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
     try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout  # 코디 16:0x: adb 가 멈추면 봇 전체가 멈춤 → 30초 제한
