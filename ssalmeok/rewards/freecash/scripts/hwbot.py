@@ -116,6 +116,12 @@ def main(dur):
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('menu window -> BACK'); time.sleep(2); continue
         if re.search(r'돌아가기|인기|최신', priceguard.price_near(1471, 284, 300, 28, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 04:5x 커뮤니티 화면(손 안내가 '글쓰기 +' 를 가리킴 — 게시는 공개 행동이라 금지) → BACK
             subprocess.run([ADB, 'shell', 'input keyevent 4']); log('community screen -> BACK (no posting)'); time.sleep(2); continue
+        mp_ = priceguard.price_near(1471, 920, 420, 80, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+        if re.search(r'종적|흔적|좌표로', mp_):  # 11:3x 광폭 마물 찾기: 관문 방치 화면에선 이동이 안 돼 '다음 좌표' 창만 반복 → 취소
+            subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('wild monster search loop -> cancel'); time.sleep(2); continue
+        if re.search(r'난폭|마물이 등장|제한 시간', mp_):  # 코디 11:31: 무료 보상 '난폭한 마물' — 관문 방치 중엔 이동이 안 되므로 취소, 필드면 확인
+            on_gate = re.search(r'관문|훈련|분', priceguard.price_near(900, 120, 170, 60, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
+            subprocess.run([ADB, 'shell', f"input tap {1317 if on_gate else 1625} 1064"]); log('wild monster popup ->', 'cancel (gate idle)' if on_gate else 'go'); time.sleep(3); continue
         h = hand(img)
         if h:  # 코디 00:31: 손 안내 오탐 루프(같은 좌표만 계속) → 같은 칸 5회면 그 칸 10분 무시
             k_ = (h[0] // 40, h[1] // 40)
