@@ -98,15 +98,20 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
     if m: old['power'] = m.group(1)
     m = re.search(r'(\d+)\s*관문', ocr(897, 120, 170, 30))
     if m: old['gate'] = m.group(1)
+    if m and time.time() - getattr(status, 'exp_at', 0) > 1800:  # 코디 15:1x: EXP 막대는 필드에만 있음 → 30분마다 나가기로 잠깐 재고 바로 훈련(관문 방치) 복귀
+        subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4); f_img = shot()
+        subprocess.run([ADB, 'shell', 'input tap 2149 850']); time.sleep(4)
+        if f_img is not None: img = f_img
     lv, prev = level(img), int(old.get("lv", 98))
     lv = int(lv) if lv and str(lv).isdigit() else 0
     if lv and prev <= lv <= prev + 2: old['lv'] = str(lv)
     g = np.where((img[1830, 1125:1931, 1] > 150) & (img[1830, 1125:1931, 0] < 130))[0]
-    if len(g) > 20 and g.min() < 10 and len(g) > 0.9 * (g.max() + 1): old['exp'] = '%.1f%%' % ((g.max() + 1) * 100 / 806)  # 필드 화면 아래 초록 EXP 막대(1125~1931)
-    open(f, 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old))
+    if len(g) > 20 and g.min() < 10 and len(g) > 0.9 * (g.max() + 1): old['exp'] = '%.1f%%@%s' % ((g.max() + 1) * 100 / 806, time.strftime('%H:%M')); status.exp_at = time.time()  # 필드 화면 아래 초록 EXP 막대(1125~1931)
+    open(f, 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old) + '\n')
 
 def main(dur):
     end = time.time() + dur; snap = 0; lv_at = 0; q_at = 0
+    main.pw_at = time.time() - 1500  # 코디 15:1x: getattr 기본값이 매번 '지금-1500'이라 조건이 영영 거짓 → power_round(관문 상자 수령)가 한 번도 안 돌아 상자가 14시간 상한에 멈춰 있었음. 시작 5분 뒤 첫 라운드
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
         if payguard.vending_guard('hwbot', log=log): continue
@@ -116,7 +121,7 @@ def main(dur):
                 for xy, w in (((1247, 1720), 3), ((1655, 1648), 3), ((1471, 1636), 3), ((1471, 1700), 2), ((1877, 148), 2), ((1877, 40), 2)):
                     subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(w)
                 log('bag full -> absorb'); continue
-        if time.time() - getattr(main, 'pw_at', time.time() - 1500) > 1800:
+        if time.time() - main.pw_at > 1800:
             main.pw_at = time.time()
             try: power_round()
             except Exception as e: log('power round error', e)
