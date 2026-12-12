@@ -13,7 +13,8 @@ QUEST = (877, 1140)
 OK = re.compile(r'Confirm|CONFIRM|수락|일괄 상승|도전하기|진급|일괄주기|체험하기|재로그인|확인|받기|수령|장착|착용|획득|시작|계속|입장|완료|닫기|스킵|건너뛰기|다음')
 
 def shot():
-    b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True).stdout
+    try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout  # 코디 16:0x: adb 가 멈추면 봇 전체가 멈춤 → 30초 제한
+    except subprocess.TimeoutExpired: return None
     return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
 
 def log(*a):
@@ -58,11 +59,16 @@ def yellow_button(img):
 
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
     def t(x, y, w=2):
+        if os.path.exists(T + 'hw.manual'): raise RuntimeError('hw.manual')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
+        if time.time() - power_round.t0 > 1800: raise RuntimeError('round over 30min')  # 라운드 전체 30분 상한(토템 5회 포함) → main 이 BACK·관문 복귀
         im = shot()
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
-        subprocess.run([ADB, 'shell', f'input tap {x} {y}']); time.sleep(w)
-    if getattr(power_round, 'day', '') != time.strftime('%m%d'):  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
-        power_round.day = time.strftime('%m%d')
+        subprocess.run([ADB, 'shell', f'input tap {x} {y}'], timeout=30); time.sleep(w)
+    power_round.t0 = time.time()
+    try: done_day = open(T + 'hw_daily.txt').read().strip()  # 재시작해도 하루 한 번(15:50 재시작 뒤 다시 돌았음)
+    except Exception: done_day = ''
+    if done_day != time.strftime('%m%d'):  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
+        open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))
         has = lambda x, y, rx, ry, pat: re.search(pat, priceguard.price_near(x, y, rx, ry, img=shot(), log=lambda *a: None, pat=re.compile(r'.+')) or '')
         if has(897, 120, 170, 30, r'관문'): t(2135, 152, 4)  # 관문 방치 화면이면 나가기(필드 아이콘에서만 열림)
         t(1417, 145, 4)  # 이벤트 → 특혜 패키지
@@ -72,6 +78,23 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         t(1877, 40, 3); t(1515, 145, 4); t(1417, 1720, 3); t(1471, 520, 3)  # 혜택 → 대량보상 → 훈련 보상
         if has(1797, 698, 110, 30, r'수령'): t(1797, 698, 3); t(1471, 1780, 2)
         t(1877, 40, 3); log('daily rewards')
+        t(1515, 240, 4)  # 소환 → 펫 10회 소환(확인창이 '소환권' 소모일 때만, 다이아 문구면 취소). 하루 소환권이 10장 이상 쌓이면 소진
+        for _ in range(3):
+            t(1681, 1520, 3)
+            if not has(1471, 860, 330, 60, r'소환권') or has(1471, 860, 330, 60, r'다이아'): t(1249, 1066, 2); break
+            t(1625, 1066, 10); t(1473, 920, 8)
+            for _ in range(5): t(1473, 1700, 2)
+            t(1249, 1022, 2)  # 결과창 '확인'
+        t(1877, 40, 3)
+        for _ in range(5):  # 토템의 탑(Lv100 개방) 입장 횟수 소진: 콘텐츠 → 토템 탭 → 현재 층 → 4분 → 보상 수령 퇴장
+            t(2151, 660, 4); t(1227, 600, 4); t(1727, 1644, 3)
+            if has(1471, 1572, 160, 30, r'\(0\+0\)|횟수: ?0'): break
+            t(1493, 1460, 8)
+            if has(1471, 1236, 220, 30, r'추천'): break  # 입장이 안 됨(횟수 0 등) → 목록 그대로
+            time.sleep(232)
+            if has(1657, 1336, 120, 30, r'보상'): t(1657, 1336, 8)
+            else: time.sleep(20)
+        t(1877, 40, 3); log('daily totem/summon')
     t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); t(1793, 1776, 95)  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승
     t(1397, 1720, 3); t(1693, 1372, 3)  # 펫 → 일괄주기
@@ -124,7 +147,10 @@ def main(dur):
         if time.time() - main.pw_at > 1800:
             main.pw_at = time.time()
             try: power_round()
-            except Exception as e: log('power round error', e)
+            except Exception as e:
+                log('power round error', e)
+                if 'manual' not in str(e):
+                    for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
