@@ -110,21 +110,26 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             if not cs: break
             x, y, w, h = cv2.boundingRect(max(cs, key=cv2.contourArea)); t(X0 + x + w // 2, 150 + y + h // 2, 2); t(1471, 1780, 1.5)
         t(1877, 40, 2)
-    t(1877, 40, 2); t(2149, 850, 4); log('power round')  # 끝나면 오른쪽 '훈련'으로 관문 방치 복귀
+    t(1877, 40, 2); t(2149, 850, 4); log('power round')
+    im = shot()
+    if im is not None: status(im); main.st_at = time.time()  # 라운드(강화·펫·날개) 뒤 전투력 재측정  # 끝나면 오른쪽 '훈련'으로 관문 방치 복귀
 
 def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
     f = T + 'hw_status.txt'
     try: old = dict(kv.split('=', 1) for kv in open(f, encoding='utf-8').read().split()[1:])
     except Exception: old = {}
     ocr = lambda x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
-    m = re.search(r'(\d{5,7})', ocr(1000, 174, 100, 22).replace(',', ''))
-    if m: old['power'] = m.group(1)
+    def pw(im):  # 코디 17:4x: 필드 왼쪽 위 또는 관문 화면 아래 '내 전투력' 둘 다 읽음, 측정 시각 표기
+        o = lambda x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+        m_ = re.search(r'(\d{6,7})', o(1000, 174, 100, 22).replace(',', '')) or re.search(r'(\d{6,7})', o(1497, 1795, 110, 22).replace(',', ''))
+        if m_: old['power'] = m_.group(1) + '@' + time.strftime('%H:%M')
+    pw(img)
     m = re.search(r'(\d+)\s*관문', ocr(897, 120, 170, 30))
     if m: old['gate'] = m.group(1)
     if m and time.time() - getattr(status, 'exp_at', 0) > 1800:  # 코디 15:1x: EXP 막대는 필드에만 있음 → 30분마다 나가기로 잠깐 재고 바로 훈련(관문 방치) 복귀
         subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4); f_img = shot()
         subprocess.run([ADB, 'shell', 'input tap 2149 850']); time.sleep(4)
-        if f_img is not None: img = f_img
+        if f_img is not None: img = f_img; pw(img)
     lv, prev = level(img), int(old.get("lv", 98))
     lv = int(lv) if lv and str(lv).isdigit() else 0
     if lv and prev <= lv <= prev + 6: old["lv"] = str(lv)  # 상자 수령 한 번에 4레벨 오른 적 있음(98→102)
