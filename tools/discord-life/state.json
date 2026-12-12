@@ -167,7 +167,14 @@
     "info:recycle-app": "1580750184910954558",
     "info:vaccination-certificate": "1580750186840334521",
     "info:insurance-damoa": "1580750188191031367",
-    "info:medical-fee-check": "1580750189717749801"
+    "info:medical-fee-check": "1580750189717749801",
+    "hotdeal:20261212": "1581111215130673214",
+    "hotdeal:20261212:thread": "1581111215130673214",
+    "info:bottle-deposit": "1581112016553386036",
+    "info:e-waste-pickup": "1581112018126241904",
+    "info:pension-portal": "1581112019749183630",
+    "info:used-car-inspection-insurance": "1581112021343145997",
+    "info:library-one-card": "1581112023650013279"
   },
   "channels": {
     "category": "1571853801588137984",
@@ -178,6 +185,7 @@
   "indexMsgs": [
     "1571854670048141425",
     "1575672891809464391",
-    "1578209554259517451"
+    "1578209554259517451",
+    "1581112031136977047"
   ]
 }
