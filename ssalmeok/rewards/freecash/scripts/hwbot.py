@@ -28,7 +28,7 @@ def log(*a):
         open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + f' ⚠ 헌터W 같은 동작 5회 연속({k}) → BACK' + chr(10)); log.rep = ('', 0)
 
 def level(img):  # 아바타 아래 흰 레벨 숫자: 흰 글자만 뽑아 6배 확대·3번 이어 붙여 OCR(한 글자는 못 읽음)
-    d = img[192:216, 786:832]; got = []
+    d = img[192:216, 776:826]; got = []  # 코디 18:4x: 세 자리(103)의 '1'이 786 앞(781~)이라 잘려 '03'·'02'로 읽힘 → 776부터
     for t in (190, 215):
         th = np.where(d.min(axis=2) > t, 0, 255).astype(np.uint8); th = cv2.resize(th, None, fx=6, fy=6, interpolation=cv2.INTER_CUBIC)
         h, w = th.shape; can = np.full((h + 200, w * 3 + 320), 255, np.uint8)
