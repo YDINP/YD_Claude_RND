@@ -104,7 +104,7 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
         if f_img is not None: img = f_img
     lv, prev = level(img), int(old.get("lv", 98))
     lv = int(lv) if lv and str(lv).isdigit() else 0
-    if lv and prev <= lv <= prev + 2: old['lv'] = str(lv)
+    if lv and prev <= lv <= prev + 6: old["lv"] = str(lv)  # 상자 수령 한 번에 4레벨 오른 적 있음(98→102)
     g = np.where((img[1830, 1125:1931, 1] > 150) & (img[1830, 1125:1931, 0] < 130))[0]
     if len(g) > 20 and g.min() < 10 and len(g) > 0.9 * (g.max() + 1): old['exp'] = '%.1f%%@%s' % ((g.max() + 1) * 100 / 806, time.strftime('%H:%M')); status.exp_at = time.time()  # 필드 화면 아래 초록 EXP 막대(1125~1931)
     open(f, 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old) + '\n')
