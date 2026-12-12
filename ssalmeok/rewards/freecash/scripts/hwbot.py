@@ -57,6 +57,27 @@ def yellow_button(img):
         if OK.search(t) and not priceguard.PRICE.search(t): return cx, cy, t.strip()[:12]
     return None
 
+def gate_try():  # 코디 22:2x: 관문 도전 결과 기록 — 3초마다 화면: 회색=사망, 보스 'X줄' OCR, 끝나면 관문 번호로 클리어 판정 → decision.log 한 줄
+    ocr = lambda im, x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+    im = shot(); g0 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
+    subprocess.run([ADB, 'shell', 'input tap 1793 1776'], timeout=30)
+    t0 = time.time(); bars = []; dead = None; tleft = ''
+    while time.time() - t0 < 130:
+        time.sleep(3); im = shot()
+        if im is None: continue
+        sat = cv2.cvtColor(im[300:1500, 900:2050], cv2.COLOR_BGR2HSV)[:, :, 1].mean()
+        if sat < 25 and dead is None: dead = int(time.time() - t0)
+        priceguard._cache.clear()
+        mb = re.search(r'[Xx×]\s*(\d{1,3})', ocr(im, 1672, 382, 45, 20))  # 보스 이름 줄 오른쪽 'X84'
+        if mb: bars.append((int(time.time() - t0), int(mb.group(1))))
+        if time.time() - t0 > 20 and re.search(r'관문', ocr(im, 897, 120, 170, 30)) and not mb: break  # 관문 방치 화면으로 돌아옴
+    time.sleep(3); im = shot(); g1 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
+    a, b = (g0.group(1) if g0 else '?'), (g1.group(1) if g1 else '?')
+    res = '클리어' if a != '?' and b != '?' and int(b) > int(a) else ('사망' if dead is not None else '시간초과/실패')
+    last = bars[-1] if bars else None
+    line = f'관문 도전 {a}→{b} {res}' + (f' (사망 {dead}초)' if dead is not None else '') + (f' 보스 남은 x{last[1]}({last[0]}초)' if last else '') + (f' 남은시간 {tleft}' if tleft else '')
+    open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + line + chr(10)); log(line)
+
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
     def t(x, y, w=2):
         if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): raise RuntimeError('hw.manual/pause')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
@@ -113,7 +134,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         t(887, 1440, 4); t(1727, 1614, 4); t(1675, 1358, 2); t(1471, 1780, 2); t(1877, 40, 3)  # 코디 22:0x: 왼쪽 아래 친구 아이콘 → 우편 → 일괄 수령(가방 차면 일부 남음, 다음 날 다시)
         log('daily mail')
         open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))  # 끝까지 돈 뒤에만 표시(중간에 노아가 hw.manual 걸면 다음 라운드에서 다시)
-    t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); t(1793, 1776, 95)  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
+    t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); gate_try()  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1537, 1760, 3); t(1471, 1634, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승 → 날개 → 일괄 상승(날개 물약, 12/12 Lv100 보상)
     t(1397, 1720, 3); t(1693, 1372, 3)  # 펫 → 일괄주기
     t(1877, 40, 2); t(1707, 1730, 4)  # 코디 21:4x: 연기 → 강화(보유 강화석만큼, 은화 12,000/회, 강화석 없으면 버튼이 반응 없음)
