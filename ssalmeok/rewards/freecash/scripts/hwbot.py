@@ -20,7 +20,7 @@ def shot():
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
     k = str(a[0]) if a else ''  # 코디 01:25: 같은 동작 5회 연속이면 BACK 키 + decision ⚠ (예: 가방 창에서 'banner -> X' 19회)
-    if k in ('snapshot', 'hw Lv', 'quest', 'power round', 'power round start', 'quest (sub/daily row)', 'sub rows are minigame -> skip'): return
+    if k in ('snapshot', 'hw Lv', 'quest', 'power round', 'power round start', 'power round -> quest mode', 'quest (sub/daily row)', 'sub rows are minigame -> skip'): return
     log.rep = (k, getattr(log, 'rep', ('', 0))[1] + 1) if getattr(log, 'rep', ('', 0))[0] == k else (k, 1)
     if log.rep[1] == 5:
         if time.time() < getattr(main, 'noback', 0): log.rep = ('', 0); return  # 종료 확인창 뒤 3분은 BACK 금지
@@ -151,7 +151,11 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             if not cs: break
             x, y, w, h = cv2.boundingRect(max(cs, key=cv2.contourArea)); t(X0 + x + w // 2, 150 + y + h // 2, 2); t(1471, 1780, 1.5)
         t(1877, 40, 2)
-    t(1877, 40, 2); t(2149, 850, 4); log('power round')
+    t(1877, 40, 2); t(2149, 850, 4)  # 훈련(관문 화면)
+    if time.time() >= getattr(main, 'stall_until', 0):  # 코디 22:5x 기본 동작: 메인 퀘스트 진행 가능하면 퀘스트 — 관문 화면에서 '나가기'로 필드
+        t(2135, 152, 4); log('power round -> quest mode')
+    else: log('power round -> gate idle (quest stalled)')
+    log('power round')
     im = shot()
     if im is not None: status(im); main.st_at = time.time()  # 라운드(강화·펫·날개) 뒤 전투력 재측정  # 끝나면 오른쪽 '훈련'으로 관문 방치 복귀
 
@@ -311,7 +315,12 @@ def main(dur):
         if quest_ui and time.time() > getattr(main, 'q_hold', 0) and time.time() - q_at > 20 and not priceguard.price_near(QUEST[0], QUEST[1], 200, 60, img=img, log=log):
             q_at = time.time(); main.qn = getattr(main, 'qn', 0) + 1
             lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
-            if lvgate or main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
+            qt = priceguard.price_near(877, 1140, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+            if qt != getattr(main, 'qtxt', None): main.qtxt, main.qtxt_at = qt, time.time()
+            if lvgate or time.time() - getattr(main, 'qtxt_at', time.time()) > 1200:  # 코디 22:5x: 메인이 레벨 제한이거나 같은 퀘스트 20분 정체 → 다음 라운드까지 관문 방치
+                main.stall_until = time.time() + 1800; main.qtxt_at = time.time()
+                subprocess.run([ADB, 'shell', 'input tap 2149 850']); log('quest stalled ->', 'lv gate' if lvgate else '20min same', '-> gate idle'); time.sleep(5); continue
+            if main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
                 main.qr = getattr(main, 'qr', 0) + 1; y = (1264, 1360)[main.qr % 2]
                 if re.search(r'시련|시현|임시|미니|계일|뮤니|류니|신입|발표', priceguard.price_near(857, y - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''):  # 코디 02:05: '게임시련'(미니게임 달리기)은 봇이 못 깸 → 다른 줄
                     y = 1264 if y == 1360 else 1360
