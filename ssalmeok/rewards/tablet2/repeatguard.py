@@ -6,6 +6,23 @@ EXEMPT = set()
 _last = [None, 0, 0.0]
 
 
+BAD = "D:/Temp/freecash-work/t2/badtaps.txt"   # 12/11 23:0x 코디: 누른 뒤 20초 안에 외부 앱(Chrome·Play)이 뜬 좌표 = 광고 영역 → 다시 안 누름
+
+
+def bad(x, y):
+    try:
+        rows = [(int(l.split()[0]), int(l.split()[1]), float(l.split()[2])) for l in open(BAD) if l.strip()]
+    except (OSError, ValueError, IndexError):
+        return False
+    near = lambda a, b: abs(a[0] - b[0]) < 40 and abs(a[1] - b[1]) < 40
+    pts = [(bx, by) for bx, by, t in rows if time.time() - t < (86400 if sum(1 for r in rows if near(r, (bx, by))) >= 2 else 7200)]   # 2시간 지나면 풀림, 같은 자리가 두 번 넘게 걸리면 하루(12/12 01:38 룬 탭 재발)
+    return any(abs(x - bx) < 40 and abs(y - by) < 40 for bx, by in pts)
+
+
+def note(x, y):   # 탭·끌기 모두 «우리 손» 시각 기록(motionevent 탭도 — 18:01 에 이게 빠져 광고 이탈을 사용자로 오인)
+    _last[0] = (x, y); _last[2] = time.time()
+
+
 def check(x, y, sleep=time.sleep):
     if any(abs(x - ex) < 25 and abs(y - ey) < 25 for ex, ey in EXEMPT):
         return
@@ -32,8 +49,17 @@ def paywall(run, sleep=time.sleep):
     out = run(["adb", "shell", "dumpsys activity activities | grep topResumedActivity"], capture_output=True).stdout
     foc = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""   # 12:4x 코디: 뒤에 남은 작업 말고 지금 입력받는 창(포커스) 기준
     top = foc.strip() if foc.strip() and not any(k in foc for k in OURS) and b"launcher" not in foc and b"null" not in foc else b""
-    if top and time.time() - _last[2] > 3:   # 12/11 12:3x 코디: 맨 앞이 우리 게임이 아니고 직전 3초 안 우리 탭도 없으면 = 사용자가 연 앱 → 뒤로 금지, 우리 게임이 2분 연속 맨 앞일 때까지 자동 정지
-        print(time.strftime("%H:%M:%S"), "USER app on top -> auto pause (no back):", top.decode("utf-8", "replace").strip()[-90:], flush=True)
+    if top and b"NotificationShade" not in top and _last[0] and time.time() - _last[2] <= 20:   # 12/11 23:0x 코디: 우리 탭 뒤 20초 안 외부 앱 = 광고 이탈(사용자 아님) → 좌표 금지 기록, 뒤로, 고블린 복귀
+        open(BAD, "a").write("%d %d %d %s\n" % (_last[0][0], _last[0][1], time.time(), time.strftime("%m-%d_%H:%M:%S")))
+        print(time.strftime("%H:%M:%S"), "AD EXIT after our tap", _last[0], "-> bad zone, back:", top.decode("utf-8", "replace").strip()[-70:], flush=True)
+        _last[0] = None
+        run(["adb", "shell", "input keyevent 4; sleep 1.5"], capture_output=True)
+        f2 = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""
+        if not any(k in f2 for k in OURS):
+            run(["adb", "shell", "am start --windowingMode 5 -n com.goblins.idle.merge.game/com.unity3d.player.UnityPlayerActivity"], capture_output=True)
+        sleep(2); _pay[1] = True; return True
+    if top and time.time() - _last[2] > 20:   # 12/11 12:3x 코디: 맨 앞이 우리 게임이 아니고 직전 3초 안 우리 탭도 없으면 = 사용자가 연 앱 → 뒤로 금지, 우리 게임이 2분 연속 맨 앞일 때까지 자동 정지
+        print(time.strftime("%H:%M:%S"), "screen locked -> wait (no wake)" if b"NotificationShade" in top else "USER app on top -> auto pause (no back):", top.decode("utf-8", "replace").strip()[-90:], flush=True)
         ok_since = 0
         while True:
             f2 = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""
@@ -49,7 +75,7 @@ def paywall(run, sleep=time.sleep):
     _a = "D:/Temp/freecash-work/t2/allow.store"   # 총괄이 오퍼 무료 설치 중일 때만 손으로 만듦 — 5분 지나면 무효
     if hit and os.path.exists(_a) and time.time() - os.path.getmtime(_a) < 300:
         hit = False
-    if b"com.android.chrome" in (out or b"") and not hit:   # 12:38 Goblin 안 «Miner Club 일일 보상» 버튼이 Chrome 웹(로그인·쿠키 동의)을 띄움 → 크롬 창 윗막대로 포커스 후 뒤로(내용은 안 누름)
+    if b"com.android.chrome" in foc and not hit and time.time() - _last[2] <= 5:   # 12/11 15:06 뒤에 남은 사용자 Chrome 에 뒤로 누름 → 포커스가 Chrome 이고 직전 5초 안 우리 탭이 있을 때만   # 12:38 Goblin 안 «Miner Club 일일 보상» 버튼이 Chrome 웹(로그인·쿠키 동의)을 띄움 → 크롬 창 윗막대로 포커스 후 뒤로(내용은 안 누름)
         m = re.search(rb"taskId=(\d+): com\.android\.chrome\S* bounds=\[(\d+),(\d+)\]", run(["adb", "shell", "am stack list"], capture_output=True).stdout or b"")
         if m:
             run(["adb", "shell", "input tap %d %d; sleep 0.6; input keyevent 4" % (int(m.group(2)) + 60, int(m.group(3)) + 25)], capture_output=True)
@@ -63,7 +89,7 @@ def paywall(run, sleep=time.sleep):
     return hit
 
 
-GOBLIN_FOCUS = (985, 1211)   # Goblin(포커스 잃으면 멈춤) 왼쪽 칸 오른쪽 아래 빈 바위
+GOBLIN_FOCUS = (300, 236)   # Goblin(포커스 잃으면 멈춤) 창 윗막대 — 12/11 23:1x 예전 빈 바위(985,1211)는 실험실 톱니 버튼이 돼 창이 열림
 
 
 def giveback(run, cmd):   # 다른 봇은 포커스를 빌려 쓰고 돌려줌: 탭·끌기 직후 Goblin 빈 곳을 눌러 기본 포커스를 Goblin 으로

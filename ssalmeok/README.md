@@ -19,7 +19,7 @@ ssalmeok/
    ├─ contests.md       공모전 신규 후보 조사·응모안 작성·결과 메일 확인
    ├─ events.md         이벤트하우스 등 경품 이벤트 응모
    ├─ rewards.md        Freecash 등 리워드·앱테크 (조사·기록 위주)
-   └─ life-channel.md   디스코드 #핫딜·#유용정보 게시 (돈벌이 아님, 같은 아침 루틴이라 묶음)
+   └─ life-channel.md   디스코드 #핫딜·#유용정보 게시 — ⏸ 12/12 사용자 지시로 매일 실행 중지(요청 시만)
 ```
 
 실제 도구·자료는 **옮기지 않는다**. 다른 세션·cron 이 아직 이 경로를 쓴다.
@@ -37,7 +37,7 @@ ssalmeok/
 | 시각 | 할 일 |
 |---|---|
 | 09:00 | `STATUS.md` 게이트 확인 → 사용자에게 결정 대기 항목 한 번에 묻기 |
-| 09:05 | `./ssalmeok/run-lanes.ps1 naver-points,contests,events,life-channel` → 턴 종료 (Orca 가 깨움) |
+| 09:05 | `./ssalmeok/run-lanes.ps1 naver-points,contests,events` → 턴 종료 (Orca 가 깨움) |
 | 워커 보고 시 | 질문(`question`)은 규칙으로 답할 수 있으면 `reply`, 아니면 사용자에게. `worker_done` 받으면 STATUS·LEDGER 반영 |
 | 전원 완료 | 사용자에게 레인별 3줄 보고 → 커밋 `chore(ssalmeok): M/D 하루 정리` |
 | 21:00 | `./ssalmeok/run-lanes.ps1 naver-points -Mode evening` (쇼핑라이브 1원) |
@@ -58,6 +58,6 @@ ssalmeok/
 
 ## 이관 기록 (2026-12-08 완료)
 - 메인 체크아웃 세션의 `[생활 채널 아침 루틴]` cron(7 9 * * *) 삭제 확인. 포인트·공모 조사는 원래 cron 없이 수동이었음.
-- 이 세션 cron: 아침 `7 9 * * *`(naver-points·contests·life-channel), 저녁 `7 21 * * *`(naver-points evening). 세션 cron 은 30일 뒤 만료 → 만료 전 새로 걸기. 세션을 닫으면 cron 도 사라짐.
+- 이 세션 cron: 아침 `7 9 * * *`(naver-points·contests), 저녁 `7 21 * * *`(naver-points evening). 세션 cron 은 30일 뒤 만료 → 만료 전 새로 걸기. 세션을 닫으면 cron 도 사라짐.
 - git 밖 파일: `grantboard/`(디스코드 봇 토큰 `.dev.vars`)·`ben_suno/`(텔레그램 전송)는 메인 체크아웃 폴더를 **정션**으로 연결 (복사 아님). `.git/info/exclude` 에 등록.
 - 브랜치: 이 워크트리는 `YDINP/쌀먹`. 아침마다 `git merge --ff-only main` 으로 다른 세션 커밋을 받는다. 레인 결과를 main 에 합치는 건 사용자 확인 후 (메인 체크아웃 작업 트리를 건드리므로).

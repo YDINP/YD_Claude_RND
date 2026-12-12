@@ -22,7 +22,7 @@ def _hsleep(s):
         r = _r.uniform(300, 900); print(time.strftime("%H:%M:%S"), "rest", int(r), flush=True)
         t_end = time.time() + r
         while time.time() < t_end:   # 쉬는 동안에도 포커스는 지킴(포커스 잃으면 게임이 멈춤) — 빈 바위만 10초마다
-            if not _rg.price_near(985, 1211): _orig_run(["adb", "shell", "input", "tap", "985", "1211"], capture_output=True)   # 상점 열린 채면 안 누름(10:00 Play 결제 시트)
+            if not _rg.price_near(*_rg.GOBLIN_FOCUS): _orig_run(["adb", "shell", "input", "tap", str(_rg.GOBLIN_FOCUS[0]), str(_rg.GOBLIN_FOCUS[1])], capture_output=True)   # 상점 열린 채면 안 누름(10:00 Play 결제 시트)
             _orig_sleep(10)
         _next_rest[0] = time.time() + _r.uniform(7200, 10800)
 time.sleep = _hsleep
@@ -32,6 +32,12 @@ def _hrun(cmd, *a, **k):
         _s = " ".join(map(str, cmd)); _m = re.findall(r"(?:tap|swipe|motionevent DOWN|motionevent UP) (\d+) (\d+)", _s)
         if _m:
             print(time.strftime("%H:%M:%S"), "TAPLOG", _s[-90:], flush=True)
+            _xy = [(int(x), int(y)) for x, y in _m if (int(x), int(y)) != _rg.GOBLIN_FOCUS] or [(int(_m[-1][0]), int(_m[-1][1]))]   # 앞에 붙는 포커스 탭(창 윗막대) 말고 실제 누른 자리
+            if os.path.exists("D:/Temp/freecash-work/t2/gm.cap") and any(abs(x - (X0 + 434)) < 90 and Y0 + 1300 <= y <= Y0 + 1417 for x, y in _xy):   # 12/12 01:3x 상한(«최대 10/10») 동안 아래 가운데 고용·레벨 버튼은 외부 광고(Chrome/Play)를 엶 — 2시간 차단이 풀리자 01:32 또 이탈 → 상한 동안 상시 금지
+                print(time.strftime("%H:%M:%S"), "GUARD hire button while capped -> skipped", _xy[0], flush=True); return subprocess.CompletedProcess(cmd, 1, b"", b"")
+            if any(_rg.bad(x, y) for x, y in _xy):   # 12/11 23:0x 광고 이탈을 부른 좌표는 다시 안 누름
+                print(time.strftime("%H:%M:%S"), "GUARD ad zone (badtaps) -> skipped", _xy[0], flush=True); return subprocess.CompletedProcess(cmd, 1, b"", b"")
+            _rg.note(*_xy[-1])
             if any(X0 <= int(x) <= X0 + 130 and Y0 + 1270 <= int(y) <= Y0 + 1417 for x, y in _m):
                 print(time.strftime("%H:%M:%S"), "GUARD shop tab zone -> skipped", flush=True); return subprocess.CompletedProcess(cmd, 1, b"", b"")
     if isinstance(cmd, list) and BANNER[0] and any(Y0 + 1270 <= int(y) <= Y0 + 1417 for x, y in re.findall(r"(?:tap|swipe|motionevent DOWN|motionevent UP) (\d+) (\d+)", " ".join(map(str, cmd)))):   # 12/11 09:5x 재부팅 뒤 창 아래에 배너 광고가 아래 메뉴(고용·룬·상점)를 덮음 → 그 띠에 떨어지는 탭은 광고 클릭이라 막음
@@ -71,8 +77,8 @@ HOUSE = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__
 XBTN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_x.png"), np.uint8), 1)
 BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_box.png"), np.uint8), 1)
 HIRE = (444, 1344)            # 창 안 좌표: 아래 가운데 «고용» 버튼
-FOCUS = (835, 1000)           # 오른쪽 가장자리 바위, 눌러도 아무 일 없음
-_rg.EXEMPT.add((X0 + FOCUS[0], Y0 + FOCUS[1]))   # 포커스 되찾기 탭은 일부러 반복
+FOCUS = (150, 25)             # 12/11 23:1x 룬 Lv5 뒤 오른쪽 바위(835,1000) 자리에 실험실 톱니 버튼이 생겨 누를 때마다 실험실 창이 열림 → 창 윗막대(캡션)로
+_rg.EXEMPT.add((X0 + FOCUS[0], Y0 + FOCUS[1])); _rg.EXEMPT.add((300, 271))   # 23:18 윗막대 포커스 탭이 화면에선 (300,271)로 찍혀 STALL repeat   # 포커스 되찾기 탭은 일부러 반복
 _rg.EXEMPT.add((X0 + 424, Y0 + 1092))   # 집 업그레이드도 돈이 될 때마다 같은 자리(레벨은 실제로 오름)
 
 
@@ -147,10 +153,15 @@ up_t = [0]
 bc_t = [0, 0]
 coin_hist = {}
 rune_t = [time.time() - 1500]
+rc_off = [0]; crate_t = [0]
+CRATE = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "goblin_crate.png"), np.uint8), cv2.IMREAD_COLOR)
 RUNE_CELLS = [(cx, by) for by in (525, 855, 1185) for cx in (190, 435, 680)]   # 마법 룬 탭 3x3 카드의 카드 수 막대 가운데(창 좌표)
 
 
 def mtap(x, y):   # 창 윗막대로 포커스 후 손가락 누르기(룬 창 버튼은 input tap 이 가끔 안 먹음)
+    _im = _grab(LIVE)
+    if y > 1100 and _im is not None and (cv2.inRange(cv2.cvtColor(_im[Y0 + 1110:Y0 + 1300, X0 + 60:X0 + 790], cv2.COLOR_BGR2HSV), (125, 90, 90), (165, 255, 255)) > 0).mean() > 0.5:   # 12/11 23:2x 아래 보라 «광고 영구 제거» 띠(유료)가 아래 메뉴 위에 떠 있으면 안 누름 — 누르면 Play 로 나감
+        print(time.strftime("%H:%M:%S"), "GUARD purple remove-ads promo over bottom -> skipped", (x, y), flush=True); return
     subprocess.run(["adb", "shell", f"input tap {X0 + 150} {Y0 + 25}; sleep 0.4; input motionevent DOWN {X0 + x} {Y0 + y}; sleep 0.1; input motionevent UP {X0 + x} {Y0 + y}"], capture_output=True)
 
 
@@ -164,6 +175,7 @@ def rune_full(win):   # 카드가 다 모여 업그레이드 가능한 룬 = 막
 
 
 def rune_round():   # 21:0x 손으로 룬 4개 올려 수입 2.7배 → 30분마다 룬 탭 순회, 포도로만 업그레이드(«자원 부족 — 보석 1» 창은 X)
+    if _rg.bad(X0 + 176, Y0 + 1336): return   # 12/12 02:5x 코디: 룬 탭 자리가 광고 금지 구역이면 순회 자체를 안 함(막힌 탭 반복 = 루프 낭비)
     mtap(176, 1336); time.sleep(3)
     for _ in range(6):
         img = _grab(LIVE)
@@ -186,6 +198,7 @@ eta_t = [0, None, True]
 GATE = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ref", "vine_gate.png"), np.uint8), 1); GATE_XY = [None]; BANNER = [False]
 chest_t = [0]
 SAVE = "D:/Temp/freecash-work/t2/save.goblin"
+NOMERGE = "D:/Temp/freecash-work/t2/nomerge.txt"   # x y 메모 — 창 좌표 ±40 은 합치기 안 함
 hire_t = [time.time() - (3700 if os.environ.get("GM_SPEND") else 300)]   # 시작하자마자 저축(20:0x 재시작 2분 안에 실험실 379B 업그레이드로 저축이 날아감)
 recent = {}
 tried = {}
@@ -248,7 +261,7 @@ def amount(img, pad=0):   # 12/11 05:3x 금액을 T 단위 실수로. 흰 글자
     if mu:
         g_ = mu.groups(); v = float(g_[0] + "." + g_[1]) if len(g_) == 3 else float(g_[0])
         return v * {"K": 1e-9, "k": 1e-9, "M": 1e-6, "B": 1e-3}[g_[-1]]
-    if re.fullmatch(r"\d{4,6}", txt): return int(txt) * 1e-12   # 1000 미만 K 전 단계는 단위 없는 정수(86317)
+    if re.fullmatch(r"\d{4,6}", txt) and not dots: return int(txt) * 1e-12   # 1000 미만 K 전 단계는 단위 없는 정수(86317) — 12/12 00:5x 코디: 소수점이 보이면 «7.35T»를 점·T 빠진 7351 로 읽은 것(7.351e-09 오독) → 아래 점 위치 규칙으로
     mt = re.search(r"(\d{1,3})\.(\d{1,2})", r.stdout.decode("utf-8", "replace"))
     if mt: return float(mt.group(1)[-3:] + "." + mt.group(2)) * unit   # 05:4x 코인 막대는 글자 덩어리가 흔들려(3·2·4개) OCR 이 점을 읽은 경우 그대로 씀(소수 둘째 자리 뒤 = 단위 T→1)
     if dot >= len(dg) or len(dg) - dot > 2: return None   # 소수는 둘째 자리까지(05:43 59.38 → 9.381 오독) / 금액은 늘 소수점이 있음(76.6T·140.73T) — 못 찾으면 버림(05:27 봇 안에서 562.94 → 56294 로 읽음)
@@ -258,7 +271,7 @@ def amount(img, pad=0):   # 12/11 05:3x 금액을 T 단위 실수로. 흰 글자
     elif len(d) == len(dg) + 1: d = d[:-1]   # 단위 T 를 1·7 로 읽은 것
     if len(d) != len(dg): return None
     return float(d[:dot] + "." + (d[dot:] or "0")) * unit
-price_c = [None, None]; raw_c = [None]; same_c = []; good = []; bad_c = []; rate_g = [0]
+price_c = [None, None]; raw_c = [None]; same_c = []; good = []; bad_c = []; rate_g = [0]; _ls = [0]
 money_h = []   # (시각, 코인 정수부, 고용가 정수부)
 def hire_eta(win):   # 12/11 05:5x 코디: ETA=(고용가-코인)/수입. 읽은 코인이 예측(마지막 정상값+경과×수입)과 맞을 때만 정상, 아니면 추정 ETA(est=True)
     c, p = amount(win[80:130, 80:260]), price_c[0]
@@ -311,26 +324,28 @@ def assign(win):   # 노는 고블린을 가장 가까운 장애물(청록 수�
         if dv and (green > 0.2 and 200 < dy < 1250 or green > 0.08 and hy - 80 < dy < hy + 120) and not any(abs(g[0] - dx) < 50 and 0 <= dy - g[1] < 115 for g in gobs):   # 12/11 03:4x 같은 고블린(몸 덩어리 y574·숫자 y667)을 둘로 봐 자기 자신과 합치기 반복 → 110 까지 같은 고블린
             g = (dx, dy - 30); gobs.append(g); glv[g] = dv
     rounds[0] += 1
-    if rounds[0] % 3 == 0 and (hs < 0.6 or abs(hy - 650) > 200):   # 12/11 02:4x 한쪽으로만 밀면 끝(구름·문)까지 감 → 집이 가운데(y≈650)에 오게 집 위치만큼만 끌기, 집이 안 보이면 위아래 번갈아
+    if rounds[0] % 3 == 0 and (hs < 0.6 or abs(hy - 650) > 200) and time.time() > rc_off[0]:   # 12/11 02:4x 한쪽으로만 밀면 끝(구름·문)까지 감 → 집이 가운데(y≈650)에 오게 집 위치만큼만 끌기, 집이 안 보이면 위아래 번갈아
         ex = X0 + 815   # 12/11 03:07 가운데(550)에서 끌면 실험실·고블린에 걸려 화면이 안 움직임 → 오른쪽 가장자리 바위
         if hs >= 0.6: d = int(max(-500, min(500, 650 - hy))); rounds[2] = 0
         else:
             rounds[2] += 1
+            if rounds[2] % 2 == 0: rc_off[0] = time.time() + 600; print(time.strftime("%H:%M:%S"), "recenter off 10min (house not found x2)", flush=True)   # 12/11 23:3x 코디: 집 못 찾고 좌우 끌기만 반복 → 2회 실패면 10분 끔
             if rounds[2] % 5 == 0: rounds[1] = -rounds[1]   # 집이 안 보이면 한 방향으로 4번까지 밀고 그래도 없으면 반대로
             d = rounds[1]
         y1 = Y0 + 700 - d // 2; y2 = Y0 + 700 + d // 2
-        subprocess.run(["adb", "shell", f"input tap {X0 + 835} {Y0 + 1000}; sleep 0.3; input motionevent DOWN {ex} {y1}; sleep 0.1; input motionevent MOVE {ex} {(y1 + y2) // 2}; sleep 0.1; input motionevent MOVE {ex} {y2}; sleep 0.3; input motionevent UP {ex} {y2}"], capture_output=True)
+        subprocess.run(["adb", "shell", f"input tap {X0 + FOCUS[0]} {Y0 + FOCUS[1]}; sleep 0.3; input motionevent DOWN {ex} {y1}; sleep 0.1; input motionevent MOVE {ex} {(y1 + y2) // 2}; sleep 0.1; input motionevent MOVE {ex} {y2}; sleep 0.3; input motionevent UP {ex} {y2}"], capture_output=True)
         print(time.strftime("%H:%M:%S"), "recenter house", hs > 0.6 and hy, d, flush=True)
         time.sleep(1.5); return
     if True:   # 매번: 같은 레벨 고블린끼리 합치기(13:36 코디 — 대기 줄이기, 같은 레벨 보이면 즉시)
         pairs = []
+        _nm = [tuple(map(int, l.split()[:2])) for l in open(NOMERGE, encoding="utf-8") if l.strip() and not l.startswith("#")] if os.path.exists(NOMERGE) else []   # 12/12 08:1x 코디: 캐는 중인 고블린 자리(창 좌표)는 합치기 후보에서 영구 제외 — 짝 짓기 전에 빼서 나머지끼리 짝
         for lv in set(glv.values()):
-            same = sorted([g for g in gobs if glv[g] == lv], key=lambda g: (g[1] // 60, g[0]))
+            same = sorted([g for g in gobs if glv[g] == lv and not any(abs(g[0] - x) <= 40 and abs(g[1] - y) <= 40 for x, y in _nm)], key=lambda g: (g[1] // 60, g[0]))
             pairs += list(zip(same[::2], same[1::2]))
         mk = lambda g: ("m", g[0] // 40, g[1] // 40)
-        pairs = [(a_, b_) for a_, b_ in pairs if len([t for t in tried.get(mk(a_), []) if time.time() - t < 900]) < 2]   # 17:56~18:03 캐는 중인 (613,274) L3 를 아래 L3 로 8번 끌었는데 안 합쳐짐 → 15분 안 2번 끈 출발점은 15분 건너뜀
+        pairs = [(a_, b_) for a_, b_ in pairs if len([t for t in tried.get(mk(a_), []) if time.time() - t < 3600]) < 2]   # 12/12 05:5x 같은 L1 쌍을 15분마다 2번씩 헛시도(05:12~05:57) → 1시간   # 17:56~18:03 캐는 중인 (613,274) L3 를 아래 L3 로 8번 끌었는데 안 합쳐짐 → 15분 안 2번 끈 출발점은 15분 건너뜀
         for a_, b_ in pairs[:3]:
-            tried[mk(a_)] = [t for t in tried.get(mk(a_), []) if time.time() - t < 900] + [time.time()]
+            tried[mk(a_)] = [t for t in tried.get(mk(a_), []) if time.time() - t < 3600] + [time.time()]
             subprocess.run(["adb", "shell", "input", "swipe", str(X0 + a_[0]), str(Y0 + a_[1]), str(X0 + b_[0]), str(Y0 + b_[1]), "600"], capture_output=True)
             print(time.strftime("%H:%M:%S"), "merge", a_, "->", b_, "L%s" % glv[a_], flush=True)
             time.sleep(1.2)
@@ -411,9 +426,24 @@ while time.time() < end:
                 ad_since = 0; time.sleep(20)
             time.sleep(5); continue
         ad_since = 0
+    if time.time() - crate_t[0] > 60:   # 12/12 02:2x 고용된 고블린은 지도 아래 분홍 상자로 쌓이고 열어야 나옴(안 열어 «최대 10/10»·합치기 짝 부족) → 1분마다 상자 템플릿 찾아 탭(«?» 상자는 모양이 달라 안 걸림)
+        crate_t[0] = time.time(); _r_ = cv2.matchTemplate(win[700:1340], CRATE, cv2.TM_CCOEFF_NORMED); _hits = []
+        for _y, _x in zip(*np.where(_r_ > 0.8)):
+            if all(abs(_x - a) > 40 or abs(_y - b) > 40 for a, b in _hits): _hits.append((_x, _y))
+        for _x, _y in _hits[:10]:
+            tap(_x + CRATE.shape[1] // 2, 700 + _y + CRATE.shape[0] // 2); print(time.strftime("%H:%M:%S"), "open crate", (_x, 700 + _y), flush=True); time.sleep(1.2)
+        if _hits: time.sleep(gap); continue
+    _g = cv2.cvtColor(win[1005:1065, 130:380], cv2.COLOR_BGR2HSV); _o = cv2.cvtColor(win[1005:1065, 430:730], cv2.COLOR_BGR2HSV)
+    if (cv2.inRange(_g, (35, 120, 150), (75, 255, 255)) > 0).mean() > 0.5 and (cv2.inRange(_o, (10, 120, 180), (30, 255, 255)) > 0).mean() > 0.4:   # 12/11 23:0x 코디: «잘 돌아오셨어요» 오프라인 보상 — 초록 «받기»만(오른쪽 주황 «2배 받기»=광고, 아래 보라 «광고 영구 제거»=유료 금지)
+        tap(255, 1033); print(time.strftime("%H:%M:%S"), "welcome back -> 받기", flush=True); _ls[0] = 0; time.sleep(gap); continue
     sh = cv2.cvtColor(win[195:240, 150:730], cv2.COLOR_BGR2HSV).reshape(-1, 3)
     if ((sh[:, 0] > 95) & (sh[:, 0] < 115) & (sh[:, 1] > 150)).mean() > 0.6 and not xclose(win):   # 빨간 X 있는 창(룬·실험실)은 제외. 상점 화면(파란 «특가 상품» 띠) → 아래 «레벨» 탭으로 광산 복귀
-        tap(444, 1370); print(time.strftime("%H:%M:%S"), "leave shop", flush=True); time.sleep(gap); continue
+        if _rg.bad(X0 + 444, Y0 + 1370): time.sleep(gap); continue   # 레벨 탭 자리가 금지 구역이면 누르지 않음
+        tap(444, 1370); print(time.strftime("%H:%M:%S"), "leave shop", flush=True); _ls[0] += 1
+        if _ls[0] == 5:   # 12/11 23:0x 코디: 같은 «leave shop» 5회 연속 = 헛돎 → 스크린샷·decision ⚠
+            cv2.imwrite("D:/Temp/freecash-work/t2/leave_shop_stuck.png", win); open("D:/Temp/freecash-work/t2/decision.log", "a").write(time.strftime("%H:%M") + " ⚠ gmbot leave shop 5회 연속(헛돎) — t2/leave_shop_stuck.png\n")
+        time.sleep(gap); continue
+    _ls[0] = 0
     if ((sh[:, 0] > 140) & (sh[:, 0] < 170) & (sh[:, 1] > 120)).mean() > 0.75 and not xclose(win):   # «마법 룬» 화면(자홍 띠) — 여기선 합치기 끌기가 헛돎(03:30 갇힘) → 아래 «레벨» 탭으로 광산 복귀
         tap(444, 1370); print(time.strftime("%H:%M:%S"), "leave rune", flush=True); time.sleep(gap); continue
     score, tip = 0, None
@@ -452,14 +482,15 @@ while time.time() < end:
         rune_t[0] = time.time(); rune_round()
     elif time.time() - last_assign > 5:
         last_assign = time.time(); assign(win)
-        if (cv2.inRange(cv2.cvtColor(win[1270:1410, 300:590], cv2.COLOR_BGR2HSV), (35, 120, 150), (75, 255, 255)) > 0).mean() > 0.25:   # 고용 가능하면 업그레이드보다 먼저(14:35 코디: 광산 Lv 목표 → 고블린 수 우선)
+        if (cv2.inRange(cv2.cvtColor(win[1270:1410, 300:590], cv2.COLOR_BGR2HSV), (35, 120, 150), (75, 255, 255)) > 0).mean() > 0.25 and not _rg.bad(X0 + HIRE[0], Y0 + HIRE[1]):   # 12/12 01:5x 고용 자리가 광고 금지 구역이면 고용 분기 건너뜀(막힌 탭만 7초마다 반복하며 합치기를 못 하던 것)   # 고용 가능하면 업그레이드보다 먼저(14:35 코디: 광산 Lv 목표 → 고블린 수 우선)
             tap(*HIRE); hire_t[0] = time.time(); up_t[0] = 0; price_c[:] = [None, None]; good.clear(); bad_c.clear(); os.path.exists(SAVE) and os.remove(SAVE); print(time.strftime("%H:%M:%S"), "hire", flush=True); time.sleep(gap); continue
         if os.path.exists(SAVE): time.sleep(gap); continue   # 12/11 05:1x 코디: 다음 고용까지 코인 지출 0 — 파일이 있으면 업그레이드 안 함, 고용하면 지움
         if time.time() - eta_t[0] > 60:
             eta_t[0] = time.time(); eta_t[1] = hire_eta(win); print(time.strftime("%H:%M:%S"), "eta", eta_t[1] if eta_t[1] is None else round(eta_t[1], 1), "est" if eta_t[2] else "ok", money_h[-1][1:] if money_h else None, raw_c[0], flush=True)
-        if BANNER[0] and money_h and os.environ.get("GM_RESERVE") and time.time() - up_t[0] > 300:   # 12/11 10:0x 코디: 배너가 고용 버튼을 덮은 동안엔 «다음 고용 1회분+20%»(GM_RESERVE, 화면 표시 단위)만 남기고 지도 위 업그레이드에 5분마다 1탭
+        _cap = os.path.exists("D:/Temp/freecash-work/t2/gm.cap")   # 12/11 17:5x 코디: 고블린 상한(고용 버튼 «최대 10/10») 동안엔 고용 적립 끄고 남는 코인은 지도 업그레이드로 — 파일은 손으로 만들고 지움
+        if (BANNER[0] or _cap) and money_h and os.environ.get("GM_RESERVE") and time.time() - up_t[0] > 300:   # 12/11 10:0x 코디: 배너가 고용 버튼을 덮은 동안엔 «다음 고용 1회분+20%»(GM_RESERVE, 화면 표시 단위)만 남기고 지도 위 업그레이드에 5분마다 1탭
             up_t[0] = time.time(); _c = raw_c[0] if raw_c[0] is not None else -1; _ups = upgrades(win)[:1]   # 12:2x 추정값(149)이 실제 화면(31)보다 커서 → 방금 읽은 실제 값으로만
-            if _c > float(os.environ["GM_RESERVE"]) and _ups:
+            if _c > (0 if _cap else float(os.environ["GM_RESERVE"])) and _ups:
                 tap(*_ups[0]); print(time.strftime("%H:%M:%S"), "banner spend station up", _ups[0], "coin", _c, flush=True)
             time.sleep(gap); continue
         if time.time() - up_t[0] < 900: time.sleep(gap); continue
@@ -475,7 +506,7 @@ while time.time() < end:
             tap(424, 1092); print(time.strftime("%H:%M:%S"), "house up", flush=True)
     else:
         b = win[HIRE[1] - 20:HIRE[1] + 20, HIRE[0] - 80:HIRE[0] + 80].reshape(-1, 3).mean(0)
-        if (cv2.inRange(cv2.cvtColor(win[1270:1410, 300:590], cv2.COLOR_BGR2HSV), (35, 120, 150), (75, 255, 255)) > 0).mean() > 0.25:   # 12:48 연두 판(살 수 있음)인데 안 사던 것 — 평균색은 안쪽 주황 막대 때문에 빨강이 커서 실패 → 판 전체의 연두 비율로(회색 판은 0)          # 연두색 = 고용 가능. 12:10 코인 부족일 때 회색 판+주황 막대(BGR 90,174,216)도 통과해 헛탭 → 초록이 빨강보다 커야(연두)
+        if (cv2.inRange(cv2.cvtColor(win[1270:1410, 300:590], cv2.COLOR_BGR2HSV), (35, 120, 150), (75, 255, 255)) > 0).mean() > 0.25 and not _rg.bad(X0 + HIRE[0], Y0 + HIRE[1]):   # 12/12 01:5x 고용 자리가 광고 금지 구역이면 고용 분기 건너뜀(막힌 탭만 7초마다 반복하며 합치기를 못 하던 것)   # 12:48 연두 판(살 수 있음)인데 안 사던 것 — 평균색은 안쪽 주황 막대 때문에 빨강이 커서 실패 → 판 전체의 연두 비율로(회색 판은 0)          # 연두색 = 고용 가능. 12:10 코인 부족일 때 회색 판+주황 막대(BGR 90,174,216)도 통과해 헛탭 → 초록이 빨강보다 커야(연두)
             tap(*HIRE); hire_t[0] = time.time(); up_t[0] = 0; price_c[:] = [None, None]; good.clear(); bad_c.clear(); os.path.exists(SAVE) and os.remove(SAVE); print(time.strftime("%H:%M:%S"), "hire", flush=True)
         else:
             tap(*FOCUS)   # 이 게임은 창 포커스를 잃으면 멈춤 → 오른쪽 아래 바위(빈 곳)를 눌러 포커스 되찾기
