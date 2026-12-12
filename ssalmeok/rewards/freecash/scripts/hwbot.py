@@ -87,7 +87,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             if not cs: break
             x, y, w, h = cv2.boundingRect(max(cs, key=cv2.contourArea)); t(X0 + x + w // 2, 150 + y + h // 2, 2); t(1471, 1780, 1.5)
         t(1877, 40, 2)
-    t(1877, 40, 2); log('power round')
+    t(1877, 40, 2); t(2149, 850, 4); log('power round')  # 끝나면 오른쪽 '훈련'으로 관문 방치 복귀
 
 def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
     f = T + 'hw_status.txt'
@@ -152,6 +152,8 @@ def main(dur):
         mp_ = priceguard.price_near(1471, 920, 420, 80, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
         if re.search(r'종적|흔적|좌표로', mp_):  # 11:3x 광폭 마물 찾기: 관문 방치 화면에선 이동이 안 돼 '다음 좌표' 창만 반복 → 취소
             subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('wild monster search loop -> cancel'); time.sleep(2); continue
+        if re.search(r'참가하시겠|쟁탈전', mp_):  # 12/12 15:3x '혈월쟁탈전 이벤트 참가?' — 확인이면 이벤트 지역으로 끌려가 방치·퀘스트가 끊김 → 취소
+            subprocess.run([ADB, 'shell', 'input tap 1317 1064']); log('event join popup -> cancel'); time.sleep(2); continue
         if re.search(r'난폭|마물이 등장|제한 시간', mp_):  # 코디 11:31: 무료 보상 '난폭한 마물' — 관문 방치 중엔 이동이 안 되므로 취소, 필드면 확인
             on_gate = re.search(r'관문|훈련|분', priceguard.price_near(900, 120, 170, 60, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
             subprocess.run([ADB, 'shell', f"input tap {1317 if on_gate else 1625} 1064"]); log('wild monster popup ->', 'cancel (gate idle)' if on_gate else 'go'); time.sleep(3); continue
