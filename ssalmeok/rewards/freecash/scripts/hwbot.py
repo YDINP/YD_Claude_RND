@@ -317,7 +317,10 @@ def main(dur):
             lvgate = re.search(r'수락 가능|Lv업 확인', priceguard.price_near(877, 1190, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '')
             qt = priceguard.price_near(877, 1140, 140, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
             if qt != getattr(main, 'qtxt', None): main.qtxt, main.qtxt_at = qt, time.time()
-            if lvgate or time.time() - getattr(main, 'qtxt_at', time.time()) > 1200:  # 코디 22:5x: 메인이 레벨 제한이거나 같은 퀘스트 20분 정체 → 다음 라운드까지 관문 방치
+            if lvgate:  # 코디 23:3x: 메인 레벨 제한이면 서브 퀘스트(아래 줄)를 진행 — 서브 줄 글자가 바뀌면 진행 중으로 봄
+                st = ''.join(priceguard.price_near(857, yy - 14, 130, 22, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or '' for yy in (1264, 1360))
+                if st != getattr(main, 'stxt', None): main.stxt, main.qtxt_at = st, time.time()
+            if time.time() - getattr(main, 'qtxt_at', time.time()) > 1200:  # 코디 22:5x: 메인(레벨 제한이면 서브까지) 20분 정체 → 다음 라운드까지 관문 방치
                 main.stall_until = time.time() + 1800; main.qtxt_at = time.time()
                 subprocess.run([ADB, 'shell', 'input tap 2149 850']); log('quest stalled ->', 'lv gate' if lvgate else '20min same', '-> gate idle'); time.sleep(5); continue
             if main.qn >= 10 or time.time() < getattr(main, 'sub_until', 0):  # 21:1x 혼 퍼즐 루프 중엔 멈추지 말고 현상금(순환)·전직 줄로  # 메인이 레벨 제한이거나 같은 퀘스트 탭 10번째 → 아래 서브·일일(현상금·퀴즈) 줄을 번갈아
