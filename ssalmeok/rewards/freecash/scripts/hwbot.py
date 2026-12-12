@@ -67,8 +67,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
     power_round.t0 = time.time(); log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
     try: done_day = open(T + 'hw_daily.txt').read().strip()  # 재시작해도 하루 한 번(15:50 재시작 뒤 다시 돌았음)
     except Exception: done_day = ''
-    if done_day != time.strftime('%m%d'):  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
-        open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))
+    if done_day != time.strftime('%m%d') and time.strftime('%H%M') >= '0040':  # 코디 20:4x: 자정 연쇄(00:03 노아·00:20 던전) 뒤에만  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
         has = lambda x, y, rx, ry, pat: re.search(pat, priceguard.price_near(x, y, rx, ry, img=shot(), log=lambda *a: None, pat=re.compile(r'.+')) or '')
         if has(897, 120, 170, 30, r'관문'): t(2135, 152, 4)  # 관문 방치 화면이면 나가기(필드 아이콘에서만 열림)
         t(1417, 145, 4)  # 이벤트 → 특혜 패키지
@@ -111,6 +110,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         if m_ and int(m_.group(1)) <= 100 and bd - int(m_.group(1)) >= 200: t(1625, 1066, 4); t(1675, 1358, 3); t(1471, 1780, 2)  # 블루다이아(무료 재화) 100 이하일 때만 확인
         else: t(1249, 1066, 2)
         t(1877, 40, 3); log('daily panel (weekly/achievements/recovery)')
+        open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))  # 끝까지 돈 뒤에만 표시(중간에 노아가 hw.manual 걸면 다음 라운드에서 다시)
     t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); t(1793, 1776, 95)  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1537, 1760, 3); t(1471, 1634, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승 → 날개 → 일괄 상승(날개 물약, 12/12 Lv100 보상)
     t(1397, 1720, 3); t(1693, 1372, 3)  # 펫 → 일괄주기
