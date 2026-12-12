@@ -71,11 +71,11 @@ def gate_try():  # 코디 22:2x: 관문 도전 결과 기록 — 3초마다 화�
         mb = re.search(r'[Xx×]\s*(\d{1,3})', ocr(im, 1672, 382, 45, 20))  # 보스 이름 줄 오른쪽 'X84'
         if mb: bars.append((int(time.time() - t0), int(mb.group(1))))
         if time.time() - t0 > 20 and re.search(r'관문', ocr(im, 897, 120, 170, 30)) and not mb: break  # 관문 방치 화면으로 돌아옴
-    time.sleep(3); im = shot(); g1 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
+    time.sleep(8); im = shot(); g1 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
     a, b = (g0.group(1) if g0 else '?'), (g1.group(1) if g1 else '?')
-    res = '클리어' if a != '?' and b != '?' and int(b) > int(a) else ('사망' if dead is not None else '시간초과/실패')
+    res = '클리어' if a != '?' and b != '?' and int(b) > int(a) else ('사망' if dead is not None and dead < 88 else '시간초과')  # 관문 제한 시간 약 1분34초 — 88초 이후 회색은 시간 종료 화면
     last = bars[-1] if bars else None
-    line = f'관문 도전 {a}→{b} {res}' + (f' (사망 {dead}초)' if dead is not None else '') + (f' 보스 남은 x{last[1]}({last[0]}초)' if last else '') + (f' 남은시간 {tleft}' if tleft else '')
+    line = f'관문 도전 {a}→{b} {res}' + (f' (회색 {dead}초)' if dead is not None else '') + (f' 보스 남은 x{last[1]}({last[0]}초)' if last else '') + (f' 남은시간 {tleft}' if tleft else '')
     open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + line + chr(10)); log(line)
 
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
