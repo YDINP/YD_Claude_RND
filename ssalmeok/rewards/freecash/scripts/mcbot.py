@@ -367,13 +367,13 @@ def lv_badge(im, y, lt):
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
-    xs = []; cid = []; ncard = 0; cards = {}
+    xs = []; cid = []; ncard = 0; cards = {}; spans = []
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
         row = im0[504:508, 200:1300].mean(axis=(0, 2)) > 225; st = None
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
-                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]; cid += [ncard] * 3; ncard += 1  # 1품목 카드는 가운데, 2품목 카드는 좌우
+                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]; cid += [ncard] * 3; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
     unread = 0
     for ci, cx in list(zip(cid, xs))[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
@@ -400,7 +400,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     if im1 is not None and order_open(im1): sh(f'input tap 1842 {bar_y(im1) or 372}'); log('order window still open -> X')
     ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
-    if not unread: ORDER['cards'] = [v for k, v in sorted(cards.items())]
+    if not unread: ORDER['cards'] = [cards.get(k, []) for k in range(ncard)]; ORDER['spans'] = spans
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
     if unread: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지)
@@ -593,7 +593,8 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
         cx, cy = 180 + x + w // 2, 150 + y + hh // 2
         priceguard._cache.clear()  # 01:4x: 캐시에 남은 첫 실패('')가 계속 재사용돼 '팔기!' 를 못 봤음
         if re.search(r'팔|파기|기[!1lI]|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
-            sh(f'input tap {cx} {cy}'); log('sell', cx, cy); time.sleep(2.5); return True
+            sell.what = next(('+'.join(ORDER.get('cards', [])[k]) for k, (a, b) in enumerate(ORDER.get('spans', [])) if a - 40 <= cx <= b + 40 and k < len(ORDER.get('cards', []))), None) or ORDER.get('name') or '?'  # 코디 01:5x: 납품 기록에 그 카드 품목(01:51 'None')
+            sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); time.sleep(2.5); return True
     return False
 
 
@@ -673,7 +674,7 @@ def main(dur):
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
-        if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
+        if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
         if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
             ch_ = ORDER.get('hash') is not None and float(np.abs(card_hash(im) - ORDER['hash']).mean()) > 12
             if time.time() - ORDER['at'] > 600 or (ch_ and time.time() - ORDER['at'] > 90):
