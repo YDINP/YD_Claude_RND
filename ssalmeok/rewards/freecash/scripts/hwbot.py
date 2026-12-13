@@ -216,7 +216,7 @@ def pace(lv, pct):  # 코디 19:1x: 1시간 EXP 증가 1%p 미만이면 라운�
     if not old: return
     t0, lv0, p0 = old[-1]
     gain = 100.0 if lv0 != str(lv) else pct - p0
-    main.rint = 3600 if gain < 1.0 else 1800
+    main.rint = 3600  # 코디 19:3x 결정: 헌터W 육성 중단·최소 유지 — 라운드 60분 고정(상자만), 속도는 기록만
     log('exp pace %.2f%%p/h -> round every %dmin' % (gain * 3600 / (now - t0), main.rint // 60))
 
 def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
@@ -267,7 +267,7 @@ def main(dur):
         now_req = ro and os.path.exists(T + 'hw.roundnow')  # 코디 19:2x: 머지 캠프 에너지 0·짝 없음이면 mcbot 이 라운드를 당겨 요청(간격 규칙 무시 1회)
         if now_req:
             os.remove(T + 'hw.roundnow'); main.pw_at = 0; log('round requested by mcbot (energy 0)')
-        if ro and time.time() - main.pw_at <= getattr(main, 'rint', 1800): time.sleep(20); continue
+        if ro and time.time() - main.pw_at <= getattr(main, 'rint', 3600): time.sleep(20); continue
         if ro:
             open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
             subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('roundonly -> hunterW front')
@@ -278,7 +278,7 @@ def main(dur):
                 for xy, w in (((1247, 1720), 3), ((1655, 1648), 3), ((1471, 1636), 3), ((1471, 1700), 2), ((1877, 148), 2), ((1877, 40), 2)):
                     subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(w)
                 log('bag full -> absorb'); continue
-        if time.time() - main.pw_at > getattr(main, 'rint', 1800):
+        if time.time() - main.pw_at > getattr(main, 'rint', 3600):
             main.pw_at = time.time()
             open(T + 'hw.busy', 'w').write(str(os.getpid()))  # 코디 22:5x: 라운드 중 표시 — Freecash 확인이 끼어들어 관문 전투 중 Chrome 으로 넘어간 적 있음
             r0 = time.time()
