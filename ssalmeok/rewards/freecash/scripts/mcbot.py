@@ -494,6 +494,11 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
     x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
     pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])
     tip = (x + top[0], max(0, y + top[1] - 15))
+    if tip[0] > 2550 and tip[1] < 300:  # 코디 02:5x: 오른쪽 위 상점 아이콘(2860,72) 금지 구역 — 상점 튜토리얼은 손으로(무료·광고 없는 칸만), 결제·패키지 위험
+        if time.time() - getattr(hand_tap, 'shop_at', 0) > 600:
+            hand_tap.shop_at = time.time(); log('guide points to SHOP -> skip (manual)')
+            open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ MC 손가락 안내가 상점 아이콘을 가리킴 → 봇은 안 누름(손 처리 필요)\n')
+        return False
     tips = [tip]  # 21:2x 끌기 안내(에너지 둘 합치기): 손가락이 두 칸 사이를 오감 → 0.5초 간격 4장에서 끝점 모아 멀리 떨어지면 끌기
     for _ in range(4):
         time.sleep(0.5); im2 = shot(fresh=True)
