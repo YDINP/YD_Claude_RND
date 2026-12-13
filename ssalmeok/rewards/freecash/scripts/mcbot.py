@@ -58,6 +58,7 @@ def gen_badge(c, k=None):
 
 
 NAMES = {}
+BADG = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
 
 
 def name_of(k, crop):
@@ -71,7 +72,7 @@ def probe(k):
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
     m = re.match(r'\s*([^(.\s]+)', t or '')
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
-    if '생산' in t: GENS.add(k)
+    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k)
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
@@ -146,26 +147,27 @@ def main(dur):
         if sell(im): continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
-        done = False
-        for a in range(len(bright)):
-            if done: break
-            ka, va = bright[a]
-            if gen_badge(va[2], ka): continue
-            for kb, vb in items:
-                if kb == ka or gen_badge(vb[2], kb): continue
-                key = (ka, kb)
-                if tried.get(key, 0) > time.time(): continue
-                if same(va[2], vb[2]) > 0.82:
-                    na, nb = name_of(ka, va[2]), name_of(kb, vb[2])
-                    if na is None and va[0] == 'open': probe(ka); na = name_of(ka, va[2])
-                    if nb is None and vb[0] == 'open': probe(kb); nb = name_of(kb, vb[2])
-                    if na and nb and na != nb: tried[key] = time.time() + 600; continue
-                    h0 = board_hash(im); drag(ka, kb); im2 = shot()
-                    if im2 is not None and np.abs(board_hash(im2) - h0).mean() < 2:
-                        if vb[0] == 'open': drag(kb, ka); im2 = shot()
-                    moved = im2 is not None and np.abs(board_hash(im2) - h0).mean() >= 2
-                    main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[key] = time.time() + (5 if moved else 300)
-                    done = True; break
+        done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
+        sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
+        named = {}
+        for k, v in bright:
+            if k in GENS or BADG.get(k, 0) > time.time(): continue
+            n = name_of(k, v[2])
+            if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
+            if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
+        if done: continue
+        for n, lst in named.items():
+            if len(lst) < 2: continue
+            lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
+            (ka, va), (kb, vb) = lst[0], lst[1]
+            if tried.get((ka, kb), 0) > time.time(): continue
+            drag(ka, kb); im2 = shot()
+            moved = im2 is not None and not cells(im2)[ka][1]  # 원본 칸이 비어야 성공(손 안내 애니메이션으로 판 해시가 흔들려 거짓 ok 났음)
+            if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
+                drag(kb, ka); im2 = shot(); moved = im2 is not None and not cells(im2)[kb][1]
+            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 300)
+            for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
+            done = True; break
         if done: stall = 0; continue
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
@@ -179,7 +181,7 @@ def main(dur):
                 priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
                 if e0 is None or (e1 and int(e1[0]) < e0): break
             ok = e0 is None or (e1 and int(e1[0]) < e0)
-            if not ok: GENS.discard(g); PROBED[g] = time.time() + 3600  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            if not ok: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
