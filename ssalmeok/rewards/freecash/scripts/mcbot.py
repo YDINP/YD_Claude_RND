@@ -57,9 +57,20 @@ def gen_badge(c, k=None):
     return k in GENS
 
 
+NAMES = {}
+
+
+def name_of(k, crop):
+    n = NAMES.get(k)
+    return n[0] if n and n[1] is not None and same(n[1], crop) > 0.95 else None
+
+
 def probe(k):
+    im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.5); im = shot()
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    m = re.match(r'\s*([^(.\s]+)', t or '')
+    if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if '생산' in t: GENS.add(k)
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
@@ -145,6 +156,10 @@ def main(dur):
                 key = (ka, kb)
                 if tried.get(key, 0) > time.time(): continue
                 if same(va[2], vb[2]) > 0.82:
+                    na, nb = name_of(ka, va[2]), name_of(kb, vb[2])
+                    if na is None and va[0] == 'open': probe(ka); na = name_of(ka, va[2])
+                    if nb is None and vb[0] == 'open': probe(kb); nb = name_of(kb, vb[2])
+                    if na and nb and na != nb: tried[key] = time.time() + 600; continue
                     h0 = board_hash(im); drag(ka, kb); im2 = shot()
                     if im2 is not None and np.abs(board_hash(im2) - h0).mean() < 2:
                         if vb[0] == 'open': drag(kb, ka); im2 = shot()
@@ -164,7 +179,7 @@ def main(dur):
                 priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
                 if e0 is None or (e1 and int(e1[0]) < e0): break
             ok = e0 is None or (e1 and int(e1[0]) < e0)
-            if not ok: GENS.discard(g); PROBED[g] = time.time() + 900
+            if not ok: GENS.discard(g); PROBED[g] = time.time() + 3600  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
