@@ -101,19 +101,29 @@ def gate_due():
     try: return int(cur_lv()) > int(open(T + 'hw_gate_fail.txt').read().strip() or 0)
     except Exception: return True
 
+def chat_fold():  # 코디 01:1x: 필드 채팅창이 크게 열리면 퀘스트·버튼을 가려 라운드가 헛돎 → 접기(위쪽 ⌄ 단추)
+    try:
+        im = cv2.imread('D:/Temp/freecash-work/live/last.jpg'); im = cv2.resize(im, (2944, 1840)) if im is not None else None
+    except Exception: im = None
+    if im is not None and re.search(r'발언|시스템|채널|시스.{0,30}수 [없업]', priceguard.price_near(1520, 1760, 300, 40, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''):
+        subprocess.run([ADB, 'shell', 'input tap 1808 1048'], timeout=30); time.sleep(1.5); log('chat panel -> fold')
+
+
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
     def t(x, y, w=2):
         if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): raise RuntimeError('hw.manual/pause')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
-        if time.time() - power_round.t0 > 1800: raise RuntimeError('round over 30min')  # 라운드 전체 30분 상한(토템 5회 포함) → main 이 BACK·관문 복귀
+        if time.time() - power_round.t0 > power_round.cap: raise RuntimeError('round over cap %dmin' % (power_round.cap // 60))  # 코디 01:1x: 보통 15분, 일일 단계 날 30분(토템 포함) → main 이 BACK·관문 복귀, hw.busy 해제
+        chat_fold()
         im = shot()
         if im is not None and re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('title screen')
         if im is not None and re.search(r'연결|끊김|재 *로그인', priceguard.price_near(1471, 960, 260, 130, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('disconnect')  # 12/13 17:48 '서버와 연결 끊김! 재로그인' 창 위에서 헛탭  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'], timeout=30); time.sleep(w)
-    power_round.t0 = time.time(); log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
+    power_round.t0 = time.time(); power_round.cap = 900; log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
     try: done_day = open(T + 'hw_daily.txt').read().strip()  # 재시작해도 하루 한 번(15:50 재시작 뒤 다시 돌았음)
     except Exception: done_day = ''
     daily_now = done_day != time.strftime('%m%d') and time.strftime('%H%M') >= '0040'
+    if daily_now: power_round.cap = 1800; open(T + 'hw.busy', 'w').write('%d 1800' % os.getpid())
     if daily_now:  # 코디 20:4x: 자정 연쇄(00:03 노아·00:20 던전) 뒤에만  # 코디 14:4x: 하루 한 번 빨간 점 무료 보상(이벤트 일일 무료 패키지·주말 접속 상자·대량보상 훈련 보상). 통행증은 '해제하기'(유료) 창이 떠서 제외
         has = lambda x, y, rx, ry, pat: re.search(pat, priceguard.price_near(x, y, rx, ry, img=shot(), log=lambda *a: None, pat=re.compile(r'.+')) or '')
         if has(897, 120, 170, 30, r'관문'): t(2135, 152, 4)  # 관문 방치 화면이면 나가기(필드 아이콘에서만 열림)
@@ -137,7 +147,9 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             if has(1471, 1572, 160, 30, r'\(0\+0\)|횟수: ?0'): break
             t(1493, 1460, 8)
             if has(1471, 1236, 220, 30, r'추천'): break  # 입장이 안 됨(횟수 0 등) → 목록 그대로
-            time.sleep(232)
+            for _ in range(29):  # 232초를 나눠 기다리며 상한·채팅창 확인
+                time.sleep(8)
+                if time.time() - power_round.t0 > power_round.cap: raise RuntimeError('round over cap (totem wait)')
             if has(1657, 1336, 120, 30, r'보상'): t(1657, 1336, 8)
             else: time.sleep(20)
         t(1877, 40, 3); log('daily totem/summon')

@@ -37,6 +37,8 @@ def precheck(log=print, front=True):
             tap(1866, 145, 3); done.append('공지 X'); continue
         if re.search(r'시련|궁극기|활성화', ocr(im, 1500, 110, 500, 160)):  # 코디 00:3x: '신병 시련 궁극기 활성화' 이벤트 창(세로) — 오른쪽 위 X 로 닫기(수령·구매 칸 안 누름)
             tap(1862, 87, 3); done.append('이벤트 창 X'); continue
+        if re.search(r'발언|시스템|채널|시스.{0,30}수 [없업]', ocr(im, 1520, 1760, 300, 40)):  # 코디 01:1x: 필드 채팅창 크게 열림 → 접기
+            tap(1808, 1048, 2); done.append('채팅창 접기'); continue
         if re.search(r'주간|접속|선물', ocr(im, 1473, 300, 400, 120)):
             got = False
             for x, y in TILES:

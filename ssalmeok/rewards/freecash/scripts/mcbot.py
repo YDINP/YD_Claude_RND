@@ -68,6 +68,18 @@ def ocr(im, x, y, rx, ry):
     return priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
 
 
+def stale_locks():  # 코디 01:1x: hw.busy 15분(일일 라운드는 hwbot 이 적은 상한)·hw.manual 40분 넘으면 자동 해제 + decision.log 경고
+    for f, cap in (('hw.busy', 900), ('hw.manual', 2400)):
+        p = T + f
+        try:
+            if f == 'hw.busy': cap = int((open(p).read().split() + ['', '900'])[1] or 900)
+            age = time.time() - os.path.getmtime(p)
+        except (OSError, ValueError): continue
+        if age > cap + 60:
+            os.remove(p); log('stale lock removed', f, int(age))
+            open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + f' ⚠ {f} {int(age / 60)}분 그대로(상한 {cap // 60}분) → 자동 해제, MC 복귀\n')
+
+
 def locked():
     return any(os.path.exists(T + f) for f in ('hw.busy', 'hw.manual', 'hw.pause', 'mc.manual'))
 
@@ -584,6 +596,7 @@ def main(dur):
             except Exception: until = 0
             if time.time() < until: time.sleep(30); main.idle_s = getattr(main, 'idle_s', 0) + 30; continue
             os.remove(T + 'mc.yield'); main.top_at = 0; log('yield over -> back to merge camp')
+        if time.time() - getattr(main, 'stale_at', 0) > 30: main.stale_at = time.time(); stale_locks()
         if locked():  # 코디 00:5x: 헌터W 가 화면 쓰는 동안에도 상태 1분마다(양보 중 표시)
             if time.time() - lv_at > 60:
                 lv_at = time.time(); st = open(T + 'mc_state.txt', encoding='utf-8').read().split(' ', 1)[-1].split(' (양보')[0].strip() if os.path.exists(T + 'mc_state.txt') else ''
