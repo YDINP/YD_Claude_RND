@@ -714,6 +714,7 @@ def main(dur):
             priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en0 = int(e_[0]) if e_ else 0; main.en_at = time.time()
         main.alt = not getattr(main, 'alt', False)
         skip_merge = getattr(main, 'en0', 0) > 100 and free0 > 3 and main.alt  # 코디 02:1x: 빈칸 3 이하면 합치기 건너뛰지 않음(칸 확보)  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
+        if getattr(main, 'psince', 0) >= 3 or free0 <= 4: skip_merge = False  # 코디 07:5x: 생산 3회마다 합치기 패스 강제, 빈칸 ≤4 면 합치기 우선
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         named = {}
@@ -768,7 +769,8 @@ def main(dur):
                             else: open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'생산기 합치기 {GNAME.get(kb)} Lv{lv0}→{GLV.get(kb)} (자동)\n')
                         done = True; break
                 if done: break
-        if done: stall = 0; continue
+        if done: stall = 0; main.psince = 0; main.nomerge = 0; continue
+        main.nomerge = getattr(main, 'nomerge', 0) + (0 if skip_merge else 1)  # 합칠 짝을 못 찾은 루프 수
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
@@ -780,6 +782,7 @@ def main(dur):
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
         if (free <= 3 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
+        if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
         if gens and free > 0 and (not en or int(en[0]) > 0):
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [None]  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
@@ -802,6 +805,7 @@ def main(dur):
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
+            main.psince = getattr(main, 'psince', 0) + (1 if ok else 0)
             main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
             if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
