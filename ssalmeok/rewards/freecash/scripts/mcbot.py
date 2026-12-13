@@ -350,6 +350,25 @@ def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑
     sh('input tap 1470 760'); log('stuck -> tap center bubble'); return False
 
 
+
+CF = T + 'mc_counts.json'  # 코디 21:2x: 재시작해도 이어지는 누계 + 최근 10분 사건 시각
+try:
+    import json; CNT = json.load(open(CF, encoding='utf-8'))
+except Exception: CNT = {'merges': 0, 'produce': 0, 'gens': {}, 'ev': []}
+
+
+def bump(kind, n=1, gen=None):
+    CNT[kind] = CNT.get(kind, 0) + n
+    if gen: CNT['gens'][gen] = CNT['gens'].get(gen, 0) + n
+    now = time.time(); CNT['ev'] = [e for e in CNT.get('ev', []) if now - e[0] < 600] + [[now, kind, n]]
+    try: json.dump(CNT, open(CF, 'w', encoding='utf-8'), ensure_ascii=False)
+    except Exception: pass
+
+
+def last10(kind):
+    now = time.time(); return sum(e[2] for e in CNT.get('ev', []) if e[1] == kind and now - e[0] < 600)
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -397,7 +416,7 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60 and on_board(im) and im[1200, 300, 1] > 140:  # 21:17 마을 화면에서 '레벨 5' 오탐 → 밝은 판에서만
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {PCOUNT} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
@@ -448,7 +467,7 @@ def main(dur):
             drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
                 drag(kb, ka); moved = ok_after(kb, ka, va)
-            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
+            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
             done = True; break
@@ -496,7 +515,7 @@ def main(dur):
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
             main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
-            if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra
+            if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
         if en and int(en[0]) == 0 and stall >= 2:  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
