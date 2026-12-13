@@ -56,7 +56,9 @@ def cells(im):
         for i, x in enumerate(XS):
             b = im[y - 52:y - 46, x - 52:x - 46, 0].mean()
             c = im[y - 40:y + 40, x - 40:x + 40]
-            if b > 150 and (i, j) not in OPEN: OPEN.add((i, j)); open(T + 'mc_open.txt', 'w').write(repr(sorted(OPEN)))
+            pb = im[y - 52:y - 46, x - 52:x - 46].reshape(-1, 3).mean(0)
+            if 155 < pb[0] < 215 and pb[1] > 205 and 220 < pb[2] < 250 and pb[2] > pb[0] + 25 and (i, j) not in OPEN:  # 베이지(170,218,236)/(194,229,241)만 — 흰 팝업·말풍선(250+)이 덮은 잠긴 칸 (5,4~6)을 열린 칸으로 배운 적 있음
+                OPEN.add((i, j)); open(T + 'mc_open.txt', 'w').write(repr(sorted(OPEN)))
             kind = 'open' if (i, j) in OPEN else 'lock'  # 18:1x: 모서리 베이지(B>150)를 한 번이라도 본 칸 = 열린 칸. 풀밭은 B≈90~110. 아이템이 모서리를 가리면 G 판정(208)이 잠김으로 오판(바구니·딸기 칸)
             item = kind != 'lock' and c.std() > 35
             out[(i, j)] = (kind, item, c)
@@ -73,7 +75,8 @@ def gen_badge(c, k=None):
 
 NAMES = {}
 LVL = {}  # 이름 → 아이템 레벨(정보줄 '(Lv.N)') — 코디 17:5x: 낮은 레벨 짝부터 합쳐 칸 비우기
-BADG = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
+BADG = {}
+FAIL = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
 
 
 HCF = T + 'mc_names.json'  # 그림 해시 → 이름 캐시(한 번 읽은 그림은 OCR 없이)
@@ -166,6 +169,29 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
     return False
 
 
+
+RCY = []
+PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
+
+
+def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
+    now = time.time(); RCY[:] = [t for t in RCY if now - t < 3600]
+    if len(RCY) >= 6 or os.path.exists(T + 'mc_recycle.hold'): return False
+    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT)]
+    if not cand: return False
+    k, v = cand[0]
+    sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
+    if im is None: return False
+    hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
+    if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() < 0.5: log('recycle: no button for', k); RCY.append(now); return False  # 잠긴 아이템은 버튼 없음
+    t = ocr(im, 2260, 1724, 340, 55)
+    if re.search(r'\d', t) or BAD.search(t): log('recycle: cost text, skip', t[:20]); open(T + 'mc_recycle.hold', 'w').write(t); return False
+    if not os.path.exists(T + 'mc_recycle_ok'):
+        cv2.imwrite(T + 'mc_recycle1.jpg', cv2.resize(im, (1472, 920))); open(T + 'mc_recycle.hold', 'w').write('first'); log('recycle: first time — saved t1/mc_recycle1.jpg, waiting check'); return False
+    sh('input tap 2260 1724'); time.sleep(1.5); RCY.append(now); main.nrcy = getattr(main, 'nrcy', 0) + 1
+    log('recycle', k, 'total', main.nrcy); return True
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -208,7 +234,7 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)}\n')
         if popup(im): continue
         if tutorial(im): continue
         if sell(im): continue
@@ -246,6 +272,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
+        if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
             g = gens[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
@@ -253,7 +280,8 @@ def main(dur):
                 priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
                 if e0 is None or (e1 and int(e1[0]) < e0): break
             ok = e0 is None or (e1 and int(e1[0]) < e0)
-            if not ok: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            FAIL[g] = 0 if ok else FAIL.get(g, 0) + 1
+            if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
