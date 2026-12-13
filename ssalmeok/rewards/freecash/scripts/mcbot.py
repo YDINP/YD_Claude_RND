@@ -337,7 +337,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
     unread = 0
-    for cx in xs[:6]:
+    for cx in xs[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is None or not order_open(im): continue
         y = bar_y(im) or 372; sh(f'input tap 1842 {y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
