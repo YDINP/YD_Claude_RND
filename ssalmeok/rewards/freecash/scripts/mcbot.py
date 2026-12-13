@@ -168,10 +168,14 @@ def main(dur):
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
             if tried.get((ka, kb), 0) > time.time(): continue
-            drag(ka, kb); im2 = shot()
-            moved = im2 is not None and not cells(im2)[ka][1]  # 원본 칸이 비어야 성공(손 안내 애니메이션으로 판 해시가 흔들려 거짓 ok 났음)
+            def ok_after(src, dst, vd):  # 17:58: 잠긴 블루베리 둘을 끌어 '원본 빔'만 보고 거짓 ok — 1.5초 더 기다려 원본 빔 + 대상 그림 바뀜 둘 다
+                time.sleep(1.5); im2 = shot()
+                if im2 is None: return False
+                c2 = cells(im2)
+                return not c2[src][1] and same(vd[2], c2[dst][2]) < 0.9
+            drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
-                drag(kb, ka); im2 = shot(); moved = im2 is not None and not cells(im2)[kb][1]
+                drag(kb, ka); moved = ok_after(kb, ka, va)
             main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 300)
             for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
             done = True; break
