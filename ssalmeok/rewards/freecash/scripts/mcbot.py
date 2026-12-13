@@ -122,7 +122,7 @@ def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) �
         try: lv = int(open(T + 'mc_lv.txt').read().split()[0])
         except Exception: lv = 1
         level.ref = c
-    elif np.abs(c - level.ref).mean() > 12:  # 팝업이 가린 경우 빼려고 1분 뒤 같은 그림이면 인정
+    elif np.abs(c - level.ref).mean() > 12 and cv2.matchTemplate(c, level.ref, cv2.TM_CCOEFF_NORMED).max() < 0.9:  # 17:33 팝업이 어둡게 덮은 '1' 을 레벨업으로 셌음 — 밝기만 바뀐 건 제외  # 팝업이 가린 경우 빼려고 1분 뒤 같은 그림이면 인정
         pend = getattr(level, 'pend', None)
         if pend is not None and np.abs(c - pend).mean() < 6:
             lv += 1; level.ref = c; level.pend = None; log('mc level up ->', lv); cv2.imwrite(T + f'mc_lv{lv}.png', im[90:160, 10:80])
