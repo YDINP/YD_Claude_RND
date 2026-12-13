@@ -73,7 +73,10 @@ def cells(im):
     return out
 
 
-GENS = set()  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
+GENS = set()
+GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
+PCOUNT = {}
+GLV = {}  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
 PROBED = {}
 
 
@@ -130,7 +133,7 @@ def probe(k):
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
-    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k)
+    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = (m.group(1) if m else t[:10]); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
@@ -210,12 +213,23 @@ def canon(n):
     return {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
 
 
-def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후
-    sh('input tap 375 445'); time.sleep(1.5); im = shot(fresh=True)
-    t = ocr(im, 1470, 372, 180, 45).strip() if im is not None else ''
-    sh('input tap 1842 372'); time.sleep(1.2)
-    ORDER['at'] = time.time()
-    if t and len(t) <= 10: ORDER['name'] = canon(t); log('order is', ORDER['name'])
+def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
+    names = []
+    for cx in (375, 640):
+        sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
+        t = ocr(im, 1470, 372, 180, 45).strip() if im is not None else ''
+        if not re.search(r'[가-힣]', t or ''): break  # 카드 없음(창 안 뜸)
+        sh('input tap 1842 372'); time.sleep(1.2)
+        if len(t) <= 10: names.append(canon(t))
+    ORDER['at'] = time.time(); ORDER['all'] = names
+    if names: ORDER['name'] = names[0]; log('orders', names)
+
+
+SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱')
+
+
+def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
+    return '스낵' if SNACK.search(order or '') else '과일'
 
 
 def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 단계부터 1순위, 그 밖은 낮은 레벨부터
@@ -328,7 +342,7 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} order {ORDER["name"]}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {PCOUNT} order {ORDER["name"]}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
@@ -379,6 +393,19 @@ def main(dur):
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
             done = True; break
+        if not done:  # 코디 20:0x: 같은 이름·같은 레벨 생산기 둘이면 합쳐 상위 생산기(20:04 과일 채소 바구니 Lv3+Lv3→Lv4 확인)
+            gl = [k for k, v in bright if k in GENS and GLV.get(k, '?') != '?']
+            for a in range(len(gl)):
+                for b in range(a + 1, len(gl)):
+                    ka, kb = gl[a], gl[b]
+                    if GNAME.get(ka) == GNAME.get(kb) and GLV[ka] == GLV[kb]:
+                        if tried.get((ka, kb), 0) > time.time(): continue
+                        drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
+                        tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
+                        if ok:
+                            for k in (ka, kb): GENS.discard(k); PROBED.pop(k, None)
+                        done = True; break
+                if done: break
         if done: stall = 0; continue
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
@@ -388,7 +415,11 @@ def main(dur):
         if free <= 2 and coin_sell(named): continue
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
-            g = gens[0]; e0 = int(en[0]) if en else None
+            want = [gen_for(o) for o in ORDER.get('all', [])] or [None]  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
+            main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
+            gcat = lambda k: '과일' if '과일' in GNAME.get(k, '') else '스낵'  # OCR 이 '스낵'을 '스택'으로 읽음 → 과일 아니면 스낵
+            pick = [k for k in gens if w and gcat(k) == w] or [k for k in gens if gcat(k) in want] or gens
+            g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
                 sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2)
                 priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
@@ -397,6 +428,7 @@ def main(dur):
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + 1
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
+            if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
         if en and int(en[0]) == 0 and stall >= 2:  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
