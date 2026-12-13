@@ -76,7 +76,8 @@ def cells(im):
 GENS = set()
 GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
 PCOUNT = {}
-GLV = {}  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
+GLV = {}
+GMBLK = {}  # (이름, 레벨) → 합치기 막힘 기한  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
 PROBED = {}
 
 
@@ -420,14 +421,16 @@ def main(dur):
             for a in range(len(gl)):
                 for b in range(a + 1, len(gl)):
                     ka, kb = gl[a], gl[b]
-                    if GNAME.get(ka) == GNAME.get(kb) and GLV[ka] == GLV[kb]:
+                    if GNAME.get(ka) == GNAME.get(kb) and GLV[ka] == GLV[kb] and GMBLK.get((GNAME.get(ka), GLV[ka]), 0) < time.time():
                         if tried.get((ka, kb), 0) > time.time(): continue
                         probe(ka); probe(kb)  # 20:05 옛 탐지 기록(칸 이동 후)으로 헛합치기 — 합치기 직전 두 칸 다시 확인
                         if not (ka in GENS and kb in GENS and GNAME.get(ka) == GNAME.get(kb) and GLV.get(ka) == GLV.get(kb)): tried[(ka, kb)] = time.time() + 600; done = True; break
                         drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
                         tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
                         if ok:
-                            for k in (ka, kb): GENS.discard(k); PROBED.pop(k, None)
+                            lv0 = GLV.get(kb); GENS.discard(ka); PROBED.pop(ka, None); probe(kb)  # 20:37 합쳐지지 않고 자리만 옮긴 걸 ok 로 셌음 → 대상 레벨이 올랐는지 재확인
+                            if GLV.get(kb) == lv0: GMBLK[(GNAME.get(kb), lv0)] = time.time() + 3600; log('generator merge not real (moved only) -> block 1h', GNAME.get(kb), lv0)
+                            else: open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'생산기 합치기 {GNAME.get(kb)} Lv{lv0}→{GLV.get(kb)} (자동)\n')
                         done = True; break
                 if done: break
         if done: stall = 0; continue
