@@ -100,6 +100,11 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
         b = ocr(im, 1471, y, 260, 45)
         if OK.search(b) and not BAD.search(b):
             sh(f'input tap 1471 {y}'); log('popup OK', b[:20]); time.sleep(2); return True
+    h = cv2.cvtColor(im[900:1750, 1000:1950], cv2.COLOR_BGR2HSV)  # 17:5x: '게임 방법' 창 청록 '확인'(흰 글씨)을 OCR 이 못 읽어 17:31~ 20분 멈춤 → 청록 버튼 모양으로
+    for c in cv2.findContours(cv2.inRange(h, (80, 120, 120), (100, 255, 255)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, hh = cv2.boundingRect(c)
+        if 15000 < cv2.contourArea(c) < 60000 and w > 1.6 * hh and not BAD.search(ocr(im, 1000 + x + w // 2, 900 + y + hh // 2, w // 2 + 20, hh // 2 + 10)):
+            sh(f'input tap {1000 + x + w // 2} {900 + y + hh // 2}'); log('popup teal button', t[:20]); time.sleep(2); return True
     return False
 
 

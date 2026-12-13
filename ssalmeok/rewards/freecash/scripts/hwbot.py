@@ -83,7 +83,8 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): raise RuntimeError('hw.manual/pause')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
         if time.time() - power_round.t0 > 1800: raise RuntimeError('round over 30min')  # 라운드 전체 30분 상한(토템 5회 포함) → main 이 BACK·관문 복귀
         im = shot()
-        if im is not None and re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('title screen')  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
+        if im is not None and re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('title screen')
+        if im is not None and re.search(r'연결|재로그인', priceguard.price_near(1471, 1000, 260, 90, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('disconnect')  # 12/13 17:48 '서버와 연결 끊김! 재로그인' 창 위에서 헛탭  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'], timeout=30); time.sleep(w)
     power_round.t0 = time.time(); log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
@@ -245,6 +246,9 @@ def main(dur):
             try: power_round(); log('power round took %ds' % (time.time() - r0)); open(T + 'hw_rounds.log', 'a').write(time.strftime('%m/%d %H:%M ') + '%ds\n' % (time.time() - r0))
             except Exception as e:
                 log('power round error', e)
+                if 'disconnect' in str(e):  # 재로그인 버튼 → 필드로 바로 복귀, 공지 X, 1분 뒤 라운드 다시
+                    for xy, w in (((1470, 1065), 25), ((1864, 144), 3)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}'], timeout=30); time.sleep(w)
+                    log('reconnect done'); main.pw_at = time.time() - 1740; continue
                 if 'title' in str(e):  # 재로그인: 만료 알림 확인 → 게임 입장 → 캐릭터 게임 입장 → 공지 X, 1분 뒤 라운드 다시
                     for xy, w in (((1472, 1064), 3), ((1473, 1556), 20), ((1472, 1748), 25), ((1864, 144), 3)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}'], timeout=30); time.sleep(w)
                     log('relogin done'); main.pw_at = time.time() - 1740; continue
