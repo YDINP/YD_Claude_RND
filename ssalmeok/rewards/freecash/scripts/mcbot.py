@@ -330,7 +330,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
         priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
-        lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZg', '550011829')))  # 'Lv.S' = Lv.5
+        lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZguUyYA', '55001182944444')))  # 'Lv.S' = Lv.5, 'Lv.u' = Lv.4(23:14 화면 확인)
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y); cv2.imwrite(T + f'mc_ord_{cx}.png', im)
         if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): continue  # 끝내 못 읽은 이름은 넣지 않음
