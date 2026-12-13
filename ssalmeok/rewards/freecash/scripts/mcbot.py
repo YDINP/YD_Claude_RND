@@ -99,6 +99,7 @@ def gen_badge(c, k=None):
 NAMES = {}
 LVL = {}  # 이름 → 아이템 레벨(정보줄 '(Lv.N)') — 코디 17:5x: 낮은 레벨 짝부터 합쳐 칸 비우기
 BADG = {}
+COOL = {}
 FAIL = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
 
 
@@ -355,7 +356,8 @@ SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤
 
 
 def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
-    return '스낵' if SNACK.search(order or '') else '과일'
+    if canon(order) in CHAINS[2] or SNACK.search(order or ''): return '스낵'
+    return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
 
 def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 단계부터 1순위, 그 밖은 낮은 레벨부터
@@ -571,7 +573,7 @@ def main(dur):
         if order_open(im): sh(f'input tap 1842 {bar_y(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
-            lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', '?')
+            lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
@@ -674,16 +676,22 @@ def main(dur):
         if (free <= 3 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
-            want = [gen_for(o) for o in (miss or ORDER.get('all', []))] or [None]  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
+            want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [None]  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
-            gcat = lambda k: '과일' if '과일' in GNAME.get(k, '') else '스낵'  # OCR 이 '스낵'을 '스택'으로 읽음 → 과일 아니면 스낵
-            pick = [k for k in gens if w and gcat(k) == w] or [k for k in gens if gcat(k) in want] or gens
+            gcat = lambda k: '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
+            gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
+            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in ('과일', '스낵')] or gs
             g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
                 sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2)
                 priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
                 if e0 is None or (e1 and int(e1[0]) < e0): break
             ok = e0 is None or (e1 and int(e1[0]) < e0)
+            if not ok:  # 코디 23:2x: 정보줄 오른쪽 위 'N개 남음' / 충전 시간 — 0개·시간이면 그때까지 그 생산기 쉼(광고·젬 즉시 충전 금지)
+                priceguard._cache.clear(); rt = ocr(shot(), 2600, 1665, 300, 40) or ''
+                mm = re.search(r'(?:(\d+)\s*시간)?\s*(?:(\d+)\s*분)?\s*(?:(\d+)\s*초)?', rt); hm = re.search(r'(\d+):(\d+)(?::(\d+))?', rt)
+                sec = (int(hm.group(1)) * 60 + int(hm.group(2)) if not hm.group(3) else int(hm.group(1)) * 3600 + int(hm.group(2)) * 60 + int(hm.group(3))) if hm else sum(int(v or 0) * f for v, f in zip(mm.groups(), (3600, 60, 1))) if mm else 0
+                if sec or re.search(r'(^|\D)0\s*개', rt): COOL[g] = time.time() + (sec or 600); log('gen cooldown', g, GNAME.get(g), repr(rt), sec)
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + 1
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             extra = 0
