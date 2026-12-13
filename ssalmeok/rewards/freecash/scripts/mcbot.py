@@ -11,7 +11,7 @@ ACT = PKG + '/com.singular.unitybridge.SingularUnityActivity'
 T = 'D:/Temp/freecash-work/t1/'
 XS = [1119 + 117 * i for i in range(7)]
 YS = [591 + 118 * j for j in range(9)]
-OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭')
+OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭|OK')
 BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}')  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
@@ -172,6 +172,7 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
     hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
     if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5:
         sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
+    if stuck_fix(im): time.sleep(2.5); return True  # 19:4x 손가락 안내(보상 아이콘·버튼 가리킴)
     if im[300:320, 1300:1800].mean() > 225:
         sh('input tap 1470 380'); log('tutorial bubble'); time.sleep(2); return True
     return False
@@ -252,6 +253,34 @@ def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_
     except Exception: return 0
 
 
+
+BUILD = {'need': 45, 'at': 0}
+
+
+def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
+    if time.time() - BUILD['at'] < 600: return False
+    BUILD['at'] = time.time()
+    c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
+    if not c or int(c[0]) < BUILD['need']: return False
+    sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
+    m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im2, 1132, 772, 70, 24)) if im2 is not None else None
+    if m: BUILD['need'] = int(m.group(2))
+    if m and int(m.group(1)) >= int(m.group(2)) and re.search(r'방문', ocr(im2, 1780, 726, 120, 45)):
+        sh('input tap 1780 726'); log('build: visit village', m.group(0)); time.sleep(6); return True
+    sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
+
+
+def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑) 끝 탭, 없으면 가운데 흰 말풍선 탭
+    m = cv2.inRange(im, (225, 225, 225), (255, 255, 255))
+    cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
+    cs = [b for b in cs if 0.6 < b[2] / max(1, b[3]) < 1.6]
+    if cs:
+        x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
+        pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])  # 손가락 끝 = 장갑의 가장 위 점, 그보다 조금 위를 탭
+        sh(f'input tap {x + top[0]} {max(0, y + top[1] - 15)}'); log('guide -> tap hand tip', x + top[0], y + top[1] - 15); return True
+    sh('input tap 1470 760'); log('stuck -> tap center bubble'); return False
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -302,13 +331,21 @@ def main(dur):
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} order {ORDER["name"]}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
-        if re.search(r'플레', ocr(im, 1470, 1570, 220, 45)):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
+        bt = ocr(im, 1470, 1570, 220, 45)
+        if re.search(r'건설', bt):  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
+            sh('input tap 1470 1570'); log('village build'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
+        if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
                 cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if popup(im): continue
         if tutorial(im): continue
+        hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
+        if getattr(main, 'hsh', None) is not None and np.abs(hsh - main.hsh).mean() < 3:
+            if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): stuck_fix(im); main.same_at = time.time(); continue  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
+        else: main.hsh = hsh; main.same_at = time.time()
+        if on_board(im) and build_check(im): continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
         if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
