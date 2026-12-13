@@ -197,6 +197,15 @@ def board_hash(im):
     return cv2.resize(cv2.cvtColor(im[530:1600, 1060:1880], cv2.COLOR_BGR2GRAY), (28, 36)).astype(int)
 
 
+def grandpa(im):  # 코디 05:4x: Lv7 '할아버지의 부탁' 출석 창 — 맨 위로 올려 기본 보상 '받기'(무료)만, 특별 보상(유료 패스) 칸·'특별 보상 활성화' 안 누름 → 획득 창 '받기' → X
+    if not re.search(r'할아버지|부탁', ocr(im, 1470, 120, 300, 50)): return False
+    for _ in range(3): sh('input swipe 1470 900 1470 1500 500'); time.sleep(0.8)
+    im2 = shot(fresh=True); priceguard._cache.clear()
+    if im2 is not None and (cv2.inRange(cv2.cvtColor(im2[925:985, 1320:1460], cv2.COLOR_BGR2HSV), (35, 120, 120), (55, 255, 255)) > 0).mean() > 0.4:  # 기본 보상 칸 초록 '받기'(흰 글씨라 OCR 안 됨)
+        sh('input tap 1389 949'); time.sleep(2.5); sh('input tap 1470 1567'); time.sleep(2); log('grandpa attendance basic reward'); open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + '할아버지의 부탁 기본 보상 받기\n')
+    sh('input tap 1903 123'); time.sleep(2); return True
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
@@ -517,6 +526,9 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
         if inb(pa) != inb(pb):  # 22:0x 보관함 튜토리얼: 판 칸 → 판 밖 상자로 끌기
             src, dst = (pa, pb) if inb(pa) else (pb, pa); k = snap(src)
             sh(f'input swipe {XS[k[0]]} {YS[k[1]]} {dst[0]} {dst[1] + 60} 1200'); log('guide -> drag out', k, '->', dst); return True
+    k_ = (tip[0] // 40, tip[1] // 40); hand_tap.rep = (k_, getattr(hand_tap, 'rep', (None, 0))[1] + 1) if getattr(hand_tap, 'rep', (None, 0))[0] == k_ else (k_, 1)
+    if hand_tap.rep[1] > 8:  # 코디 05:4x: 같은 자리 손가락 끝 116번 헛탭(할아버지의 부탁 창) → 8번 넘으면 빨간 X 로 닫기
+        hand_tap.rep = (None, 0); log('guide same tip 8x -> close'); return bool(red_x(im)) or (sh('input keyevent 4') or True)
     sh(f'input tap {tip[0]} {tip[1]}'); log('guide -> tap hand tip', *tip); return True
 
 
@@ -675,6 +687,7 @@ def main(dur):
                 cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if dex(im): continue
+        if grandpa(im): continue
         if popup(im): continue
         if tutorial(im): continue
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
