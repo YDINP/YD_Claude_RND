@@ -697,7 +697,7 @@ def main(dur):
         onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
         cmiss = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
         cmiss = [c for c in cmiss if c]
-        if cmiss: miss = min(cmiss, key=lambda c: (len(c), sum(olv(o) for o in c)))  # 코디 01:2x: 모자란 게 가장 적은 카드 하나에 집중(바나나+당근 카드 → 바나나만)
+        if cmiss: k_ = min(len(c) for c in cmiss); miss = [o for c in cmiss if len(c) == k_ for o in c]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
