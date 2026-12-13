@@ -23,6 +23,16 @@ LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스�
 
 
 def shot(fresh=False):
+    if fresh:  # 22:3x 태블릿 메모리 압박(스왑 2.1GB)으로 screencap 18초 → 원본 캡처 대신 탭 이후 새 스트림 프레임을 최대 3초 기다림
+        t0 = time.time()
+        while time.time() - t0 < 3:
+            try:
+                mt = os.path.getmtime(LIVE)
+                if mt > getattr(sh, 't', 0) + 0.8:
+                    im = cv2.imread(LIVE)
+                    if im is not None: return cv2.resize(im, (2944, 1840))
+            except OSError: pass
+            time.sleep(0.2)
     if not fresh:
         try:
             mt = os.path.getmtime(LIVE)
@@ -464,7 +474,7 @@ def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) �
 
 def main(dur):
     end = time.time() + dur; tried = {}; stall = 0; lv_at = 0; last = None
-    lt = []; t_prev = time.time()
+    lt = []; t_prev = time.time(); main.t_start = time.time()
     while time.time() < end:
         now = time.time(); lt.append(now - t_prev)
         if not ORDER.get('all') and ORDER.get('at'): main.nocard_s = getattr(main, 'nocard_s', 0) + (now - t_prev)  # 코디 21:4x: 의뢰 카드 없는 시간
@@ -572,7 +582,10 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        if (free <= 3 or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
+        clear = time.time() - max([e[0] for e in CNT.get('ev', [])] or [getattr(main, 't_start', time.time())]) > 600  # 코디 22:3x: 합치기·생산 10분 0 이면 판 비우기 모드
+        if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
+        if not clear: main.clear_logged = False
+        if (free <= 3 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
             want = [gen_for(o) for o in ORDER.get('all', [])] or [None]  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
