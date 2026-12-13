@@ -400,6 +400,8 @@ def main(dur):
                     ka, kb = gl[a], gl[b]
                     if GNAME.get(ka) == GNAME.get(kb) and GLV[ka] == GLV[kb]:
                         if tried.get((ka, kb), 0) > time.time(): continue
+                        probe(ka); probe(kb)  # 20:05 옛 탐지 기록(칸 이동 후)으로 헛합치기 — 합치기 직전 두 칸 다시 확인
+                        if not (ka in GENS and kb in GENS and GNAME.get(ka) == GNAME.get(kb) and GLV.get(ka) == GLV.get(kb)): tried[(ka, kb)] = time.time() + 600; done = True; break
                         drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
                         tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
                         if ok:
