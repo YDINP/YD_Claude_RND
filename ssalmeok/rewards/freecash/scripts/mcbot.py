@@ -207,7 +207,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임']]  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지']]  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
 
 
@@ -216,13 +216,22 @@ def canon(n):
 
 
 
-def title_ocr(im):  # 의뢰 창 제목(갈색 바탕 흰 글씨). '라임'은 그대로 못 읽음 → 반전·2배 확대해 다시
-    priceguard._cache.clear(); t = ocr(im, 1470, 372, 180, 45).strip()
-    if re.search(r'[가-힣]', t): return t
-    g = cv2.resize(255 - cv2.cvtColor(im[330:415, 1300:1640], cv2.COLOR_BGR2GRAY), None, fx=2, fy=2)
-    cv = np.full((600, 1200, 3), 255, np.uint8); cv[100:100 + g.shape[0], 200:200 + g.shape[1]] = cv2.cvtColor(g, cv2.COLOR_GRAY2BGR)
-    priceguard._cache.clear(); return (priceguard.price_near(540, 185, 400, 120, img=cv, log=lambda *a: None, pat=re.compile(r'.+')) or '').strip()
+def bar_y(im):  # 의뢰 창 제목 띠(갈색) 세로 위치 — 계열 길이에 따라 창 크기가 달라 과일 372·채소 517(21:0x)
+    col = im[150:900, 1350:1600].mean(1)
+    rows = [i for i, (b, g, r) in enumerate(col) if b < 115 and 65 < g < 135 and r > 125]
+    if len(rows) < 20: return None
+    return 150 + (rows[0] + rows[-1]) // 2 if rows[-1] - rows[0] < 160 else 150 + rows[0] + 50
 
+
+def title_ocr(im):  # 의뢰 창 제목(갈색 바탕 흰 글씨). 그대로 → 안 되면 반전·2배 확대
+    y = bar_y(im)
+    if y is None: return ''
+    priceguard._cache.clear(); t = ocr(im, 1470, y, 180, 45).strip()
+    if re.search(r'[가-힣]', t): return t
+    c = cv2.cvtColor(im[y - 42:y + 43, 1300:1640], cv2.COLOR_BGR2GRAY)  # 흰 글씨만 검게(임계 190)·3배 — '당근'·'가지'·'라임' 모두 읽힘(21:1x)
+    b = cv2.resize(np.where(c > 190, 0, 255).astype(np.uint8), None, fx=3, fy=3, interpolation=cv2.INTER_NEAREST)
+    cv = np.full((700, 1400, 3), 255, np.uint8); cv[100:100 + b.shape[0], 200:200 + b.shape[1]] = cv2.cvtColor(b, cv2.COLOR_GRAY2BGR)
+    priceguard._cache.clear(); return (priceguard.price_near(710, 228, 600, 180, img=cv, log=lambda *a: None, pat=re.compile(r'.+')) or '').strip()
 
 
 def olv(n):  # 의뢰 품목 레벨: 과일 계열은 계열 순번, 그 밖은 탐지로 본 레벨(모르면 9)
@@ -240,13 +249,13 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
-                if i - st > 180: xs += [200 + st + (i - st) * 3 // 10, 200 + st + (i - st) * 7 // 10]
+                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
-    for cx in xs[:4]:
+    for cx in xs[:6]:
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         t = title_ocr(im) if im is not None else ''
         if not re.search(r'[가-힣]', t or ''): continue
-        sh('input tap 1842 372'); time.sleep(1.2)
+        sh(f'input tap 1842 {bar_y(im) or 372}'); time.sleep(1.2)  # 닫기 X 는 제목 띠 오른쪽
         if len(t) <= 10 and canon(t) not in names: names.append(canon(t))
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
     seen = ORDER.setdefault('seen', {})
