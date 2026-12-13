@@ -133,7 +133,7 @@ def probe(k):
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
-    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = (m.group(1) if m else t[:10]); GLV[k] = (lv.group(1) if lv else '?')
+    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
@@ -272,7 +272,7 @@ BUILD = {'need': 45, 'at': 0}
 
 
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
-    if time.time() - BUILD['at'] < 600: return False
+    if time.time() - BUILD['at'] < 120: return False  # 20:2x: 10분 → 2분(코인 50 모인 채 의뢰 카드 없이 대기)
     BUILD['at'] = time.time()
     c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
     if not c or int(c[0]) < BUILD['need']: return False
@@ -343,7 +343,7 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {PCOUNT} order {ORDER["name"]}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {PCOUNT} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
