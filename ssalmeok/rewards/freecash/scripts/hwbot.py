@@ -305,7 +305,9 @@ def main(dur):
                 if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
             finally:
-                if ro and not os.path.exists(T + 'mc.yield'): subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front')
+                if ro and not os.path.exists(T + 'mc.yield'):
+                    alive = bool(subprocess.run([ADB, 'shell', 'pidof puzzle.merge.camp.high'], capture_output=True, text=True, timeout=30).stdout.strip())  # 코디 00:5x: 긴 헌터W 작업 뒤 MC 가 메모리에서 내려갔으면 am start 로 바로 올림(로딩 포함)
+                    subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front', '' if alive else '(MC 앱이 내려가 있어 새로 시작)')
                 os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)

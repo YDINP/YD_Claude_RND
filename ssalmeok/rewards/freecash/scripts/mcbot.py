@@ -584,11 +584,19 @@ def main(dur):
             except Exception: until = 0
             if time.time() < until: time.sleep(30); main.idle_s = getattr(main, 'idle_s', 0) + 30; continue
             os.remove(T + 'mc.yield'); main.top_at = 0; log('yield over -> back to merge camp')
-        if locked(): time.sleep(5); continue
+        if locked():  # 코디 00:5x: 헌터W 가 화면 쓰는 동안에도 상태 1분마다(양보 중 표시)
+            if time.time() - lv_at > 60:
+                lv_at = time.time(); st = open(T + 'mc_state.txt', encoding='utf-8').read().split(' ', 1)[-1].split(' (양보')[0].strip() if os.path.exists(T + 'mc_state.txt') else ''
+                open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + st + ' (양보 중: ' + '·'.join(f for f in ('hw.busy', 'hw.manual', 'hw.pause', 'mc.manual') if os.path.exists(T + f)) + ')\n')
+            time.sleep(5); continue
         if time.time() - getattr(main, 'top_at', 0) > 15 and (setattr(main, 'top_at', time.time()) or PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout):  # 앞화면 확인은 15초마다(매 루프 0.5초)
-            sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
+            alive = bool(subprocess.run([ADB, 'shell', f'pidof {PKG}'], capture_output=True, text=True).stdout.strip())
+            sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front', '' if alive else '(앱이 메모리에서 내려가 있었음 -> 새로 시작)'); main.front_at = time.time(); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
+        if getattr(main, 'front_at', 0):  # 코디 00:5x: 복귀 뒤 판 화면까지 걸린 시간, 2분 넘으면 다시 am start
+            if on_board(im): log('MC board after %ds' % (time.time() - main.front_at)); main.front_at = 0
+            elif time.time() - main.front_at > 120: log('MC not on board 2min after front -> am start again'); sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); main.front_at = time.time()
         if order_open(im): sh(f'input tap 1842 {bar_y(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
