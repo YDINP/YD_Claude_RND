@@ -417,7 +417,9 @@ def main(dur):
     end = time.time() + dur; tried = {}; stall = 0; lv_at = 0; last = None
     lt = []; t_prev = time.time()
     while time.time() < end:
-        now = time.time(); lt.append(now - t_prev); t_prev = now
+        now = time.time(); lt.append(now - t_prev)
+        if not ORDER.get('all') and ORDER.get('at'): main.nocard_s = getattr(main, 'nocard_s', 0) + (now - t_prev)  # 코디 21:4x: 의뢰 카드 없는 시간
+        t_prev = now
         if len(lt) >= 30: log('loop avg %.1fs' % (sum(lt) / len(lt))); lt = []
         if os.path.exists(T + 'mc.yield'):
             try: until = float(open(T + 'mc.yield').read())
@@ -432,7 +434,7 @@ def main(dur):
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', '?')
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
@@ -477,6 +479,7 @@ def main(dur):
         if done: continue
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
             if len(lst) < 2 or canon(n) == ORDER['name']: continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
+            if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
             if tried.get((ka, kb), 0) > time.time(): continue
