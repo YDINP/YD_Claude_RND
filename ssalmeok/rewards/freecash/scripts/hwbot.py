@@ -163,7 +163,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         for _ in range(18):
             if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): break
             time.sleep(10)
-        subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('daily toy 3min')
+        subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); subprocess.run([ADB, 'shell', 'am kill com.jsjskr.google'], timeout=30); log('daily toy 3min (then am kill toy)')  # 코디 22:4x 결정: 토이는 일일 플레이 뒤 백그라운드 회수(force-stop 아님)
         open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))  # 끝까지 돈 뒤에만 표시(중간에 노아가 hw.manual 걸면 다음 라운드에서 다시)
     t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); (t(1471, 1600, 2), gate_try()) if gate_due() else log('gate retry skip: no level-up since last fail (lv %s)' % cur_lv())  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     ro = os.path.exists(T + 'hw.roundonly')  # 코디 17:1x: 라운드 전용이면 상자·관문만(2~3분) — 탈것·펫·강화·도감은 일일 단계 날에만
