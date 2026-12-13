@@ -367,16 +367,16 @@ def lv_badge(im, y, lt):
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
-    xs = []
+    xs = []; cid = []; ncard = 0; cards = {}
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
         row = im0[504:508, 200:1300].mean(axis=(0, 2)) > 225; st = None
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
-                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]  # 1품목 카드는 가운데, 2품목 카드는 좌우
+                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]; cid += [ncard] * 3; ncard += 1  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
     unread = 0
-    for cx in xs[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
+    for ci, cx in list(zip(cid, xs))[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is None or not order_open(im): continue
         y = bar_y(im) or 372; sh(f'input tap 1842 {y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
@@ -392,12 +392,15 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
         if not any(n in ch for ch in CHAINS) or n != t: cv2.imwrite(T + f'mc_ord_{cx}.png', im)  # 계열표에 없는 품목·보정한 창 저장(cv2 는 한글 경로 저장 못 함)
         if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): unread += 1; continue  # 끝내 못 읽은 이름은 넣지 않음
+        if len(n) <= 10: cards.setdefault(ci, [])
+        if len(n) <= 10 and n not in cards[ci]: cards[ci].append(n)  # 코디 01:2x: 카드별 품목(2품목 카드는 둘 다 있어야 납품)
         if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(0.6)
     im1 = shot(fresh=True)
     if im1 is not None and order_open(im1): sh(f'input tap 1842 {bar_y(im1) or 372}'); log('order window still open -> X')
     ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
+    if not unread: ORDER['cards'] = [v for k, v in sorted(cards.items())]
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
     if unread: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지)
@@ -692,6 +695,9 @@ def main(dur):
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
+        cmiss = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
+        cmiss = [c for c in cmiss if c]
+        if cmiss: miss = min(cmiss, key=lambda c: (len(c), sum(olv(o) for o in c)))  # 코디 01:2x: 모자란 게 가장 적은 카드 하나에 집중(바나나+당근 카드 → 바나나만)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
