@@ -609,6 +609,10 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
 def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) — 숫자 칸 그림이 바뀔 때마다 +1 (12/13 16:47 프로필 확인 Lv1)
     c = cv2.cvtColor(im[100:148, 22:66], cv2.COLOR_BGR2GRAY).astype(np.float32)
     lv = getattr(level, 'lv', None)
+    try:  # 코디 03:0x: 손으로 확인해 mc_lv.txt 를 올리면 실행 중에도 따름(Lv6 축하 창 뒤 5 로 남음)
+        fv = int(open(T + 'mc_lv.txt').read().split()[0])
+        if lv is not None and fv > lv: lv = fv; level.ref = c
+    except Exception: pass
     if lv is None:
         try: lv = int(open(T + 'mc_lv.txt').read().split()[0])
         except Exception: lv = 1

@@ -290,7 +290,10 @@ def main(dur):
         now_req = ro and os.path.exists(T + 'hw.roundnow')  # 코디 19:2x: 머지 캠프 에너지 0·짝 없음이면 mcbot 이 라운드를 당겨 요청(간격 규칙 무시 1회)
         if now_req:
             os.remove(T + 'hw.roundnow'); main.pw_at = 0; log('round requested by mcbot (energy 0)')
-        if ro and time.time() - main.pw_at <= getattr(main, 'rint', 3600): time.sleep(20); continue
+        try: dd = open(T + 'hw_daily.txt').read().strip() == time.strftime('%m%d')
+        except OSError: dd = False
+        main.rint = 7200 if dd else 3600  # 코디 03:0x: 그날 일일 단계(우편·토이) 끝나면 라운드 120분(끊김·재로그인으로 MC 시간 소모, 얻는 건 상자뿐)
+        if ro and time.time() - main.pw_at <= main.rint: time.sleep(20); continue
         if ro:
             open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
             subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('roundonly -> hunterW front')
@@ -301,7 +304,7 @@ def main(dur):
                 for xy, w in (((1247, 1720), 3), ((1655, 1648), 3), ((1471, 1636), 3), ((1471, 1700), 2), ((1877, 148), 2), ((1877, 40), 2)):
                     subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(w)
                 log('bag full -> absorb'); continue
-        if time.time() - main.pw_at > getattr(main, 'rint', 3600):
+        if time.time() - main.pw_at > main.rint:
             main.pw_at = time.time()
             open(T + 'hw.busy', 'w').write(str(os.getpid()))  # 코디 22:5x: 라운드 중 표시 — Freecash 확인이 끼어들어 관문 전투 중 Chrome 으로 넘어간 적 있음
             r0 = time.time()
