@@ -700,6 +700,11 @@ def main(dur):
         if grandpa(im): continue
         if popup(im): continue
         if tutorial(im): continue
+        if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
+            main.offb = getattr(main, 'offb', 0) or time.time()
+            if time.time() - main.offb > 20 and time.time() - getattr(main, 'offb_back', 0) > 30:
+                main.offb_back = time.time(); sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
+        else: main.offb = 0
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
         if getattr(main, 'hsh', None) is not None and np.abs(hsh - main.hsh).mean() < 3:
             if time.time() - main.same_at > 60 and hand_tap(im): main.same_at = time.time(); continue  # 22:1x 밝은 판에서도 손가락 안내(보관함 버튼 등)가 1분 그대로면 따라 탭
@@ -725,6 +730,7 @@ def main(dur):
         if getattr(main, 'psince', 0) >= 3 or free0 <= 4: skip_merge = False  # 코디 07:5x: 생산 3회마다 합치기 패스 강제, 빈칸 ≤4 면 합치기 우선
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
+        if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
         named = {}
         for k, v in bright:
             if k in GENS or BADG.get(k, 0) > time.time(): continue
