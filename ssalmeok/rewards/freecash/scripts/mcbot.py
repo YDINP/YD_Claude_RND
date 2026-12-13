@@ -152,7 +152,7 @@ def board_hash(im):
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     t = ocr(im, 1471, 1100, 520, 420)
     if not t or len(t) < 4: return False
-    if BAD.search(t):
+    if BAD.search(t) and (im[1200, 300, 1] <= 140 or not on_board(im)):  # 19:46 밝은 판 위 OCR 잡글('6원')로 BACK → 섬 지도로 빠짐. 진짜 팝업은 판을 어둡게 덮음
         sh('input keyevent 4'); log('popup BAD -> back', t[:40]); time.sleep(2); return True
     for y in (1450, 1350, 1250, 1550):
         b = ocr(im, 1471, y, 260, 45)
