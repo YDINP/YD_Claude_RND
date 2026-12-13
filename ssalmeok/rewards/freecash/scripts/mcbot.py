@@ -224,6 +224,13 @@ def title_ocr(im):  # 의뢰 창 제목(갈색 바탕 흰 글씨). '라임'은 �
     priceguard._cache.clear(); return (priceguard.price_near(540, 185, 400, 120, img=cv, log=lambda *a: None, pat=re.compile(r'.+')) or '').strip()
 
 
+
+def olv(n):  # 의뢰 품목 레벨: 과일 계열은 계열 순번, 그 밖은 탐지로 본 레벨(모르면 9)
+    for ch in CHAINS:
+        if canon(n) in ch: return ch.index(canon(n)) + 1
+    return LVL.get(n, 9)
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -241,8 +248,16 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if not re.search(r'[가-힣]', t or ''): continue
         sh('input tap 1842 372'); time.sleep(1.2)
         if len(t) <= 10 and canon(t) not in names: names.append(canon(t))
-    ORDER['at'] = time.time(); ORDER['all'] = names
-    if names: ORDER['name'] = names[0]; log('orders', names)
+    ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
+    seen = ORDER.setdefault('seen', {})
+    for n in names: seen.setdefault(n, time.time())
+    if names or not xs:  # 카드가 하나도 없거나 읽힌 경우만 비교(판독 실패로 사라진 것처럼 보이는 것 방지)
+        for n in prev:
+            if n not in names and n in seen:  # 코디 21:0x: 카드별 완료 시간(처음 본 뒤 사라질 때까지)
+                open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'의뢰완료시간 {n} Lv{olv(n)} {int((time.time() - seen.pop(n)) / 60)}분\n')
+    if names:
+        ORDER['name'] = min(names, key=olv)  # 필요 레벨 낮은(빨리 끝나는) 카드 품목을 합치기 1순위로
+        log('orders', names, '-> focus', ORDER['name'])
 
 
 SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱')
@@ -283,7 +298,7 @@ SOLDX = {}
 
 
 def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_quests.log 의 납품 줄 누계(판매·건설 줄 제외)
-    try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설', l))
+    try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설|의뢰완료시간|레벨업|생산기', l))
     except Exception: return 0
 
 
