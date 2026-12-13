@@ -591,7 +591,8 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     for c in cs:
         x, y, w, hh = cv2.boundingRect(c)
         cx, cy = 180 + x + w // 2, 150 + y + hh // 2
-        if re.search(r'팔|파기|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 01:3x '팔기!'를 '파기!'로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
+        priceguard._cache.clear()  # 01:4x: 캐시에 남은 첫 실패('')가 계속 재사용돼 '팔기!' 를 못 봤음
+        if re.search(r'팔|파기|기[!1lI]|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
             sh(f'input tap {cx} {cy}'); log('sell', cx, cy); time.sleep(2.5); return True
     return False
 
