@@ -430,7 +430,7 @@ def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 
 
 
 def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
-    if os.path.exists(T + 'mc_sell.hold'): return False
+    if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time()]
     if not cand: return False
@@ -440,7 +440,8 @@ def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·�
     m = re.search(r'\+\s*(\d+)', t)
     pur = im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1790, 2100:2420], cv2.COLOR_BGR2HSV), (130, 120, 120), (160, 255, 255)) > 0).mean() > 0.02  # 젬(보라) 아이콘
     if not m or pur or BAD.search(t):
-        SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); 
+        SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); coin_sell.fails = getattr(coin_sell, 'fails', 0) + 1
+        if coin_sell.fails >= 3: coin_sell.off = time.time() + 1200; coin_sell.fails = 0; log('coin sell: 3 fails in a row -> off 20min')  # 코디 02:1x: 무료 $ 없는 칸을 계속 눌러 루프 소모
         if pur: open(T + 'mc_sell.hold', 'w').write('gem')
         return False
     sh('input tap 2260 1724'); time.sleep(1.5)
@@ -686,7 +687,7 @@ def main(dur):
         if time.time() - getattr(main, 'en_at', 0) > 20:
             priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en0 = int(e_[0]) if e_ else 0; main.en_at = time.time()
         main.alt = not getattr(main, 'alt', False)
-        skip_merge = getattr(main, 'en0', 0) > 100 and free0 >= 3 and main.alt  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
+        skip_merge = getattr(main, 'en0', 0) > 100 and free0 > 3 and main.alt  # 코디 02:1x: 빈칸 3 이하면 합치기 건너뛰지 않음(칸 확보)  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         named = {}
@@ -745,7 +746,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        clear = time.time() - max([e[0] for e in CNT.get('ev', [])] or [getattr(main, 't_start', time.time())]) > 600  # 코디 22:3x: 합치기·생산 10분 0 이면 판 비우기 모드
+        clear = time.time() - getattr(main, 't_start', time.time()) > 600 and last10('merges') + last10('produce') < 10  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
