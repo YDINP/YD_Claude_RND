@@ -143,6 +143,9 @@ def probe(k):
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
     m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
+    if m and lv:  # 코디 22:5x: 정보줄 이름이 깨져도('초콜렛 g') 계열+레벨로 이름표 이름에 맞춤
+        cn = canon(m.group(1)); ch = next((c for c in CHAINS if cn in c), None)
+        if ch and int(lv.group(1)) <= len(ch) and ch[int(lv.group(1)) - 1][:2] == cn[:2]: LVL[ch[int(lv.group(1)) - 1]] = int(lv.group(1))
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
@@ -219,12 +222,33 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지']]  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '스낵6', '스낵7', '초콜릿 도넛', '초콜릿']]  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
 
 
-def canon(n):
-    return {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
+def jamo(t):  # 한글 음절 → 초·중·종성(편집거리를 글자보다 잘게 — '초콜뎋보'·'초콜릿 볼')
+    o = []
+    for ch in re.sub(r'\s', '', t or ''):
+        c = ord(ch) - 0xAC00
+        o += [chr(0x1100 + c // 588), chr(0x1161 + c % 588 // 28)] + ([chr(0x11A7 + c % 28)] if c % 28 else []) if 0 <= c < 11172 else [ch]
+    return o
+
+
+def edist(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        p, d[0] = d[0], i
+        for j, y in enumerate(b, 1): p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))
+    return d[-1]
+
+
+def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
+    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
+    if not n: return n
+    a = jamo(n); best = min(((edist(a, jamo(x)), x) for ch in CHAINS for x in ch), default=(99, n))
+    cn = best[1] if best[0] <= max(1, int(len(jamo(best[1])) * 0.35)) else n
+    lv = LVL.get(n); ch = next((c for c in CHAINS if cn in c), None)  # 판 위 이름은 정보줄 레벨로 확정('초콜렛 g' Lv4 → 초콜릿 볼)
+    return ch[lv - 1] if ch and lv and lv <= len(ch) and ch[lv - 1][:2] == cn[:2] else cn
 
 
 
@@ -252,6 +276,28 @@ def olv(n):  # 의뢰 품목 레벨: 과일 계열은 계열 순번, 그 밖은 
     return LVL.get(n, 9)
 
 
+def chain_icon(im, y):  # 의뢰 창 계열 줄 첫 칸 그림(제목 띠 아래 +550, x 1184)
+    c = im[y + 515:y + 585, 1149:1219]
+    return cv2.resize(c, (24, 24)).astype(np.float32) if c.shape[:2] == (70, 70) else None
+
+
+def chain_learn(im, y, n):
+    for k, ch in enumerate(CHAINS):
+        if n in ch and k not in CHREF:
+            c = chain_icon(im, y)
+            if c is not None: CHREF[k] = c; np.save(T + f'mc_chainref{k}.npy', c); log('chain ref learned', k, n)
+
+
+def chain_by_icon(im, y):
+    c = chain_icon(im, y)
+    if c is None or not CHREF: return None
+    k, d = min(((k, float(np.abs(c - r).mean())) for k, r in CHREF.items()), key=lambda x: x[1])
+    return k if d < 25 else None
+
+
+CHREF = {k: np.load(T + f'mc_chainref{k}.npy') for k in range(3) if os.path.exists(T + f'mc_chainref{k}.npy')}
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -267,8 +313,16 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         t = title_ocr(im) if im is not None else ''
         if not re.search(r'[가-힣]', t or ''): continue
-        sh(f'input tap 1842 {bar_y(im) or 372}'); time.sleep(1.2)  # 닫기 X 는 제목 띠 오른쪽
-        if len(t) <= 10 and canon(t) not in names: names.append(canon(t))
+        y = bar_y(im) or 372; n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
+        k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
+        if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
+        k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+        lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZg', '550011829')))  # 'Lv.S' = Lv.5
+        if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
+        if n != t: log('order title fix', repr(t), '->', n, 'lv', lv.group(1) if lv else None, 'chain', k)
+        sh(f'input tap 1842 {y}'); time.sleep(1.2)  # 닫기 X 는 제목 띠 오른쪽
+        if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
