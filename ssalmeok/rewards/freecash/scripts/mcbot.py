@@ -581,6 +581,16 @@ def bump(kind, n=1, gen=None):
     except Exception: pass
 
 
+def lv_eta(lv):  # 코디 08:3x: 최근 2레벨 평균 소요로 L15(Freecash ₩200)·L21·L37 예상 시각
+    try:
+        rows = [l.split() for l in open(T + 'mc_levels.log') if 'Lv' in l]
+        ts = [time.mktime(time.strptime(time.strftime('%Y/') + r[0] + ' ' + r[1], '%Y/%m/%d %H:%M')) for r in rows]
+        if len(ts) < 3 or not str(lv).isdigit(): return '?'
+        per = (ts[-1] - ts[-3]) / 2; base = max(ts[-1], time.time() - per * 0.0)
+        return ' '.join(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(ts[-1] + per * (t - int(lv)))) for t in (15, 21, 37)) + f' ({per / 3600:.1f}h/Lv)'
+    except Exception: return '?'
+
+
 def last10(kind):
     now = time.time(); return sum(e[2] for e in CNT.get('ev', []) if e[1] == kind and now - e[0] < 600)
 
@@ -645,6 +655,7 @@ def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) �
             lv += 1; level.ref = c; level.pend = None; log('mc level up ->', lv); cv2.imwrite(T + f'mc_lv{lv}.png', im[90:160, 10:80])
         else: level.pend = c
     else: level.pend = None
+    if getattr(level, 'lv', None) is not None and lv > level.lv: open(T + 'mc_levels.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv {lv}\n')  # 코디 08:3x: 레벨업 시각 기록(lv_eta 용)
     level.lv = lv; open(T + 'mc_lv.txt', 'w').write(f'{lv} {time.strftime("%m/%d_%H:%M")}\n')
     return lv
 
@@ -680,7 +691,7 @@ def main(dur):
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', '?')} lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
@@ -790,6 +801,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
+        if en: main.en_last = int(en[0])
         clear = time.time() - getattr(main, 't_start', time.time()) > 600 and last10('merges') + last10('produce') < 10  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
