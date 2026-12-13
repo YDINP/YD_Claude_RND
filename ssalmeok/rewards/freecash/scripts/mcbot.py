@@ -583,7 +583,7 @@ def main(dur):
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
-        if sell(im): main.nq = getattr(main, 'nq', 0) + 1; ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
+        if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
         if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
@@ -601,8 +601,11 @@ def main(dur):
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
+        onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
+        if miss and ORDER['name'] != min(miss, key=olv):
+            ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
-            if len(lst) < 2 or canon(n) == ORDER['name']: continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
+            if len(lst) < 2 or canon(n) == ORDER['name'] or canon(n) in (ORDER.get('all') or []): continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
             if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
@@ -650,7 +653,7 @@ def main(dur):
         if (free <= 3 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
-            want = [gen_for(o) for o in ORDER.get('all', [])] or [None]  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
+            want = [gen_for(o) for o in (miss or ORDER.get('all', []))] or [None]  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '과일' if '과일' in GNAME.get(k, '') else '스낵'  # OCR 이 '스낵'을 '스택'으로 읽음 → 과일 아니면 스낵
             pick = [k for k in gens if w and gcat(k) == w] or [k for k in gens if gcat(k) in want] or gens
