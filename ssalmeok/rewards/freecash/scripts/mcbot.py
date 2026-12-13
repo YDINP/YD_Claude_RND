@@ -298,6 +298,17 @@ def chain_by_icon(im, y):
 CHREF = {k: np.load(T + f'mc_chainref{k}.npy') for k in range(3) if os.path.exists(T + f'mc_chainref{k}.npy')}
 
 
+def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 그 오른쪽 빨간 X(흰 X 든 빨간 원)
+    y = bar_y(im)
+    if y is None or y < 40: return False
+    c = im[y - 30:y + 31, 1812:1873].astype(int)
+    return float(((c[..., 2] > 200) & (c[..., 1] < 120) & (c[..., 0] < 110)).mean()) > 0.2
+
+
+def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
+    return None if im is None else cv2.resize(cv2.cvtColor(im[300:500, 200:1300], cv2.COLOR_BGR2GRAY), (44, 8)).astype(np.float32)
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -311,18 +322,23 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 st = None
     for cx in xs[:6]:
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
-        t = title_ocr(im) if im is not None else ''
-        if not re.search(r'[가-힣]', t or ''): continue
-        y = bar_y(im) or 372; n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
+        if im is None or not order_open(im): continue
+        y = bar_y(im) or 372; sh(f'input tap 1842 {y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
+        t = title_ocr(im)
+        n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
         priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
         lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZg', '550011829')))  # 'Lv.S' = Lv.5
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
-        if n != t: log('order title fix', repr(t), '->', n, 'lv', lv.group(1) if lv else None, 'chain', k)
-        sh(f'input tap 1842 {y}'); time.sleep(1.2)  # 닫기 X 는 제목 띠 오른쪽
+        if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y); cv2.imwrite(T + f'mc_ord_{cx}.png', im)
+        if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): continue  # 끝내 못 읽은 이름은 넣지 않음
         if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
+        time.sleep(0.6)
+    im1 = shot(fresh=True)
+    if im1 is not None and order_open(im1): sh(f'input tap 1842 {bar_y(im1) or 372}'); log('order window still open -> X')
+    ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
@@ -552,6 +568,7 @@ def main(dur):
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
+        if order_open(im): sh(f'input tap 1842 {bar_y(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', '?')
@@ -584,7 +601,11 @@ def main(dur):
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
-        if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
+        if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
+            ch_ = ORDER.get('hash') is not None and float(np.abs(card_hash(im) - ORDER['hash']).mean()) > 12
+            if time.time() - ORDER['at'] > 600 or (ch_ and time.time() - ORDER['at'] > 90):
+                if ch_: log('order cards changed -> reread')
+                read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
