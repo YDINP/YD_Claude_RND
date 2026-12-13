@@ -341,10 +341,19 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     BUILD['short'] = True; sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
 
 
+def gloves(m):  # 흰 장갑: 넓이 5000~9000·볼록도 0.81~0.88(손가락 오목) — 밤하늘 거품·카드 아이콘 제외(22:4x 오끌기)
+    out = []
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        a = cv2.contourArea(c)
+        if 5000 < a < 9000:
+            x, y, w, h = cv2.boundingRect(c); sol = a / max(1, cv2.contourArea(cv2.convexHull(c)))
+            if 0.6 < w / h < 1.6 and 0.81 < sol < 0.88: out.append((x, y, w, h))
+    return out
+
+
 def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. 없으면 아무것도 안 함
     m = cv2.inRange(im, (225, 225, 225), (255, 255, 255))
-    cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
-    cs = [b for b in cs if 0.6 < b[2] / max(1, b[3]) < 1.6]
+    cs = gloves(m)
     if not cs: return False
     x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
     pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])
@@ -354,8 +363,7 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
         time.sleep(0.5); im2 = shot(fresh=True)
         if im2 is None: break
         m2 = cv2.inRange(im2, (225, 225, 225), (255, 255, 255))
-        c2 = [cv2.boundingRect(c) for c in cv2.findContours(m2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
-        c2 = [b for b in c2 if 0.6 < b[2] / max(1, b[3]) < 1.6]
+        c2 = gloves(m2)
         if c2:
             bx, by, bw, bh = max(c2, key=lambda b: b[2] * b[3]); p2 = cv2.findNonZero(m2[by:by + bh, bx:bx + bw]); t2 = min(np.asarray(p2).reshape(-1, 2).tolist(), key=lambda p: p[1]); tips.append((bx + t2[0], max(0, by + t2[1] - 15)))
     snap = lambda p: min(((i, j) for i in range(7) for j in range(9)), key=lambda k: (XS[k[0]] - p[0]) ** 2 + (YS[k[1]] - p[1]) ** 2)
