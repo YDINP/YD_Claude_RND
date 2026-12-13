@@ -284,7 +284,7 @@ def edist(a, b):
 
 
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
-    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
+    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위'}.get(n, n)
     if not n: return n
     a = jamo(n); best = min(((edist(a, jamo(x)), x) for ch in CHAINS for x in ch), default=(99, n))
     cn = best[1] if best[0] <= max(1, int(len(jamo(best[1])) * 0.35)) else n
