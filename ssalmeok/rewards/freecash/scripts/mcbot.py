@@ -692,6 +692,7 @@ def main(dur):
         clear = time.time() - max([e[0] for e in CNT.get('ev', [])] or [getattr(main, 't_start', time.time())]) > 600  # 코디 22:3x: 합치기·생산 10분 0 이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
+        if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
         if (free <= 3 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
