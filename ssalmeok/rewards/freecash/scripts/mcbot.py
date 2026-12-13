@@ -19,7 +19,16 @@ def sh(c):
     subprocess.run([ADB, 'shell', c], timeout=30)
 
 
-def shot():
+LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스트림(반 크기 4fps) — 판 판독은 이 프레임(screencap 2.7초 → 즉시)
+
+
+def shot(fresh=False):
+    if not fresh:
+        try:
+            if time.time() - os.path.getmtime(LIVE) < 1.5:
+                im = cv2.imread(LIVE)
+                if im is not None: return cv2.resize(im, (2944, 1840))
+        except OSError: pass
     try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
     except subprocess.TimeoutExpired: return None
     return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
@@ -37,13 +46,18 @@ def locked():
     return any(os.path.exists(T + f) for f in ('hw.busy', 'hw.manual', 'hw.pause', 'mc.manual'))
 
 
+try: OPEN = set(eval(open(T + 'mc_open.txt').read()))
+except Exception: OPEN = {(4, 2), (2, 3), (3, 3), (4, 3), (5, 3), (1, 4), (2, 4), (3, 4), (4, 4), (2, 5), (3, 5), (4, 5), (3, 6)}  # 12/13 18:1x 화면 기준
+
+
 def cells(im):
     out = {}
     for j, y in enumerate(YS):
         for i, x in enumerate(XS):
-            g = im[y - 52:y - 46, x - 52:x - 46, 1].mean()
+            b = im[y - 52:y - 46, x - 52:x - 46, 0].mean()
             c = im[y - 40:y + 40, x - 40:x + 40]
-            kind = 'lock' if g < 208 else 'open'  # 16:4x 확인: 활성 칸이 베이지 2색 체크(G 218/229)라 224 기준 '안개'는 오분류
+            if b > 150 and (i, j) not in OPEN: OPEN.add((i, j)); open(T + 'mc_open.txt', 'w').write(repr(sorted(OPEN)))
+            kind = 'open' if (i, j) in OPEN else 'lock'  # 18:1x: 모서리 베이지(B>150)를 한 번이라도 본 칸 = 열린 칸. 풀밭은 B≈90~110. 아이템이 모서리를 가리면 G 판정(208)이 잠김으로 오판(바구니·딸기 칸)
             item = kind != 'lock' and c.std() > 35
             out[(i, j)] = (kind, item, c)
     return out
@@ -62,18 +76,49 @@ LVL = {}  # 이름 → 아이템 레벨(정보줄 '(Lv.N)') — 코디 17:5x: �
 BADG = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
 
 
+HCF = T + 'mc_names.json'  # 그림 해시 → 이름 캐시(한 번 읽은 그림은 OCR 없이)
+try:
+    import json; HC = [(np.array(b, bool), tuple(c), n) for b, c, n in json.load(open(HCF, encoding='utf-8'))]
+except Exception: HC = []
+
+
+def ahash(crop):
+    c = crop[16:-16, 16:-16]  # 선택 테두리(모서리) 빼고 가운데
+    g = cv2.resize(cv2.cvtColor(c, cv2.COLOR_BGR2GRAY), (12, 12), interpolation=cv2.INTER_AREA)
+    return (g > g.mean()).ravel(), tuple(int(v) for v in c.reshape(-1, 3).mean(0))
+
+
+def hc_find(crop):
+    b, col = ahash(crop); best = None
+    for hb, hcol, n in HC:
+        d = int((hb != b).sum())
+        if d <= 10 and max(abs(x - y) for x, y in zip(col, hcol)) < 30 and (best is None or d < best[0]): best = (d, n)
+    return best[1] if best else None
+
+
+def hc_add(crop, n):
+    if hc_find(crop) == n: return
+    b, col = ahash(crop); HC.append((b, col, n))
+    try: json.dump([(hb.tolist(), list(hc), hn) for hb, hc, hn in HC], open(HCF, 'w', encoding='utf-8'), ensure_ascii=False)
+    except Exception: pass
+
+
 def name_of(k, crop):
     n = NAMES.get(k)
-    return n[0] if n and n[1] is not None and same(n[1], crop) > 0.95 else None
+    if n and n[1] is not None and same(n[1], crop) > 0.95: return n[0]
+    h = hc_find(crop)
+    if h: NAMES[k] = (h, crop); return h
+    return None
 
 
 def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
-    sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.5); im = shot()
+    sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
     m = re.match(r'\s*([^(.\s]+)', t or '')
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
-    if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
+    if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
+    if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k)
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
@@ -152,9 +197,12 @@ def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) �
 
 def main(dur):
     end = time.time() + dur; tried = {}; stall = 0; lv_at = 0; last = None
+    lt = []; t_prev = time.time()
     while time.time() < end:
+        now = time.time(); lt.append(now - t_prev); t_prev = now
+        if len(lt) >= 30: log('loop avg %.1fs' % (sum(lt) / len(lt))); lt = []
         if locked(): time.sleep(5); continue
-        if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
+        if time.time() - getattr(main, 'top_at', 0) > 15 and (setattr(main, 'top_at', time.time()) or PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout):  # 앞화면 확인은 15초마다(매 루프 0.5초)
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
