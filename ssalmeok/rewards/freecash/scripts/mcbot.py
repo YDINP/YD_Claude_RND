@@ -395,7 +395,7 @@ def main(dur):
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
-        if time.time() - lv_at > 60:
+        if time.time() - lv_at > 60 and on_board(im) and im[1200, 300, 1] > 140:  # 21:17 마을 화면에서 '레벨 5' 오탐 → 밝은 판에서만
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {PCOUNT} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
