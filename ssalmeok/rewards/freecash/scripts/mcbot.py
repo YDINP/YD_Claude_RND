@@ -212,6 +212,8 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     t = ocr(im, 1471, 1100, 520, 420)
     if not t or len(t) < 4: return False
     if BAD.search(t) and (im[1200, 300, 1] <= 140 or not on_board(im)):  # 19:46 밝은 판 위 OCR 잡글('6원')로 BACK → 섬 지도로 빠짐. 진짜 팝업은 판을 어둡게 덮음
+        popup.bad = getattr(popup, 'bad', 0) + 1
+        if popup.bad >= 2 and red_x(im): popup.bad = 0; log('popup BAD -> red X', t[:40]); time.sleep(2); return True  # 코디 06:0x: '오늘의 임무'(패스 구매 문구) 창은 BACK 으로 안 닫혀 20분 반복 → 두 번째부터 빨간 X
         sh('input keyevent 4'); log('popup BAD -> back', t[:40]); time.sleep(2); return True
     for y in (1450, 1350, 1250, 1550):
         b = ocr(im, 1471, y, 260, 45)
