@@ -210,8 +210,18 @@ def lv_of(mx, ocr_lv=''):
     tb[mx] = est; json.dump({str(k): v for k, v in tb.items()}, open(LVT, 'w'))
     return est
 
+def pace(lv, pct):  # 코디 19:1x: 1시간 EXP 증가 1%p 미만이면 라운드 간격 30→60분(화면을 머지 캠프에), 이상이면 30분
+    h = getattr(pace, 'h', []); now = time.time(); h.append((now, str(lv), pct)); pace.h = [x for x in h if now - x[0] < 7200]
+    old = [x for x in pace.h if now - x[0] >= 3000]
+    if not old: return
+    t0, lv0, p0 = old[-1]
+    gain = 100.0 if lv0 != str(lv) else pct - p0
+    main.rint = 3600 if gain < 1.0 else 1800
+    log('exp pace %.2f%%p/h -> round every %dmin' % (gain * 3600 / (now - t0), main.rint // 60))
+
 def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유지, Lv 은 직전 값~+2 만 받음(관문 화면 'Lv 1' 오독)
     f = T + 'hw_status.txt'
+    priceguard._cache.clear()  # 코디 19:1x: exp·power 가 00:39/23:58 값에 멈춤 — 캐시(축소 키) 때문에 '관문' 판독이 옛 결과로 → 매번 비움
     try: old = dict(kv.split('=', 1) for kv in open(f, encoding='utf-8').read().split()[1:])
     except Exception: old = {}
     ocr = lambda x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=img, log=lambda *a: None, pat=re.compile(r'.+')) or ''
@@ -222,7 +232,7 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
     pw(img)
     m = re.search(r'(\d+)\s*관문', ocr(897, 120, 170, 30))
     if m: old['gate'] = m.group(1)
-    if m and time.time() - getattr(status, 'exp_at', 0) > 1500:  # 코디 20:2x: 캐릭터 화면의 정확한 'NNNLv'·'현재 / 최대' 숫자로 Lv·EXP 측정(25분마다), 관문 복귀
+    if (m or time.time() - getattr(status, 'exp_at', 0) > 3600) and time.time() - getattr(status, 'exp_at', 0) > 1500:  # 관문 글자를 못 읽어도 1시간 지나면 강제 재판독  # 코디 20:2x: 캐릭터 화면의 정확한 'NNNLv'·'현재 / 최대' 숫자로 Lv·EXP 측정(25분마다), 관문 복귀
         subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4)
         subprocess.run([ADB, 'shell', 'input tap 1097 1720']); time.sleep(3); c_img = shot()
         subprocess.run([ADB, 'shell', 'input tap 1877 40']); time.sleep(2)
@@ -234,6 +244,7 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
             me = re.search(r'(\d+)\s*/\s*(\d+)', oc(1517, 1120, 200, 24).replace(',', ''))
             mp = re.search(r'(\d{6,7})', oc(1471, 222, 120, 22).replace(',', ''))
             if me: old['lv'] = str(lv_of(int(me.group(2)), ml.group(1) if ml else ''))  # 코디 00:1x: 최대 EXP → 레벨 표(실측 누적)로 직접 매핑
+            if me and int(me.group(2)) > 0: pace(old.get('lv'), int(me.group(1)) * 100 / int(me.group(2)))
             if me and int(me.group(2)) > 0: old['exp'] = '%.1f%%(%s/%s)@%s' % (int(me.group(1)) * 100 / int(me.group(2)), me.group(1), me.group(2), time.strftime('%H:%M')); status.exp_at = time.time()
             if mp: old['power'] = mp.group(1) + '@' + time.strftime('%H:%M')
             if me:
@@ -251,7 +262,7 @@ def main(dur):
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
         ro = os.path.exists(T + 'hw.roundonly')  # 코디 16:3x: 기본 화면은 머지 캠프(mcbot) — 30분 라운드 때만 hw.busy 잡고 헌터W 를 앞으로, 끝나면 머지 캠프 복귀
-        if ro and time.time() - main.pw_at <= 1800: time.sleep(20); continue
+        if ro and time.time() - main.pw_at <= getattr(main, 'rint', 1800): time.sleep(20); continue
         if ro:
             open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
             subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('roundonly -> hunterW front')
@@ -262,7 +273,7 @@ def main(dur):
                 for xy, w in (((1247, 1720), 3), ((1655, 1648), 3), ((1471, 1636), 3), ((1471, 1700), 2), ((1877, 148), 2), ((1877, 40), 2)):
                     subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}']); time.sleep(w)
                 log('bag full -> absorb'); continue
-        if time.time() - main.pw_at > 1800:
+        if time.time() - main.pw_at > getattr(main, 'rint', 1800):
             main.pw_at = time.time()
             open(T + 'hw.busy', 'w').write(str(os.getpid()))  # 코디 22:5x: 라운드 중 표시 — Freecash 확인이 끼어들어 관문 전투 중 Chrome 으로 넘어간 적 있음
             r0 = time.time()
