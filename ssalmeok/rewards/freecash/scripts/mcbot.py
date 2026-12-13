@@ -12,7 +12,7 @@ T = 'D:/Temp/freecash-work/t1/'
 XS = [1119 + 117 * i for i in range(7)]
 YS = [591 + 118 * j for j in range(9)]
 OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭')
-BAD = re.compile(r'광고|AD|₩|KRW|원|구매|SALE|세일|다이아|패키지|\d,\d{3}')
+BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}')  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
 def sh(c):
@@ -50,14 +50,22 @@ try: OPEN = set(eval(open(T + 'mc_open.txt').read()))
 except Exception: OPEN = {(4, 2), (2, 3), (3, 3), (4, 3), (5, 3), (1, 4), (2, 4), (3, 4), (4, 4), (2, 5), (3, 5), (4, 5), (3, 6)}  # 12/13 18:1x 화면 기준
 
 
+def on_board(im):  # 판 화면인지(오른쪽 위 잠긴 풀밭 칸 (5,0)·(6,0) 이 풀색) — 마을 화면 모래색을 베이지로 배운 적 있음(18:5x)
+    for i in (5, 6):
+        p = im[YS[0] - 52:YS[0] - 46, XS[i] - 52:XS[i] - 46].reshape(-1, 3).mean(0)
+        if not (75 < p[0] < 125 and 180 < p[1] < 215): return False
+    return True
+
+
 def cells(im):
     out = {}
+    learn = on_board(im)
     for j, y in enumerate(YS):
         for i, x in enumerate(XS):
             b = im[y - 52:y - 46, x - 52:x - 46, 0].mean()
             c = im[y - 40:y + 40, x - 40:x + 40]
             pb = im[y - 52:y - 46, x - 52:x - 46].reshape(-1, 3).mean(0)
-            if 155 < pb[0] < 215 and pb[1] > 205 and 220 < pb[2] < 250 and pb[2] > pb[0] + 25 and (i, j) not in OPEN:  # 베이지(170,218,236)/(194,229,241)만 — 흰 팝업·말풍선(250+)이 덮은 잠긴 칸 (5,4~6)을 열린 칸으로 배운 적 있음
+            if 155 < pb[0] < 215 and pb[1] > 205 and 220 < pb[2] < 250 and pb[2] > pb[0] + 25 and learn and (i, j) not in OPEN:  # 베이지(170,218,236)/(194,229,241)만 — 흰 팝업·말풍선(250+)이 덮은 잠긴 칸 (5,4~6)을 열린 칸으로 배운 적 있음
                 OPEN.add((i, j)); open(T + 'mc_open.txt', 'w').write(repr(sorted(OPEN)))
             kind = 'open' if (i, j) in OPEN else 'lock'  # 18:1x: 모서리 베이지(B>150)를 한 번이라도 본 칸 = 열린 칸. 풀밭은 B≈90~110. 아이템이 모서리를 가리면 G 판정(208)이 잠김으로 오판(바구니·딸기 칸)
             item = kind != 'lock' and c.std() > 35
@@ -118,7 +126,7 @@ def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
-    m = re.match(r'\s*([^(.\s]+)', t or '')
+    m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
@@ -192,6 +200,30 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
     log('recycle', k, 'total', main.nrcy); return True
 
 
+
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도']]  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+ORDER = {'name': None, 'at': 0}
+
+
+def canon(n):
+    return '딸기' if n in ('달기', '딸기') else n
+
+
+def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후
+    sh('input tap 375 445'); time.sleep(1.5); im = shot(fresh=True)
+    t = ocr(im, 1470, 372, 180, 45).strip() if im is not None else ''
+    sh('input tap 1842 372'); time.sleep(1.2)
+    ORDER['at'] = time.time()
+    if t and len(t) <= 10: ORDER['name'] = canon(t); log('order is', ORDER['name'])
+
+
+def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 단계부터 1순위, 그 밖은 낮은 레벨부터
+    o = ORDER['name']
+    for ch in CHAINS:
+        if o in ch and canon(n) in ch and ch.index(canon(n)) < ch.index(o): return (0, -ch.index(canon(n)))
+    return (1, LVL.get(n, 9))
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -234,10 +266,18 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {getattr(main, "nq", 0)} order {ORDER["name"]}\n')
+        if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
+            sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
+        if re.search(r'플레', ocr(im, 1470, 1570, 220, 45)):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
+            m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
+            if m and int(m.group(1)) >= int(m.group(2)) > 0:
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); time.sleep(3); continue
+            sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if popup(im): continue
         if tutorial(im): continue
-        if sell(im): continue
+        if sell(im): main.nq = getattr(main, 'nq', 0) + 1; ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
+        if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
@@ -249,8 +289,8 @@ def main(dur):
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
-        for n, lst in sorted(named.items(), key=lambda kv: LVL.get(kv[0], 9)):
-            if len(lst) < 2: continue
+        for n, lst in sorted(named.items(), key=lambda kv: prio(kv[0])):
+            if len(lst) < 2 or canon(n) == ORDER['name']: continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
             if tried.get((ka, kb), 0) > time.time(): continue
