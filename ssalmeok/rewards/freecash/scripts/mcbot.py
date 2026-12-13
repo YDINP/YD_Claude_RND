@@ -110,6 +110,17 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     return False
 
 
+
+def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G 100 vs 평소 180) → 위 말풍선(흰색)이면 말풍선 탭, 아래 청록 안내 버튼(재활용·되돌리기)이 밝으면 그것 탭. 평소엔 아무것도 안 함
+    if im[1200, 300, 1] > 140: return False
+    hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
+    if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5:
+        sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
+    if im[300:320, 1300:1800].mean() > 225:
+        sh('input tap 1470 380'); log('tutorial bubble'); time.sleep(2); return True
+    return False
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -151,6 +162,7 @@ def main(dur):
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)}\n')
         if popup(im): continue
+        if tutorial(im): continue
         if sell(im): continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
