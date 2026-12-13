@@ -238,7 +238,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '스낵6', '스낵7', '초콜릿 도넛', '초콜릿']]  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '스낵6', '스낵7', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '캔디4', '캔디5']]  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
 
 
@@ -311,7 +311,7 @@ def chain_by_icon(im, y):
     return k if d < 25 else None
 
 
-CHREF = {k: np.load(T + f'mc_chainref{k}.npy') for k in range(3) if os.path.exists(T + f'mc_chainref{k}.npy')}
+CHREF = {k: np.load(T + f'mc_chainref{k}.npy') for k in range(len(CHAINS)) if os.path.exists(T + f'mc_chainref{k}.npy')}
 
 
 def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 그 오른쪽 빨간 X(흰 X 든 빨간 원)
@@ -346,11 +346,12 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
-        if k is None and y > 450: k = 1  # 코디 23:3x: 채소 줄(4칸)만 창이 작아 제목 띠가 아래(y≈518) — 계열 첫 칸이 보유 테두리로 달라져 그림 대조 실패(대파 거짓 완료)
+        if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
         lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZguUyYA', '55001182944444')))  # 'Lv.S' = Lv.5, 'Lv.u' = Lv.4(23:14 화면 확인)
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
-        if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y); cv2.imwrite(T + f'mc_ord_{cx}.png', im)
+        if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
+        if not any(n in ch for ch in CHAINS) or n != t: cv2.imwrite(T + f'mc_ord_{cx}.png', im)  # 계열표에 없는 품목·보정한 창 저장(cv2 는 한글 경로 저장 못 함)
         if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): unread += 1; continue  # 끝내 못 읽은 이름은 넣지 않음
         if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(0.6)
@@ -370,11 +371,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         log('orders', names, '-> focus', ORDER['name'])
 
 
-SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱')
+SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱|캔디')
 
 
 def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
-    if canon(order) in CHAINS[2] or SNACK.search(order or ''): return '스낵'
+    if canon(order) in CHAINS[2] + CHAINS[3] or SNACK.search(order or ''): return '스낵'
     return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
 
