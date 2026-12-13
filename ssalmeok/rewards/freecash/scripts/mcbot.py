@@ -22,6 +22,15 @@ def sh(c):
 LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스트림(반 크기 4fps) — 판 판독은 이 프레임(screencap 2.7초 → 즉시)
 
 
+def readlive():  # 코디 23:2x: ffmpeg 가 쓰는 중인 반쪽 JPEG('Corrupt JPEG') 는 버림 — 끝 표식 FFD9 있는 것만
+    try:
+        b = open(LIVE, 'rb').read()
+        if len(b) < 2000 or not b.rstrip(b'\x00').endswith(b'\xff\xd9'): return None
+        im = cv2.imdecode(np.frombuffer(b, np.uint8), 1)
+        return None if im is None else cv2.resize(im, (2944, 1840))
+    except OSError: return None
+
+
 def shot(fresh=False):
     if fresh:  # 22:3x 태블릿 메모리 압박(스왑 2.1GB)으로 screencap 18초 → 원본 캡처 대신 탭 이후 새 스트림 프레임을 최대 3초 기다림
         t0 = time.time()
@@ -29,16 +38,22 @@ def shot(fresh=False):
             try:
                 mt = os.path.getmtime(LIVE)
                 if mt > getattr(sh, 't', 0) + 0.8:
-                    im = cv2.imread(LIVE)
-                    if im is not None: return cv2.resize(im, (2944, 1840))
+                    im = readlive()
+                    if im is not None: return im
             except OSError: pass
             time.sleep(0.2)
     if not fresh:
         try:
             mt = os.path.getmtime(LIVE)
-            if time.time() - mt < 1.5 and mt > getattr(sh, 't', 0) + 0.8:  # 20:5x: 탭 이후 0.8초 지난 프레임만(늦은 프레임이 닫힌 창의 어두운 화면을 보여 튜토리얼로 오인)
-                im = cv2.imread(LIVE)
-                if im is not None: return cv2.resize(im, (2944, 1840))
+            if time.time() - mt < 10 and mt > getattr(sh, 't', 0) + 0.8:  # 20:5x: 탭 이후 0.8초 지난 프레임만(스트림 10초 멈추면 screencap)  # 코디 23:2x: 스트림 실제 1초 1장이라 '1.5초 이내' 조건이 자주 어긋나 2.6초 screencap 으로 빠짐 → 탭 이후면 나이 무관
+                im = readlive()
+                if im is not None: return im
+            t0 = time.time()  # 탭 직후면 다음 프레임 최대 2초 기다림(screencap 2.6초보다 빠름)
+            while time.time() - t0 < 2:
+                time.sleep(0.2)
+                if os.path.getmtime(LIVE) > getattr(sh, 't', 0) + 0.8:
+                    im = readlive()
+                    if im is not None: return im
         except OSError: pass
     try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
     except subprocess.TimeoutExpired: return None
