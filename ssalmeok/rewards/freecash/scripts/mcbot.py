@@ -691,7 +691,7 @@ def main(dur):
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', '?')} lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
@@ -801,7 +801,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        if en: main.en_last = int(en[0])
+        if en: main.en_last = int(en[0]); open(T + 'mc_energy.txt', 'w').write(f'{en[0]} {time.strftime("%H:%M")}')  # 코디 08:5x: 재시작 직후 양보 중엔 못 읽어 '?' → 파일에 남겨 상태에 씀
         clear = time.time() - getattr(main, 't_start', time.time()) > 600 and last10('merges') + last10('produce') < 10  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
@@ -836,7 +836,7 @@ def main(dur):
             if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
-        if en and int(en[0]) == 0 and stall >= 2:  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
+        if en and int(en[0]) < 10 and stall >= 2:  # 코디 08:5x: 0 → 10 미만  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
             open(T + 'hw.roundnow', 'w').write('mc'); open(T + 'mc.yield', 'w').write(str(time.time() + 30 * 120))
             log('energy 0 -> yield screen to hunterW for 60min'); stall = 0; continue
         log('idle', 'free', free, 'gens', len(gens), 'energy', en[:1], 'stall', stall)
