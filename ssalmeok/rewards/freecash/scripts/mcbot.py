@@ -428,7 +428,7 @@ def main(dur):
                         drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
                         tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
                         if ok:
-                            lv0 = GLV.get(kb); GENS.discard(ka); PROBED.pop(ka, None); probe(kb)  # 20:37 합쳐지지 않고 자리만 옮긴 걸 ok 로 셌음 → 대상 레벨이 올랐는지 재확인
+                            lv0 = GLV.get(kb); GENS.discard(ka); PROBED.pop(ka, None); time.sleep(2.5); probe(kb)  # 20:43 합친 직후엔 정보줄이 옛 레벨(Lv.6)을 보여 거짓 '안 합쳐짐' → 2.5초 뒤 확인  # 20:37 합쳐지지 않고 자리만 옮긴 걸 ok 로 셌음 → 대상 레벨이 올랐는지 재확인
                             if GLV.get(kb) == lv0: GMBLK[(GNAME.get(kb), lv0)] = time.time() + 3600; log('generator merge not real (moved only) -> block 1h', GNAME.get(kb), lv0)
                             else: open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'생산기 합치기 {GNAME.get(kb)} Lv{lv0}→{GLV.get(kb)} (자동)\n')
                         done = True; break
