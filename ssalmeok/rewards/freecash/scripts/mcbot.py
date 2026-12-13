@@ -1,0 +1,164 @@
+# 머지 캠프(puzzle.merge.camp.high) — 코디 12/13 16:3x. 기본 화면을 차지하고, hwbot 라운드·노아·던전·토이·Freecash 확인(hw.busy/hw.manual/hw.pause)이 있으면 손을 떼고 기다림.
+# 판 7x9 격자: 밝은 칸(활성)·흐린 칸(안개 아이템, 같은 아이템을 끌어다 놓으면 풀림)·초록 칸(잠김). 같은 아이템 쌍을 찾아 끌어 합치기(튜토리얼은 한 방향만 받아 실패하면 반대로),
+# 합칠 쌍이 없으면 생산 블록(번개 배지) 탭, 손님 주문 '팔기'(노란 버튼) 탭, 레벨업·보상 팝업은 OCR 로 무료 버튼만. 가격·광고 글자 근처는 priceguard 가 막음.
+import subprocess, time, sys, os, re
+import cv2, numpy as np
+import priceguard
+
+ADB = 'adb'
+PKG = 'puzzle.merge.camp.high'
+ACT = PKG + '/com.singular.unitybridge.SingularUnityActivity'
+T = 'D:/Temp/freecash-work/t1/'
+XS = [1119 + 117 * i for i in range(7)]
+YS = [591 + 118 * j for j in range(9)]
+OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭')
+BAD = re.compile(r'광고|AD|₩|KRW|원|구매|SALE|세일|다이아|패키지|\d,\d{3}')
+
+
+def sh(c):
+    subprocess.run([ADB, 'shell', c], timeout=30)
+
+
+def shot():
+    try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+    except subprocess.TimeoutExpired: return None
+    return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+def ocr(im, x, y, rx, ry):
+    return priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+
+
+def locked():
+    return any(os.path.exists(T + f) for f in ('hw.busy', 'hw.manual', 'hw.pause', 'mc.manual'))
+
+
+def cells(im):
+    out = {}
+    for j, y in enumerate(YS):
+        for i, x in enumerate(XS):
+            g = im[y - 52:y - 46, x - 52:x - 46, 1].mean()
+            c = im[y - 40:y + 40, x - 40:x + 40]
+            kind = 'lock' if g < 208 else 'open'  # 16:4x 확인: 활성 칸이 베이지 2색 체크(G 218/229)라 224 기준 '안개'는 오분류
+            item = kind != 'lock' and c.std() > 35
+            out[(i, j)] = (kind, item, c)
+    return out
+
+
+GENS = set()  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
+PROBED = {}
+
+
+def gen_badge(c, k=None):
+    return k in GENS
+
+
+def probe(k):
+    sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.5); im = shot()
+    t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    if '생산' in t: GENS.add(k)
+    else: GENS.discard(k)
+    PROBED[k] = time.time() + 900; log('probe', k, 'gen' if k in GENS else 'item', t[:30])
+
+
+def same(a, b):
+    ga, gb = [cv2.GaussianBlur(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (5, 5), 0) for x in (a, b)]
+    r = cv2.matchTemplate(ga, gb[8:-8, 8:-8], cv2.TM_CCOEFF_NORMED).max()
+    return r
+
+
+def drag(p, q):
+    sh(f'input swipe {XS[p[0]]} {YS[p[1]]} {XS[q[0]]} {YS[q[1]]} 900'); time.sleep(2.2)
+
+
+def board_hash(im):
+    return cv2.resize(cv2.cvtColor(im[530:1600, 1060:1880], cv2.COLOR_BGR2GRAY), (28, 36)).astype(int)
+
+
+def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
+    t = ocr(im, 1471, 1100, 520, 420)
+    if not t or len(t) < 4: return False
+    if BAD.search(t):
+        sh('input keyevent 4'); log('popup BAD -> back', t[:40]); time.sleep(2); return True
+    for y in (1450, 1350, 1250, 1550):
+        b = ocr(im, 1471, y, 260, 45)
+        if OK.search(b) and not BAD.search(b):
+            sh(f'input tap 1471 {y}'); log('popup OK', b[:20]); time.sleep(2); return True
+    return False
+
+
+def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
+    h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
+    m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
+    cs = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 30000]
+    for c in cs:
+        x, y, w, hh = cv2.boundingRect(c)
+        cx, cy = 180 + x + w // 2, 150 + y + hh // 2
+        if re.search(r'팔', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):
+            sh(f'input tap {cx} {cy}'); log('sell', cx, cy); time.sleep(2.5); return True
+    return False
+
+
+def level(im):
+    d = re.findall(r'\d+', ocr(im, 66, 120, 30, 18))
+    return int(d[0]) if d else None
+
+
+def main(dur):
+    end = time.time() + dur; tried = {}; stall = 0; lv_at = 0; last = None
+    while time.time() < end:
+        if locked(): time.sleep(5); continue
+        if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
+            sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
+        im = shot()
+        if im is None: time.sleep(5); continue
+        if time.time() - lv_at > 600:
+            lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv}\n'); log('mc Lv', lv)
+        if popup(im): continue
+        if sell(im): continue
+        cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
+        bright = [(k, v) for k, v in items if v[0] == 'open']
+        done = False
+        for a in range(len(bright)):
+            if done: break
+            ka, va = bright[a]
+            if gen_badge(va[2], ka): continue
+            for kb, vb in items:
+                if kb == ka or gen_badge(vb[2], kb): continue
+                key = (ka, kb)
+                if tried.get(key, 0) > time.time(): continue
+                if same(va[2], vb[2]) > 0.82:
+                    h0 = board_hash(im); drag(ka, kb); im2 = shot()
+                    if im2 is not None and np.abs(board_hash(im2) - h0).mean() < 2:
+                        if vb[0] == 'open': drag(kb, ka); im2 = shot()
+                    moved = im2 is not None and np.abs(board_hash(im2) - h0).mean() >= 2
+                    main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[key] = time.time() + (5 if moved else 300)
+                    done = True; break
+        if done: stall = 0; continue
+        free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
+        unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
+        if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
+        gens = [k for k, v in bright if gen_badge(v[2], k)]
+        priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
+        if gens and free > 0 and (not en or int(en[0]) > 0):
+            g = gens[0]; e0 = int(en[0]) if en else None
+            for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
+                sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2)
+                priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
+                if e0 is None or (e1 and int(e1[0]) < e0): break
+            ok = e0 is None or (e1 and int(e1[0]) < e0)
+            if not ok: GENS.discard(g); PROBED[g] = time.time() + 900
+            main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
+            log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
+        stall += 1
+        log('idle', 'free', free, 'gens', len(gens), 'energy', en[:1], 'stall', stall)
+        time.sleep(30 if stall > 3 else 8)
+
+
+if __name__ == '__main__':
+    import botlock; botlock.take('mcbot'); main(int(sys.argv[1]))

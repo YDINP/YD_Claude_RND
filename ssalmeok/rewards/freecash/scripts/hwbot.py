@@ -222,6 +222,11 @@ def main(dur):
     main.pw_at = time.time() - 1500  # 코디 15:1x: getattr 기본값이 매번 '지금-1500'이라 조건이 영영 거짓 → power_round(관문 상자 수령)가 한 번도 안 돌아 상자가 14시간 상한에 멈춰 있었음. 시작 5분 뒤 첫 라운드
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
+        ro = os.path.exists(T + 'hw.roundonly')  # 코디 16:3x: 기본 화면은 머지 캠프(mcbot) — 30분 라운드 때만 hw.busy 잡고 헌터W 를 앞으로, 끝나면 머지 캠프 복귀
+        if ro and time.time() - main.pw_at <= 1800: time.sleep(20); continue
+        if ro:
+            open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
+            subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('roundonly -> hunterW front')
         if payguard.vending_guard('hwbot', log=log): continue
         if time.time() - getattr(main, 'bag_at', 0) > 60:  # 코디 21:44: 가방 '최대'면 드롭·퀘스트가 멈춤(21:3x 11분 정체) → 가방 → 흡수 → 흡수. 게임 기본 선택이 2★ 이상(전직·혼 과제용)은 빼고 고름(21:4x 확인)
             main.bag_at = time.time()
@@ -237,7 +242,9 @@ def main(dur):
                 log('power round error', e)
                 if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
-            finally: os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
+            finally:
+                if ro: subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front')
+                os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
         if PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout:
