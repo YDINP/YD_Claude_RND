@@ -350,9 +350,14 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
             bx, by, bw, bh = max(c2, key=lambda b: b[2] * b[3]); p2 = cv2.findNonZero(m2[by:by + bh, bx:bx + bw]); t2 = min(np.asarray(p2).reshape(-1, 2).tolist(), key=lambda p: p[1]); tips.append((bx + t2[0], max(0, by + t2[1] - 15)))
     snap = lambda p: min(((i, j) for i in range(7) for j in range(9)), key=lambda k: (XS[k[0]] - p[0]) ** 2 + (YS[k[1]] - p[1]) ** 2)
     far = max(tips, key=lambda p: (p[0] - tips[0][0]) ** 2 + (p[1] - tips[0][1]) ** 2)
-    a, b = snap(min(tips, key=lambda p: p[0])), snap(max(tips, key=lambda p: p[0]))
-    if ((far[0] - tips[0][0]) ** 2 + (far[1] - tips[0][1]) ** 2) > 90 ** 2 and a != b and all(abs(XS[k[0]] - p[0]) < 120 for k, p in ((a, min(tips)), (b, max(tips)))):
-        drag(a, b); log('guide -> drag', a, '->', b); return True
+    inb = lambda p: 1050 < p[0] < 1890 and 520 < p[1] < 1660  # 판 영역
+    pa, pb = min(tips, key=lambda p: p[0]), max(tips, key=lambda p: p[0])
+    if ((far[0] - tips[0][0]) ** 2 + (far[1] - tips[0][1]) ** 2) > 90 ** 2:
+        if inb(pa) and inb(pb) and snap(pa) != snap(pb):
+            drag(snap(pa), snap(pb)); log('guide -> drag', snap(pa), '->', snap(pb)); return True
+        if inb(pa) != inb(pb):  # 22:0x 보관함 튜토리얼: 판 칸 → 판 밖 상자로 끌기
+            src, dst = (pa, pb) if inb(pa) else (pb, pa); k = snap(src)
+            sh(f'input swipe {XS[k[0]]} {YS[k[1]]} {dst[0]} {dst[1] + 60} 1200'); log('guide -> drag out', k, '->', dst); return True
     sh(f'input tap {tip[0]} {tip[1]}'); log('guide -> tap hand tip', *tip); return True
 
 
