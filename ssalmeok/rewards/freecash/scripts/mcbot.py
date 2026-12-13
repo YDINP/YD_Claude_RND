@@ -58,6 +58,7 @@ def gen_badge(c, k=None):
 
 
 NAMES = {}
+LVL = {}  # 이름 → 아이템 레벨(정보줄 '(Lv.N)') — 코디 17:5x: 낮은 레벨 짝부터 합쳐 칸 비우기
 BADG = {}  # 탭해도 에너지가 안 주는 생산기 칸(1시간 제외) — 코디 17:2x: 실제 생산되는 칸만 등록
 
 
@@ -71,6 +72,7 @@ def probe(k):
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.5); im = shot()
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
     m = re.match(r'\s*([^(.\s]+)', t or '')
+    lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k)
     else: GENS.discard(k)
@@ -161,7 +163,7 @@ def main(dur):
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
-        for n, lst in named.items():
+        for n, lst in sorted(named.items(), key=lambda kv: LVL.get(kv[0], 9)):
             if len(lst) < 2: continue
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
