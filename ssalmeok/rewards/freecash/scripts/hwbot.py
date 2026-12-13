@@ -84,7 +84,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         if time.time() - power_round.t0 > 1800: raise RuntimeError('round over 30min')  # 라운드 전체 30분 상한(토템 5회 포함) → main 이 BACK·관문 복귀
         im = shot()
         if im is not None and re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('title screen')
-        if im is not None and re.search(r'연결|재로그인', priceguard.price_near(1471, 1000, 260, 90, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('disconnect')  # 12/13 17:48 '서버와 연결 끊김! 재로그인' 창 위에서 헛탭  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
+        if im is not None and re.search(r'연결|끊김|재 *로그인', priceguard.price_near(1471, 960, 260, 130, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('disconnect')  # 12/13 17:48 '서버와 연결 끊김! 재로그인' 창 위에서 헛탭  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
         if im is not None and priceguard.price_near(x, y, 200, 80, img=im, log=log): return
         subprocess.run([ADB, 'shell', f'input tap {x} {y}'], timeout=30); time.sleep(w)
     power_round.t0 = time.time(); log('power round start')  # 코디 16:5x: 라운드가 5~6분 걸려 끝 줄만으론 멈춘 것처럼 보임
