@@ -585,7 +585,7 @@ def dex(im):  # 코디 22:0x: '도감' 창(청록 제목 띠·오른쪽 위 빨�
 
 
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
-    h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
+    h = cv2.cvtColor(im[150:1000, 180:1700], cv2.COLOR_BGR2HSV)  # 코디 01:3x: 카드 줄 전체(둘째·셋째 카드 '팔기!'를 00:15부터 못 봤음 — x 620 까지만 찾았음)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
     cs = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 30000]
     for c in cs:
@@ -758,7 +758,7 @@ def main(dur):
             g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
                 sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2)
-                priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(), 1240, 55, 60, 22))
+                priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(fresh=True), 1240, 55, 60, 22))  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
                 if e0 is None or (e1 and int(e1[0]) < e0): break
             ok = e0 is None or (e1 and int(e1[0]) < e0)
             if not ok:  # 코디 23:2x: 정보줄 오른쪽 위 'N개 남음' / 충전 시간 — 0개·시간이면 그때까지 그 생산기 쉼(광고·젬 즉시 충전 금지)
