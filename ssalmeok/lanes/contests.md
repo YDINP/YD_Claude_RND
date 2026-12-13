@@ -2,7 +2,7 @@
 # 레인: contests — 공모전
 
 ## 목표 (순서대로)
-1. **결과 확인**: `node tools/agent-browser/cdp-run.mjs 9301 tools/events/gmail_recent.mjs` 로 응모 계정 Gmail 제목만 확인 → 수상·본선·추가 서류 요청이 있으면 맨 위로 보고.
+1. **결과 확인**: `bash tools/agent-browser/ego-run.sh tools/events/gmail_recent.mjs` (ego lite, 기본 최근 2일 — `Q='newer_than:1d'` 로 바꿈) 로 응모 계정 Gmail 제목만 확인 → 수상·본선·추가 서류 요청이 있으면 맨 위로 보고.
 2. **마감 임박 미제출**: `reports/공모전/CURRENT_STATUS.md` 와 최근 `신규후보_*.md` 에서 마감 7일 안 + 조건 확인된 건을 고른다.
 3. **신규 후보 조사**: 어제 `신규후보_*.md` 와 같은 방법·형식으로 `reports/공모전/신규후보_{DATE}.md` 작성. 이미 `제출완료목록.md`·이전 후보에 있는 건 제외. 수집처에 **올콘(all-con.co.kr, 지자체·공공기관 공모, 로그인 없이 목록)** 을 추가로 본다(2026-12-08 딥리서치 06). 후보 파일에 출처별 건수를 한 줄 적어 2주 뒤 효과를 비교한다. 자격 한정·SNS 인증·회원 로그인·대면 발표는 사유와 함께 제외 칸.
    - **인스타 @lit_calendar(작가의달력, 문학·미술·공연 공모·지원사업, 12/9 사용자 고정 추가)**: 매일 1회만 `node D:/park/YD_Claude_RND/tools/insta-search/insta.mjs user lit_calendar --n 24` (읽기 전용, 짧은 간격 반복 금지, 좋아요·팔로우·댓글 금지). 전용 브라우저가 꺼져 있으면 `agent-reach instagram profile lit_calendar` 로 먼저 띄운다. 최근 3일 글의 캡션에서 공모·이벤트를 골라 후보 표에 출처 「인스타 lit_calendar」로 넣고, 경품 이벤트는 events 레인 후보 파일에 넘긴다.
@@ -13,7 +13,7 @@
 - `reports/공모전/CURRENT_STATUS.md` (오늘 표 — 자기 줄만), 제출 후 `제출완료목록.md`·`_목록/entries.json`
 
 ## 게이트
-- 제출·발송은 응모안 요지(제목 3줄·후보 채점)를 `ask` 로 보내고 승인 뒤에만. 폼은 `tools/events/gform_fill.mjs`·`nform_fill.mjs` 로 마지막 쪽 직전까지 채워 둔다.
+- 제출·발송은 응모안 요지(제목 3줄·후보 채점)를 `ask` 로 보내고 승인 뒤에만. 폼은 `tools/events/gform_fill.mjs`·`nform_fill.mjs` 로 마지막 쪽 직전까지 채워 둔다 — 이 둘은 iframe·getByRole 을 써서 아직 ego 판이 없으므로 9301 크롬(`node tools/agent-browser/cdp-run.mjs 9301 …`)으로 돌린다.
 - 서명·실명·주소가 필요한 서류, 접수 비밀번호 설정은 사용자.
 - 슬로건·이름 응모는 같은 문구가 이미 쓰이는지 검색 확인 후 보고.
 

@@ -43,7 +43,9 @@ ssalmeok/
 | 21:00 | `./ssalmeok/run-lanes.ps1 naver-points -Mode evening` (쇼핑라이브 1원) |
 | 주 1회 | rewards 레인 (조사·장부 정리) |
 
-- 9301 크롬(contest 프로필)을 쓰는 레인(naver-points·contests·events)은 **같은 브라우저를 공유**하므로 탭만 따로 연다. 창을 닫거나 프로세스를 죽이지 않는다.
+- **브라우저 = ego lite (2026-12-13~)**. naver-points·contests·events·platforms 레인은 9301 크롬 대신 ego lite 를 쓴다. 옛 9301 CDP 스크립트는 `bash tools/agent-browser/ego-run.sh <script.mjs>` 로 그대로 돈다(작업 하나 = TaskSpace 하나, 끝나면 자동 `finish`, 알림 권한은 시작 때 전체 거부). 직접 조작은 `ego-browser skill` 가이드 API 만(Playwright 아님). 사용법·지원 범위는 `tools/agent-browser/ego-run.mjs` 머리말.
+- ego 에서 로그인이 풀린 사이트는 비밀번호를 넣지 말고 「ego 로그인 대기」 게이트로 보고 → 사용자가 ego lite 창에서 직접 로그인. 12/13 기준 대기: TimeBucks·패널나우·Ipsos·PrizeRebel·ySense·Mindrift (`lanes/platforms.md`).
+- 9301 크롬(contest 프로필)과 `cdp-run.mjs` 는 되돌리기용으로 남겨 둔다. iframe 폼 채우기(`gform_fill`·`nform_fill`·`kyci_*`)는 아직 9301 로 돈다. 어느 브라우저든 창을 닫거나 프로세스를 이미지 이름으로 죽이지 않는다.
 - 워커는 모두 `--worktree current`(이 워크트리). 각 레인이 쓰는 파일이 겹치지 않게 나눴고, 공용 파일(`STATUS.md`·`LEDGER.md`)은 **코디네이터만** 고친다. 워커는 보고에 반영할 줄을 적어 보낸다.
 - 커밋은 워커가 자기 레인 파일만 `git add` 해서 한다(경로 지정, `git add -A` 금지).
 

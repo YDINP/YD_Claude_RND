@@ -6,10 +6,11 @@
 - evening: 쇼핑라이브 1원 카드 (방송 뒤, 21시 무렵)
 
 ## 도구
-`tools/naver-points/README.md` 를 먼저 읽고 그대로 실행한다.
-- morning: `cd tools/naver-points && DLOG=dlog_{MMDD}.txt timeout 1700 node ../agent-browser/cdp-run.mjs 9301 daily_log.mjs > dl_{MMDD}.out` (10분 넘게 걸림 — 백그라운드로 돌리고 끝날 때까지 기다림)
-- evening: `cd tools/naver-points && timeout 1500 node ../agent-browser/cdp-run.mjs 9301 live4.mjs > live_{MMDD}.out`
-- 잔액: `bal.mjs`
+`tools/naver-points/README.md` 를 먼저 읽고 그대로 실행한다. 브라우저는 **ego lite**(12/13~, `ego-run.sh` 가 작업 공간을 만들고 끝나면 닫음).
+- morning: `cd tools/naver-points && DLOG=dlog_{MMDD}.txt timeout 1700 bash ../agent-browser/ego-run.sh daily_log.mjs > dl_{MMDD}.out` (10분 넘게 걸림 — 백그라운드로 돌리고 끝날 때까지 기다림)
+- evening: `cd tools/naver-points && timeout 1500 bash ../agent-browser/ego-run.sh live4.mjs > live_{MMDD}.out`
+- 잔액: `bash ../agent-browser/ego-run.sh bal.mjs`
+- 출력 끝에 `ego-run: 사용자 손이 필요한 상태로 남김` 이 보이면(로그인 풀림·권한 팝업) **ego 로그인 대기** 게이트로 보고하고 멈춘다. 되돌리기: 같은 명령의 `bash ../agent-browser/ego-run.sh` 를 `node ../agent-browser/cdp-run.mjs 9301` 로 바꾸면 옛 9301 크롬으로 돈다.
 
 ## 쓰는 파일
 - `reports/공모전/네이버포인트_허가대기목록.md` — 날짜별 한 줄(적립액·잔액), 새로 본 동의형 미션은 A/B 표에 번호 붙여 추가
