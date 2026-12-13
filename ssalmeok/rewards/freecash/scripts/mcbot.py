@@ -277,10 +277,11 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
     if not c or int(c[0]) < BUILD['need']: return False
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
-    m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im2, 1132, 772, 70, 24)) if im2 is not None else None
-    if m: BUILD['need'] = int(m.group(2))
-    if m and int(m.group(1)) >= int(m.group(2)) and re.search(r'방문', ocr(im2, 1780, 726, 120, 45)):
-        sh('input tap 1780 726'); log('build: visit village', m.group(0)); time.sleep(6); return True
+    m = re.search(r'(\d+)\D(\d+)', ocr(im2, 1132, 772, 90, 30)) if im2 is not None else None  # '45/45' 가 '45145' 로 읽힘
+    if m: BUILD['need'] = int(m.group(2)[-2:] if len(m.group(2)) > 2 else m.group(2))
+    p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
+    if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
+        sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
     sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
 
 
