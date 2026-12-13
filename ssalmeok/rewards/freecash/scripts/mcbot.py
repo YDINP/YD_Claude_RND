@@ -336,7 +336,22 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
     if not cs: return False
     x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
     pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])
-    sh(f'input tap {x + top[0]} {max(0, y + top[1] - 15)}'); log('guide -> tap hand tip', x + top[0], y + top[1] - 15); return True
+    tip = (x + top[0], max(0, y + top[1] - 15))
+    tips = [tip]  # 21:2x 끌기 안내(에너지 둘 합치기): 손가락이 두 칸 사이를 오감 → 0.5초 간격 4장에서 끝점 모아 멀리 떨어지면 끌기
+    for _ in range(4):
+        time.sleep(0.5); im2 = shot(fresh=True)
+        if im2 is None: break
+        m2 = cv2.inRange(im2, (225, 225, 225), (255, 255, 255))
+        c2 = [cv2.boundingRect(c) for c in cv2.findContours(m2, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
+        c2 = [b for b in c2 if 0.6 < b[2] / max(1, b[3]) < 1.6]
+        if c2:
+            bx, by, bw, bh = max(c2, key=lambda b: b[2] * b[3]); p2 = cv2.findNonZero(m2[by:by + bh, bx:bx + bw]); t2 = min(np.asarray(p2).reshape(-1, 2).tolist(), key=lambda p: p[1]); tips.append((bx + t2[0], max(0, by + t2[1] - 15)))
+    snap = lambda p: min(((i, j) for i in range(7) for j in range(9)), key=lambda k: (XS[k[0]] - p[0]) ** 2 + (YS[k[1]] - p[1]) ** 2)
+    far = max(tips, key=lambda p: (p[0] - tips[0][0]) ** 2 + (p[1] - tips[0][1]) ** 2)
+    a, b = snap(min(tips, key=lambda p: p[0])), snap(max(tips, key=lambda p: p[0]))
+    if ((far[0] - tips[0][0]) ** 2 + (far[1] - tips[0][1]) ** 2) > 90 ** 2 and a != b and all(abs(XS[k[0]] - p[0]) < 120 for k, p in ((a, min(tips)), (b, max(tips)))):
+        drag(a, b); log('guide -> drag', a, '->', b); return True
+    sh(f'input tap {tip[0]} {tip[1]}'); log('guide -> tap hand tip', *tip); return True
 
 
 def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑) 끝 탭, 없으면 가운데 흰 말풍선 탭
@@ -414,8 +429,9 @@ def main(dur):
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
-        if time.time() - lv_at > 60 and on_board(im) and im[1200, 300, 1] > 140:  # 21:17 마을 화면에서 '레벨 5' 오탐 → 밝은 판에서만
-            lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
+        if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
+            lv_at = time.time(); priceguard._cache.clear()
+            lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', '?')
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
