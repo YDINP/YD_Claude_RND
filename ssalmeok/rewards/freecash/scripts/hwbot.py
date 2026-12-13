@@ -59,7 +59,16 @@ def yellow_button(img):
 
 def gate_try():  # 코디 22:2x: 관문 도전 결과 기록 — 3초마다 화면: 회색=사망, 보스 'X줄' OCR, 끝나면 관문 번호로 클리어 판정 → decision.log 한 줄
     ocr = lambda im, x, y, rx, ry: priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
-    im = shot(); g0 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
+    def gate_no():  # 코디 19:1x: '?' 판독 실패 — OCR 캐시(축소 키) 때문에 이전 화면 값이 나오거나 전환 중 화면 → 캐시 비우고 3번까지, 그래도 없으면 hw_status 의 gate
+        for _ in range(3):
+            priceguard._cache.clear(); im = shot()
+            g = re.search(r'(\d+)\s*관', ocr(im, 897, 120, 190, 36)) if im is not None else None
+            if g: return g.group(1)
+            time.sleep(3)
+        if im is not None: cv2.imwrite(T + 'hw_gate_q.jpg', cv2.resize(im[:, X0:X0 + W], (W // 2, 920)))
+        try: return re.search(r'gate=(\d+)', open(T + 'hw_status.txt', encoding='utf-8').read()).group(1) + '*'
+        except Exception: return '?'
+    a = gate_no()
     subprocess.run([ADB, 'shell', 'input tap 1793 1776'], timeout=30)
     t0 = time.time(); bars = []; dead = None; tleft = ''
     while time.time() - t0 < 130:
@@ -71,12 +80,26 @@ def gate_try():  # 코디 22:2x: 관문 도전 결과 기록 — 3초마다 화�
         mb = re.search(r'[Xx×]\s*(\d{1,3})', ocr(im, 1672, 382, 45, 20))  # 보스 이름 줄 오른쪽 'X84'
         if mb: bars.append((int(time.time() - t0), int(mb.group(1))))
         if time.time() - t0 > 20 and re.search(r'관문', ocr(im, 897, 120, 170, 30)) and not mb: break  # 관문 방치 화면으로 돌아옴
-    time.sleep(8); im = shot(); g1 = re.search(r'(\d+)\s*관문', ocr(im, 897, 120, 170, 30)) if im is not None else None
-    a, b = (g0.group(1) if g0 else '?'), (g1.group(1) if g1 else '?')
-    res = '클리어' if a != '?' and b != '?' and int(b) > int(a) else ('사망' if dead is not None and dead < 88 else '시간초과')  # 관문 제한 시간 약 1분34초 — 88초 이후 회색은 시간 종료 화면
+    time.sleep(8); b = gate_no()
+    na, nb = a.rstrip('*'), b.rstrip('*')
+    res = '클리어' if na.isdigit() and nb.isdigit() and int(nb) > int(na) else ('사망' if dead is not None and dead < 88 else '시간초과')  # 관문 제한 시간 약 1분34초 — 88초 이후 회색은 시간 종료 화면
     last = bars[-1] if bars else None
     line = f'관문 도전 {a}→{b} {res}' + (f' (회색 {dead}초)' if dead is not None else '') + (f' 보스 남은 x{last[1]}({last[0]}초)' if last else '') + (f' 남은시간 {tleft}' if tleft else '')
     open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + line + chr(10)); log(line)
+    if res == '클리어':
+        try: os.remove(T + 'hw_gate_fail.txt')
+        except OSError: pass
+    else: open(T + 'hw_gate_fail.txt', 'w').write(cur_lv())  # 코디 19:1x: 실패하면 레벨이 오른 뒤에만 재도전
+
+
+def cur_lv():
+    try: return re.search(r'lv=(\d+)', open(T + 'hw_status.txt', encoding='utf-8').read()).group(1)
+    except Exception: return '0'
+
+
+def gate_due():
+    try: return int(cur_lv()) > int(open(T + 'hw_gate_fail.txt').read().strip() or 0)
+    except Exception: return True
 
 def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 방치 상자, 탈것 일괄 상승, 펫 일괄주기, 도감(빨간 점일 때 활성화·Lv업 원형 버튼). 가격 글자 근처는 안 누름
     def t(x, y, w=2):
@@ -142,7 +165,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             time.sleep(10)
         subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('daily toy 3min')
         open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))  # 끝까지 돈 뒤에만 표시(중간에 노아가 hw.manual 걸면 다음 라운드에서 다시)
-    t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); gate_try()  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
+    t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); (t(1471, 1600, 2), gate_try()) if gate_due() else log('gate retry skip: no level-up since last fail (lv %s)' % cur_lv())  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     ro = os.path.exists(T + 'hw.roundonly')  # 코디 17:1x: 라운드 전용이면 상자·관문만(2~3분) — 탈것·펫·강화·도감은 일일 단계 날에만
     if not ro or daily_now:
         t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1537, 1760, 3); t(1471, 1634, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승 → 날개 → 일괄 상승(날개 물약, 12/12 Lv100 보상)

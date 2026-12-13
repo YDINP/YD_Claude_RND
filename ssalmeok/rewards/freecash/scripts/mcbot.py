@@ -179,7 +179,7 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
 
 
 RCY = []
-PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
+PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '키위', '귀일', '라임')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
 
 
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
@@ -201,12 +201,12 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도']]  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임']]  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
 
 
 def canon(n):
-    return '딸기' if n in ('달기', '딸기') else n
+    return {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
 
 
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후
@@ -227,7 +227,7 @@ def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 
 
 def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold'): return False
-    fruit = set(CHAINS[0])
+    fruit = set(sum(CHAINS, []))
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time()]
     if not cand: return False
     lv, k, n = max(cand)
