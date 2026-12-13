@@ -310,10 +310,10 @@ def main(dur):
                 log('power round error', e)
                 if 'disconnect' in str(e):  # 재로그인 버튼 → 필드로 바로 복귀, 공지 X, 1분 뒤 라운드 다시
                     for xy, w in (((1470, 1065), 25), ((1864, 144), 3)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}'], timeout=30); time.sleep(w)
-                    log('reconnect done'); main.pw_at = time.time() - 1740; continue
+                    log('reconnect done'); main.pw_at = time.time() - getattr(main, 'rint', 3600) + 60; continue
                 if 'title' in str(e):  # 재로그인: 만료 알림 확인 → 게임 입장 → 캐릭터 게임 입장 → 공지 X, 1분 뒤 라운드 다시
                     for xy, w in (((1472, 1064), 3), ((1473, 1556), 20), ((1472, 1748), 25), ((1864, 144), 3)): subprocess.run([ADB, 'shell', f'input tap {xy[0]} {xy[1]}'], timeout=30); time.sleep(w)
-                    log('relogin done'); main.pw_at = time.time() - 1740; continue
+                    log('relogin done'); main.pw_at = time.time() - getattr(main, 'rint', 3600) + 60; continue
                 if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
             finally:
