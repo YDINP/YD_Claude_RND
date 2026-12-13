@@ -133,6 +133,11 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
         t(1877, 40, 3); log('daily panel (weekly/achievements/recovery)')
         t(887, 1440, 4); t(1727, 1614, 4); t(1675, 1358, 2); t(1471, 1780, 2); t(1877, 40, 3)  # 코디 22:0x: 왼쪽 아래 친구 아이콘 → 우편 → 일괄 수령(가방 차면 일부 남음, 다음 날 다시)
         log('daily mail')
+        subprocess.run([ADB, 'shell', 'am start -n com.jsjskr.google/com.cocos.game.AppActivity >/dev/null 2>&1'], timeout=30)  # 코디 16:1x: 토이 삼국 일일 플레이 적립(3·7·14·30일) — 3분 실행 후 헌터W 복귀
+        for _ in range(18):
+            if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): break
+            time.sleep(10)
+        subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('daily toy 3min')
         open(T + 'hw_daily.txt', 'w').write(time.strftime('%m%d'))  # 끝까지 돈 뒤에만 표시(중간에 노아가 hw.manual 걸면 다음 라운드에서 다시)
     t(2149, 850, 4); t(1471, 1140, 3); t(1623, 1196, 2); t(1471, 1600, 2); gate_try()  # 오른쪽 '훈련' → 관문 상자 → 수령 → 도전(22:3x 관문이 7에 멈춰 혼 과제 1-12 막힘: 지면 그냥 필드로 돌아옴)
     t(1097, 1720, 3); t(1371, 1760, 3); t(1471, 1636, 3); t(1537, 1760, 3); t(1471, 1634, 3); t(1877, 40, 2)  # 캐릭터 → 탈것 → 일괄 상승 → 날개 → 일괄 상승(날개 물약, 12/12 Lv100 보상)
