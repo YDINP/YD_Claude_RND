@@ -319,14 +319,14 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if time.time() - BUILD['at'] < 120: return False  # 20:2x: 10분 → 2분(코인 50 모인 채 의뢰 카드 없이 대기)
     BUILD['at'] = time.time()
     c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
-    if not c or int(c[0]) < BUILD['need']: return False
+    if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']): return False  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
     m = re.search(r'(\d+)\D(\d+)', ocr(im2, 1132, 772, 90, 30)) if im2 is not None else None  # '45/45' 가 '45145' 로 읽힘
     if m: BUILD['need'] = int(m.group(2)[-2:] if len(m.group(2)) > 2 else m.group(2))
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
-        sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
-    sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
+        BUILD['short'] = False; sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
+    BUILD['short'] = True; sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
 
 
 def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. 없으면 아무것도 안 함
@@ -520,7 +520,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        if free <= 3 and coin_sell(named): continue  # 21:3x: ≤2 → ≤3
+        if (free <= 3 or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
             want = [gen_for(o) for o in ORDER.get('all', [])] or [None]  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
