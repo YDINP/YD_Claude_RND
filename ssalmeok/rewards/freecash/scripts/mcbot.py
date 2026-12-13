@@ -246,6 +246,12 @@ def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·�
 SOLDX = {}
 
 
+
+def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_quests.log 의 납품 줄 누계(판매·건설 줄 제외)
+    try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설', l))
+    except Exception: return 0
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -281,6 +287,11 @@ def main(dur):
     while time.time() < end:
         now = time.time(); lt.append(now - t_prev); t_prev = now
         if len(lt) >= 30: log('loop avg %.1fs' % (sum(lt) / len(lt))); lt = []
+        if os.path.exists(T + 'mc.yield'):
+            try: until = float(open(T + 'mc.yield').read())
+            except Exception: until = 0
+            if time.time() < until: time.sleep(30); main.idle_s = getattr(main, 'idle_s', 0) + 30; continue
+            os.remove(T + 'mc.yield'); main.top_at = 0; log('yield over -> back to merge camp')
         if locked(): time.sleep(5); continue
         if time.time() - getattr(main, 'top_at', 0) > 15 and (setattr(main, 'top_at', time.time()) or PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True).stdout):  # 앞화면 확인은 15초마다(매 루프 0.5초)
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
@@ -288,7 +299,7 @@ def main(dur):
         if im is None: time.sleep(5); continue
         if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {getattr(main, "nq", 0)} order {ORDER["name"]}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} order {ORDER["name"]}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         if re.search(r'플레', ocr(im, 1470, 1570, 220, 45)):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
@@ -348,6 +359,9 @@ def main(dur):
             main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
+        if en and int(en[0]) == 0 and stall >= 2:  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
+            open(T + 'hw.roundnow', 'w').write('mc'); open(T + 'mc.yield', 'w').write(str(time.time() + 30 * 120))
+            log('energy 0 -> yield screen to hunterW for 60min'); stall = 0; continue
         log('idle', 'free', free, 'gens', len(gens), 'energy', en[:1], 'stall', stall)
         time.sleep(30 if stall > 3 else 8)
 

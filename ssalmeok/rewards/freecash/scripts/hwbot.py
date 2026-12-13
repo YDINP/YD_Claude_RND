@@ -234,6 +234,8 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
     if m: old['gate'] = m.group(1)
     if (m or time.time() - getattr(status, 'exp_at', 0) > 3600) and time.time() - getattr(status, 'exp_at', 0) > 1500:  # 관문 글자를 못 읽어도 1시간 지나면 강제 재판독  # 코디 20:2x: 캐릭터 화면의 정확한 'NNNLv'·'현재 / 최대' 숫자로 Lv·EXP 측정(25분마다), 관문 복귀
         subprocess.run([ADB, 'shell', 'input tap 2135 152']); time.sleep(4)
+        p_img = shot()  # 19:2x: 필드로 나가자마자 이벤트 이동 안내('즉시 이동하시겠습니까?')가 캐릭터 버튼을 가려 판독 실패 → '취소'
+        if p_img is not None and re.search(r'취소', priceguard.price_near(1317, 1064, 90, 30, img=p_img, log=lambda *a: None, pat=re.compile(r'.+')) or ''): subprocess.run([ADB, 'shell', 'input tap 1317 1064']); time.sleep(2)
         subprocess.run([ADB, 'shell', 'input tap 1097 1720']); time.sleep(3); c_img = shot()
         subprocess.run([ADB, 'shell', 'input tap 1877 40']); time.sleep(2)
         subprocess.run([ADB, 'shell', 'input tap 2149 850']); time.sleep(4)
@@ -262,6 +264,9 @@ def main(dur):
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
         ro = os.path.exists(T + 'hw.roundonly')  # 코디 16:3x: 기본 화면은 머지 캠프(mcbot) — 30분 라운드 때만 hw.busy 잡고 헌터W 를 앞으로, 끝나면 머지 캠프 복귀
+        now_req = ro and os.path.exists(T + 'hw.roundnow')  # 코디 19:2x: 머지 캠프 에너지 0·짝 없음이면 mcbot 이 라운드를 당겨 요청(간격 규칙 무시 1회)
+        if now_req:
+            os.remove(T + 'hw.roundnow'); main.pw_at = 0; log('round requested by mcbot (energy 0)')
         if ro and time.time() - main.pw_at <= getattr(main, 'rint', 1800): time.sleep(20); continue
         if ro:
             open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
@@ -289,7 +294,7 @@ def main(dur):
                 if 'manual' not in str(e) and 'pause' not in str(e):
                     for k in ('input keyevent 4', 'input tap 1877 40', 'input tap 2149 850'): subprocess.run([ADB, 'shell', k], timeout=30); time.sleep(3)  # BACK·닫기·훈련(관문 방치 복귀)
             finally:
-                if ro: subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front')
+                if ro and not os.path.exists(T + 'mc.yield'): subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front')
                 os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
