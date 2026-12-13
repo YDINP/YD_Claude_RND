@@ -404,7 +404,8 @@ def main(dur):
         if not on_board(im) and sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120:  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
             sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = ocr(im, 1470, 1570, 220, 45)
-        if re.search(r'건설', bt):  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
+        gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
+        if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200):  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
             sh('input tap 1470 1570'); log('village build'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
