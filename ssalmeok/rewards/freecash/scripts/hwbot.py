@@ -101,6 +101,14 @@ def gate_due():
     try: return int(cur_lv()) > int(open(T + 'hw_gate_fail.txt').read().strip() or 0)
     except Exception: return True
 
+def gift_close():  # 코디 03:2x: '주간접속 넘치는 선물' 창(그날 칸은 사전 점검에서 이미 수령) — 라운드 중 뜨면 BACK 으로 닫음(구매 칸 없음)
+    try:
+        im = cv2.imread('D:/Temp/freecash-work/live/last.jpg'); im = cv2.resize(im, (2944, 1840)) if im is not None else None
+    except Exception: im = None
+    if im is not None and re.search(r'주간|접속|넘치는', priceguard.price_near(1473, 300, 400, 120, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''):
+        subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=30); time.sleep(2); log('weekly gift window -> BACK')
+
+
 def chat_fold():  # 코디 01:1x: 필드 채팅창이 크게 열리면 퀘스트·버튼을 가려 라운드가 헛돎 → 접기(위쪽 ⌄ 단추)
     try:
         im = cv2.imread('D:/Temp/freecash-work/live/last.jpg'); im = cv2.resize(im, (2944, 1840)) if im is not None else None
@@ -113,7 +121,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
     def t(x, y, w=2):
         if os.path.exists(T + 'hw.manual') or os.path.exists(T + 'hw.pause'): raise RuntimeError('hw.manual/pause')  # 손작업 시작하면 라운드 중이라도 즉시 멈춤
         if time.time() - power_round.t0 > power_round.cap: raise RuntimeError('round over cap %dmin' % (power_round.cap // 60))  # 코디 01:1x: 보통 15분, 일일 단계 날 30분(토템 포함) → main 이 BACK·관문 복귀, hw.busy 해제
-        chat_fold()
+        chat_fold(); gift_close()
         im = shot()
         if im is not None and re.search(r'서버', priceguard.price_near(1693, 1442, 120, 30, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('title screen')
         if im is not None and re.search(r'연결|끊김|재 *로그인', priceguard.price_near(1471, 960, 260, 130, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''): raise RuntimeError('disconnect')  # 12/13 17:48 '서버와 연결 끊김! 재로그인' 창 위에서 헛탭  # 12/13 16:5x: 로그인 만료로 타이틀에 튕긴 채 토템 루프가 20분 헛탭
@@ -142,7 +150,7 @@ def power_round():  # 코디 20:51: 30분마다 전투력 라운드 — 관문 �
             for _ in range(5): t(1473, 1700, 2)
             t(1249, 1022, 2)  # 결과창 '확인'
         t(1877, 40, 3)
-        for _ in range(5):  # 토템의 탑(Lv100 개방) 입장 횟수 소진: 콘텐츠 → 토템 탭 → 현재 층 → 4분 → 보상 수령 퇴장
+        for _ in range(0):  # 코디 03:2x: 헌터W 육성 중단(19:3x 결정)이라 EXP 용 토템의 탑은 뺌 — 5×4분 대기가 우편·토이 전에 30분 상한을 다 씀  # 토템의 탑(Lv100 개방) 입장 횟수 소진: 콘텐츠 → 토템 탭 → 현재 층 → 4분 → 보상 수령 퇴장
             t(2151, 660, 4); t(1227, 600, 4); t(1727, 1644, 3)
             if has(1471, 1572, 160, 30, r'\(0\+0\)|횟수: ?0'): break
             t(1493, 1460, 8)
