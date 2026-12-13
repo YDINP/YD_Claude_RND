@@ -12,7 +12,7 @@ T = 'D:/Temp/freecash-work/t1/'
 XS = [1119 + 117 * i for i in range(7)]
 YS = [591 + 118 * j for j in range(9)]
 OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭|OK')
-BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}')  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
+BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}|두\s*배|영상|시청')  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
 def sh(c):
@@ -155,6 +155,8 @@ def board_hash(im):
 
 
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
+    if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
+        sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
     t = ocr(im, 1471, 1100, 520, 420)
     if not t or len(t) < 4: return False
     if BAD.search(t) and (im[1200, 300, 1] <= 140 or not on_board(im)):  # 19:46 밝은 판 위 OCR 잡글('6원')로 BACK → 섬 지도로 빠짐. 진짜 팝업은 판을 어둡게 덮음
@@ -384,6 +386,33 @@ def last10(kind):
     now = time.time(); return sum(e[2] for e in CNT.get('ev', []) if e[1] == kind and now - e[0] < 600)
 
 
+
+def gifts(im):  # 도감 분홍 선물상자(H 140~170) 중심들 — 리본에 갈라진 조각은 80px 안이면 하나로
+    h = cv2.cvtColor(im[300:1640], cv2.COLOR_BGR2HSV)
+    m = cv2.dilate(cv2.inRange(h, (140, 110, 150), (170, 255, 255)), np.ones((25, 25), np.uint8))
+    pts = [(x + w // 2, 300 + y + hh // 2) for x, y, w, hh in (cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if cv2.contourArea(c) > 4000)]
+    out = []
+    for p in sorted(pts):
+        if all(abs(p[0] - q[0]) > 80 or abs(p[1] - q[1]) > 80 for q in out): out.append(p)
+    return out
+
+
+def dex(im):  # 코디 22:0x: '도감' 창(청록 제목 띠·오른쪽 위 빨간 X) → 선물상자(새 아이템 보상: 젬·에너지·코인, 무료) 모두 탭 → 아래로 넘기며 반복 → X
+    if (cv2.inRange(cv2.cvtColor(im[190:270, 100:2800], cv2.COLOR_BGR2HSV), (75, 60, 150), (100, 255, 255)) > 0).mean() < 0.8: return False  # 화면 폭 전체 청록 제목 띠 = 도감 창(제목 흰 글씨 OCR 불가)
+    n = 0
+    for page in range(6):
+        for _ in range(12):
+            im2 = shot(fresh=True)
+            g = gifts(im2) if im2 is not None else []
+            if not g: break
+            sh(f'input tap {g[0][0]} {g[0][1]}'); n += 1; time.sleep(1.5)
+            im3 = shot(fresh=True)
+            if im3 is not None and BAD.search(ocr(im3, 1471, 1100, 520, 420) or '') and im3[1200, 300, 1] <= 140: sh('input keyevent 4'); log('dex: BAD popup -> back'); break
+        sh('input swipe 1470 1450 1470 650 600'); time.sleep(1.5)
+    sh('input tap 2866 228'); time.sleep(2)
+    log('dex gifts', n); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'도감 선물 {n}개 수령\n'); return True
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -439,6 +468,7 @@ def main(dur):
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
         if not on_board(im) and sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120:  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
+            if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
             sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
@@ -449,6 +479,7 @@ def main(dur):
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
                 cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
+        if dex(im): continue
         if popup(im): continue
         if tutorial(im): continue
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
