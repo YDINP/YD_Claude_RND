@@ -391,7 +391,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     unread = 0
     for ci, cx in list(zip(cid, xs))[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
-        if im is None or not order_open(im): continue
+        if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
+            if im is not None and not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
+            continue
         y = bar_y(im) or 372; sh(f'input tap 1842 {y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
         t = title_ocr(im)
         n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
@@ -545,7 +547,11 @@ def red_x(im):  # 공통 탈출(코디 22:2x): 창 오른쪽 위 빨간 원 안 
         ctr = im[y + hh // 4:y + 3 * hh // 4, x + w // 4:x + 3 * w // 4]
         if (ctr.min(axis=2) > 220).mean() < 0.1: continue  # 사과 같은 빨간 아이템 제외
         if best is None or (y, -x) < (best[1], -best[0]): best = (x + w // 2, y + hh // 2)
-    if best: sh(f'input tap {best[0]} {best[1]}'); log('escape -> red X', best); return True
+    if best:
+        last = getattr(red_x, 'last', (None, 0))
+        if last[0] and abs(last[0][0] - best[0]) < 30 and abs(last[0][1] - best[1]) < 30 and time.time() - last[1] < 600:  # 코디 08:0x: '7일 선물 상자' 창은 X 가 안 먹음 — 10분 안에 같은 X 다시면 BACK
+            sh('input keyevent 4'); red_x.last = (None, 0); log('escape -> same red X again -> BACK', best); return True
+        red_x.last = (best, time.time()); sh(f'input tap {best[0]} {best[1]}'); log('escape -> red X', best); return True
     return False
 
 
