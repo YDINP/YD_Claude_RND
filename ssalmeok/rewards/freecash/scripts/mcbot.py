@@ -597,7 +597,9 @@ def gifts(im):  # 도감 분홍 선물상자(H 140~170) 중심들 — 리본에 
 
 
 def dex(im):  # 코디 22:0x: '도감' 창(청록 제목 띠·오른쪽 위 빨간 X) → 선물상자(새 아이템 보상: 젬·에너지·코인, 무료) 모두 탭 → 아래로 넘기며 반복 → X
-    if (cv2.inRange(cv2.cvtColor(im[190:270, 100:2800], cv2.COLOR_BGR2HSV), (75, 60, 150), (100, 255, 255)) > 0).mean() < 0.8: return False  # 화면 폭 전체 청록 제목 띠 = 도감 창(제목 흰 글씨 OCR 불가)
+    if (cv2.inRange(cv2.cvtColor(im[190:270, 100:2800], cv2.COLOR_BGR2HSV), (75, 60, 150), (100, 255, 255)) > 0).mean() < 0.8: return False
+    priceguard._cache.clear()
+    if not re.search(r'도감', ocr(im, 1470, 230, 300, 50) or ''): return False  # 코디 08:1x: 아침 하늘이 청록이라 판 화면을 도감으로 오인 → 분홍 물체 72번·판 쓸기·오른쪽 위(2866,228 패키지 아이콘 근처) 탭 — 제목 '도감' 글자 필수  # 화면 폭 전체 청록 제목 띠 = 도감 창(제목 흰 글씨 OCR 불가)
     n = 0
     for page in range(6):
         for _ in range(12):
