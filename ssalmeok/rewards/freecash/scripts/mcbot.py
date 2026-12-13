@@ -361,6 +361,21 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
     sh(f'input tap {tip[0]} {tip[1]}'); log('guide -> tap hand tip', *tip); return True
 
 
+
+def red_x(im):  # 공통 탈출(코디 22:2x): 창 오른쪽 위 빨간 원 안 흰 X — 빨간 덩어리 중 가운데에 흰색 있는 것, 가장 위·오른쪽
+    h = cv2.cvtColor(im[:1000], cv2.COLOR_BGR2HSV)
+    m = cv2.inRange(h, (0, 150, 170), (8, 255, 255)) | cv2.inRange(h, (172, 150, 170), (180, 255, 255))
+    best = None
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, hh = cv2.boundingRect(c)
+        if not (1500 < cv2.contourArea(c) < 12000 and 0.7 < w / hh < 1.4): continue
+        ctr = im[y + hh // 4:y + 3 * hh // 4, x + w // 4:x + 3 * w // 4]
+        if (ctr.min(axis=2) > 220).mean() < 0.1: continue  # 사과 같은 빨간 아이템 제외
+        if best is None or (y, -x) < (best[1], -best[0]): best = (x + w // 2, y + hh // 2)
+    if best: sh(f'input tap {best[0]} {best[1]}'); log('escape -> red X', best); return True
+    return False
+
+
 def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑) 끝 탭, 없으면 가운데 흰 말풍선 탭
     m = cv2.inRange(im, (225, 225, 225), (255, 255, 255))
     cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
@@ -490,7 +505,7 @@ def main(dur):
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
         if getattr(main, 'hsh', None) is not None and np.abs(hsh - main.hsh).mean() < 3:
             if time.time() - main.same_at > 60 and hand_tap(im): main.same_at = time.time(); continue  # 22:1x 밝은 판에서도 손가락 안내(보관함 버튼 등)가 1분 그대로면 따라 탭
-            if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): stuck_fix(im); main.same_at = time.time(); continue  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
+            if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): (red_x(im) or stuck_fix(im)); main.same_at = time.time(); continue  # 22:2x 판 아닌 창에 3분 → 빨간 X 먼저  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
         if on_board(im) and build_check(im): continue
         rb = im[390:480, 210:330].reshape(-1, 3)
