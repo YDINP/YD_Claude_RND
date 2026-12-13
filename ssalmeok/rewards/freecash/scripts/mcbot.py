@@ -176,8 +176,9 @@ def main(dur):
             drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
                 drag(kb, ka); moved = ok_after(kb, ka, va)
-            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 300)
-            for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
+            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
+            if moved:
+                for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
             done = True; break
         if done: stall = 0; continue
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
