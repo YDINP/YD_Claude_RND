@@ -2,7 +2,7 @@
 # 왼쪽 메인 퀘스트 줄을 20초마다 탭(자동 이동·사냥), 허용 글자 노란 버튼만 탭, 가격 글자 근처 금지, 10분마다 'hw Lv N'(t1/hw_state.txt).
 import subprocess, time, sys, os, re
 import cv2, numpy as np
-import priceguard, payguard
+import priceguard, payguard, hw_precheck
 
 ADB = 'adb'
 PKG = 'com.lmdl4399kr.google'
@@ -263,6 +263,17 @@ def main(dur):
     main.pw_at = time.time() - 1500  # 코디 15:1x: getattr 기본값이 매번 '지금-1500'이라 조건이 영영 거짓 → power_round(관문 상자 수령)가 한 번도 안 돌아 상자가 14시간 상한에 멈춰 있었음. 시작 5분 뒤 첫 라운드
     while time.time() < end:
         if os.path.exists(T + 'hw.pause') or os.path.exists(T + 'hw.manual'): time.sleep(5); continue  # hw.manual: 손작업 중(tycollect 가 hw.pause 를 지워도 유지)
+        hm = time.strftime('%H%M')
+        for at in ('2358', '0001', '0015'):  # 코디 00:1x: 노아(00:03)·던전(00:20) 전 사전 점검 — 공지 X·연결 끊김 재로그인·주간 접속 선물
+            if at <= hm < '%04d' % (int(at) + 4) and getattr(main, 'pre_' + at, '') != time.strftime('%m%d'):
+                setattr(main, 'pre_' + at, time.strftime('%m%d')); open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
+                try:
+                    r = hw_precheck.precheck(log=log)
+                    open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' 헌터W 사전 점검(%s): %s\n' % (at, ' · '.join(r) or '이상 없음'))
+                except Exception as e: log('precheck error', e)
+                finally:
+                    if os.path.exists(T + 'hw.roundonly') and not os.path.exists(T + 'mc.yield'): subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30)
+                    os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
         ro = os.path.exists(T + 'hw.roundonly')  # 코디 16:3x: 기본 화면은 머지 캠프(mcbot) — 30분 라운드 때만 hw.busy 잡고 헌터W 를 앞으로, 끝나면 머지 캠프 복귀
         now_req = ro and os.path.exists(T + 'hw.roundnow')  # 코디 19:2x: 머지 캠프 에너지 0·짝 없음이면 mcbot 이 라운드를 당겨 요청(간격 규칙 무시 1회)
         if now_req:
