@@ -286,10 +286,10 @@ def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 
 
 def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold'): return False
-    fruit = set(sum(CHAINS, []))
+    fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time()]
     if not cand: return False
-    lv, k, n = max(cand)
+    lv, k, n = min(cand)  # 21:3x: 낮은 레벨부터(칸 비우기 목적)
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
     t = ocr(im, 2260, 1735, 200, 50) if im is not None else ''
     m = re.search(r'\+\s*(\d+)', t)
@@ -461,6 +461,11 @@ def main(dur):
         if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
+        free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
+        if time.time() - getattr(main, 'en_at', 0) > 20:
+            priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en0 = int(e_[0]) if e_ else 0; main.en_at = time.time()
+        main.alt = not getattr(main, 'alt', False)
+        skip_merge = getattr(main, 'en0', 0) > 100 and free0 >= 3 and main.alt  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         named = {}
@@ -470,7 +475,7 @@ def main(dur):
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
-        for n, lst in sorted(named.items(), key=lambda kv: prio(kv[0])):
+        for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
             if len(lst) < 2 or canon(n) == ORDER['name']: continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
@@ -512,7 +517,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        if free <= 2 and coin_sell(named): continue
+        if free <= 3 and coin_sell(named): continue  # 21:3x: ≤2 → ≤3
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
             want = [gen_for(o) for o in ORDER.get('all', [])] or [None]  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
