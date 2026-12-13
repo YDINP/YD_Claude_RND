@@ -224,6 +224,28 @@ def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 
     return (1, LVL.get(n, 9))
 
 
+
+def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
+    if os.path.exists(T + 'mc_sell.hold'): return False
+    fruit = set(CHAINS[0])
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time()]
+    if not cand: return False
+    lv, k, n = max(cand)
+    sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
+    t = ocr(im, 2260, 1735, 200, 50) if im is not None else ''
+    m = re.search(r'\+\s*(\d+)', t)
+    pur = im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1790, 2100:2420], cv2.COLOR_BGR2HSV), (130, 120, 120), (160, 255, 255)) > 0).mean() > 0.02  # 젬(보라) 아이콘
+    if not m or pur or BAD.search(t):
+        SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); 
+        if pur: open(T + 'mc_sell.hold', 'w').write('gem')
+        return False
+    sh('input tap 2260 1724'); time.sleep(1.5)
+    open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'판매 {n} Lv{lv} +{m.group(1)}\n'); log('coin sell', k, n, '+' + m.group(1)); return True
+
+
+SOLDX = {}
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:620], cv2.COLOR_BGR2HSV)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -272,7 +294,7 @@ def main(dur):
         if re.search(r'플레', ocr(im, 1470, 1570, 220, 45)):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if popup(im): continue
         if tutorial(im): continue
@@ -312,6 +334,7 @@ def main(dur):
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
+        if free <= 2 and coin_sell(named): continue
         if gens and free == 0 and en and int(en[0]) >= 95 and recycle(named): continue  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and (not en or int(en[0]) > 0):
             g = gens[0]; e0 = int(en[0]) if en else None
