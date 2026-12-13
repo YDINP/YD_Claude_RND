@@ -336,6 +336,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if not v and st is not None:
                 if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
+    unread = 0
     for cx in xs[:6]:
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is None or not order_open(im): continue
@@ -345,11 +346,12 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        if k is None and y > 450: k = 1  # 코디 23:3x: 채소 줄(4칸)만 창이 작아 제목 띠가 아래(y≈518) — 계열 첫 칸이 보유 테두리로 달라져 그림 대조 실패(대파 거짓 완료)
         priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
         lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZguUyYA', '55001182944444')))  # 'Lv.S' = Lv.5, 'Lv.u' = Lv.4(23:14 화면 확인)
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y); cv2.imwrite(T + f'mc_ord_{cx}.png', im)
-        if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): continue  # 끝내 못 읽은 이름은 넣지 않음
+        if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): unread += 1; continue  # 끝내 못 읽은 이름은 넣지 않음
         if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(0.6)
     im1 = shot(fresh=True)
@@ -358,7 +360,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
-    if names or not xs:  # 카드가 하나도 없거나 읽힌 경우만 비교(판독 실패로 사라진 것처럼 보이는 것 방지)
+    if unread: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지)
+    if (names or not xs) and not unread:  # 카드가 하나도 없거나 읽힌 경우만 비교(판독 실패로 사라진 것처럼 보이는 것 방지)
         for n in prev:
             if n not in names and n in seen:  # 코디 21:0x: 카드별 완료 시간(처음 본 뒤 사라질 때까지)
                 open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'의뢰완료시간 {n} Lv{olv(n)} {int((time.time() - seen.pop(n)) / 60)}분\n')
