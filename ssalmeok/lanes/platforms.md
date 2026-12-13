@@ -7,7 +7,7 @@
 브라우저 조작은 `ego-browser skill` 가이드의 API 로만 한다(Playwright 아님). 이 레인 전체가 작업 공간 하나(`createTaskSpace("플랫폼 매일 {MD}")`), 사이트는 p1 을 `goto` 로 옮겨 다니고 끝나면 `task.finish({ keep: [] })`. 시작하자마자 알림 권한을 브라우저 전체에 거부한다(`Browser.setPermission` notifications=denied, origin 없이 — 안 하면 TimeBucks 등이 알림 팝업을 띄워 공간이 사용자에게 넘어감). Gmail 제목은 `bash tools/agent-browser/ego-run.sh tools/events/gmail_recent.mjs`.
 
 ### ego 로그인 대기 (12/13 확인, 사용자가 ego lite 에서 직접 로그인할 때까지 그 사이트는 「로그인 필요」로만 기록)
-- TimeBucks, 패널나우, Ipsos iSay, PrizeRebel, ySense, Mindrift — 모두 ego 에서 로그아웃 상태. 9301 크롬 세션은 그대로 있으니, 사용자가 로그인하기 전까지는 이 레인만 옛 방식(9301 CDP)으로 돌려도 된다.
+- TimeBucks·패널나우·Ipsos iSay·PrizeRebel·ySense·Mindrift — ego 로그인 완료(12/13 22:3x 사용자). 이제 이 레인도 ego 로 돈다(9301 은 되돌리기용).
 - 패널파워 좌담회 목록: `panelpower.co.kr` 접속이 ego 에서 시간 초과 — 주소 확인 필요.
 - 로그인 됨: 네이버(포인트 1,291원, 9301 과 같은 계정), Gmail(응모 계정). 로그인 불필요: 이벤트하우스·씽유·위비티.
 1. **TimeBucks** Earn → Daily Streak → Check In (24시간 쿨다운 — 이 레인은 매일 15시대에 돈다). 연속 일수 기록. 10일차(12/17)부터 실적 조건이 붙으니 그 전에 사용자에게 설문 1건 안내.
