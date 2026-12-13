@@ -213,14 +213,32 @@ def canon(n):
     return {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위'}.get(n, n)
 
 
+
+def title_ocr(im):  # 의뢰 창 제목(갈색 바탕 흰 글씨). '라임'은 그대로 못 읽음 → 반전·2배 확대해 다시
+    priceguard._cache.clear(); t = ocr(im, 1470, 372, 180, 45).strip()
+    if re.search(r'[가-힣]', t): return t
+    g = cv2.resize(255 - cv2.cvtColor(im[330:415, 1300:1640], cv2.COLOR_BGR2GRAY), None, fx=2, fy=2)
+    cv = np.full((600, 1200, 3), 255, np.uint8); cv[100:100 + g.shape[0], 200:200 + g.shape[1]] = cv2.cvtColor(g, cv2.COLOR_GRAY2BGR)
+    priceguard._cache.clear(); return (priceguard.price_near(540, 185, 400, 120, img=cv, log=lambda *a: None, pat=re.compile(r'.+')) or '').strip()
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
-    for cx in (375, 640):
+    im0 = shot()
+    xs = []
+    if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
+        row = im0[504:508, 200:1300].mean(axis=(0, 2)) > 225; st = None
+        for i, v in enumerate(list(row) + [False]):
+            if v and st is None: st = i
+            if not v and st is not None:
+                if i - st > 180: xs += [200 + st + (i - st) * 3 // 10, 200 + st + (i - st) * 7 // 10]
+                st = None
+    for cx in xs[:4]:
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
-        t = ocr(im, 1470, 372, 180, 45).strip() if im is not None else ''
-        if not re.search(r'[가-힣]', t or ''): break  # 카드 없음(창 안 뜸)
+        t = title_ocr(im) if im is not None else ''
+        if not re.search(r'[가-힣]', t or ''): continue
         sh('input tap 1842 372'); time.sleep(1.2)
-        if len(t) <= 10: names.append(canon(t))
+        if len(t) <= 10 and canon(t) not in names: names.append(canon(t))
     ORDER['at'] = time.time(); ORDER['all'] = names
     if names: ORDER['name'] = names[0]; log('orders', names)
 
@@ -364,6 +382,9 @@ def main(dur):
             if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): stuck_fix(im); main.same_at = time.time(); continue  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
         if on_board(im) and build_check(im): continue
+        rb = im[390:480, 210:330].reshape(-1, 3)
+        if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
+            sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + str(ORDER['name']) + '\n'); continue
         if time.time() - ORDER['at'] > 300 and on_board(im): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
