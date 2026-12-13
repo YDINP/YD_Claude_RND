@@ -16,7 +16,7 @@ BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패�
 
 
 def sh(c):
-    subprocess.run([ADB, 'shell', c], timeout=30)
+    subprocess.run([ADB, 'shell', c], timeout=30); sh.t = time.time()
 
 
 LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스트림(반 크기 4fps) — 판 판독은 이 프레임(screencap 2.7초 → 즉시)
@@ -25,7 +25,8 @@ LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스�
 def shot(fresh=False):
     if not fresh:
         try:
-            if time.time() - os.path.getmtime(LIVE) < 1.5:
+            mt = os.path.getmtime(LIVE)
+            if time.time() - mt < 1.5 and mt > getattr(sh, 't', 0) + 0.8:  # 20:5x: 탭 이후 0.8초 지난 프레임만(늦은 프레임이 닫힌 창의 어두운 화면을 보여 튜토리얼로 오인)
                 im = cv2.imread(LIVE)
                 if im is not None: return cv2.resize(im, (2944, 1840))
         except OSError: pass
@@ -176,7 +177,7 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
     hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
     if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5:
         sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
-    if stuck_fix(im): time.sleep(2.5); return True  # 19:4x 손가락 안내(보상 아이콘·버튼 가리킴)
+    if hand_tap(im): time.sleep(2.5); return True  # 19:4x 손가락 안내(보상 아이콘·버튼 가리킴)
     if im[300:320, 1300:1800].mean() > 225:
         sh('input tap 1470 380'); log('tutorial bubble'); time.sleep(2); return True
     return False
@@ -302,6 +303,16 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
         sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
     sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
+
+
+def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. 없으면 아무것도 안 함
+    m = cv2.inRange(im, (225, 225, 225), (255, 255, 255))
+    cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 25000]
+    cs = [b for b in cs if 0.6 < b[2] / max(1, b[3]) < 1.6]
+    if not cs: return False
+    x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
+    pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])
+    sh(f'input tap {x + top[0]} {max(0, y + top[1] - 15)}'); log('guide -> tap hand tip', x + top[0], y + top[1] - 15); return True
 
 
 def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑) 끝 탭, 없으면 가운데 흰 말풍선 탭
@@ -456,8 +467,11 @@ def main(dur):
             ok = e0 is None or (e1 and int(e1[0]) < e0)
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + 1
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
-            main.nprod = getattr(main, 'nprod', 0) + (1 if ok else 0)
-            if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1
+            extra = 0
+            if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
+                for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
+            main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
+            if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
         if en and int(en[0]) == 0 and stall >= 2:  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
