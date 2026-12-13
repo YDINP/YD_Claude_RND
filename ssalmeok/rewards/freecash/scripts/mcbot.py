@@ -176,6 +176,8 @@ def probe(k):
         if ch and int(lv.group(1)) <= len(ch) and ch[int(lv.group(1)) - 1][:2] == cn[:2]: LVL[ch[int(lv.group(1)) - 1]] = int(lv.group(1))
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
+    if re.search(r'탭 *해서.{0,12}획득', t or '') and '생산' not in t:  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
+        sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
     PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
@@ -704,7 +706,9 @@ def main(dur):
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
-            if len(lst) < 2 or canon(n) == ORDER['name'] or canon(n) in (ORDER.get('all') or []): continue  # 의뢰 품목 자체는 합치지 않고 납품용으로 둠
+            cn_ = canon(n); nxt = next((ch[ch.index(cn_) + 1] for ch in CHAINS if cn_ in ch and ch.index(cn_) + 1 < len(ch)), None)
+            if len(lst) < 2: continue
+            if (cn_ == ORDER['name'] or cn_ in (ORDER.get('all') or [])) and not (len(lst) >= 3 or nxt in miss): continue  # 의뢰 품목 자체는 납품용으로 둠 — 코디 02:3x: 3개 이상이면 둘 합쳐도 1개 남고, 다음 단계가 모자란 의뢰(소다 2→체리)면 합침(교착)
             if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             (ka, va), (kb, vb) = lst[0], lst[1]
