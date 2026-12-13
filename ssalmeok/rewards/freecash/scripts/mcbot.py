@@ -337,6 +337,33 @@ def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 —
     return None if im is None else cv2.resize(cv2.cvtColor(im[300:500, 200:1300], cv2.COLOR_BGR2GRAY), (44, 8)).astype(np.float32)
 
 
+LVT = {int(f[10:-4]): np.load(T + f) for f in os.listdir(T) if f.startswith('mc_lvbadge') and f.endswith('.npy')} if os.path.isdir(T) else {}
+
+
+def badge(im, y):  # 의뢰 창 그림 아래 'Lv.N' 배지 숫자 부분(회색, 원본 크기)
+    c = im[y + 366:y + 406, 1470:1530]
+    return cv2.cvtColor(c, cv2.COLOR_BGR2GRAY) if c.shape[:2] == (40, 60) else None
+
+
+class _M:
+    def __init__(self, v): self.v = str(v)
+    def group(self, i=0): return self.v
+
+
+def lv_badge(im, y, lt):
+    b = badge(im, y); m = re.fullmatch(r'\s*L[vV]\.?\s*(\d)\s*', lt or '')
+    if m and b is not None:
+        d = int(m.group(1))
+        if d not in LVT: LVT[d] = b; np.save(T + f'mc_lvbadge{d}.npy', b); log('lv badge learned', d)
+        return _M(d)
+    reg = cv2.cvtColor(im[y + 356:y + 416, 1460:1540], cv2.COLOR_BGR2GRAY) if im[y + 356:y + 416, 1460:1540].shape[:2] == (60, 80) else None
+    if reg is not None and LVT:  # 위치 ±10px 흔들림 허용 템플릿 대조
+        sc = sorted((float(cv2.matchTemplate(reg, v, cv2.TM_SQDIFF_NORMED).min()), k) for k, v in LVT.items())
+        if sc[0][0] < 0.02 and (len(sc) == 1 or sc[1][0] > sc[0][0] * 2.5): return _M(sc[0][1])
+    t = re.sub(r'^.*?[Vv]\W*', '', lt or '')
+    return re.fullmatch(r'([0-9SsuUyY])', t.strip()) and _M(t.strip().translate(str.maketrans('SsuUyY', '554444')))  # 한 글자만 믿음('I$' 같은 건 버림)
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -360,7 +387,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
-        lv = re.search(r'(\d+)', re.sub(r'^.*?[Vv]\W*', '', lt).translate(str.maketrans('SsOoIlBZguUyYA', '55001182944444')))  # 'Lv.S' = Lv.5, 'Lv.u' = Lv.4(23:14 화면 확인)
+        lv = lv_badge(im, y, lt)  # 코디 01:1x: 'LV.I$' 를 1 로 읽어 볼(4)→사탕(1) — 깨끗한 숫자만 OCR, 나머진 배지 그림 대조
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
         if not any(n in ch for ch in CHAINS) or n != t: cv2.imwrite(T + f'mc_ord_{cx}.png', im)  # 계열표에 없는 품목·보정한 창 저장(cv2 는 한글 경로 저장 못 함)
