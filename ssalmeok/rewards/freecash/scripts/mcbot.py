@@ -331,6 +331,9 @@ def main(dur):
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} idle_s {getattr(main, "idle_s", 0)} order {ORDER["name"]}\n')
         if re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
+        sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
+        if not on_board(im) and sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120:  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
+            sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = ocr(im, 1470, 1570, 220, 45)
         if re.search(r'건설', bt):  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
             sh('input tap 1470 1570'); log('village build'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
