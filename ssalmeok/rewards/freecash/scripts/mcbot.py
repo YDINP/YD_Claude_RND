@@ -602,7 +602,7 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
         priceguard._cache.clear()  # 01:4x: 캐시에 남은 첫 실패('')가 계속 재사용돼 '팔기!' 를 못 봤음
         if re.search(r'팔|파기|기[!1lI]|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
             sell.what = next(('+'.join(ORDER.get('cards', [])[k]) for k, (a, b) in enumerate(ORDER.get('spans', [])) if a - 40 <= cx <= b + 40 and k < len(ORDER.get('cards', []))), None) or ORDER.get('name') or '?'  # 코디 01:5x: 납품 기록에 그 카드 품목(01:51 'None')
-            sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); time.sleep(2.5); return True
+            sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); ORDER['spans'] = []; time.sleep(2.5); return True  # 코디 04:2x: 납품 뒤 카드가 당겨져 옛 위치로 이름을 붙이면 틀림(04:24) — 다시 읽기 전까진 이름 모름
     return False
 
 
