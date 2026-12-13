@@ -62,7 +62,7 @@ def probe(k):
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
     if '생산' in t: GENS.add(k)
     else: GENS.discard(k)
-    PROBED[k] = time.time() + 900; log('probe', k, 'gen' if k in GENS else 'item', t[:30])
+    PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
 
 def same(a, b):
@@ -103,9 +103,21 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     return False
 
 
-def level(im):
-    d = re.findall(r'\d+', ocr(im, 66, 120, 30, 18))
-    return int(d[0]) if d else None
+def level(im):  # 왼쪽 위 아이콘 숫자는 winocr 가 못 읽음(16:4x) — 숫자 칸 그림이 바뀔 때마다 +1 (12/13 16:47 프로필 확인 Lv1)
+    c = cv2.cvtColor(im[100:148, 22:66], cv2.COLOR_BGR2GRAY).astype(np.float32)
+    lv = getattr(level, 'lv', None)
+    if lv is None:
+        try: lv = int(open(T + 'mc_lv.txt').read().split()[0])
+        except Exception: lv = 1
+        level.ref = c
+    elif np.abs(c - level.ref).mean() > 12:  # 팝업이 가린 경우 빼려고 1분 뒤 같은 그림이면 인정
+        pend = getattr(level, 'pend', None)
+        if pend is not None and np.abs(c - pend).mean() < 6:
+            lv += 1; level.ref = c; level.pend = None; log('mc level up ->', lv); cv2.imwrite(T + f'mc_lv{lv}.png', im[90:160, 10:80])
+        else: level.pend = c
+    else: level.pend = None
+    level.lv = lv; open(T + 'mc_lv.txt', 'w').write(f'{lv} {time.strftime("%m/%d_%H:%M")}\n')
+    return lv
 
 
 def main(dur):
@@ -116,9 +128,9 @@ def main(dur):
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front'); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
-        if time.time() - lv_at > 600:
+        if time.time() - lv_at > 60:
             lv_at = time.time(); priceguard._cache.clear(); lv = level(im)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv}\n'); log('mc Lv', lv)
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {getattr(main, "nmerge", 0)} produce {getattr(main, "nprod", 0)}\n')
         if popup(im): continue
         if sell(im): continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
