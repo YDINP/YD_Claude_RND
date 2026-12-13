@@ -425,7 +425,7 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     for c in cs:
         x, y, w, hh = cv2.boundingRect(c)
         cx, cy = 180 + x + w // 2, 150 + y + hh // 2
-        if re.search(r'팔', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):
+        if re.search(r'팔|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
             sh(f'input tap {cx} {cy}'); log('sell', cx, cy); time.sleep(2.5); return True
     return False
 
@@ -489,6 +489,7 @@ def main(dur):
         if tutorial(im): continue
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
         if getattr(main, 'hsh', None) is not None and np.abs(hsh - main.hsh).mean() < 3:
+            if time.time() - main.same_at > 60 and hand_tap(im): main.same_at = time.time(); continue  # 22:1x 밝은 판에서도 손가락 안내(보관함 버튼 등)가 1분 그대로면 따라 탭
             if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): stuck_fix(im); main.same_at = time.time(); continue  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
         if on_board(im) and build_check(im): continue
