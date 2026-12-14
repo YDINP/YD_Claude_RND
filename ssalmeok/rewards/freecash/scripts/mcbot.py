@@ -647,7 +647,8 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
         im2 = shot(fresh=True)
         if im2 is None: break
         _, mv, _, ml = cv2.minMaxLoc(cv2.matchTemplate(im2, EN100, cv2.TM_CCOEFF_NORMED))
-        if mv > 0.7: hit = ml; break
+        if mv > 0.7 and ml[1] + 345 < 1640: hit = ml; break
+        if mv > 0.7: sh('input swipe 2700 1300 2700 1000 600'); time.sleep(1.5); continue  # 코디 06:1x: 카드가 화면 아래 끝이면 버튼이 아래 탭 줄(특별 상점)과 겹쳐 탭이 탭 줄로 감 → 조금 올림
         sh('input swipe 2700 1400 2700 700 600'); time.sleep(1.5)
     if hit is None: close('energy card not found'); return False
     priceguard._cache.clear(); lab = ocr(im2, hit[0] + 140, hit[1] + 252, 140, 30) or ''; btn = ocr(im2, hit[0] + 140, hit[1] + 345, 120, 40) or ''
