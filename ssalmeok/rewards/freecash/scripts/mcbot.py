@@ -118,7 +118,7 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
         else: LITE[ka] = LITE[kb] = time.time() + 900  # 잠긴 칸·다른 레벨 — 15분 제외
         log('lite merge', ka, '->', kb, '%.2f' % r, 'ok' if ok else 'no'); return True
     gl = [k for k, v in bright if k in GENS]
-    if gl and free0 > 2: return lite_produce(gl, free0)
+    if gl and free0 > 4: return lite_produce(gl, free0)  # 코디 13:2x: 빈칸 4 이하면 생산 멈추고 합치기만(합칠 쌍은 매 루프 먼저 찾음)
     return False
 
 
