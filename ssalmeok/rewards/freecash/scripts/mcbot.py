@@ -426,6 +426,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 추억4', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 추억7', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
@@ -622,7 +623,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     im0 = shot()
     xs = []; cid = []; ncard = 0; cards = {}; spans = []
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
-        row = (im0[502:511, 200:1300].mean(axis=2) > 225).any(axis=0)  # 코디 22:1x: 빨간 배지가 504줄 흰 띠를 끊어 게×2 카드를 못 찾음 → 9줄 중 하나라도 흰색; st = None
+        row = (im0[502:511, 200:1300].mean(axis=2) > 225).any(axis=0); st = None  # 코디 22:1x: 빨간 배지가 504줄 흰 띠를 끊어 게×2 카드를 못 찾음 → 9줄 중 하나라도 흰색; st = None
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
@@ -658,6 +659,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        if k is None and not re.search(r'[가-힣]{2}', t or ''):  # 제목 못 읽음 + 생산지 아이콘이 보라 산호면 바다 체인
+            ci_ = cv2.inRange(cv2.cvtColor(im[1127:1207, 1502:1582], cv2.COLOR_BGR2HSV), (125, 60, 80), (165, 255, 255))
+            if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
         if k is None and re.search(r'오래|리의|마리', t or ''): k = len(CHAINS) - 1  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
         if k is None and y < 260 and not re.search(r'[가-힣]{2}', t or ''): k = 2  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
@@ -1144,7 +1148,11 @@ def main(dur):
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
             cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
-            pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
+            pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]
+            def can_make(o):  # 코디 22:2x: 모자란 품목의 생산기가 판에 있고 막힘(BADG)·쿨다운이 아니어야 그 카드에 집중
+                g_ = gen_for(o); now_ = time.time()
+                return any(re.search({'추억': r'추억|억상자|역상자|리의', '과일': r'과일|채소|개소', '스낵': r'스낵|스택|스넥', '산호초': r'산호'}.get(g_, '^$'), GNAME.get(k_, '')) and BADG.get(k_, 0) < now_ and COOL.get(k_, 0) < now_ for k_ in GENS)
+            pool = [i for i in pool if all(can_make(o) for o in cmiss0[i])] or pool  # 틴케이스(추억상자 막힘) 카드만 붙잡고 생산 0 이던 것  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
             k_ = min(len(cmiss0[i]) for i in pool)
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
