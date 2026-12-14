@@ -1,0 +1,4 @@
+.secrets/
+*/storage/
+*/.venv/
+__pycache__/

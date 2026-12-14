@@ -1,0 +1,12 @@
+{
+  "place": {
+    "eventTitle": "Place / event result",
+    "eventDescription": "One place, festival or hotel pushed to the dataset (list fields only).",
+    "eventPriceUsd": 0.001
+  },
+  "place-with-details": {
+    "eventTitle": "Place with details",
+    "eventDescription": "One result enriched with overview, homepage and type-specific details (hours, fees, venue).",
+    "eventPriceUsd": 0.003
+  }
+}

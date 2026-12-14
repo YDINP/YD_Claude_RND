@@ -1,0 +1,180 @@
+{
+  "title": "Korea Tourism & Festivals API",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "description": "Your free key from data.go.kr (use the 'Decoding' key). Apply for 'Korea Tourism Organization - TourAPI' Korean (15101578) and/or English (15101753) service. See README for step-by-step instructions.",
+      "editor": "textfield",
+      "isSecret": true
+    },
+    "mode": {
+      "title": "What to get",
+      "type": "string",
+      "description": "festivals = events running in a date range; keyword = search by name; area = list by region/type; nearby = around GPS point; stays = accommodation list.",
+      "editor": "select",
+      "enum": [
+        "festivals",
+        "keyword",
+        "area",
+        "nearby",
+        "stays"
+      ],
+      "enumTitles": [
+        "Festivals & events by date",
+        "Keyword search",
+        "List by region / type",
+        "Nearby (GPS radius)",
+        "Accommodation"
+      ],
+      "default": "festivals"
+    },
+    "language": {
+      "title": "Language",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "ko",
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW",
+        "de",
+        "fr",
+        "es",
+        "ru"
+      ],
+      "enumTitles": [
+        "Korean (largest, ~260k)",
+        "English (~80k)",
+        "Japanese",
+        "Chinese (Simplified)",
+        "Chinese (Traditional)",
+        "German",
+        "French",
+        "Spanish",
+        "Russian"
+      ],
+      "default": "ko",
+      "description": "Output language. Korean has the most records; each language is a separate data.go.kr service you apply for once."
+    },
+    "eventStartDate": {
+      "title": "Festivals: from date",
+      "type": "string",
+      "description": "YYYY-MM-DD. Events still running on/after this date. Default: today.",
+      "editor": "datepicker",
+      "sectionCaption": "Festival dates"
+    },
+    "eventEndDate": {
+      "title": "Festivals: until date",
+      "type": "string",
+      "description": "YYYY-MM-DD (optional).",
+      "editor": "datepicker"
+    },
+    "keyword": {
+      "title": "Keyword (mode = keyword)",
+      "type": "string",
+      "description": "e.g. 'Gyeongbokgung', '불꽃축제', 'hanok'.",
+      "editor": "textfield",
+      "sectionCaption": "Filters"
+    },
+    "contentType": {
+      "title": "Place type",
+      "type": "string",
+      "description": "Used by keyword / area / nearby. 'course' is Korean only, 'transport' foreign languages only.",
+      "editor": "select",
+      "enum": [
+        "attraction",
+        "culture",
+        "festival",
+        "leisure",
+        "accommodation",
+        "shopping",
+        "restaurant",
+        "course",
+        "transport"
+      ]
+    },
+    "regionCode": {
+      "title": "Region code (lDongRegnCd)",
+      "type": "string",
+      "description": "Legal-dong province code, e.g. 11 Seoul, 26 Busan, 50 Jeju. See README table.",
+      "editor": "textfield"
+    },
+    "districtCode": {
+      "title": "District code (lDongSignguCd)",
+      "type": "string",
+      "description": "Optional, needs region code. e.g. 140 = Jung-gu (Seoul).",
+      "editor": "textfield"
+    },
+    "category1": {
+      "title": "Category (lclsSystm1)",
+      "type": "string",
+      "description": "Top-level category code, e.g. EV events, FD food, AC accommodation, NA nature, HS history.",
+      "editor": "textfield"
+    },
+    "latitude": {
+      "title": "Latitude (mode = nearby)",
+      "type": "number",
+      "editor": "number",
+      "description": "e.g. 37.5796"
+    },
+    "longitude": {
+      "title": "Longitude (mode = nearby)",
+      "type": "number",
+      "editor": "number",
+      "description": "e.g. 126.9770"
+    },
+    "radiusMeters": {
+      "title": "Radius (m)",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 20000,
+      "default": 2000,
+      "description": "Search radius around the point, max 20,000 m."
+    },
+    "sort": {
+      "title": "Sort",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "C",
+        "A",
+        "D",
+        "E"
+      ],
+      "enumTitles": [
+        "Recently modified",
+        "Title",
+        "Recently created",
+        "Distance (nearby only)"
+      ],
+      "default": "C",
+      "sectionCaption": "Output",
+      "description": "Sort order of results."
+    },
+    "onlyWithImage": {
+      "title": "Only places with a photo",
+      "type": "boolean",
+      "default": false,
+      "description": "Return only places that have a representative photo."
+    },
+    "includeDetails": {
+      "title": "Include details (overview, homepage, hours, fees)",
+      "type": "boolean",
+      "description": "Adds 2 extra API calls per place. Charged as 'place-with-details'.",
+      "default": false
+    },
+    "maxItems": {
+      "title": "Max items",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50000,
+      "default": 100,
+      "description": "Stop after this many results (you are charged per result)."
+    }
+  },
+  "required": []
+}

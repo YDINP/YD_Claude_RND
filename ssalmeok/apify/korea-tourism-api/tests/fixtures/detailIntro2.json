@@ -1,0 +1,1 @@
+{"response": {"header": {"resultCode": "0000", "resultMsg": "OK"}, "body": {"items": {"item": [{"contentid": "900001", "contenttypeid": "15", "eventplace": "[MOCK] 예시 광장", "playtime": "10:00~22:00", "usetimefestival": "무료", "sponsor1": "[MOCK] 예시구청"}]}, "numOfRows": 10, "pageNo": 1, "totalCount": 1}}}
