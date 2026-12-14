@@ -41,7 +41,7 @@ def readlive():  # 코디 23:2x: ffmpeg 가 쓰는 중인 반쪽 JPEG('Corrupt J
         b = open(LIVE, 'rb').read()
         if len(b) < 2000 or not b.rstrip(b'\x00').endswith(b'\xff\xd9'): return None
         im = cv2.imdecode(np.frombuffer(b, np.uint8), 1)
-        if im is None: return None
+        if im is None or im.shape[0] > im.shape[1]: return None  # 12/14 12:5x: 스트림이 세로(920x1472)로 잡히면 가로로 늘려 판 인식이 깨짐 → 버리고 screencap
         cd = np.abs(np.diff(im.astype(np.int16), axis=1)).mean(axis=(1, 2))  # 코디 11:0x: FFD9 는 있지만 줄무늬·색 노이즈로 깨진 프레임(쓰는 중 덮어쓰기) — 가로 띠 8개 중 하나라도 이웃 화소 차 평균 > 10(정상 ≈ 4) 이면 버림
         hv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); mg = ((hv[..., 0] > 135) & (hv[..., 0] < 165) & (hv[..., 1] > 150)).mean(axis=1)  # 깨진 띠는 진분홍 노이즈 — 띠의 15% 넘으면 버림
         if max(cd[i * len(cd) // 8:(i + 1) * len(cd) // 8].mean() for i in range(8)) > 10 or max(mg[i * len(mg) // 8:(i + 1) * len(mg) // 8].mean() for i in range(8)) > 0.15:
@@ -499,7 +499,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     if not unread: ORDER['cards'] = [cards.get(k, []) for k in range(ncard)]; ORDER['spans'] = spans
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
-    if unread: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지)
+    if unread and not names: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지) — 12/14: 새로 읽힌 게 하나라도 있으면 옛 품목(납품한 와플·롤리팝) 안 붙임
     if (names or not xs) and not unread:  # 카드가 하나도 없거나 읽힌 경우만 비교(판독 실패로 사라진 것처럼 보이는 것 방지)
         for n in prev:
             if n not in names and n in seen:  # 코디 21:0x: 카드별 완료 시간(처음 본 뒤 사라질 때까지)
