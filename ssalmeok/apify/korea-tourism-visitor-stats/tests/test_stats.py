@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from my_actor.kto import KtoClient
-from my_actor.main import SERVICE, aggregate_monthly, date_range, filter_row, normalize
+from my_actor.main import SERVICE, aggregate_monthly, date_range, filter_row, latest_available, normalize
 from tests.mock import mock_transport
 
 FIX = str(Path(__file__).parent / "fixtures")
@@ -42,5 +42,17 @@ def test_date_range():
     assert date_range({"startDate": "2026-11-01", "endDate": "2026-11-30"}) == ("20261101", "20261130")
     with pytest.raises(ValueError):
         date_range({"startDate": "2026-12-01", "endDate": "2026-11-01"})
-    s, e = date_range({})
-    assert s <= e
+    from datetime import date
+    assert date_range({}, date(2026, 11, 14)) == ("20261108", "20261114")
+
+
+def test_latest_available_walks_back():
+    from datetime import date
+    c = KtoClient("GOOD", SERVICE, client=httpx.Client(transport=mock_transport(FIX)))
+    assert latest_available(c, "metcoRegnVisitrDDList", date(2026, 12, 10)) == date(2026, 11, 30)
+
+
+def test_district_row_gets_province():
+    r = normalize({"signguCode": "51150", "signguNm": "강릉시", "touDivCd": "3", "touNum": "5", "baseYmd": "20261110"}, "district")
+    assert r["regionCode"] == "51" and r["regionNameEn"] == "Gangwon" and r["districtName"] == "강릉시"
+    assert r["visitorType"] == "foreign_visitor"

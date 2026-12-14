@@ -10,9 +10,52 @@ from .kto import KtoApiError, KtoClient, iso_time, items_of, num, s
 SERVICE = "MdclTursmService"
 LANGS = {"en": "ENG", "ja": "JPN", "zh-CN": "CHS", "ru": "RUS"}
 OPERATIONS = {"area": "areaBasedList", "nearby": "locationBasedList", "keyword": "searchKeyword"}
-SKIP = {"contentid", "contenttypeid", "title", "addr1", "addr2", "zipcode", "mapx", "mapy", "tel",
-        "firstimage", "firstimage2", "cpyrhtDivCd", "lDongRegnCd", "lDongSignguCd", "createdtime",
-        "modifiedtime", "mlevel", "dist", "langDivCd"}
+SKIP = {"contentid", "contentId", "contenttypeid", "title", "addr1", "addr2", "baseAddr", "detailAddr",
+        "zipcode", "zipCd", "mapx", "mapy", "mapX", "mapY", "tel", "firstimage", "firstimage2", "orgImage",
+        "thumbImage", "cpyrhtDivCd", "lDongRegnCd", "lDongSignguCd", "createdtime", "modifiedtime", "regDt",
+        "mdfcnDt", "mlevel", "dist", "langDivCd"}
+MEDICAL_FIELDS = {
+    "mdclTursmDivInfo": "facilityCategory",
+    "insttDevInfo": "institutionType",
+    "mainMdlcSubjInfo": "mainSpecialties",
+    "specProcMdlcInfo": "specialTreatments",
+    "svcLangInfo": "languagesSupported",
+    "onlineRsvtPsblYn": "onlineBooking",
+    "coorResidYn": "internationalCoordinator",
+    "specFcltyInfo": "foreignPatientFacilities",
+    "gdsCnselCn": "consultationContact",
+    "hmpgInfo": "website",
+    "prSnsInfo": "socialMedia",
+    "corprHsptlInfo": "partnerHospitals",
+    "trtmntGdsKndInfo": "treatmentPackages",
+    "histrCn": "history",
+}
+
+
+def pick(raw: dict, *keys: str):
+    for k in keys:
+        if s(raw.get(k)):
+            return raw.get(k)
+    return None
+
+
+def medical_details(raw: dict) -> dict:
+    out: dict = {}
+    for k, name in MEDICAL_FIELDS.items():
+        v = s(raw.get(k))
+        if v is None:
+            continue
+        if name in ("languagesSupported", "mainSpecialties"):
+            out[name] = [x.strip() for x in v.split(",") if x.strip()]
+        elif name in ("onlineBooking", "internationalCoordinator"):
+            out[name] = v.upper() == "Y"
+        else:
+            out[name] = v
+    rest = {k: v for k, v in raw.items() if k not in MEDICAL_FIELDS and k not in ("contentId", "langDivCd") and s(v)}
+    if rest:
+        out["other"] = rest
+    return out
+
 
 KEY_HELP = (
     "A free data.go.kr service key is required. Apply (auto-approved) at "
@@ -22,23 +65,23 @@ KEY_HELP = (
 
 def normalize(raw: dict, language: str) -> dict:
     row = {
-        "contentId": s(raw.get("contentid")),
+        "contentId": s(pick(raw, "contentId", "contentid")),
         "language": language,
         "name": s(raw.get("title")),
-        "address": s(raw.get("addr1")),
-        "addressDetail": s(raw.get("addr2")),
-        "zipcode": s(raw.get("zipcode")),
-        "latitude": num(raw.get("mapy")),
-        "longitude": num(raw.get("mapx")),
+        "address": s(pick(raw, "baseAddr", "addr1")),
+        "addressDetail": s(pick(raw, "detailAddr", "addr2")),
+        "zipcode": s(pick(raw, "zipCd", "zipcode")),
+        "latitude": num(pick(raw, "mapY", "mapy")),
+        "longitude": num(pick(raw, "mapX", "mapx")),
         "distanceMeters": num(raw.get("dist")),
         "tel": s(raw.get("tel")),
-        "imageUrl": s(raw.get("firstimage")),
-        "thumbnailUrl": s(raw.get("firstimage2")),
+        "imageUrl": s(pick(raw, "orgImage", "firstimage")),
+        "thumbnailUrl": s(pick(raw, "thumbImage", "firstimage2")),
         "imageLicense": s(raw.get("cpyrhtDivCd")),
         "regionCode": s(raw.get("lDongRegnCd")),
         "districtCode": s(raw.get("lDongSignguCd")),
-        "createdAt": iso_time(s(raw.get("createdtime"))),
-        "modifiedAt": iso_time(s(raw.get("modifiedtime"))),
+        "createdAt": iso_time(s(pick(raw, "regDt", "createdtime"))),
+        "modifiedAt": iso_time(s(pick(raw, "mdfcnDt", "modifiedtime"))),
     }
     extra = {k: v for k, v in raw.items() if k not in SKIP and s(v)}
     if extra:
@@ -74,16 +117,26 @@ def details(client: KtoClient, content_id: str) -> dict:
     out: dict = {}
     common = items_of(client.call("detailCommon", {"contentId": content_id}))
     if common:
-        out["overview"] = s(common[0].get("overview"))
-        out["homepage"] = s(common[0].get("homepage"))
-    for op, key in (("detailIntro", "intro"), ("detailMdclTursm", "medical")):
-        try:
-            rows = items_of(client.call(op, {"contentId": content_id}))
-        except KtoApiError as e:
-            Actor.log.debug(f"{op} skipped: {e}")
-            continue
-        if rows:
-            out[key] = {k: v for k, v in rows[0].items() if k not in ("contentid", "langDivCd") and s(v)}
+        c = common[0]
+        out["overview"] = s((c.get("overview") or "").replace("<br />", "\n").replace("<br>", "\n"))
+        out["homepage"] = s(c.get("homepage"))
+        out["telName"] = s(c.get("telname"))
+    try:
+        med = items_of(client.call("detailMdclTursm", {"contentId": content_id}))
+    except KtoApiError as e:
+        Actor.log.debug(f"detailMdclTursm skipped: {e}")
+        med = []
+    if med:
+        out["medical"] = medical_details(med[0])
+    try:
+        intro = items_of(client.call("detailIntro", {"contentId": content_id}))
+    except KtoApiError as e:
+        Actor.log.debug(f"detailIntro skipped: {e}")
+        intro = []
+    if intro:
+        info = {k: v for k, v in intro[0].items() if k not in ("contentId", "contentid", "langDivCd") and s(v) and v != "0"}
+        if info:
+            out["intro"] = info
     return out
 
 

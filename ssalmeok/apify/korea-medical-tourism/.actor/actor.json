@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "korea-medical-tourism",
-  "title": "Korea Medical Tourism API - Hospitals & Clinics for Foreign Patients",
+  "title": "Korea Medical Tourism API - Clinics for Foreign Patients",
   "description": "Hospitals, clinics and medical-tourism facilities in South Korea that serve foreign patients, from the official Korea Tourism Organization API. English, Japanese, Chinese and Russian. GPS, contacts, specialties and details. Uses your free data.go.kr key.",
   "version": "0.1",
   "buildTag": "latest",

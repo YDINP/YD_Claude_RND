@@ -5,7 +5,9 @@ Get the **official list of hospitals, clinics and medical-tourism facilities in 
 - **Official source, not scraping.** No proxies or captchas, and nothing breaks when a website redesigns.
 - **Built for foreign-patient work:** names, addresses and descriptions are already in the patient's language.
 - **Search three ways:** all facilities in a region, keyword search (e.g. "dermatology", "Gangnam"), or everything within a radius of a hotel or address.
-- **Clean JSON:** GPS coordinates, phone, photo, update date and image license, plus optional overview, homepage and medical details.
+- **About 270 facilities** per language (hospitals, clinics, plastic surgery, dermatology, dental, Korean medicine, health check-up centers).
+- **Medical details for each facility** (with `includeDetails`): main specialties, special treatments, languages spoken by staff, international coordinator on site, online booking, foreign-patient facilities, consultation contact (LINE, WeChat, KakaoTalk...), website and history.
+- **Clean JSON:** GPS coordinates, photo, update date and image license.
 
 Use cases: medical-tourism agencies and facilitators, hotel concierge and travel apps, insurance and assistance companies building provider lists, market research on Korea's medical-tourism supply, lead lists for B2B services to clinics.
 
@@ -62,7 +64,17 @@ Example: all medical-tourism facilities in Gangnam, in English, with details:
   "attributes": { "...": "other fields the API returns for this facility" },
   "overview": "...",
   "homepage": "...",
-  "medical": { "...": "medical-tourism details" }
+  "medical": {
+    "facilityCategory": "Medical Institution",
+    "institutionType": "Clinic",
+    "mainSpecialties": ["Dermatology"],
+    "specialTreatments": "Antiaging treatments, acne scars, pigmentation ...",
+    "languagesSupported": ["English", "Japanese", "Chinese"],
+    "internationalCoordinator": true,
+    "onlineBooking": true,
+    "consultationContact": "https://line.me/...",
+    "website": "https://..."
+  }
 }
 ```
 
@@ -78,7 +90,7 @@ Korea Tourism Organization via data.go.kr, with no restriction on the scope of u
 
 ## 한국어 안내
 
-**한국관광공사 의료관광정보 API(공식)**에서 외국인 환자를 받는 병원·의원·의료관광 시설 목록을 **영어·일본어·중국어·러시아어**로 받습니다. 지역별 목록, 키워드 검색, 좌표 반경 검색을 지원하고 좌표·전화·사진·상세(개요·홈페이지·의료 정보)를 JSON으로 줍니다.
+**한국관광공사 의료관광정보 API(공식)**에서 외국인 환자를 받는 병원·의원·의료관광 시설 목록을 **영어·일본어·중국어·러시아어**로 받습니다(언어별 약 270곳). 상세 옵션에서 진료과목·특화 시술·상담 가능 언어·국제 코디네이터 상주·온라인 예약·상담 채널까지 영문 필드로 정리합니다. 지역별 목록, 키워드 검색, 좌표 반경 검색을 지원하고 좌표·전화·사진·상세(개요·홈페이지·의료 정보)를 JSON으로 줍니다.
 
 **필요한 것:** 공공데이터포털 인증키(무료, 자동 승인) — data.go.kr 에서 「한국관광공사_의료관광정보」(15143913) 활용신청 후 Decoding 키를 `serviceKey` 에 넣으세요.
 

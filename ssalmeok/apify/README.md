@@ -7,10 +7,12 @@
 | 액터 | 주소 | 상태 | 가격 |
 |---|---|---|---|
 | `korea-tourism-api` 한국관광공사 TourAPI (축제·관광지·음식점·숙박, 9개 언어) | https://apify.com/kapilab/korea-tourism-api (콘솔 ID Za85MXe3HmSbM3FOn) | **공개(무료)** 12/15 02:1x, 빌드 0.0.3. 스토어 검색 노출은 Apify 자동 점검 후(최대 3일) | 지금 무료. 지급 정보가 들어오면 pay-per-event `place` $0.001·`place-with-details` $0.003 적용(공개 뒤 가격 변경은 14일 뒤 효력) |
+| `korea-medical-tourism` 한국관광공사 의료관광정보 (외국인 환자 유치 병원·의원 약 270곳, 영·일·중·러, 진료과목·상담 언어·국제 코디네이터·온라인 예약·상담 채널) | https://apify.com/kapilab/korea-medical-tourism (ID 4gDDSppKtTYQ9ifJw) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `facility` $0.002·`facility-with-details` $0.005 |
+| `korea-tourism-visitor-stats` 한국관광공사 빅데이터 지역별 방문자수 (광역 16·기초 약 250, 현지인·외지인·외국인, 일별·월 합계, 영문 지역명) | https://apify.com/kapilab/korea-tourism-visitor-stats (ID R3JgODyk9yJblzmJT) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `stat-row` $0.0005 |
 
 공개 프로필: 사용자 이름 `kapilab`, 표시 이름 Kapi Lab, 영문 소개 1줄·README, 사진 없음, 연락 이메일 비공개 (12/15 사용자 위임 「웬만하면 알아서」). 옛 이름 sizeable_valleyfloor 는 버림.
 
-### 사용자가 해야 할 것 (남은 하나)
+### 사용자가 해야 할 것 (남은 하나) — 12/15 03:1x 재확인: 아직 미반영
 - Apify 콘솔 → 액터 Publishing → Monetization → **Set up monetization**: 청구지·지급 수단(PayPal/Payoneer)·세금 양식. 본인 정보라 에이전트가 하지 않음. 지급은 PayPal 최소 $20, 은행 최소 $100, 매월 11일 정산. 끝나면 에이전트가 `korea-tourism-api/.actor/pay_per_event.json` 값으로 가격을 넣는다(14일 뒤 효력).
 
 ## 대상 고르기: 왜 TourAPI 인가
@@ -23,6 +25,18 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 - **허용 범위가 분명하다.** data.go.kr 표기 「이용허락범위 제한 없음」, 사진은 공공누리 1·3유형(출력에 `imageLicense` 로 표시). 공식 API 라 robots·약관 위반 소지가 없고, 사이트 개편으로 깨지지 않는다.
 
 약점: 구매자가 data.go.kr 키를 직접 받아야 한다(BYO 키). 해외 구매자에게는 이게 진입 장벽이다. README 에 영문 발급 절차를 넣었다. «키 없이 바로 쓰기»(우리 키 공유)는 개발계정 일 1,000건 한도와 재배포 조건을 확인한 뒤 2차로 검토(코디 결정 12/15).
+
+## 2·3호 (12/15 코디 지시 「첫 달 기다리지 말고 액터 수를 늘려라」)
+
+선정 조건: 공공누리·이용허락범위 제한 없음 + Apify 스토어에 같은 대상이 없거나 사용자 1~2명 + 해외 구매자 수요(영문 데이터 또는 B2B 리서치). 스토어 검색 「korea medical tourism / medical tourism / korea hospital」에 한국 의료관광 액터 0, 「korea tourism statistics / korea visitors」에 0. (캠핑장 `ovelu/korea-camping-sites`, 두루누비 `ovelu/korea-walking-trails` 는 이미 있어 제외.)
+
+- 2호 의료관광: data.go.kr 15143913 (MdclTursmService). 상세 기능 `detailMdclTursm` 의 진료과목·특화 시술·상담 언어·국제 코디네이터 상주·온라인 예약·상담 채널(LINE 등)을 영문 필드로 정리한 게 핵심 가치. 실데이터: 서울 20곳 상세 포함, 일본어 키워드 「江南」, 중국어 강남역 반경 1.5km 거리순 모두 정상. 언어별 약 270곳.
+- 3호 방문자수: data.go.kr 15101972 (DataLabService). 원천은 약 한 달 늦게 올라옴(12/15 기준 11/14 까지) → 날짜를 비우면 최근 날짜를 거꾸로 찾아 씀. 2026년 「전남광주통합특별시」(코드 12) 반영, 기초 지자체 행에는 광역 이름이 없어 코드 앞 두 자리로 붙임. 실데이터: 10~11월 외국인 월 합계(서울 10월 5,229,005명 등), 강릉시·서귀포시 외국인 일별.
+- 4호 후보: 웰니스관광정보 15144030 (WellnessTursmService, 활용신청 승인됨). 의료관광과 같은 구조라 빨리 만들 수 있음.
+- data.go.kr 활용신청 3건(의료관광·웰니스·방문자수)은 사용자 로그인 세션으로 에이전트가 신청, 모두 즉시 자동승인.
+
+## 공개 프로필 정리
+- 프로필 사진이 실명 이니셜 이미지(「용진」)였어서 삭제 → 기본 KP 아바타. 프로필 README 에 액터 3개 목록.
 
 ## 2호 후보 (키 없는 공개 데이터)
 
@@ -43,6 +57,7 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 
 - Apify CLI 로그인 없이 콘솔 Web IDE 로 올렸다. Monaco 모델을 스크립트로 바꾸면 저장되지 않는다. 파일을 트리에서 열고 전체 선택 후 붙여넣기(`keyboard.paste`)해야 저장된다. 새 파일은 업로드 아이콘 → 이름 바꾸기에 `my_actor/tourapi.py` 처럼 경로를 넣으면 폴더로 옮겨진다.
 - 공개하려면 출력 스키마(`.actor/output_schema.json`, actor.json `outputSchema`)가 있어야 한다.
+- 콘솔에서 페이지를 옮길 때 렌더러가 자주 멈춘다(Monaco). 멈추면 새 탭을 열고 옛 탭을 닫는다. 이름(63자 제한)·고유 이름·설명은 제목 옆 연필 아이콘 대화상자에서 한 번에 바꾼다(「Match unique name to title」 끄기).
 - 콘솔 패키지 이름이 템플릿 기본값 `my_actor` 라 저장소도 같게 맞췄다.
 - 코드 고치면: 저장소 파일 수정 → 콘솔 Source 에서 같은 파일에 붙여넣기 → Save & build. CLI 를 쓰려면 사용자가 `! apify login` 1회.
 

@@ -24,6 +24,14 @@ def mock_transport(fixtures_dir: str) -> httpx.MockTransport:
                 "errMsg": "SERVICE_KEY_IS_NOT_REGISTERED_ERROR", "returnAuthMsg": "x", "returnReasonCode": "30"}}})
         op = request.url.path.rsplit("/", 1)[-1]
         page = q.get("pageNo", "1")
+        dated = root / f"{op}_{q.get('startYmd')}.json"
+        if q.get("startYmd") and q.get("startYmd") == q.get("endYmd") and q.get("numOfRows") == "1":
+            f = dated if dated.exists() else None
+            if f is None:
+                body = {"response": {"header": {"resultCode": "0000", "resultMsg": "OK"},
+                                     "body": {"items": "", "numOfRows": 1, "pageNo": 1, "totalCount": 0}}}
+                return httpx.Response(200, json=body)
+            return httpx.Response(200, text=f.read_text(encoding="utf-8"))
         f = root / f"{op}_p{page}.json"
         if not f.exists():
             f = root / f"{op}.json"

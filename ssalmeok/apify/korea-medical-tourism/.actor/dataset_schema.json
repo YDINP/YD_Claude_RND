@@ -133,6 +133,13 @@
         "type": [
           "object",
           "null"
+        ],
+        "description": "facilityCategory, institutionType, mainSpecialties, specialTreatments, languagesSupported, onlineBooking, internationalCoordinator, foreignPatientFacilities, consultationContact, website, socialMedia, partnerHospitals, treatmentPackages, history"
+      },
+      "telName": {
+        "type": [
+          "string",
+          "null"
         ]
       }
     }

@@ -26,15 +26,22 @@ def test_bad_keys():
 
 
 def test_normalize_keeps_extra_attributes():
-    raw = {"contentid": "1", "title": " A ", "mapx": "127", "mapy": "37.5", "mdclTursmField": "Derm", "tel": ""}
+    raw = {"contentId": "1", "title": " A ", "mapX": "127", "mapY": "37.5", "baseAddr": "Seoul",
+           "mdfcnDt": "20261201120000", "wellnessThemaCd": "EX050300", "tel": ""}
     row = normalize(raw, "en")
-    assert row["name"] == "A" and row["latitude"] == 37.5 and row["tel"] is None
-    assert row["attributes"] == {"mdclTursmField": "Derm"}
+    assert row["name"] == "A" and row["latitude"] == 37.5 and row["tel"] is None and row["address"] == "Seoul"
+    assert row["modifiedAt"] == "2026-12-01T12:00:00+09:00"
+    assert row["attributes"] == {"wellnessThemaCd": "EX050300"}
 
 
 def test_details_tolerates_missing_operation():
     d = details(client(), "800001")
-    assert d["overview"] and d["medical"]["mdclDept"]
+    assert d["overview"] == "[MOCK] line1\nline2"
+    m = d["medical"]
+    assert m["languagesSupported"] == ["English", "Japanese"]
+    assert m["onlineBooking"] is True and m["internationalCoordinator"] is False
+    assert m["mainSpecialties"] == ["Dermatology"] and "socialMedia" not in m
+    assert m["other"] == {"newField": "x"}
     assert "intro" not in d
 
 

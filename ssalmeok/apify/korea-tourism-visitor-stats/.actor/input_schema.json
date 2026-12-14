@@ -19,11 +19,11 @@
         "district"
       ],
       "enumTitles": [
-        "Province / metropolitan city (17)",
+        "Province / metropolitan city (16)",
         "City / county / district (~250)"
       ],
       "default": "province",
-      "description": "Province = 17 top-level regions. District = cities, counties and districts."
+      "description": "Province = 16 top-level regions (2026 map). District = cities, counties and districts."
     },
     "startDate": {
       "title": "From date",

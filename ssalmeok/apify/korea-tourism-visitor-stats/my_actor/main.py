@@ -18,6 +18,13 @@ PROVINCES_EN = {
     "경기도": "Gyeonggi", "강원도": "Gangwon", "강원특별자치도": "Gangwon", "충청북도": "Chungbuk",
     "충청남도": "Chungnam", "전라북도": "Jeonbuk", "전북특별자치도": "Jeonbuk", "전라남도": "Jeonnam",
     "경상북도": "Gyeongbuk", "경상남도": "Gyeongnam", "제주특별자치도": "Jeju",
+    "전남광주통합특별시": "Jeonnam-Gwangju",
+}
+PROVINCE_BY_CODE = {
+    "11": "서울특별시", "12": "전남광주통합특별시", "26": "부산광역시", "27": "대구광역시", "28": "인천광역시",
+    "29": "광주광역시", "30": "대전광역시", "31": "울산광역시", "36": "세종특별자치시", "41": "경기도",
+    "42": "강원도", "43": "충청북도", "44": "충청남도", "45": "전라북도", "46": "전라남도", "47": "경상북도",
+    "48": "경상남도", "50": "제주특별자치도", "51": "강원특별자치도", "52": "전북특별자치도",
 }
 VISITOR_TYPES = {"1": "local_resident", "2": "domestic_visitor", "3": "foreign_visitor"}
 
@@ -28,11 +35,13 @@ KEY_HELP = (
 
 
 def normalize(raw: dict, level: str) -> dict:
-    region_ko = s(raw.get("areaNm"))
+    district_code = s(raw.get("signguCode"))
+    region_code = s(raw.get("areaCode")) or (district_code[:2] if district_code else None)
+    region_ko = s(raw.get("areaNm")) or PROVINCE_BY_CODE.get(region_code or "")
     row = {
         "date": iso_date(s(raw.get("baseYmd"))),
         "level": level,
-        "regionCode": s(raw.get("areaCode")),
+        "regionCode": region_code,
         "regionName": region_ko,
         "regionNameEn": PROVINCES_EN.get(region_ko or ""),
         "visitorTypeCode": s(raw.get("touDivCd")),
@@ -40,16 +49,27 @@ def normalize(raw: dict, level: str) -> dict:
         "visitorTypeName": s(raw.get("touDivNm")),
         "dayOfWeekCode": s(raw.get("daywkDivCd")),
         "dayOfWeekName": s(raw.get("daywkDivNm")),
-        "visitors": num(raw.get("touNum")),
+        "visitors": round(num(raw.get("touNum")), 2) if num(raw.get("touNum")) is not None else None,
     }
     if level == "district":
-        row["districtCode"] = s(raw.get("signguCode"))
+        row["districtCode"] = district_code
         row["districtName"] = s(raw.get("signguNm"))
     return row
 
 
-def date_range(inp: dict) -> tuple[str, str]:
-    end = inp.get("endDate") or (date.today() - timedelta(days=7)).isoformat()
+def latest_available(client: KtoClient, operation: str, today: date | None = None) -> date:
+    day = (today or date.today()) - timedelta(days=10)
+    for _ in range(90):
+        ymd = day.strftime("%Y%m%d")
+        body = client.call(operation, {"startYmd": ymd, "endYmd": ymd, "numOfRows": 1, "pageNo": 1})
+        if int(body.get("totalCount") or 0) > 0:
+            return day
+        day -= timedelta(days=1)
+    raise ValueError("no data found in the last 100 days; set startDate and endDate")
+
+
+def date_range(inp: dict, latest: date | None = None) -> tuple[str, str]:
+    end = inp.get("endDate") or (latest or date.today()).isoformat()
     start = inp.get("startDate") or (date.fromisoformat(end) - timedelta(days=6)).isoformat()
     if start > end:
         raise ValueError("startDate must be on or before endDate")
@@ -108,14 +128,18 @@ async def main() -> None:
         if level not in OPERATIONS:
             await Actor.fail(status_message="level must be 'province' or 'district'")
             return
+        client = make_client(key)
         try:
-            start, end = date_range(inp)
-        except ValueError as e:
-            await Actor.fail(status_message=str(e))
+            latest = None if inp.get("endDate") else latest_available(client, OPERATIONS[level])
+            start, end = date_range(inp, latest)
+        except (ValueError, KtoApiError) as e:
+            msg = str(e)
+            if "SERVICE_KEY" in msg:
+                msg = f"{msg}. {KEY_HELP}"
+            await Actor.fail(status_message=msg)
             return
         monthly = bool(inp.get("monthlySummary"))
         limit = int(inp.get("maxItems", 100000))
-        client = make_client(key)
         Actor.log.info(f"level={level} {start}..{end} monthly={monthly}")
         rows: list[dict] = []
         try:
