@@ -13,7 +13,7 @@ T = 'D:/Temp/freecash-work/t1/'
 XS = [1119 + 117 * i for i in range(7)]
 YS = [591 + 118 * j for j in range(9)]
 OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|탭|OK')
-BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}|두\s*배|영상|시청')  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
+BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}|두\s*배|영상|시청|설치|다운로드|Install|Play|MISTPLAY')  # 코디 05:2x: 광고 끝 화면 '지금 설치' 청록 버튼을 누른 사고  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
 def sh(c):
@@ -365,6 +365,7 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
 
 
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
+    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I): log('popup: ad activity on top -> no tap'); return False  # 광고 화면에선 버튼 안 누름
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
     t = ocr(im, 1471, 1100, 520, 420)
@@ -667,7 +668,7 @@ def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에
     if EN100 is None: return False
     sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); hit = None
     for _ in range(5):
-        im2 = shot(fresh=True)
+        im2 = shot(None)  # 코디 05:2x: 스트림 프레임에선 영상 아이콘 흰 네모가 흐려져 '보석'(영상) 칸을 무료로 보고 광고 재생 → 원본 screencap
         if im2 is None: break
         _, mv, _, ml = cv2.minMaxLoc(cv2.matchTemplate(im2, EN100, cv2.TM_CCOEFF_NORMED))
         if mv > 0.7: hit = ml; break
@@ -682,7 +683,7 @@ def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에
             hv = cv2.cvtColor(b, cv2.COLOR_BGR2HSV); green = (cv2.inRange(hv, (35, 80, 80), (85, 255, 255)) > 0).mean()
             vid = (b[:, :90].min(axis=2) > 225).mean()  # 영상 아이콘 = 버튼 왼쪽 흰 네모
             priceguard._cache.clear(); t = ocr(im2, bx, by, 130, 40) or ''
-            if green > 0.35 and vid < 0.06 and '무료' in t and not GEM_BAD.search(t):
+            if green > 0.35 and vid < 0.03 and re.fullmatch(r'\s*무료\s*[!！]?\s*', t or '') and '보석' not in (ocr(im2, bx, by - 92, 140, 30) or ''):  # 글자가 정확히 '무료!' 일 때만(영상 아이콘은 '圈' 등으로 붙음), 보석 칸은 늘 영상이라 제외
                 lab = ocr(im2, bx, by - 92, 140, 30) or ''
                 sh(f'input tap {bx} {by}'); time.sleep(2.5); im3 = shot(None)
                 mid = ocr(im3, 1470, 920, 900, 600) if im3 is not None else ''
