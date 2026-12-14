@@ -622,7 +622,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     im0 = shot()
     xs = []; cid = []; ncard = 0; cards = {}; spans = []
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
-        row = im0[504:508, 200:1300].mean(axis=(0, 2)) > 225; st = None
+        row = (im0[502:511, 200:1300].mean(axis=2) > 225).any(axis=0)  # 코디 22:1x: 빨간 배지가 504줄 흰 띠를 끊어 게×2 카드를 못 찾음 → 9줄 중 하나라도 흰색; st = None
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
@@ -1138,6 +1138,7 @@ def main(dur):
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
+        if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
         cmiss0 = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
         cmiss = [c for c in cmiss0 if c]
