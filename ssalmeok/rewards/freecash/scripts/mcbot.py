@@ -736,6 +736,11 @@ BUILD = {'need': 45, 'at': 0}
 COINS = []
 
 
+def coin_now():  # 코디 18:5x: 코인 판독이 370 을 270 으로 자주 읽음(3→2) → 최근 5분 판독 최댓값
+    v = [c for t, c in COINS if time.time() - t < 300]
+    return max(v) if v else 0
+
+
 def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 분리) → 건설 ETA
     now = time.time(); pts = [(t, v) for t, v in COINS if now - t <= 3600]
     if len(pts) < 2: return None
@@ -748,7 +753,7 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
             if l[:11] >= cut and '판매' in l:
                 mm = re.search(r'\+(\d+)', l); sale += int(mm.group(1)) if mm else 0
     except Exception: pass
-    sale = min(sale, gain); rate = gain / hrs; cur = pts[-1][1]; need = BUILD.get('need') or 0
+    sale = min(sale, gain); rate = gain / hrs; cur = coin_now() or pts[-1][1]; need = BUILD.get('need') or 0
     eta = 0 if cur >= need else (round((need - cur) / rate, 1) if rate > 0 else '∞')
     return f'coin {cur}/{need} coin/h {int(rate)} (납품 {int((gain - sale) / hrs)}·판매 {int(sale / hrs)}) build_eta {eta}h'
 
@@ -756,6 +761,7 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
     c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
     if c and int(c[0]) < 100000: COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
+    if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
     near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
     if time.time() - BUILD['at'] < (45 if near else 120): return False  # 코디 16:4x: 건설 코인 가까우면 45초마다 확인(즉시 건설)
     BUILD['at'] = time.time()
@@ -1009,7 +1015,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['needs'] = []; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['needs'] = []; COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
@@ -1142,7 +1148,7 @@ def main(dur):
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
-        if (free <= 4 or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > 180))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
+        if (free <= 4 or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > (20 if 0 < (BUILD.get('need') or 0) - coin_now() <= 30 else 180)))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free <= 4 and recycle(named): continue  # 코디 14:2x: 빈칸 4 이하면(에너지 무관) 의뢰 체인 밖 Lv1 짝 없는 아이템 무료 재활용으로 칸 확보  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
         en_now = int(en[0]) if en else getattr(main, 'en_last', None)  # 17:2x: 'en0' 은 아무도 안 쓰는 이름이라 늘 None → 에너지 18 에서도 생산(회복분 즉시 소모)  # 코디 16:5x: 에너지 판독 실패(None)여도 마지막 값으로 20 미만 판정
