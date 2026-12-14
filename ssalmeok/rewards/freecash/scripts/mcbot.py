@@ -16,7 +16,21 @@ BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패�
 
 
 def sh(c):
-    subprocess.run([ADB, 'shell', c], timeout=30); sh.t = time.time()
+    try: subprocess.run([ADB, 'shell', c], timeout=30)
+    except subprocess.TimeoutExpired: log('adb timeout', c[:30])  # 코디 12:0x: 11:55 adb 탭 30초 초과로 r91 이 죽음 → 이번 탭만 건너뜀
+    sh.t = time.time()
+
+
+def adb_ok():  # 코디 12:0x: 태블릿 adb 끊기면 'bring MC front' 헛반복 → 끊긴 동안은 30초마다 adb connect 만
+    try: st = subprocess.run([ADB, 'get-state'], capture_output=True, text=True, timeout=15).stdout.strip()
+    except subprocess.TimeoutExpired: st = ''
+    if st == 'device': return True
+    if time.time() - getattr(adb_ok, 'at', 0) > 30:
+        adb_ok.at = time.time()
+        try: r = subprocess.run([ADB, 'connect', os.environ.get('ANDROID_SERIAL', '100.84.16.7:45045')], capture_output=True, text=True, timeout=20).stdout.strip()
+        except subprocess.TimeoutExpired: r = 'timeout'
+        log('adb offline -> connect:', r[:60])
+    return False
 
 
 LIVE = 'D:/Temp/freecash-work/live/last.jpg'  # 코디 18:1x: t1 실시간 스트림(반 크기 4fps) — 판 판독은 이 프레임(screencap 2.7초 → 즉시)
@@ -737,6 +751,9 @@ def main(dur):
             if time.time() < until: time.sleep(30); main.idle_s = getattr(main, 'idle_s', 0) + 30; continue
             os.remove(T + 'mc.yield'); main.top_at = 0; log('yield over -> back to merge camp')
         if time.time() - getattr(main, 'stale_at', 0) > 30: main.stale_at = time.time(); stale_locks()
+        if time.time() - getattr(main, 'adb_at', 0) > 20:
+            main.adb_at = time.time()
+            if not adb_ok(): main.adb_at = 0; time.sleep(10); continue
         if locked():  # 코디 00:5x: 헌터W 가 화면 쓰는 동안에도 상태 1분마다(양보 중 표시)
             if time.time() - lv_at > 60:
                 lv_at = time.time(); st = open(T + 'mc_state.txt', encoding='utf-8').read().split(' ', 1)[-1].split(' (양보')[0].strip() if os.path.exists(T + 'mc_state.txt') else ''
