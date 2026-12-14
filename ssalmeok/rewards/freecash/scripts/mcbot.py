@@ -269,7 +269,7 @@ def probe(k):
             if ORDER.get('name') == old_: ORDER['name'] = nm
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
-    if re.search(r'탭 *해서.{0,12}획득', t or '') and '생산' not in t:  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
+    if (re.search(r'탭 *해서.{0,12}획득', t or '') or re.search(r'^(골드|코인)|골드\(', t or '')) and '생산' not in t:  # 코디 16:4x: 코인 아이템 즉시 수령  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
@@ -580,6 +580,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if not v and st is not None:
                 if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
+    coins = []
+    for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
+        nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
+        coins.append(int(nums[-1]) if nums else 0)
+    ORDER['coins'] = coins
     unread = 0; nonord = {}
     for ci, cx in list(zip(cid, xs))[:15]:
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
@@ -689,9 +694,11 @@ BUILD = {'need': 45, 'at': 0}
 
 
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
-    if time.time() - BUILD['at'] < 120: return False  # 20:2x: 10분 → 2분(코인 50 모인 채 의뢰 카드 없이 대기)
-    BUILD['at'] = time.time()
     c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
+    near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
+    if time.time() - BUILD['at'] < (45 if near else 120): return False  # 코디 16:4x: 건설 코인 가까우면 45초마다 확인(즉시 건설)
+    BUILD['at'] = time.time()
+    if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']): return False  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
     m = re.search(r'(\d+)\D(\d+)', ocr(im2, 1132, 772, 90, 30)) if im2 is not None else None  # '45/45' 가 '45145' 로 읽힘
@@ -937,7 +944,7 @@ def main(dur):
         bt = '' if calm else ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
         if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200 and time.time() - getattr(main, 'vb_at', 0) > 60):  # 14:4x: 건설 연출의 초록 잔디를 버튼으로 오인해 6회 — 색만으로는 1분에 1번  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
-            main.vb_at = time.time(); sh('input tap 1470 1570'); log('village build'); re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
+            main.vb_at = time.time(); main.lvx_at = time.time() - 540; sh('input tap 1470 1570'); log('village build');  # 건설 직후 1분 뒤 링 % 재측정 re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
@@ -1004,9 +1011,12 @@ def main(dur):
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
-        cmiss = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
-        cmiss = [c for c in cmiss if c]
-        if cmiss: k_ = min(len(c) for c in cmiss); miss = [o for c in cmiss if len(c) == k_ for o in c]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
+        cmiss0 = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
+        cmiss = [c for c in cmiss0 if c]
+        if cmiss:
+            k_ = min(len(c) for c in cmiss); cc = ORDER.get('coins') or []
+            best = sorted([i for i, c in enumerate(cmiss0) if c and len(c) == k_], key=lambda i: -(cc[i] if i < len(cc) else 0))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
+            miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
@@ -1063,7 +1073,7 @@ def main(dur):
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
-        if (free <= 4 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
+        if (free <= 4 or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > 180))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free <= 4 and recycle(named): continue  # 코디 14:2x: 빈칸 4 이하면(에너지 무관) 의뢰 체인 밖 Lv1 짝 없는 아이템 무료 재활용으로 칸 확보  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
         if gens and free > 0 and (not en or int(en[0]) >= 20):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
