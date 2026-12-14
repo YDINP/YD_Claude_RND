@@ -426,6 +426,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '초밥4', '초밥5', '초밥6', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 추억4', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
 ORDER = {'name': None, 'at': 0}
@@ -458,7 +459,8 @@ def edist(a, b):
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
     n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플'}.get(n, n)
     if not n: return n
-    if '놀이공원' in n: return '마리의 놀이공원'  # 코디 22:4x: 이야기 7단계 '마리의 놀이공원 …'
+    if '놀이공원' in n: return '마리의 놀이공원'
+    if re.search(r'새우 *[튀위]', n): return '새우 튀김'  # 코디 22:4x: 이야기 7단계 '마리의 놀이공원 …'
     if re.search(r'오래|리의', n):  # 코디 15:5x: 이야기 품목 OCR 깨짐('의 오래된 턴케'·'121 오래된 민케') — 끝 글자로 사진/틴케이스
         if re.search(r'케|이스', n): return '마리의 오래된 틴케이스'
         if re.search(r'사|진', n.split('오래')[-1] if '오래' in n else n): return '마리의 오래된 사진'
@@ -663,7 +665,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if k is None and not re.search(r'[가-힣]{2}', t or ''):  # 제목 못 읽음 + 생산지 아이콘이 보라 산호면 바다 체인
             ci_ = cv2.inRange(cv2.cvtColor(im[1127:1207, 1502:1582], cv2.COLOR_BGR2HSV), (125, 60, 80), (165, 255, 255))
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
-        if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
+        if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1
+        if k is None and re.search(r'새우|초밥|튀김|위김', t or ''): k = len(CHAINS) - 3  # 초밥 계열  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
         if k is None and y < 260 and not re.search(r'[가-힣]{2}', t or ''): k = 2  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
@@ -703,7 +706,8 @@ SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤
 
 def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
     if re.search(r'사진|액자|리의 오래|추억|놀이공원|마리의', order or ''): return '추억'  # 코디 15:1x: 이야기 카드 '마리의 오래된 사진'(10단계) 생산지 = '마리의 추억상자'(이야기 보상 상자에서 나온 생성기, 무료)
-    if re.search(r'오징어|게$|해마|랍스터|람스터|조개|불가사리|문어|새우|물고기|해초|산호', order or ''): return '산호초'  # 코디 21:5x: 바다 품목은 산호초 생산기(오징어 → None 이라 배정 안 됨)
+    if re.search(r'초밥|튀김|위김|새우|김밥|주먹밥', order or ''): return '람스터'  # 초밥 계열은 랍스터 생산기
+    if re.search(r'오징어|게$|해마|랍스터|람스터|조개|불가사리|문어|물고기|해초|산호', order or ''): return '산호초'  # 코디 21:5x: 바다 품목은 산호초 생산기(오징어 → None 이라 배정 안 됨)
     if canon(order) in CHAINS[2] + CHAINS[3] or SNACK.search(order or ''): return '스낵'
     return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
@@ -1152,7 +1156,7 @@ def main(dur):
             pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]
             def can_make(o):  # 코디 22:2x: 모자란 품목의 생산기가 판에 있고 막힘(BADG)·쿨다운이 아니어야 그 카드에 집중
                 g_ = gen_for(o); now_ = time.time()
-                return any(re.search({'추억': r'추억|억상자|역상자|리의', '과일': r'과일|채소|개소', '스낵': r'스낵|스택|스넥', '산호초': r'산호'}.get(g_, '^$'), GNAME.get(k_, '')) and BADG.get(k_, 0) < now_ and COOL.get(k_, 0) < now_ for k_ in GENS)
+                return any(re.search({'추억': r'추억|억상자|역상자|리의', '과일': r'과일|채소|개소', '스낵': r'스낵|스택|스넥', '산호초': r'산호', '람스터': r'람스터|랍스터'}.get(g_, '^$'), GNAME.get(k_, '')) and BADG.get(k_, 0) < now_ and COOL.get(k_, 0) < now_ for k_ in GENS)
             pool = [i for i in pool if all(can_make(o) for o in cmiss0[i])] or pool  # 틴케이스(추억상자 막힘) 카드만 붙잡고 생산 0 이던 것  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
             k_ = min(len(cmiss0[i]) for i in pool)
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
