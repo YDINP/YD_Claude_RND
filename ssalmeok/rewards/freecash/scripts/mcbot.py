@@ -812,6 +812,12 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                     if lvm and 1 <= int(lvm.group(1)) <= 10: n_ = CHAINS[-1][int(lvm.group(1)) - 1]
                     sh('input tap 1842 304'); time.sleep(1.2); log('story item info', repr(it_), '->', n_)
                     cards.setdefault(ci, []); n_ in cards[ci] or cards[ci].append(n_); n_ in names or names.append(n_); nonord[ci] = 9; continue
+                cn_i = canon(it_.strip()) if it_ else ''
+                if cn_i and any(cn_i in ch for ch in CHAINS):  # 코디 08:4x: 1품목 카드(초콜릿 Lv9 등)는 탭하면 의뢰 창 대신 품목 정보 창 — 제목이 계열표에 있으면 그 품목으로
+                    lvm = re.search(r'(\d+)', (ocr(im, 1472, 691, 160, 45) or '').replace('S', '5').replace('u', '4')); k_i = next(i for i, ch in enumerate(CHAINS) if cn_i in ch)
+                    if lvm and 1 <= int(lvm.group(1)) <= len(CHAINS[k_i]): cn_i = CHAINS[k_i][int(lvm.group(1)) - 1]
+                    sh('input tap 1842 304'); time.sleep(1.2); log('item info as order', repr(it_), '->', cn_i)
+                    cards.setdefault(ci, []); cn_i in cards[ci] or cards[ci].append(cn_i); cn_i in names or names.append(cn_i); nonord[ci] = 9; continue
                 if not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
             nonord[ci] = nonord.get(ci, 0) + 1
             if nonord[ci] >= 3 or (nonord[ci] >= 2 and ci not in cards): SKIPCARD[spans[ci][0] // 60] = time.time() + 600; log('card', ci, 'opens item info only -> skip 10min')
@@ -1349,7 +1355,7 @@ def main(dur):
             elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
                 main.cardlog_at = time.time(); co_ = ORDER.get('coins') or []
-                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c)} 모자람[{','.join(cmiss0[i]) or '없음'}] 코인{co_[i] if i < len(co_) else '?'}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
