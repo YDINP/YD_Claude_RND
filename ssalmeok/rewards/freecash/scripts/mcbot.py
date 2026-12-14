@@ -1213,7 +1213,8 @@ def main(dur):
         hm_ = time.strftime('%H:%M')
         if on_board(im) and (time.time() - getattr(main, 'mis_at', 0) > 3600 or (hm_ in ('23:30', '23:31', '23:50', '23:51') and time.time() - getattr(main, 'mis_at', 0) > 300)):
             main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
-        if on_board(im) and time.time() - getattr(main, 'shf_at', time.time() - 3000) > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
+        if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
+        if on_board(im) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
