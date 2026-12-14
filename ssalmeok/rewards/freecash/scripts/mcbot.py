@@ -355,11 +355,16 @@ def chain_by_icon(im, y):
 CHREF = {k: np.load(T + f'mc_chainref{k}.npy') for k in range(len(CHAINS)) if os.path.exists(T + f'mc_chainref{k}.npy')}
 
 
-def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 그 오른쪽 빨간 X(흰 X 든 빨간 원)
-    y = bar_y(im)
-    if y is None or y < 40: return False
-    c = im[y - 30:y + 31, 1812:1873].astype(int)
-    return float(((c[..., 2] > 200) & (c[..., 1] < 120) & (c[..., 0] < 110)).mean()) > 0.2
+def order_x(im):  # 의뢰 창 오른쪽 위 빨간 X 의 y(띠 x 1790~1900, y 80~620 에서 가장 큰 빨간 덩어리) — 코디 09:2x: 큰 창은 제목 띠 추정 y 가 60px 어긋나 X 확인 실패
+    c = im[80:620, 1790:1900].astype(int)
+    m = (((c[..., 2] > 200) & (c[..., 1] < 120) & (c[..., 0] < 110)) * 255).astype(np.uint8)
+    cs = [b for b in (cv2.boundingRect(x) for x in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]) if 25 < b[2] < 115 and 25 < b[3] < 115]
+    if not cs: return None
+    x, y, w, h = max(cs, key=lambda b: b[2] * b[3]); return 80 + y + h // 2
+
+
+def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 오른쪽 위 빨간 X(흰 X 든 빨간 원)
+    return bar_y(im) is not None and order_x(im) is not None
 
 
 def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
@@ -410,7 +415,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
             if im is not None and not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
             continue
-        y = bar_y(im) or 372; sh(f'input tap 1842 {y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
+        y = bar_y(im) or 372; sh(f'input tap 1842 {order_x(im) or y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
         t = title_ocr(im)
         n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
@@ -432,7 +437,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(1.6)  # 코디 09:2x: 창 닫히는 중에 다음 카드를 누르면 탭이 씹혀 다음 칸(프레첼)을 못 읽음
     im1 = shot(fresh=True)
-    if im1 is not None and order_open(im1): sh(f'input tap 1842 {bar_y(im1) or 372}'); log('order window still open -> X')
+    if im1 is not None and order_open(im1): sh(f'input tap 1842 {order_x(im1) or bar_y(im1) or 372}'); log('order window still open -> X')
     ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
     if not unread: ORDER['cards'] = [cards.get(k, []) for k in range(ncard)]; ORDER['spans'] = spans
@@ -707,7 +712,7 @@ def main(dur):
         if getattr(main, 'front_at', 0):  # 코디 00:5x: 복귀 뒤 판 화면까지 걸린 시간, 2분 넘으면 다시 am start
             if on_board(im): log('MC board after %ds' % (time.time() - main.front_at)); main.front_at = 0
             elif time.time() - main.front_at > 120: log('MC not on board 2min after front -> am start again'); sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); main.front_at = time.time()
-        if order_open(im): sh(f'input tap 1842 {bar_y(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
+        if order_open(im): sh(f'input tap 1842 {order_x(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
