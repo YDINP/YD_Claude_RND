@@ -1183,6 +1183,12 @@ def main(dur):
                 g_ = gen_for(o); now_ = time.time()
                 return any(re.search({'추억': r'추억|억상자|역상자|리의', '과일': r'과일|채소|개소', '스낵': r'스낵|스택|스넥', '산호초': r'산호', '람스터': r'람스터|랍스터'}.get(g_, '^$'), GNAME.get(k_, '')) and BADG.get(k_, 0) < now_ and COOL.get(k_, 0) < now_ for k_ in GENS)
             pool = [i for i in pool if all(can_make(o) for o in cmiss0[i])] or pool  # 틴케이스(추억상자 막힘) 카드만 붙잡고 생산 0 이던 것  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
+            need_, cn0_ = BUILD.get('need') or 0, coin_now() or 0; co_ = ORDER.get('coins') or []
+            if need_ and 0.9 * need_ <= cn0_ < need_:  # 코디 23:4x: 건설 직전(코인 90%+) — 차액을 채우는 코인 카드 재료에 먼저 집중, 다른 의뢰는 뒤로
+                gap_ = need_ - cn0_; fill_ = [i for i in pool if i < len(co_) and co_[i] >= gap_] or [i for i in pool if i < len(co_) and co_[i] > 0]
+                if fill_:
+                    pool = fill_; cc = co_
+                    if time.time() - getattr(main, 'bfill_at', 0) > 300: main.bfill_at = time.time(); log('build fill', cn0_, '/', need_, 'gap', gap_, 'cards', [(cmiss0[i], co_[i]) for i in fill_])
             k_ = min(len(cmiss0[i]) for i in pool)
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
