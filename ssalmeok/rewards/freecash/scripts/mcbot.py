@@ -1245,6 +1245,9 @@ def main(dur):
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
+            if not pick and en_now >= 90:  # 코디 22:5x: 에너지 90 이상(상한 100 직전)이면 회복분 버리지 않게 대기 없이 생산 — 의뢰 계열 → 그 밖(스낵·산호초 등 판매가 높은 쪽)
+                pick = [k for k in gs if gcat(k) in {gen_for(o) for o in ORDER.get('all') or []}] or [k for k in gs if gcat(k) != '추억'] or gs
+                if pick and time.time() - getattr(main, 'cap_at', 0) > 300: main.cap_at = time.time(); log('energy near cap', en_now, '-> produce anyway', [(k, GNAME.get(k)) for k in pick[:2]])
             if not pick: stall += 1; time.sleep(1); continue
             g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
