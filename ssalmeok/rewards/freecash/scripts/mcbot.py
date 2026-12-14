@@ -564,7 +564,7 @@ def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 오른�
 
 
 def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
-    return None if im is None else cv2.resize(cv2.cvtColor(im[300:500, 200:1300], cv2.COLOR_BGR2GRAY), (44, 8)).astype(np.float32)
+    return None if im is None else cv2.resize(cv2.cvtColor(im[300:500, 200:2160], cv2.COLOR_BGR2GRAY), (88, 8)).astype(np.float32)
 
 
 LVT = {int(f[10:-4]): np.load(T + f) for f in os.listdir(T) if f.startswith('mc_lvbadge') and f.endswith('.npy')} if os.path.isdir(T) else {}
@@ -773,12 +773,20 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     im0 = shot()
     xs = []; cid = []; ncard = 0; cards = {}; spans = []
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
-        row = (im0[502:511, 200:1300].mean(axis=2) > 225).any(axis=0); st = None  # 코디 22:1x: 빨간 배지가 504줄 흰 띠를 끊어 게×2 카드를 못 찾음 → 9줄 중 하나라도 흰색; st = None
-        for i, v in enumerate(list(row) + [False]):
+        med = np.median(im0[502:511, 200:2600].mean(axis=2) > 225, axis=0) > 0.5; seg = []; st = None  # 코디 07:5x: Lv11 이벤트 칸이 생겨 카드가 오른쪽(x 2,100 까지)으로 밀림 → 띠를 화면 폭 전체로, 9줄 중앙값으로 카드 사이 테두리에서 끊고
+        for i, v in enumerate(list(med) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
-                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
+                if i - st > 20: seg.append([200 + st, 200 + i])
                 st = None
+        out_ = []
+        for sg in seg:  # 빨간 배지(아이템 왼쪽 아래)로 끊긴 틈은 이어 붙임, 카드 사이 테두리 틈은 그대로
+            if out_:
+                g_ = im0[500:514, out_[-1][1]:sg[0]]; red_ = ((g_[..., 2] > 170) & (g_[..., 1] < 110)).mean() if g_.size else 0
+                if (sg[0] - out_[-1][1] < 60 and red_ > 0.05) or sg[0] - out_[-1][1] < 12: out_[-1][1] = sg[1]; continue
+            out_.append(sg)
+        for a0, b0 in out_:
+            if b0 - a0 > 180: xs += [a0 + (b0 - a0) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((a0, b0))  # 1품목 카드는 가운데, 2·3품목 카드는 좌우
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
@@ -1140,7 +1148,7 @@ def story_run():  # 이야기 장면: 대사·선택지(청록 말풍선) 탭으
 
 
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
-    h = cv2.cvtColor(im[150:1000, 180:1700], cv2.COLOR_BGR2HSV)  # 코디 01:3x: 카드 줄 전체(둘째·셋째 카드 '팔기!'를 00:15부터 못 봤음 — x 620 까지만 찾았음)
+    h = cv2.cvtColor(im[150:1000, 180:2160], cv2.COLOR_BGR2HSV)  # 코디 07:5x: 카드가 x 2,150 까지 밀림(출석 상자·왕관 금색 x 2,170~ 은 제외)  # 코디 01:3x: 카드 줄 전체(둘째·셋째 카드 '팔기!'를 00:15부터 못 봤음 — x 620 까지만 찾았음)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
     cs = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 30000]
     for c in cs:
