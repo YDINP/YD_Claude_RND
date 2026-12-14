@@ -86,8 +86,41 @@ def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 
+LITE = {'until': 0}  # 코디 13:0x: PC 부하(OCR 1회 5초 초과)면 3분간 OCR 없이 그림 매칭 합치기·생성기 탭 생산만
+
+
 def ocr(im, x, y, rx, ry):
-    return priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+    t0 = time.time(); r = priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+    if time.time() - t0 > 5:
+        if LITE['until'] < time.time(): log('OCR %.1fs > 5s -> lite mode 3min (no OCR)' % (time.time() - t0))
+        LITE['until'] = time.time() + 180
+    return r
+
+
+def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기 → 없으면 생성기 탭
+    if not GENS:
+        try: GENS.update(tuple(k) for k in json.load(open(T + 'mc_gens.json')))
+        except Exception: pass
+    its = [(k, v) for k, v in bright if k not in GENS and LITE.get(k, 0) < time.time()]
+    best = None
+    for a in range(len(its)):
+        for b in range(a + 1, len(its)):
+            r = same(its[a][1][2], its[b][1][2])
+            if r > 0.93 and (best is None or r > best[0]): best = (r, its[a][0], its[b][0])
+    if best:
+        r, ka, kb = best; drag(ka, kb); time.sleep(1.2); im2 = shot(fresh=True)
+        ok = im2 is not None and not cells(im2)[ka][1]
+        if ok: bump('merges'); main.nmerge = getattr(main, 'nmerge', 0) + 1
+        else: LITE[ka] = LITE[kb] = time.time() + 900  # 잠긴 칸·다른 레벨 — 15분 제외
+        log('lite merge', ka, '->', kb, '%.2f' % r, 'ok' if ok else 'no'); return True
+    gl = [k for k, v in bright if k in GENS]
+    if gl and free0 > 2:
+        g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
+        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2); im2 = shot(fresh=True)
+        ok = im2 is not None and sum(1 for k, v in cells(im2).items() if v[0] == 'open' and not v[1]) < free0
+        if ok: bump('produce', 1, GNAME.get(g, '?').replace(' ', ''))
+        log('lite produce', g, GNAME.get(g), 'ok' if ok else 'no'); return True
+    return False
 
 
 def stale_locks():  # 코디 01:1x: hw.busy 15분(일일 라운드는 hwbot 이 적은 상한)·hw.manual 40분 넘으면 자동 해제 + decision.log 경고
@@ -782,7 +815,7 @@ def main(dur):
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
             open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
-        calm = on_board(im) and im[1200, 300, 1] > 140 and time.time() - getattr(main, 'chk_at', 0) < 90  # 코디 12:2x: 밝은 판(창 없음)이면 스토리·마을·도감·팝업 OCR(PC 바쁠 때 1회 8~20초) 건너뜀 — 90초마다 한 번은 전부 확인
+        calm = on_board(im) and im[1200, 300, 1] > 140 and time.time() - getattr(main, 'chk_at', 0) < (300 if LITE['until'] > time.time() else 90)  # 코디 12:2x: 밝은 판(창 없음)이면 스토리·마을·도감·팝업 OCR(PC 바쁠 때 1회 8~20초) 건너뜀 — 90초마다 한 번은 전부 확인
         if not calm: main.chk_at = time.time()
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
@@ -813,7 +846,7 @@ def main(dur):
             if time.time() - main.same_at > 60 and hand_tap(im): main.same_at = time.time(); continue  # 22:1x 밝은 판에서도 손가락 안내(보관함 버튼 등)가 1분 그대로면 따라 탭
             if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): (red_x(im) or stuck_fix(im)); main.same_at = time.time(); continue  # 22:2x 판 아닌 창에 3분 → 빨간 X 먼저  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
-        if on_board(im) and build_check(im): continue
+        if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
         if on_board(im) and time.time() - getattr(main, 'isl_at', time.time() - 1500) > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
@@ -827,10 +860,14 @@ def main(dur):
                 else: log('orders from cache', ORDER.get('all'), '-> focus', ORDER.get('name'))
             if time.time() - ORDER['at'] > 3600 or (ch_ and time.time() - ORDER['at'] > 90):  # 코디 12:1x: 판독은 재시작 직후 1회·납품 직후·카드 줄 그림 변화 때만(10분 주기 재판독 → 1시간 안전 주기)
                 if ch_: log('order cards changed -> reread')
-                read_order(); continue
+                if LITE['until'] < time.time(): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
+        if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump(sorted(GENS), open(T + 'mc_gens.json', 'w'))
+        if LITE['until'] > time.time() and on_board(im):
+            if not lite_step(cs, bright, free0): time.sleep(3)
+            continue
         if time.time() - getattr(main, 'en_at', 0) > 20:
             priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en0 = int(e_[0]) if e_ else 0; main.en_at = time.time()
         main.alt = not getattr(main, 'alt', False)
