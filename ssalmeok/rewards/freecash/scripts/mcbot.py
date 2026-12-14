@@ -27,11 +27,18 @@ def readlive():  # 코디 23:2x: ffmpeg 가 쓰는 중인 반쪽 JPEG('Corrupt J
         b = open(LIVE, 'rb').read()
         if len(b) < 2000 or not b.rstrip(b'\x00').endswith(b'\xff\xd9'): return None
         im = cv2.imdecode(np.frombuffer(b, np.uint8), 1)
-        return None if im is None else cv2.resize(im, (2944, 1840))
+        if im is None: return None
+        cd = np.abs(np.diff(im.astype(np.int16), axis=1)).mean(axis=(1, 2))  # 코디 11:0x: FFD9 는 있지만 줄무늬·색 노이즈로 깨진 프레임(쓰는 중 덮어쓰기) — 가로 띠 8개 중 하나라도 이웃 화소 차 평균 > 10(정상 ≈ 4) 이면 버림
+        hv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); mg = ((hv[..., 0] > 135) & (hv[..., 0] < 165) & (hv[..., 1] > 150)).mean(axis=1)  # 깨진 띠는 진분홍 노이즈 — 띠의 15% 넘으면 버림
+        if max(cd[i * len(cd) // 8:(i + 1) * len(cd) // 8].mean() for i in range(8)) > 10 or max(mg[i * len(mg) // 8:(i + 1) * len(mg) // 8].mean() for i in range(8)) > 0.15:
+            readlive.bad = getattr(readlive, 'bad', 0) + 1; return None
+        readlive.bad = 0
+        return cv2.resize(im, (2944, 1840))
     except OSError: return None
 
 
 def shot(fresh=False):
+    if getattr(readlive, 'bad', 0) >= 5: fresh = None  # 깨진 프레임 연속 5장 → 이번엔 screencap
     if fresh:  # 22:3x 태블릿 메모리 압박(스왑 2.1GB)으로 screencap 18초 → 원본 캡처 대신 탭 이후 새 스트림 프레임을 최대 3초 기다림
         t0 = time.time()
         while time.time() - t0 < 3:
@@ -42,7 +49,7 @@ def shot(fresh=False):
                     if im is not None: return im
             except OSError: pass
             time.sleep(0.2)
-    if not fresh:
+    if fresh is False:
         try:
             mt = os.path.getmtime(LIVE)
             if time.time() - mt < 10 and mt > getattr(sh, 't', 0) + 0.8:  # 20:5x: 탭 이후 0.8초 지난 프레임만(스트림 10초 멈추면 screencap)  # 코디 23:2x: 스트림 실제 1초 1장이라 '1.5초 이내' 조건이 자주 어긋나 2.6초 screencap 으로 빠짐 → 탭 이후면 나이 무관
@@ -55,6 +62,7 @@ def shot(fresh=False):
                     im = readlive()
                     if im is not None: return im
         except OSError: pass
+    if getattr(readlive, 'bad', 0) >= 5: log('stream frames corrupt x%d -> screencap' % readlive.bad); readlive.bad = 0
     try: b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
     except subprocess.TimeoutExpired: return None
     return cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
