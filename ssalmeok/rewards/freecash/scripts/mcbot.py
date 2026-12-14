@@ -729,6 +729,10 @@ def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에
 DS_PKG = 'com.superplaystudios.disneysolitairedreams'
 def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB 이상일 때만 Disney 최대 20분(dbot, 결제 가드 유지) → MC am start(Disney am kill 금지)
     if os.path.exists(T + 'disney.off') or time.time() - getattr(main, 'ds_at', 0) < 600: return False
+    try: done_day = open(T + 'ds_day.txt').read().strip()
+    except OSError: done_day = ''
+    if done_day == time.strftime('%Y-%m-%d'): return False  # 코디 08:0x 결정: Disney 는 일일 플레이 출석(₩40/80/240)용 하루 1회 짧은 턴만, 화끈한 장면 포기
+    if (getattr(main, 'en_last', 99) or 99) >= 10 and time.strftime('%H') < '23': return False  # MC 에너지 10 미만(보석 충전 뒤에도 고갈)일 때만, 23시까지 못 했으면 그때 1회
     try:
         if time.time() - float(open(T + 'ds_floor_at').read()) < 3300: return False  # 19:5x: 코인 하한 멈춤 뒤 맵 보너스(60분)까지는 헛전환 안 함
     except (OSError, ValueError): pass  # MC 복귀 뒤 10분은 MC(합치기·납품)
@@ -739,10 +743,11 @@ def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB
     log('disney turn start: free', f0, 'MB'); subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {act} >/dev/null 2>&1'], timeout=30); time.sleep(15)
     try:
         with open('D:/Temp/freecash-work/ds_turn.log', 'a', encoding='utf-8') as fo:
-            subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dbot.py'), '1140'], stdout=fo, stderr=subprocess.STDOUT, timeout=1260, env={**os.environ, 'PYTHONUTF8': '1'})
+            subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dbot.py'), '300'], stdout=fo, stderr=subprocess.STDOUT, timeout=420, env={**os.environ, 'PYTHONUTF8': '1'})
     except subprocess.TimeoutExpired: log('disney turn: dbot timeout')
     subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'], timeout=30); main.front_at = time.time()
-    f1 = avail_mb(); msg = f'Disney 턴 {int((time.time() - main.ds_at) / 60)}분 → MC 복귀, MemAvailable {f0}→{f1}MB'
+    open(T + 'ds_day.txt', 'w').write(time.strftime('%Y-%m-%d'))
+    f1 = avail_mb(); msg = f'Disney 출석 턴 {int((time.time() - main.ds_at) / 60)}분 → MC 복귀, MemAvailable {f0}→{f1}MB'
     log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); main.ds_at = time.time(); time.sleep(10); return True
 
 
@@ -1250,6 +1255,7 @@ def main(dur):
         hm_ = time.strftime('%H:%M')
         if on_board(im) and (time.time() - getattr(main, 'mis_at', 0) > 3600 or (hm_ in ('23:30', '23:31', '23:50', '23:51') and time.time() - getattr(main, 'mis_at', 0) > 300)):
             main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
+        if on_board(im) and time.strftime('%H') == '23' and disney_turn(): continue  # 코디 08:0x: 그날 Disney 출석 턴을 못 했으면 23시에 1회
         if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
         if on_board(im) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
