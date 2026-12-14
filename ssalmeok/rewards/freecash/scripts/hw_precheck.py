@@ -27,7 +27,9 @@ def tap(x, y, w=2.0):
 
 def precheck(log=print, front=True):
     done = []
-    if front: subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(6)
+    if front:
+        cold = not subprocess.run([ADB, 'shell', 'pidof com.lmdl4399kr.google'], capture_output=True, text=True, timeout=30).stdout.strip()  # 코디 11:3x: 평소 am kill 로 내려 둠 → 새로 뜨면 로딩 40초
+        subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(40 if cold else 6)
     for _ in range(8):
         im = shot()
         if im is None: time.sleep(3); continue

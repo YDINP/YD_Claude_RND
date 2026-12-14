@@ -278,6 +278,12 @@ def status(img):  # t1/hw_status.txt 한 줄. 못 읽은 칸은 직전 값 유�
     if len(g) > 20 and g.min() < 10 and len(g) > 0.9 * (g.max() + 1): old['exp'] = '%.1f%%@%s' % ((g.max() + 1) * 100 / 806, time.strftime('%H:%M')); status.exp_at = time.time()  # 필드 화면 아래 초록 EXP 막대(1125~1931)
     open(f, 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + ' '.join(f'{k}={old[k]}' for k in ('lv', 'gate', 'exp', 'power') if k in old) + '\n')
 
+def hunter_kill():  # 코디 11:3x 결정: 헌터W 는 라운드·노아·던전 때만 올리고, 백그라운드면 am kill(force-stop 아님, 데이터 유지) → MC 에 메모리 양보
+    top = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
+    if PKG in top or os.path.exists(T + 'hw.manual'): return
+    subprocess.run([ADB, 'shell', f'am kill {PKG}'], timeout=30); log('hunterW am kill (background)')
+
+
 def main(dur):
     end = time.time() + dur; snap = 0; lv_at = 0; q_at = 0
     main.pw_at = time.time() - 1500  # 코디 15:1x: getattr 기본값이 매번 '지금-1500'이라 조건이 영영 거짓 → power_round(관문 상자 수령)가 한 번도 안 돌아 상자가 14시간 상한에 멈춰 있었음. 시작 5분 뒤 첫 라운드
@@ -292,7 +298,7 @@ def main(dur):
                     open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' 헌터W 사전 점검(%s): %s\n' % (at, ' · '.join(r) or '이상 없음'))
                 except Exception as e: log('precheck error', e)
                 finally:
-                    if os.path.exists(T + 'hw.roundonly') and not os.path.exists(T + 'mc.yield'): subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30)
+                    if os.path.exists(T + 'hw.roundonly') and not os.path.exists(T + 'mc.yield'): subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); hunter_kill()
                     os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
         ro = os.path.exists(T + 'hw.roundonly')  # 코디 16:3x: 기본 화면은 머지 캠프(mcbot) — 30분 라운드 때만 hw.busy 잡고 헌터W 를 앞으로, 끝나면 머지 캠프 복귀
         now_req = ro and os.path.exists(T + 'hw.roundnow')  # 코디 19:2x: 머지 캠프 에너지 0·짝 없음이면 mcbot 이 라운드를 당겨 요청(간격 규칙 무시 1회)
@@ -304,7 +310,8 @@ def main(dur):
         if ro and time.time() - main.pw_at <= main.rint: time.sleep(20); continue
         if ro:
             open(T + 'hw.busy', 'w').write(str(os.getpid())); time.sleep(4)
-            subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(8); log('roundonly -> hunterW front')
+            cold = not subprocess.run([ADB, 'shell', f'pidof {PKG}'], capture_output=True, text=True, timeout=30).stdout.strip()  # 코디 11:3x: 평소엔 am kill 로 내려 둠 → 새로 뜨면 로딩 40초
+            subprocess.run([ADB, 'shell', f'am start -n {ACT} >/dev/null 2>&1'], timeout=30); time.sleep(40 if cold else 8); log('roundonly -> hunterW front', '(cold start)' if cold else '')
         if payguard.vending_guard('hwbot', log=log): continue
         if time.time() - getattr(main, 'bag_at', 0) > 60:  # 코디 21:44: 가방 '최대'면 드롭·퀘스트가 멈춤(21:3x 11분 정체) → 가방 → 흡수 → 흡수. 게임 기본 선택이 2★ 이상(전직·혼 과제용)은 빼고 고름(21:4x 확인)
             main.bag_at = time.time()
@@ -330,7 +337,7 @@ def main(dur):
             finally:
                 if ro and not os.path.exists(T + 'mc.yield'):
                     alive = bool(subprocess.run([ADB, 'shell', 'pidof puzzle.merge.camp.high'], capture_output=True, text=True, timeout=30).stdout.strip())  # 코디 00:5x: 긴 헌터W 작업 뒤 MC 가 메모리에서 내려갔으면 am start 로 바로 올림(로딩 포함)
-                    subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); log('roundonly -> merge camp front', '' if alive else '(MC 앱이 내려가 있어 새로 시작)')
+                    subprocess.run([ADB, 'shell', 'am start --windowingMode 1 -n puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity >/dev/null 2>&1'], timeout=30); time.sleep(3); hunter_kill(); log('roundonly -> merge camp front', '' if alive else '(MC 앱이 내려가 있어 새로 시작)')
                 os.path.exists(T + 'hw.busy') and os.remove(T + 'hw.busy')
             continue
         if os.path.exists(T + 'hw.hunt'): main.q_hold = time.time() + 60  # 코디 19:41 사냥 모드: 퀘스트·손 안내 탭 멈추고 자동 사냥 유지(팝업 처리만)
