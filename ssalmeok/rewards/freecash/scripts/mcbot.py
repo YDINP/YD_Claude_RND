@@ -642,6 +642,10 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     im4 = shot(None); priceguard._cache.clear()
     e1 = rd(im4, 1240) if im4 is not None else None
     if im4 is not None: cv2.imwrite(T + 'mc_gem_after.jpg', cv2.resize(im4, (1472, 920))); g1 = g0 - 10; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+    if re.search(r'보석을? *사용', mid or '') and not GEM_BAD.search(mid or ''):  # 코디 04:0x: '보석 사용 확인' 창(확인버튼을 클릭하여 보석을 사용합니다) → 초록 '확인'
+        sh('input tap 1672 1234'); time.sleep(3); im4 = shot(None); priceguard._cache.clear()
+        e1 = rd(im4, 1240) if im4 is not None else None; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+        if im4 is not None: cv2.imwrite(T + 'mc_gem_after2.jpg', cv2.resize(im4, (1472, 920)))
     ok = e1 is not None and int(e1) >= int(e0) + 90
     if not ok and GEM_BAD.search(mid or ''):
         close('price/ad text -> close'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 보석 충전 중 결제·광고 글자 → 닫음: {(mid or "")[:40]}\n'); open(T + 'mc_gem.hold', 'w').write('price'); return False
