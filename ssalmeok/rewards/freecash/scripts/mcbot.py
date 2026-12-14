@@ -185,9 +185,8 @@ except Exception: OPEN = {(4, 2), (2, 3), (3, 3), (4, 3), (5, 3), (1, 4), (2, 4)
 
 
 def on_board(im):  # 판 화면인지(오른쪽 위 잠긴 풀밭 칸 (5,0)·(6,0) 이 풀색) — 마을 화면 모래색을 베이지로 배운 적 있음(18:5x)
-    for i in (5, 6):
-        p = im[YS[0] - 52:YS[0] - 46, XS[i] - 52:XS[i] - 46].reshape(-1, 3).mean(0)
-        if not (75 < p[0] < 125 and 180 < p[1] < 215): return False
+    bar = im[1680:1770, 400:2500].reshape(-1, 3).mean(0)  # 코디 07:0x: Lv11 에서 (5,0)·(6,0) 잠긴 풀밭이 풀려 판정이 깨짐 → 아래 흰 정보 줄(UI 라 밤 조명 영향 없음, 섬·상점·덮개 창에선 어두움/파랑/갈색)
+    if not (bar[0] > 190 and bar[1] > 200 and bar[2] > 200): return False
     return True
 
 
