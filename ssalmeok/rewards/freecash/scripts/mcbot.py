@@ -4,6 +4,7 @@
 import json, subprocess, time, sys, os, re
 import cv2, numpy as np
 import priceguard
+priceguard.FAST = True  # 코디 16:1x: 상주 OCR(winocr_server.ps1) — OCR 1회 2.6초 → 0.02초, 루프 11초의 절반 이상이 OCR 시작 비용
 
 ADB = 'adb'
 PKG = 'puzzle.merge.camp.high'
