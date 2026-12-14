@@ -615,9 +615,9 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     if EN100 is None or os.path.exists(T + 'mc_gem.hold') or time.time() < getattr(gem_energy, 'next', 0): return False
     gem_energy.next = time.time() + 300
     rd = lambda im_, x: (re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '') or [None])[0]
-    im = shot(fresh=True)
+    im = shot(None)  # 코디 03:3x: 스트림 프레임에선 에너지 '19' 판독 실패(read fail 61 None) → 원본 screencap
     if im is None or not on_board(im): return False
-    priceguard._cache.clear(); e0 = rd(im, 1240)
+    priceguard._cache.clear(); e0 = rd(im, 1240) or (str(main.en_last) if getattr(main, 'en_last', None) is not None else None)
     try: g0 = int(open(T + 'mc_gems.txt').read().split()[0])  # 보석 숫자는 Windows OCR 이 못 읽음(빈 글자) → 23:52 화면 61 에서 충전마다 10씩 빼서 셈
     except Exception: g0 = None
     if g0 is None or e0 is None: log('gem energy: read fail', g0, e0); return False
@@ -639,8 +639,9 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     priceguard._cache.clear(); lab = ocr(im2, hit[0] + 140, hit[1] + 252, 140, 30) or ''; btn = ocr(im2, hit[0] + 140, hit[1] + 345, 120, 40) or ''
     if '에너' not in lab or GEM_BAD.search(btn): close(f'label/button check fail {lab!r} {btn!r}'); return False
     sh(f'input tap {hit[0] + 140} {hit[1] + 345}'); time.sleep(3)
-    im4 = shot(fresh=True); priceguard._cache.clear()
-    e1 = rd(im4, 1240) if im4 is not None else None; g1 = g0 - 10; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+    im4 = shot(None); priceguard._cache.clear()
+    e1 = rd(im4, 1240) if im4 is not None else None
+    if im4 is not None: cv2.imwrite(T + 'mc_gem_after.jpg', cv2.resize(im4, (1472, 920))); g1 = g0 - 10; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
     ok = e1 is not None and int(e1) >= int(e0) + 90
     if not ok and GEM_BAD.search(mid or ''):
         close('price/ad text -> close'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 보석 충전 중 결제·광고 글자 → 닫음: {(mid or "")[:40]}\n'); open(T + 'mc_gem.hold', 'w').write('price'); return False
