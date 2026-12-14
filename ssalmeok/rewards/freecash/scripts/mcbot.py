@@ -92,6 +92,15 @@ def log(*a):
 LITE = {'until': 0}  # 코디 13:0x: PC 부하(OCR 1회 5초 초과)면 3분간 OCR 없이 그림 매칭 합치기·생성기 탭 생산만
 
 
+def en_ocr(im):  # 코디 06:1x: 에너지 한 자리('6'·'9')는 Windows OCR 이 빈 글자 → 칸을 2배로 키워 세 번 이어 붙여 읽고 가장 많은 값
+    d = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22) or '')
+    if d: return d
+    c = cv2.resize(im[35:75, 1195:1290], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); row = np.hstack([c, c, c])
+    pad = np.full((300, 1200, 3), int(im[37, 1197].mean()), np.uint8); h, w = row.shape[:2]; pad[80:80 + h, 80:80 + w] = row
+    v = re.findall(r'\d+', ocr(pad, 80 + w // 2, 80 + h // 2, w // 2 + 30, h // 2 + 20) or '')
+    return [max(set(v), key=v.count)] if v else []
+
+
 def ocr(im, x, y, rx, ry):
     priceguard._cache.clear()  # 코디 18:3x: 캐시 키(12x7 축소)가 363/263·380/280 을 같은 키로 봐 옛 글자를 돌려줌 → 매번 새로 읽음(상주 OCR 0.02초)
     t0 = time.time(); r = priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
@@ -357,7 +366,7 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
         if not bb: break
         sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); sh('input tap 1270 1120'); time.sleep(2.5); n += 1
     sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
-    im2 = shot(fresh=True); priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im2, 1240, 55, 60, 22)) if im2 is not None else []
+    im2 = shot(fresh=True); priceguard._cache.clear(); e_ = en_ocr(im2) if im2 is not None else []
     e0_ = getattr(main, 'en0', None); e1_ = int(e_[0]) if e_ else None
     open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'무료 에너지 확인(섬 생산 보상 {n}개): 에너지 {e0_} → {e1_}\n')  # 코디 14:4x: 받은 양 기록
     if e1_: main.en0 = main.en_last = e1_
@@ -617,7 +626,7 @@ GEM_BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|Google|Play
 def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
     if EN100 is None or os.path.exists(T + 'mc_gem.hold') or time.time() < getattr(gem_energy, 'next', 0): return False
     gem_energy.next = time.time() + 300
-    rd = lambda im_, x: (re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '') or [None])[0]
+    rd = lambda im_, x: ((en_ocr(im_) if x == 1240 else re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '')) or [None])[0]
     im = shot(None)  # 코디 03:3x: 스트림 프레임에선 에너지 '19' 판독 실패(read fail 61 None) → 원본 screencap
     if im is None or not on_board(im): return False
     priceguard._cache.clear(); e0 = rd(im, 1240) or (str(main.en_last) if getattr(main, 'en_last', None) is not None else None)
@@ -1260,7 +1269,7 @@ def main(dur):
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump([[k[0], k[1], GNAME.get(k, '?'), GLV.get(k, '?')] for k in sorted(GENS)], open(T + 'mc_gens.json', 'w', encoding='utf-8'), ensure_ascii=False)
         if time.time() - getattr(main, 'en_at', 0) > (30 if LITE['until'] > time.time() else 20):  # 코디 13:5x: 에너지 판독을 상태(mc_state)·생산 우선 규칙에 바로 반영, 부하 모드는 2분마다
-            priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en_at = time.time()
+            priceguard._cache.clear(); e_ = en_ocr(im); main.en_at = time.time()
             if e_: main.en0 = main.en_last = int(e_[0]); open(T + 'mc_energy.txt', 'w').write(f'{e_[0]} {time.strftime("%H:%M")}')
         if LITE['until'] > time.time() and on_board(im):
             if not lite_step(cs, bright, free0): time.sleep(3)
@@ -1368,8 +1377,8 @@ def main(dur):
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
-        priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
-        if not en: priceguard._cache.clear(); im_e = shot(fresh=True); en = re.findall(r'\d+', ocr(im_e, 1240, 55, 60, 22)) if im_e is not None else []  # 코디 17:2x: 스트림 프레임에서 에너지 빈 값(17:12~) → 원본 screencap 으로 한 번 더
+        priceguard._cache.clear(); en = en_ocr(im)
+        if not en: priceguard._cache.clear(); im_e = shot(fresh=True); en = en_ocr(im_e) if im_e is not None else []  # 코디 17:2x: 스트림 프레임에서 에너지 빈 값(17:12~) → 원본 screencap 으로 한 번 더
         if en: main.en_t = time.time(); main.en_miss = 0
         else: main.en_miss = getattr(main, 'en_miss', 0) + 1
         if en: main.en_last = int(en[0]); open(T + 'mc_energy.txt', 'w').write(f'{en[0]} {time.strftime("%H:%M")}')  # 코디 08:5x: 재시작 직후 양보 중엔 못 읽어 '?' → 파일에 남겨 상태에 씀
@@ -1383,6 +1392,7 @@ def main(dur):
         en_now = int(en[0]) if en else getattr(main, 'en_last', None)
         if not en and en_now is not None and getattr(main, 'en_miss', 0) >= 3 and en_now < 100:  # 코디 20:1x: 판독 3회 연속 실패 → 마지막 값 + 경과 시간/100초(회복 실측 1/100초)로 추정
             en_now = min(100, en_now + int((time.time() - getattr(main, 'en_t', time.time())) / 100))  # 17:2x: 'en0' 은 아무도 안 쓰는 이름이라 늘 None → 에너지 18 에서도 생산(회복분 즉시 소모)  # 코디 16:5x: 에너지 판독 실패(None)여도 마지막 값으로 20 미만 판정
+        if en_now is not None and en_now < 20 and gem_energy(): continue  # 코디 06:0x: 1개 남은 카드(near1)가 있어도 에너지 20 미만이면 보석 충전 먼저
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now < 20 and not near1:
@@ -1420,7 +1430,7 @@ def main(dur):
             g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
                 sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.8)
-                im_p = shot(fresh=True); priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(im_p, 1240, 55, 60, 22)) if im_p is not None else []  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
+                im_p = shot(fresh=True); priceguard._cache.clear(); e1 = en_ocr(im_p) if im_p is not None else []  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
                 f1 = sum(1 for k_, v_ in cells(im_p).items() if v_[0] == 'open' and not v_[1]) if im_p is not None else free
                 ok = bool(int(e1[0]) < e0) if (e0 is not None and e1) else bool(f1 < free)  # 코디 22:3x: 에너지를 두 번 다 읽었으면 에너지 감소만 성공(회색 산호초 탭을 빈칸 변화로 '성공' 오판)  # 코디 15:4x: 에너지 못 읽을 때(None) 무조건 ok 로 세던 거짓 집계 — 에너지 감소 또는 빈칸 감소만 ok
                 if ok: break
