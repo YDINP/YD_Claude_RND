@@ -310,6 +310,21 @@ def island_bubbles(im):  # 섬 '생산 완료' 말풍선 = 노란 아이콘 양�
     return out
 
 
+def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨 링 파란 호 비율 = 다음 레벨 진척 → mc_state 'lvxp NN%', 레벨 안 경과시간/진척으로 h/Lv 실측. 칭찬 스티커 '모두 모았어요'면 선물 받기(무료)
+    import math
+    if re.search(r'모두|모았', ocr(im, 2634, 213, 150, 40) or ''):
+        sh('input tap 2755 152'); time.sleep(3); sh('input tap 1471 1355'); time.sleep(4); log('sticker gift 받기')
+        open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + '칭찬 스티커 4/4 선물 받기(무료)\n')
+    sh('input tap 85 79'); time.sleep(2.5); im2 = shot(fresh=True)
+    if im2 is None or not re.search(r'프로', ocr(im2, 1470, 195, 200, 50) or ''): sh('input keyevent 4'); time.sleep(1.5); return
+    hsv = cv2.cvtColor(im2, cv2.COLOR_BGR2HSV); hit = 0
+    for a in range(0, 360, 3):
+        h_, s_, v_ = hsv[int(420 - 72 * math.cos(math.radians(a))), int(1596 + 72 * math.sin(math.radians(a)))]
+        hit += 95 < h_ < 125 and s_ > 120 and v_ > 150
+    pct = round(hit / 120 * 100); sh('input tap 1873 195'); time.sleep(1.5)
+    main.lvxp = pct; open(T + 'mc_lvxp.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {pct}%\n'); log('level progress', pct, '%')
+
+
 def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완료' 말풍선 → '생산 보상' 왼쪽 '받기'(무료)만, '두 배 받기'(광고) 금지 → 판 복귀
     sh('input tap 2840 1724'); time.sleep(3.5); n = 0
     for _ in range(4):
@@ -784,6 +799,8 @@ def lv_eta(lv):  # 코디 08:3x: 최근 2레벨 평균 소요로 L15(Freecash �
         ts = [time.mktime(time.strptime(time.strftime('%Y/') + r[0] + ' ' + r[1], '%Y/%m/%d %H:%M')) for r in rows]
         if len(ts) < 3 or not str(lv).isdigit(): return '?'
         per = (ts[-1] - ts[-3]) / 2; base = max(ts[-1], time.time() - per * 0.0)
+        px = getattr(main, 'lvxp', None)
+        if px and px >= 10: per = (time.time() - ts[-1]) / (px / 100)  # 코디 16:1x: 레벨 링 진척 실측(이 레벨 경과 / 진척률)
         return ' '.join(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(ts[-1] + per * (t - int(lv)))) for t in (15, 21, 37)) + f' ({per / 3600:.1f}h/Lv)'
     except Exception: return '?'
 
@@ -908,7 +925,7 @@ def main(dur):
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lvxp {getattr(main, 'lvxp', '?')}% lv_eta {lv_eta(lv)} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         calm = on_board(im) and im[1200, 300, 1] > 140 and time.time() - getattr(main, 'chk_at', 0) < (300 if LITE['until'] > time.time() else 90)  # 코디 12:2x: 밝은 판(창 없음)이면 스토리·마을·도감·팝업 OCR(PC 바쁠 때 1회 8~20초) 건너뜀 — 90초마다 한 번은 전부 확인
         if not calm: main.chk_at = time.time()
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
@@ -944,6 +961,7 @@ def main(dur):
             fr = os.path.exists(T + 'mc.recycle_now'); fr and os.remove(T + 'mc.recycle_now')
             if mc_recycle(force=fr): continue
         if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
+        if on_board(im) and calm and time.time() - getattr(main, 'lvx_at', time.time() - 540) > 600: main.lvx_at = time.time(); level_check(im); continue
         if on_board(im) and time.time() - getattr(main, 'isl_at', time.time() - 1500) > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
