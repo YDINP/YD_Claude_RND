@@ -418,6 +418,7 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
     if re.search(r'오래|리의', n):  # 코디 15:5x: 이야기 품목 OCR 깨짐('의 오래된 턴케'·'121 오래된 민케') — 끝 글자로 사진/틴케이스
         if re.search(r'케|이스', n): return '마리의 오래된 틴케이스'
         if re.search(r'사|진', n.split('오래')[-1] if '오래' in n else n): return '마리의 오래된 사진'
+        return '마리의 오래된 틴케이스' if LVL.get(n) == 5 else '마리의 오래된 사진' if LVL.get(n) == 3 else n
     a = jamo(n); best = min(((edist(a, jamo(x)), x) for ch in CHAINS for x in ch), default=(99, n))
     cn = best[1] if best[0] <= max(1, int(len(jamo(best[1])) * 0.35)) else n
     lv = LVL.get(n); ch = next((c for c in CHAINS if cn in c), None)  # 판 위 이름은 정보줄 레벨로 확정('초콜렛 g' Lv4 → 초콜릿 볼)
@@ -576,6 +577,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        if k is None and re.search(r'오래|리의|마리', t or ''): k = len(CHAINS) - 1  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
         if k is None and y < 260 and not re.search(r'[가-힣]{2}', t or ''): k = 2  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
