@@ -1252,6 +1252,9 @@ def main(dur):
                 if fill_:
                     pool = fill_; cc = co_
                     if time.time() - getattr(main, 'bfill_at', 0) > 300: main.bfill_at = time.time(); log('build fill', cn0_, '/', need_, 'gap', gap_, 'cards', [(cmiss0[i], co_[i]) for i in fill_])
+            try: fx_ = open(T + 'mc_focus.txt', encoding='utf-8').read().strip()  # 코디 03:1x: 카드 판독이 꼬일 때 손으로 집중 품목 지정(파일 지우면 해제)
+            except Exception: fx_ = ''
+            if fx_ and [i for i, c in enumerate(cmiss0) if fx_ in (ORDER.get('cards') or [[]] * 9)[i]]: pool = [i for i, c in enumerate(cmiss0) if c and fx_ in ORDER['cards'][i]] or pool
             k_ = min(len(cmiss0[i]) for i in pool)
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
