@@ -958,6 +958,8 @@ def hand_tap(im):  # 손가락(흰 장갑)이 있으면 끝을 탭하고 True. �
     k_ = (tip[0] // 40, tip[1] // 40); hand_tap.rep = (k_, getattr(hand_tap, 'rep', (None, 0))[1] + 1) if getattr(hand_tap, 'rep', (None, 0))[0] == k_ else (k_, 1)
     if hand_tap.rep[1] > 8:  # 코디 05:4x: 같은 자리 손가락 끝 116번 헛탭(할아버지의 부탁 창) → 8번 넘으면 빨간 X 로 닫기
         hand_tap.rep = (None, 0); log('guide same tip 8x -> close'); return bool(red_x(im)) or (sh('input keyevent 4') or True)
+    if re.search(r'₩|KRW|\d+,\d{3}|구매|결제', ocr(im, tip[0], tip[1], 320, 140) or ''):  # 코디 00:2x: 크리스마스 패스(₩24,900·₩14,900) 튜토리얼 — 손가락 끝 근처에 가격·구매 글자면 안 누르고 닫기
+        log('guide tip near price -> close'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + ' ⚠ MC 손가락 안내 근처에 가격 글자 → 안 누르고 닫음\n'); return bool(red_x(im)) or (sh('input keyevent 4') or True)
     sh(f'input tap {tip[0]} {tip[1]}'); log('guide -> tap hand tip', *tip); return True
 
 
