@@ -1,0 +1,77 @@
+{
+ "seamless pattern": {
+  "count": null,
+  "aiOnly": "87.7k",
+  "popFree": 30,
+  "popN": 50,
+  "popMedianId": 16399634,
+  "popOver300M": 6,
+  "recentIds": [
+   436613655,
+   436613654,
+   436613566,
+   436613484,
+   436613332
+  ]
+ },
+ "geometric seamless pattern": {
+  "count": "606.6k",
+  "aiOnly": "20.8k",
+  "popFree": 30,
+  "popN": 50,
+  "popMedianId": 18240756,
+  "popOver300M": 14,
+  "recentIds": [
+   436613332,
+   436613331,
+   436613329,
+   436613326,
+   436613325
+  ]
+ },
+ "terrazzo seamless pattern": {
+  "count": "15.4k",
+  "aiOnly": "635",
+  "popFree": 30,
+  "popN": 50,
+  "popMedianId": 16397108,
+  "popOver300M": 5,
+  "recentIds": [
+   436608181,
+   436608160,
+   436608154,
+   436608134,
+   436608061
+  ]
+ },
+ "seigaiha seamless pattern": {
+  "count": "23.1k",
+  "aiOnly": "554",
+  "popFree": 30,
+  "popN": 50,
+  "popMedianId": 79635092,
+  "popOver300M": 18,
+  "recentIds": [
+   436605287,
+   436586838,
+   436580059,
+   436575497,
+   436574160
+  ]
+ },
+ "shippo pattern": {
+  "count": "22.8k",
+  "aiOnly": "441",
+  "popFree": 30,
+  "popN": 50,
+  "popMedianId": 39204527,
+  "popOver300M": 15,
+  "recentIds": [
+   436581141,
+   436580084,
+   436575500,
+   436515006,
+   436509083
+  ]
+ }
+}
