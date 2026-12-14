@@ -806,8 +806,8 @@ def dex(im):  # 코디 22:0x: '도감' 창(청록 제목 띠·오른쪽 위 빨�
 def story_run():  # 이야기 장면: 대사·선택지(청록 말풍선) 탭으로 넘기고 '획득하기!' 누르고 판 복귀까지(최대 40회)
     for i in range(40):
         im = shot(fresh=True)
+        if im is not None and re.search(r'획득', ocr(im, 1472, 1569, 220, 60)): sh('input tap 1472 1569'); log('story reward 획득하기'); time.sleep(4); continue  # 15:4x: 보상 창도 판이 보여 '끝남'으로 오판 — 획득 먼저 확인
         if im is not None and on_board(im) and im[1200, 300, 1] > 140: log('story done', i); return
-        if im is not None and re.search(r'획득', ocr(im, 1472, 1569, 220, 60)): sh('input tap 1472 1569'); log('story reward 획득하기'); time.sleep(4); continue
         sh('input tap 1472 1320'); time.sleep(2.5)
     log('story_run: 40 taps, not back on board')
 
@@ -1036,10 +1036,11 @@ def main(dur):
             pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in ('과일', '스낵')] or gs
             g = pick[0]; e0 = int(en[0]) if en else None
             for n in range(2):  # 첫 탭은 선택만 될 수 있음 — 같은 칸을 한 번 더
-                sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2)
-                priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(shot(fresh=True), 1240, 55, 60, 22))  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
-                if e0 is None or (e1 and int(e1[0]) < e0): break
-            ok = e0 is None or (e1 and int(e1[0]) < e0)
+                sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.8)
+                im_p = shot(fresh=True); priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(im_p, 1240, 55, 60, 22)) if im_p is not None else []  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
+                f1 = sum(1 for k_, v_ in cells(im_p).items() if v_[0] == 'open' and not v_[1]) if im_p is not None else free
+                ok = bool((e0 is not None and e1 and int(e1[0]) < e0) or f1 < free)  # 코디 15:4x: 에너지 못 읽을 때(None) 무조건 ok 로 세던 거짓 집계 — 에너지 감소 또는 빈칸 감소만 ok
+                if ok: break
             if not ok:  # 코디 23:2x: 정보줄 오른쪽 위 'N개 남음' / 충전 시간 — 0개·시간이면 그때까지 그 생산기 쉼(광고·젬 즉시 충전 금지)
                 priceguard._cache.clear(); rt = ocr(shot(), 2600, 1665, 300, 40) or ''
                 mm = re.search(r'(?:(\d+)\s*시간)?\s*(?:(\d+)\s*분)?\s*(?:(\d+)\s*초)?', rt); hm = re.search(r'(\d+):(\d+)(?::(\d+))?', rt)
