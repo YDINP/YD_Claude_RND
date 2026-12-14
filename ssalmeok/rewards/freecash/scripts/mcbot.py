@@ -774,7 +774,10 @@ def main(dur):
             if on_board(im): log('MC board after %ds' % (time.time() - main.front_at)); main.front_at = 0
             elif time.time() - main.front_at > 120: log('MC not on board 2min after front -> am start again'); sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); main.front_at = time.time()
         sea0 = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
-        if order_open(im) and not (sea0[0] > 170 and sea0[1] < 170 and sea0[2] < 120): sh(f'input tap 1842 {order_x(im)}')  # 코디 12:4x: 섬 지도(바다)의 빨간 등대를 의뢰 창 X 로 오인해 23회 헛탭; log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함
+        if order_open(im) and not (sea0[0] > 170 and sea0[1] < 170 and sea0[2] < 120) and time.time() > getattr(main, 'stray_off', 0):
+            main.stray = [t_ for t_ in getattr(main, 'stray', []) if time.time() - t_ < 60] + [time.time()]
+            if len(main.stray) > 3: main.stray = []; main.stray_off = time.time() + 120; sh('input keyevent 4'); log('stray order X x3 in 60s -> BACK, skip check 2min'); time.sleep(1.5); continue  # 코디 12:4x: 같은 동작 3회 넘으면 끊기
+            sh(f'input tap 1842 {order_x(im)}'); log('stray order window -> X'); time.sleep(1); continue  # 코디 23:1x: 의뢰 창 열린 채면 닫고, 그 화면으로는 상태·판독 안 함  # 코디 12:4x: 섬 지도(바다)의 빨간 등대를 의뢰 창 X 로 오인해 23회 헛탭
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[1200, 300, 1] > 140 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
