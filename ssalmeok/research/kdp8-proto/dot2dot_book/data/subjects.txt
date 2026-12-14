@@ -1,0 +1,123 @@
+Cat|Felis catus
+Dog|Canis familiaris
+Horse|Equus caballus
+Cow|Bos taurus
+Pig|Sus scrofa
+Sheep|Ovis aries
+Goat|Capra hircus
+Rabbit|Oryctolagus cuniculus
+Chicken|Gallus gallus
+Duck|Anas platyrhynchos
+Goose|Anser anser
+Swan|Cygnus olor
+Owl|Bubo virginianus
+Bald Eagle|Haliaeetus leucocephalus
+Cardinal|Cardinalis cardinalis
+Robin|Turdus migratorius
+Hummingbird|Archilochus colubris
+Penguin|Aptenodytes forsteri
+Pelican|Pelecanus occidentalis
+Flamingo|Phoenicopterus roseus
+Parrot|Ara macao
+Peacock|Pavo cristatus
+Turkey|Meleagris gallopavo
+Elephant|Loxodonta africana
+Giraffe|Giraffa camelopardalis
+Zebra|Equus quagga
+Lion|Panthera leo
+Tiger|Panthera tigris
+Brown Bear|Ursus arctos
+Polar Bear|Ursus maritimus
+Giant Panda|Ailuropoda melanoleuca
+Kangaroo|Macropus giganteus
+Koala|Phascolarctos cinereus
+Deer|Odocoileus virginianus
+Moose|Alces alces
+Fox|Vulpes vulpes
+Squirrel|Sciurus carolinensis
+Raccoon|Procyon lotor
+Hedgehog|Erinaceus europaeus
+Mouse|Mus musculus
+Camel|Camelus dromedarius
+Rhinoceros|Ceratotherium simum
+Hippopotamus|Hippopotamus amphibius
+Gorilla|Gorilla gorilla
+Chimpanzee|Pan troglodytes
+Sea Otter|Enhydra lutris
+Harbor Seal|Phoca vitulina
+Walrus|Odobenus rosmarus
+Humpback Whale|Megaptera novaeangliae
+Dolphin|Tursiops truncatus
+Great White Shark|Carcharodon carcharias
+Seahorse|Hippocampus
+Sea Turtle|Chelonia mydas
+Tortoise|Testudo
+Bullfrog|Lithobates catesbeianus
+Snail|Helix pomatia
+Monarch Butterfly|Danaus plexippus
+Ladybug|Coccinella septempunctata
+Honey Bee|Apis mellifera
+Crab|Callinectes sapidus
+Lobster|Homarus americanus
+Octopus|Octopus vulgaris
+Goldfish|Carassius auratus
+Trout|Oncorhynchus mykiss
+Tyrannosaurus|Tyrannosaurus rex
+Stegosaurus|Stegosaurus
+Triceratops|Triceratops
+Bat|Myotis lucifugus
+Beaver|Castor canadensis
+Armadillo|Dasypus novemcinctus
+Alligator|Alligator mississippiensis
+Iguana|Iguana iguana
+Skunk|Mephitis mephitis
+Otter|Lontra canadensis
+Wolf|Canis lupus
+Bison|Bison bison
+Llama|Lama glama
+Donkey|Equus asinus
+Cheetah|Acinonyx jubatus
+Leopard|Panthera pardus
+Hyena|Crocuta crocuta
+Sloth|Bradypus variegatus
+Anteater|Myrmecophaga tridactyla
+Platypus|Ornithorhynchus anatinus
+Ostrich|Struthio camelus
+Toucan|Ramphastos toco
+Woodpecker|Dryocopus pileatus
+Blue Jay|Cyanocitta cristata
+Crow|Corvus brachyrhynchos
+Seagull|Larus argentatus
+Heron|Ardea herodias
+Stork|Ciconia ciconia
+Puffin|Fratercula arctica
+Mallard|Anas
+Pigeon|Columba livia
+Sparrow|Passer domesticus
+Lamb|Ovis
+Pony|Equus ferus
+Manatee|Trichechus manatus
+Orca|Orcinus orca
+Narwhal|Monodon monoceros
+Manta Ray|Mobula birostris
+Jellyfish|Aurelia aurita
+Starfish|Asterias rubens
+Dragonfly|Anax junius
+Grasshopper|Schistocerca
+Hamster|Mesocricetus auratus
+Guinea Pig|Cavia porcellus
+Chipmunk|Tamias striatus
+Mole|Talpa europaea
+Porcupine|Erethizon dorsatum
+Meerkat|Suricata suricatta
+Red Panda|Ailurus fulgens
+Lemur|Lemur catta
+Orangutan|Pongo pygmaeus
+Elk|Cervus canadensis
+Reindeer|Rangifer tarandus
+Mountain Goat|Oreamnos americanus
+Ram|Ovis canadensis
+Swordfish|Xiphias gladius
+Pufferfish|Takifugu
+Clownfish|Amphiprion ocellaris
+Angelfish|Pterophyllum scalare

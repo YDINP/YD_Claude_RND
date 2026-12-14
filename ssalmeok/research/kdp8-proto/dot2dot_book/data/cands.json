@@ -1,0 +1,4408 @@
+{
+ "Cat": {
+  "sci": "Felis catus",
+  "node": "4b88bf27-0d8c-4ec1-8352-8ed7bbaab923",
+  "imgs": [
+   {
+    "uuid": "08db8ea0-95b9-4729-8bdb-ee03f86f8464",
+    "title": "Felis lybica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/08db8ea0-95b9-4729-8bdb-ee03f86f8464/raster/1536x1261.png",
+    "size": "1536x1261"
+   },
+   {
+    "uuid": "23cd6aa4-9587-4a2e-8e26-de42885004c9",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "David Orr",
+    "raster": "https://images.phylopic.org/images/23cd6aa4-9587-4a2e-8e26-de42885004c9/raster/1536x1249.png",
+    "size": "1536x1249"
+   },
+   {
+    "uuid": "43290123-0eb4-45dd-87d8-ddb6f3899abb",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/43290123-0eb4-45dd-87d8-ddb6f3899abb/raster/1536x1158.png",
+    "size": "1536x1158"
+   },
+   {
+    "uuid": "481a9659-5cbb-4087-b8a7-9eb85c8311d2",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/481a9659-5cbb-4087-b8a7-9eb85c8311d2/raster/5974x3428.png",
+    "size": "5974x3428"
+   },
+   {
+    "uuid": "7595ad05-226a-4c84-9e13-8d7787a2e707",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/7595ad05-226a-4c84-9e13-8d7787a2e707/raster/1162x1536.png",
+    "size": "1162x1536"
+   },
+   {
+    "uuid": "81e1f778-d176-47ba-a0c4-01f54e1157a9",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/81e1f778-d176-47ba-a0c4-01f54e1157a9/raster/1536x1307.png",
+    "size": "1536x1307"
+   },
+   {
+    "uuid": "868c3865-d0d0-42f7-83fe-92c7f295795e",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/868c3865-d0d0-42f7-83fe-92c7f295795e/raster/1382x1536.png",
+    "size": "1382x1536"
+   },
+   {
+    "uuid": "8c3808e8-3754-4259-8729-b0ccf25e6679",
+    "title": "Felis lybica catus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "SJS",
+    "raster": "https://images.phylopic.org/images/8c3808e8-3754-4259-8729-b0ccf25e6679/raster/1536x999.png",
+    "size": "1536x999"
+   }
+  ]
+ },
+ "Dog": {
+  "sci": "Canis familiaris",
+  "node": "dbb7e312-121c-4f21-ac2c-578c53f797f0",
+  "imgs": [
+   {
+    "uuid": "09b969ae-0746-4685-bb5e-ef5a47b7d56a",
+    "title": "Canis familiaris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/09b969ae-0746-4685-bb5e-ef5a47b7d56a/raster/1536x1082.png",
+    "size": "1536x1082"
+   },
+   {
+    "uuid": "22689036-9e7f-44b7-aab9-1436aa4de091",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/22689036-9e7f-44b7-aab9-1436aa4de091/raster/1536x1025.png",
+    "size": "1536x1025"
+   },
+   {
+    "uuid": "4b31c74e-7fbb-4ec9-a96e-f5b281c2b9d4",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rachel T Mason",
+    "raster": "https://images.phylopic.org/images/4b31c74e-7fbb-4ec9-a96e-f5b281c2b9d4/raster/1536x982.png",
+    "size": "1536x982"
+   },
+   {
+    "uuid": "6f3ebbc6-be53-4216-b45b-946f7984669b",
+    "title": "Canis familiaris familiaris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/6f3ebbc6-be53-4216-b45b-946f7984669b/raster/6001x5266.png",
+    "size": "6001x5266"
+   },
+   {
+    "uuid": "77acd947-7660-4a34-8932-0b59d3cfe3fb",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/77acd947-7660-4a34-8932-0b59d3cfe3fb/raster/1523x1536.png",
+    "size": "1523x1536"
+   },
+   {
+    "uuid": "a5fa0f4e-527d-4774-8dec-ce0a79ddd47e",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rachel T Mason",
+    "raster": "https://images.phylopic.org/images/a5fa0f4e-527d-4774-8dec-ce0a79ddd47e/raster/1315x1536.png",
+    "size": "1315x1536"
+   },
+   {
+    "uuid": "b29da1d8-a354-44e0-8d95-5d17fdebc60e",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rachel T Mason",
+    "raster": "https://images.phylopic.org/images/b29da1d8-a354-44e0-8d95-5d17fdebc60e/raster/1265x1536.png",
+    "size": "1265x1536"
+   },
+   {
+    "uuid": "bb2ba44c-2ce7-41af-9459-86afe3b409db",
+    "title": "Canis familiaris dingo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/bb2ba44c-2ce7-41af-9459-86afe3b409db/raster/1536x1025.png",
+    "size": "1536x1025"
+   }
+  ]
+ },
+ "Horse": {
+  "sci": "Equus caballus",
+  "node": "09ac3662-ef05-463a-8746-bd7bce9adb7f",
+  "imgs": [
+   {
+    "uuid": "9f550f9e-b8df-43c4-9f00-396548507424",
+    "title": "Equus ferus przewalskii",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/9f550f9e-b8df-43c4-9f00-396548507424/raster/1536x863.png",
+    "size": "1536x863"
+   },
+   {
+    "uuid": "071ee517-a0f1-4d19-aa29-812b9f86cb53",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "David Orr",
+    "raster": "https://images.phylopic.org/images/071ee517-a0f1-4d19-aa29-812b9f86cb53/raster/969x931.png",
+    "size": "969x931"
+   },
+   {
+    "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5/raster/166x158.png",
+    "size": "166x158"
+   },
+   {
+    "uuid": "26d41545-17ea-4be5-8296-05d6ffd05360",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/26d41545-17ea-4be5-8296-05d6ffd05360/raster/184x126.png",
+    "size": "184x126"
+   },
+   {
+    "uuid": "7aa15a09-470e-4e71-b1fe-5ab15622cbb2",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/7aa15a09-470e-4e71-b1fe-5ab15622cbb2/raster/173x139.png",
+    "size": "173x139"
+   },
+   {
+    "uuid": "b302ceef-072c-471c-bc7d-164c428dd57a",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/b302ceef-072c-471c-bc7d-164c428dd57a/raster/1536x1320.png",
+    "size": "1536x1320"
+   },
+   {
+    "uuid": "d0847124-56fe-4ca5-8415-e75b0afdc751",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/d0847124-56fe-4ca5-8415-e75b0afdc751/raster/177x128.png",
+    "size": "177x128"
+   }
+  ]
+ },
+ "Cow": {
+  "sci": "Bos taurus",
+  "node": "ceee7a39-cf0b-4230-919b-edb5bd303fe5",
+  "imgs": [
+   {
+    "uuid": "415714b4-859c-4d1c-9ce0-9e1081613df7",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/415714b4-859c-4d1c-9ce0-9e1081613df7/raster/1536x952.png",
+    "size": "1536x952"
+   },
+   {
+    "uuid": "87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a",
+    "title": "Bos primigenius indicus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a/raster/1536x1233.png",
+    "size": "1536x1233"
+   },
+   {
+    "uuid": "8a2d5863-cd6c-4158-a164-d62e789c2210",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/8a2d5863-cd6c-4158-a164-d62e789c2210/raster/1536x1022.png",
+    "size": "1536x1022"
+   },
+   {
+    "uuid": "938008ab-0501-4c4d-88c5-fee17189ead3",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/938008ab-0501-4c4d-88c5-fee17189ead3/raster/1536x1155.png",
+    "size": "1536x1155"
+   },
+   {
+    "uuid": "9ce6352d-597c-409c-bc31-7cc60b8e1134",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/9ce6352d-597c-409c-bc31-7cc60b8e1134/raster/90x144.png",
+    "size": "90x144"
+   },
+   {
+    "uuid": "aae1d17f-149f-41fd-b14b-72f1c95e3f28",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/aae1d17f-149f-41fd-b14b-72f1c95e3f28/raster/1536x837.png",
+    "size": "1536x837"
+   },
+   {
+    "uuid": "ac286b37-bd95-4f39-8d81-756ec348beb9",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/ac286b37-bd95-4f39-8d81-756ec348beb9/raster/1536x1199.png",
+    "size": "1536x1199"
+   },
+   {
+    "uuid": "cba95817-8806-49c2-932c-fb69a644c53d",
+    "title": "Bos primigenius taurus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/cba95817-8806-49c2-932c-fb69a644c53d/raster/1536x1041.png",
+    "size": "1536x1041"
+   }
+  ]
+ },
+ "Pig": {
+  "sci": "Sus scrofa",
+  "node": "266ca64c-9911-448f-9c70-8e1c8e63b693",
+  "imgs": [
+   {
+    "uuid": "3d8acaf6-4355-491e-8e86-4a411b53b98b",
+    "title": "Sus scrofa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/3d8acaf6-4355-491e-8e86-4a411b53b98b/raster/1536x836.png",
+    "size": "1536x836"
+   },
+   {
+    "uuid": "5cf39625-0de7-4ffe-a28f-9c88670af448",
+    "title": "Sus scrofa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/5cf39625-0de7-4ffe-a28f-9c88670af448/raster/1536x1100.png",
+    "size": "1536x1100"
+   },
+   {
+    "uuid": "87047da1-b40e-4b31-8492-4db262f129f5",
+    "title": "Sus scrofa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/87047da1-b40e-4b31-8492-4db262f129f5/raster/1536x852.png",
+    "size": "1536x852"
+   },
+   {
+    "uuid": "008d6d88-d1be-470a-8c70-73625c3fb4fb",
+    "title": "Sus scrofa domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/008d6d88-d1be-470a-8c70-73625c3fb4fb/raster/1536x865.png",
+    "size": "1536x865"
+   },
+   {
+    "uuid": "216ee85d-1696-49ae-a62c-d1da6fef06fc",
+    "title": "Sus scrofa domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/216ee85d-1696-49ae-a62c-d1da6fef06fc/raster/1536x920.png",
+    "size": "1536x920"
+   },
+   {
+    "uuid": "2e857d0f-a2de-493d-aa51-e182dc3ee2ba",
+    "title": "Sus scrofa domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Arcadia Science",
+    "raster": "https://images.phylopic.org/images/2e857d0f-a2de-493d-aa51-e182dc3ee2ba/raster/1536x937.png",
+    "size": "1536x937"
+   },
+   {
+    "uuid": "54b93c02-7fad-4e6f-8e64-962771255712",
+    "title": "Sus scrofa domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rae Smith",
+    "raster": "https://images.phylopic.org/images/54b93c02-7fad-4e6f-8e64-962771255712/raster/1536x856.png",
+    "size": "1536x856"
+   },
+   {
+    "uuid": "9237a8bc-3758-423a-8f2b-d19a438045ac",
+    "title": "Sus scrofa domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/9237a8bc-3758-423a-8f2b-d19a438045ac/raster/1068x1536.png",
+    "size": "1068x1536"
+   }
+  ]
+ },
+ "Sheep": {
+  "sci": "Ovis aries",
+  "node": "faaba8a0-ddaa-429b-bfbe-205349eb926d",
+  "imgs": [
+   {
+    "uuid": "cd7c624f-d93d-45fb-86a3-052885af2471",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/cd7c624f-d93d-45fb-86a3-052885af2471/raster/1536x1458.png",
+    "size": "1536x1458"
+   },
+   {
+    "uuid": "14012740-e356-464b-b84d-fa6c4a0b34a9",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/14012740-e356-464b-b84d-fa6c4a0b34a9/raster/1536x1222.png",
+    "size": "1536x1222"
+   },
+   {
+    "uuid": "d9c0cddb-6f19-4570-94f4-60316d3f3051",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/d9c0cddb-6f19-4570-94f4-60316d3f3051/raster/1536x1215.png",
+    "size": "1536x1215"
+   },
+   {
+    "uuid": "fbe25684-0b48-4569-947b-2702822cf5b0",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andr\u00e9s Delgado",
+    "raster": "https://images.phylopic.org/images/fbe25684-0b48-4569-947b-2702822cf5b0/raster/1247x1536.png",
+    "size": "1247x1536"
+   }
+  ]
+ },
+ "Goat": {
+  "sci": "Capra hircus",
+  "node": "2c62ca3f-69a7-477c-9cd6-c2ea17786da2",
+  "imgs": [
+   {
+    "uuid": "178701ce-35a2-4c5f-be84-560d50d00b46",
+    "title": "Capra aegagrus hircus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/178701ce-35a2-4c5f-be84-560d50d00b46/raster/100x150.png",
+    "size": "100x150"
+   },
+   {
+    "uuid": "2c7d7efa-371e-4ff7-8754-11559792e199",
+    "title": "Capra aegagrus hircus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/2c7d7efa-371e-4ff7-8754-11559792e199/raster/1529x1536.png",
+    "size": "1529x1536"
+   },
+   {
+    "uuid": "c39a1d31-eb36-4b62-ba4d-32e29e0e5a8d",
+    "title": "Capra aegagrus hircus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/c39a1d31-eb36-4b62-ba4d-32e29e0e5a8d/raster/1536x1206.png",
+    "size": "1536x1206"
+   }
+  ]
+ },
+ "Rabbit": {
+  "sci": "Oryctolagus cuniculus",
+  "node": "6f41af50-ce20-43f8-94ff-2d0fc37e3481",
+  "imgs": [
+   {
+    "uuid": "1e15411c-5394-4a9d-a209-76c8ac0c331d",
+    "title": "Oryctolagus cuniculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/1e15411c-5394-4a9d-a209-76c8ac0c331d/raster/1536x1513.png",
+    "size": "1536x1513"
+   },
+   {
+    "uuid": "ad7d2a9d-ef0d-46f2-895d-7c67bb8e6355",
+    "title": "Oryctolagus cuniculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/ad7d2a9d-ef0d-46f2-895d-7c67bb8e6355/raster/1536x1310.png",
+    "size": "1536x1310"
+   },
+   {
+    "uuid": "d71fcd12-90f6-40c4-b918-0dac0ba3e809",
+    "title": "Oryctolagus cuniculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Anthony Caravaggi",
+    "raster": "https://images.phylopic.org/images/d71fcd12-90f6-40c4-b918-0dac0ba3e809/raster/1088x1536.png",
+    "size": "1088x1536"
+   }
+  ]
+ },
+ "Chicken": {
+  "sci": "Gallus gallus",
+  "node": "4c14a171-1cdf-4f6b-9ebf-181b9fed82f8",
+  "imgs": [
+   {
+    "uuid": "2de1c95c-7e1f-429b-9c08-17f0a27d176f",
+    "title": "Gallus gallus domesticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/2de1c95c-7e1f-429b-9c08-17f0a27d176f/raster/1391x1536.png",
+    "size": "1391x1536"
+   },
+   {
+    "uuid": "aff847b0-ecbd-4d41-98ce-665921a6d96e",
+    "title": "Gallus gallus domesticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/aff847b0-ecbd-4d41-98ce-665921a6d96e/raster/1080x1536.png",
+    "size": "1080x1536"
+   },
+   {
+    "uuid": "f16a316c-6580-4cc0-b6b5-fd2e895ba225",
+    "title": "Gallus gallus domesticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Arcadia Science",
+    "raster": "https://images.phylopic.org/images/f16a316c-6580-4cc0-b6b5-fd2e895ba225/raster/1319x1536.png",
+    "size": "1319x1536"
+   }
+  ]
+ },
+ "Duck": {
+  "sci": "Anas platyrhynchos",
+  "node": "669ca68a-55a4-49af-8341-f3162b48cd30",
+  "imgs": [
+   {
+    "uuid": "1c044a03-f1ba-49fd-857e-f10aa8778e30",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/1c044a03-f1ba-49fd-857e-f10aa8778e30/raster/1536x653.png",
+    "size": "1536x653"
+   },
+   {
+    "uuid": "97f833ff-fcd8-4113-8948-721c75372462",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/97f833ff-fcd8-4113-8948-721c75372462/raster/1536x653.png",
+    "size": "1536x653"
+   },
+   {
+    "uuid": "d20848dc-7587-4a4e-8abd-3cc69c7a0f23",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sharon Wegner-Larsen",
+    "raster": "https://images.phylopic.org/images/d20848dc-7587-4a4e-8abd-3cc69c7a0f23/raster/1536x1251.png",
+    "size": "1536x1251"
+   },
+   {
+    "uuid": "f562234a-9b05-439c-aad5-0ea83ed4c553",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/f562234a-9b05-439c-aad5-0ea83ed4c553/raster/1536x694.png",
+    "size": "1536x694"
+   }
+  ]
+ },
+ "Goose": {
+  "sci": "Anser anser",
+  "node": "100b7f98-f523-4b8e-9b3e-5f5b32cf4236",
+  "imgs": [
+   {
+    "uuid": "9e544c62-ff98-4bc1-81f3-7f144ec33c0a",
+    "title": "Anser brachyrhynchus \u00d7 indicus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/9e544c62-ff98-4bc1-81f3-7f144ec33c0a/raster/993x913.png",
+    "size": "993x913"
+   },
+   {
+    "uuid": "1d7e3c02-e1c6-4f94-9568-e3cd6b01b854",
+    "title": "Anser anser",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Ando",
+    "raster": "https://images.phylopic.org/images/1d7e3c02-e1c6-4f94-9568-e3cd6b01b854/raster/1536x1434.png",
+    "size": "1536x1434"
+   },
+   {
+    "uuid": "5e338b5b-0f48-4bf6-b737-90b12876a49b",
+    "title": "Anser (Anser)",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/5e338b5b-0f48-4bf6-b737-90b12876a49b/raster/1479x1536.png",
+    "size": "1479x1536"
+   },
+   {
+    "uuid": "81083a2f-0c73-4d5b-92ff-f1e79dfd2c3e",
+    "title": "Anser anser",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Wouter Koch",
+    "raster": "https://images.phylopic.org/images/81083a2f-0c73-4d5b-92ff-f1e79dfd2c3e/raster/1381x1536.png",
+    "size": "1381x1536"
+   },
+   {
+    "uuid": "9e1e3fd7-6571-4751-928d-0d8938fd3292",
+    "title": "Anser brachyrhynchus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/9e1e3fd7-6571-4751-928d-0d8938fd3292/raster/1536x1417.png",
+    "size": "1536x1417"
+   },
+   {
+    "uuid": "cfe1cda1-7d85-4146-bfed-0f84eb24a9cc",
+    "title": "Anser albifrons",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/cfe1cda1-7d85-4146-bfed-0f84eb24a9cc/raster/1536x1368.png",
+    "size": "1536x1368"
+   },
+   {
+    "uuid": "8c605c76-1814-4dc5-bcf1-d9f112edcbf8",
+    "title": "Anser brachyrhynchus \u00d7 indicus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/8c605c76-1814-4dc5-bcf1-d9f112edcbf8/raster/993x913.png",
+    "size": "993x913"
+   }
+  ]
+ },
+ "Swan": {
+  "sci": "Cygnus olor",
+  "node": "298eb08e-c32f-42c6-8662-e56ab463dc74",
+  "imgs": [
+   {
+    "uuid": "05cd7d8c-6b2c-4b97-b7b8-053559019eeb",
+    "title": "Cygnus olor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/05cd7d8c-6b2c-4b97-b7b8-053559019eeb/raster/169x121.png",
+    "size": "169x121"
+   },
+   {
+    "uuid": "197883f7-80d0-4d27-b1a0-c3c5d7d8dfa3",
+    "title": "Cygnus olor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/197883f7-80d0-4d27-b1a0-c3c5d7d8dfa3/raster/1364x1536.png",
+    "size": "1364x1536"
+   },
+   {
+    "uuid": "5fa31c76-161d-4f37-91d4-57c389dee1ae",
+    "title": "Cygnus olor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/5fa31c76-161d-4f37-91d4-57c389dee1ae/raster/1536x894.png",
+    "size": "1536x894"
+   },
+   {
+    "uuid": "95f4447f-2ef4-4061-ad9f-3de17e71afeb",
+    "title": "Cygnus olor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/95f4447f-2ef4-4061-ad9f-3de17e71afeb/raster/1536x1128.png",
+    "size": "1536x1128"
+   },
+   {
+    "uuid": "5949e04c-5ffd-4851-940c-629700a98c56",
+    "title": "Cygnus olor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/5949e04c-5ffd-4851-940c-629700a98c56/raster/1536x893.png",
+    "size": "1536x893"
+   }
+  ]
+ },
+ "Bald Eagle": {
+  "sci": "Haliaeetus leucocephalus",
+  "node": "696a17c1-a7a8-4232-a9a0-502cc2f6a06e",
+  "imgs": [
+   {
+    "uuid": "6b71a848-7665-458d-b423-4543c7d91e37",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/6b71a848-7665-458d-b423-4543c7d91e37/raster/1213x1536.png",
+    "size": "1213x1536"
+   },
+   {
+    "uuid": "80064052-3255-4b19-9125-5a0c79dec5bf",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/80064052-3255-4b19-9125-5a0c79dec5bf/raster/1536x655.png",
+    "size": "1536x655"
+   },
+   {
+    "uuid": "804de116-5dbe-4e53-bedb-ddbfb4e895eb",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/804de116-5dbe-4e53-bedb-ddbfb4e895eb/raster/1536x1200.png",
+    "size": "1536x1200"
+   },
+   {
+    "uuid": "b1c1370b-08cf-4c5e-b390-8fd552f60689",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/b1c1370b-08cf-4c5e-b390-8fd552f60689/raster/697x1536.png",
+    "size": "697x1536"
+   },
+   {
+    "uuid": "137b0b5d-56dc-4ebb-a7ce-89c98605af04",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/137b0b5d-56dc-4ebb-a7ce-89c98605af04/raster/1536x655.png",
+    "size": "1536x655"
+   },
+   {
+    "uuid": "3002e4de-eb9b-48a4-8921-57dfe0d2e169",
+    "title": "Haliaeetus leucocephalus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/3002e4de-eb9b-48a4-8921-57dfe0d2e169/raster/1096x1624.png",
+    "size": "1096x1624"
+   }
+  ]
+ },
+ "Cardinal": {
+  "sci": "Cardinalis cardinalis",
+  "node": "61767786-e867-460b-930e-cd0e536571aa",
+  "imgs": [
+   {
+    "uuid": "7af0b4cf-c6bf-4b54-879b-36d957d795df",
+    "title": "Cardinalis cardinalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/7af0b4cf-c6bf-4b54-879b-36d957d795df/raster/1536x1180.png",
+    "size": "1536x1180"
+   },
+   {
+    "uuid": "a05004e3-75c4-40b4-bb99-93228730a37a",
+    "title": "Cardinalis cardinalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Stacy Farina",
+    "raster": "https://images.phylopic.org/images/a05004e3-75c4-40b4-bb99-93228730a37a/raster/1380x1536.png",
+    "size": "1380x1536"
+   },
+   {
+    "uuid": "ad62dfaa-ca6b-4045-a467-bd298bc44b34",
+    "title": "Cardinalis cardinalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/ad62dfaa-ca6b-4045-a467-bd298bc44b34/raster/1536x962.png",
+    "size": "1536x962"
+   },
+   {
+    "uuid": "c0b1a522-8d0d-4dbb-86f7-93072a19d69d",
+    "title": "Cardinalis cardinalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/c0b1a522-8d0d-4dbb-86f7-93072a19d69d/raster/1392x1536.png",
+    "size": "1392x1536"
+   }
+  ]
+ },
+ "Robin": {
+  "sci": "Turdus migratorius",
+  "node": "37650ac5-405a-420f-99aa-d230ea1aa861",
+  "imgs": [
+   {
+    "uuid": "7be55586-e993-4eb3-88a0-9ec7a2ba0c7d",
+    "title": "Turdus migratorius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/7be55586-e993-4eb3-88a0-9ec7a2ba0c7d/raster/1536x1194.png",
+    "size": "1536x1194"
+   }
+  ]
+ },
+ "Hummingbird": {
+  "sci": "Archilochus colubris",
+  "node": "d9fbefef-c0b0-4a8f-b1f1-578c0670b676",
+  "imgs": [
+   {
+    "uuid": "618b6a9d-6aa6-4316-bf25-2a7a3f788e88",
+    "title": "Archilochus colubris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/618b6a9d-6aa6-4316-bf25-2a7a3f788e88/raster/1536x1344.png",
+    "size": "1536x1344"
+   },
+   {
+    "uuid": "9348ef0e-0b67-46de-b77e-298ad929ff4f",
+    "title": "Archilochus colubris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/9348ef0e-0b67-46de-b77e-298ad929ff4f/raster/1536x934.png",
+    "size": "1536x934"
+   }
+  ]
+ },
+ "Penguin": {
+  "sci": "Aptenodytes forsteri",
+  "node": "59815318-9bd0-4692-93d6-000239a2fbc3",
+  "imgs": [
+   {
+    "uuid": "f2e02022-2700-484d-a66d-b2a900030371",
+    "title": "Aptenodytes forsteri",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/f2e02022-2700-484d-a66d-b2a900030371/raster/980x1536.png",
+    "size": "980x1536"
+   }
+  ]
+ },
+ "Pelican": {
+  "sci": "Pelecanus occidentalis",
+  "node": "5efb4b6c-952c-4f21-8ad0-dd4db5010f8d",
+  "imgs": [
+   {
+    "uuid": "06ef4ac4-6118-4caf-87d5-108a699dd43f",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/06ef4ac4-6118-4caf-87d5-108a699dd43f/raster/1536x787.png",
+    "size": "1536x787"
+   },
+   {
+    "uuid": "4378dd85-c3c7-4cc6-a751-b902e9801cef",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/4378dd85-c3c7-4cc6-a751-b902e9801cef/raster/1536x512.png",
+    "size": "1536x512"
+   },
+   {
+    "uuid": "10dcf852-73c6-4e19-b6e4-6041a0350f02",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/10dcf852-73c6-4e19-b6e4-6041a0350f02/raster/1436x1536.png",
+    "size": "1436x1536"
+   },
+   {
+    "uuid": "8bbf9dc4-b846-4757-9d93-191a3e37b16f",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/8bbf9dc4-b846-4757-9d93-191a3e37b16f/raster/1516x1536.png",
+    "size": "1516x1536"
+   },
+   {
+    "uuid": "ab4aa488-9695-4374-aeb8-4519d23cca12",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/ab4aa488-9695-4374-aeb8-4519d23cca12/raster/1438x1536.png",
+    "size": "1438x1536"
+   },
+   {
+    "uuid": "e7e93e67-625d-4f37-a284-d70e8a1e02c6",
+    "title": "Pelecanus occidentalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/e7e93e67-625d-4f37-a284-d70e8a1e02c6/raster/1536x436.png",
+    "size": "1536x436"
+   }
+  ]
+ },
+ "Flamingo": {
+  "sci": "Phoenicopterus roseus",
+  "node": "a4aaafe9-c1f5-42cc-be72-0997722b8ec6",
+  "imgs": [
+   {
+    "uuid": "a1244226-f2c2-41dc-b113-f1c6545958ce",
+    "title": "Phoenicopterus roseus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/a1244226-f2c2-41dc-b113-f1c6545958ce/raster/889x1536.png",
+    "size": "889x1536"
+   }
+  ]
+ },
+ "Parrot": {
+  "sci": "Ara macao",
+  "node": "90a68068-9eea-45ce-b97b-b5e2a76cbd14",
+  "imgs": [
+   {
+    "uuid": "0d19238f-25ca-42a5-a1e2-d108defb75f1",
+    "title": "Ara macao",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Myriam Ramirez",
+    "raster": "https://images.phylopic.org/images/0d19238f-25ca-42a5-a1e2-d108defb75f1/raster/731x1536.png",
+    "size": "731x1536"
+   }
+  ]
+ },
+ "Turkey": {
+  "sci": "Meleagris gallopavo",
+  "node": "3ffb9c6d-de09-4aae-999a-2168ac62653a",
+  "imgs": [
+   {
+    "uuid": "314834f1-c8d6-4631-b45e-786ad7b36d6c",
+    "title": "Meleagris gallopavo domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Birgit Lang",
+    "raster": "https://images.phylopic.org/images/314834f1-c8d6-4631-b45e-786ad7b36d6c/raster/895x1536.png",
+    "size": "895x1536"
+   },
+   {
+    "uuid": "3505388e-32ed-464d-816a-0bfca1b68934",
+    "title": "Meleagris gallopavo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/3505388e-32ed-464d-816a-0bfca1b68934/raster/1536x857.png",
+    "size": "1536x857"
+   },
+   {
+    "uuid": "4bba4e4c-c313-4e35-b55c-a69bd67b7c96",
+    "title": "Meleagris gallopavo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/4bba4e4c-c313-4e35-b55c-a69bd67b7c96/raster/1536x1025.png",
+    "size": "1536x1025"
+   },
+   {
+    "uuid": "5bab0109-903c-4026-8c2b-9bec66ab07d9",
+    "title": "Meleagris gallopavo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/5bab0109-903c-4026-8c2b-9bec66ab07d9/raster/1438x1536.png",
+    "size": "1438x1536"
+   },
+   {
+    "uuid": "101ad9ab-dae8-442f-b102-8109b02b2a69",
+    "title": "Meleagris gallopavo merriami",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/101ad9ab-dae8-442f-b102-8109b02b2a69/raster/1536x1249.png",
+    "size": "1536x1249"
+   },
+   {
+    "uuid": "a2f55cfe-3209-4b67-a1e4-5010398fd44d",
+    "title": "Meleagris gallopavo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Edwin Price",
+    "raster": "https://images.phylopic.org/images/a2f55cfe-3209-4b67-a1e4-5010398fd44d/raster/1375x1536.png",
+    "size": "1375x1536"
+   }
+  ]
+ },
+ "Elephant": {
+  "sci": "Loxodonta africana",
+  "node": "8960e2b8-3800-4dcc-b044-98aba334c87e",
+  "imgs": [
+   {
+    "uuid": "2a070808-0874-409d-81c0-d0c1995e54bb",
+    "title": "Loxodonta africana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/2a070808-0874-409d-81c0-d0c1995e54bb/raster/4785x4468.png",
+    "size": "4785x4468"
+   },
+   {
+    "uuid": "62398ac0-f0c3-48f8-8455-53512a05fbc4",
+    "title": "Loxodonta africana africana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/62398ac0-f0c3-48f8-8455-53512a05fbc4/raster/1536x990.png",
+    "size": "1536x990"
+   },
+   {
+    "uuid": "910d853a-1a15-4953-a1d3-b81208994d35",
+    "title": "Loxodonta africana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Chuanxin Yu",
+    "raster": "https://images.phylopic.org/images/910d853a-1a15-4953-a1d3-b81208994d35/raster/3485x2446.png",
+    "size": "3485x2446"
+   },
+   {
+    "uuid": "51c89c19-6ef1-4d8e-8de6-2a4b6e8f66c8",
+    "title": "Loxodonta africana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/51c89c19-6ef1-4d8e-8de6-2a4b6e8f66c8/raster/814x1536.png",
+    "size": "814x1536"
+   }
+  ]
+ },
+ "Zebra": {
+  "sci": "Equus quagga",
+  "node": "6e856856-d4a5-468f-a978-402779302f05",
+  "imgs": [
+   {
+    "uuid": "2adcd232-33de-4f81-9c2a-a0ff6054102d",
+    "title": "Equus quagga burchellii",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/2adcd232-33de-4f81-9c2a-a0ff6054102d/raster/1536x1187.png",
+    "size": "1536x1187"
+   },
+   {
+    "uuid": "6f55522e-264a-430a-9d52-f14c31055f3c",
+    "title": "Equus grevyi",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/6f55522e-264a-430a-9d52-f14c31055f3c/raster/1536x1502.png",
+    "size": "1536x1502"
+   },
+   {
+    "uuid": "81caf94e-5cbe-4e5e-8101-545abea2bfc0",
+    "title": "Equus quagga",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lisa Nicvert",
+    "raster": "https://images.phylopic.org/images/81caf94e-5cbe-4e5e-8101-545abea2bfc0/raster/1536x1073.png",
+    "size": "1536x1073"
+   },
+   {
+    "uuid": "a31e7527-3203-4233-b0da-c415cc7d1664",
+    "title": "Equus quagga quagga",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Zimices (Juli\u00e1n Bayona)",
+    "raster": "https://images.phylopic.org/images/a31e7527-3203-4233-b0da-c415cc7d1664/raster/1536x1125.png",
+    "size": "1536x1125"
+   },
+   {
+    "uuid": "e1beb953-7ca6-47d1-913a-68bba423f9a1",
+    "title": "Equus zebra zebra",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rae Smith",
+    "raster": "https://images.phylopic.org/images/e1beb953-7ca6-47d1-913a-68bba423f9a1/raster/1536x1213.png",
+    "size": "1536x1213"
+   },
+   {
+    "uuid": "f7d817d0-d733-493d-bd4a-3f178e0760a8",
+    "title": "Equus quagga chapmani",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/f7d817d0-d733-493d-bd4a-3f178e0760a8/raster/1536x1215.png",
+    "size": "1536x1215"
+   },
+   {
+    "uuid": "fc76cee5-c346-4041-bea4-75fd103250fa",
+    "title": "Equus zebra hartmannae",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Christophe Mallet",
+    "raster": "https://images.phylopic.org/images/fc76cee5-c346-4041-bea4-75fd103250fa/raster/1536x878.png",
+    "size": "1536x878"
+   },
+   {
+    "uuid": "22f808e2-da14-4bfe-9672-0e5422d27212",
+    "title": "Equus quagga chapmani",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/22f808e2-da14-4bfe-9672-0e5422d27212/raster/1536x1214.png",
+    "size": "1536x1214"
+   }
+  ]
+ },
+ "Lion": {
+  "sci": "Panthera leo",
+  "node": "d6566886-9487-480b-8697-e01df96e42b0",
+  "imgs": [
+   {
+    "uuid": "78dbe564-bcba-4dc3-8bdc-fb95fc288580",
+    "title": "Panthera pardus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/78dbe564-bcba-4dc3-8bdc-fb95fc288580/raster/1536x795.png",
+    "size": "1536x795"
+   },
+   {
+    "uuid": "9f33e613-944c-483d-8275-cc59a1b470c2",
+    "title": "Panthera pardus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/9f33e613-944c-483d-8275-cc59a1b470c2/raster/1536x767.png",
+    "size": "1536x767"
+   },
+   {
+    "uuid": "a8be3867-83d4-4614-9fed-9bcd2546dd5b",
+    "title": "Panthera pardus japonensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/a8be3867-83d4-4614-9fed-9bcd2546dd5b/raster/1536x732.png",
+    "size": "1536x732"
+   },
+   {
+    "uuid": "9e2e1fe6-694c-43db-bd98-a9b945724815",
+    "title": "Panthera leo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/9e2e1fe6-694c-43db-bd98-a9b945724815/raster/1536x718.png",
+    "size": "1536x718"
+   },
+   {
+    "uuid": "76a5e7ce-53fa-46ae-af9e-fabd8b863dcf",
+    "title": "Panthera leo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/76a5e7ce-53fa-46ae-af9e-fabd8b863dcf/raster/1536x1149.png",
+    "size": "1536x1149"
+   },
+   {
+    "uuid": "899eab31-053b-4142-bfd9-49a450e6c697",
+    "title": "Panthera spelaea",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Gabriele Russo",
+    "raster": "https://images.phylopic.org/images/899eab31-053b-4142-bfd9-49a450e6c697/raster/3059x1529.png",
+    "size": "3059x1529"
+   },
+   {
+    "uuid": "b2ea5bb0-2208-4b2d-8734-0432be9b9ce8",
+    "title": "Panthera leo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lisa Nicvert",
+    "raster": "https://images.phylopic.org/images/b2ea5bb0-2208-4b2d-8734-0432be9b9ce8/raster/1536x938.png",
+    "size": "1536x938"
+   },
+   {
+    "uuid": "cb70ae6c-345f-4aaf-a262-1e5eeac67400",
+    "title": "Panthera leo",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/cb70ae6c-345f-4aaf-a262-1e5eeac67400/raster/1536x923.png",
+    "size": "1536x923"
+   }
+  ]
+ },
+ "Tiger": {
+  "sci": "Panthera tigris",
+  "node": "f20a8e8b-206c-411d-b138-e33578f6c854",
+  "imgs": [
+   {
+    "uuid": "cb44ff49-165e-4c97-9a94-98f512dda64f",
+    "title": "Panthera uncia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/cb44ff49-165e-4c97-9a94-98f512dda64f/raster/1536x688.png",
+    "size": "1536x688"
+   },
+   {
+    "uuid": "f55a2c9f-c106-4dbb-97a8-63bc76e1c8fb",
+    "title": "Panthera zdanskyi",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/f55a2c9f-c106-4dbb-97a8-63bc76e1c8fb/raster/1536x660.png",
+    "size": "1536x660"
+   },
+   {
+    "uuid": "47fa6a39-4e55-46f9-a767-d2fb2befe8a9",
+    "title": "Panthera gombaszogensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/47fa6a39-4e55-46f9-a767-d2fb2befe8a9/raster/1536x689.png",
+    "size": "1536x689"
+   },
+   {
+    "uuid": "135296df-6e7a-4c02-bd22-85ca4aefcc85",
+    "title": "Panthera tigris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/135296df-6e7a-4c02-bd22-85ca4aefcc85/raster/1536x894.png",
+    "size": "1536x894"
+   },
+   {
+    "uuid": "2d866913-d59f-4e48-93d8-19a0ce8201cb",
+    "title": "Panthera tigris altaica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/2d866913-d59f-4e48-93d8-19a0ce8201cb/raster/1536x703.png",
+    "size": "1536x703"
+   },
+   {
+    "uuid": "54700084-8764-4729-be71-5ed14c461cf2",
+    "title": "Panthera tigris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/54700084-8764-4729-be71-5ed14c461cf2/raster/1536x1303.png",
+    "size": "1536x1303"
+   },
+   {
+    "uuid": "9e72c215-4f67-4031-bf00-03f0966ace4f",
+    "title": "Panthera tigris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jiekun He",
+    "raster": "https://images.phylopic.org/images/9e72c215-4f67-4031-bf00-03f0966ace4f/raster/1326x651.png",
+    "size": "1326x651"
+   },
+   {
+    "uuid": "e148eabb-f138-43c6-b1e4-5cda2180485a",
+    "title": "Panthera tigris altaica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/e148eabb-f138-43c6-b1e4-5cda2180485a/raster/1536x687.png",
+    "size": "1536x687"
+   }
+  ]
+ },
+ "Brown Bear": {
+  "sci": "Ursus arctos",
+  "node": "cbe03b59-0dc3-4c5c-9481-f67de8994787",
+  "imgs": [
+   {
+    "uuid": "0cd82109-bb1c-4e08-ab11-c845d8a82eba",
+    "title": "Ursus arctos horribilis",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "xgirouxb",
+    "raster": "https://images.phylopic.org/images/0cd82109-bb1c-4e08-ab11-c845d8a82eba/raster/1536x1040.png",
+    "size": "1536x1040"
+   },
+   {
+    "uuid": "1cddcd20-9c80-4c98-9a3a-881e724ee4e7",
+    "title": "Ursus arctos beringianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/1cddcd20-9c80-4c98-9a3a-881e724ee4e7/raster/1536x1071.png",
+    "size": "1536x1071"
+   },
+   {
+    "uuid": "43e82541-0f4a-467c-864e-f7f44c38b5af",
+    "title": "Ursus arctos isabellinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/43e82541-0f4a-467c-864e-f7f44c38b5af/raster/763x1536.png",
+    "size": "763x1536"
+   },
+   {
+    "uuid": "5629fae2-1da6-479d-bfeb-08a59a58121a",
+    "title": "Ursus arctos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/5629fae2-1da6-479d-bfeb-08a59a58121a/raster/7137x3981.png",
+    "size": "7137x3981"
+   },
+   {
+    "uuid": "7f543d16-3495-4c9c-8ef6-d61dad2f4a20",
+    "title": "Ursus arctos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/7f543d16-3495-4c9c-8ef6-d61dad2f4a20/raster/169x117.png",
+    "size": "169x117"
+   },
+   {
+    "uuid": "8cab53e9-010d-4ee5-8c80-976fbdc7f46c",
+    "title": "Ursus arctos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Marie Aim\u00e9e ALLARD",
+    "raster": "https://images.phylopic.org/images/8cab53e9-010d-4ee5-8c80-976fbdc7f46c/raster/1536x1088.png",
+    "size": "1536x1088"
+   },
+   {
+    "uuid": "c7fbe213-1eac-4f81-80d0-674c3bd2d6b0",
+    "title": "Ursus arctos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/c7fbe213-1eac-4f81-80d0-674c3bd2d6b0/raster/1536x1161.png",
+    "size": "1536x1161"
+   },
+   {
+    "uuid": "35fbff4d-c0e6-4c53-9f27-f0a6ecbe7720",
+    "title": "Ursus maritimus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/35fbff4d-c0e6-4c53-9f27-f0a6ecbe7720/raster/1536x718.png",
+    "size": "1536x718"
+   }
+  ]
+ },
+ "Polar Bear": {
+  "sci": "Ursus maritimus",
+  "node": "79e06b0b-daef-47cf-88c1-a99b32125dde",
+  "imgs": [
+   {
+    "uuid": "35fbff4d-c0e6-4c53-9f27-f0a6ecbe7720",
+    "title": "Ursus maritimus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/35fbff4d-c0e6-4c53-9f27-f0a6ecbe7720/raster/1536x718.png",
+    "size": "1536x718"
+   },
+   {
+    "uuid": "a12876cb-0930-4310-8ea8-2378df8164e3",
+    "title": "Ursus maritimus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/a12876cb-0930-4310-8ea8-2378df8164e3/raster/1536x769.png",
+    "size": "1536x769"
+   },
+   {
+    "uuid": "c11b4873-aa21-4394-9f5e-6996033c379f",
+    "title": "Ursus maritimus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/c11b4873-aa21-4394-9f5e-6996033c379f/raster/1536x887.png",
+    "size": "1536x887"
+   }
+  ]
+ },
+ "Giant Panda": {
+  "sci": "Ailuropoda melanoleuca",
+  "node": "1455312c-3f14-47e1-83c3-75178f59ca75",
+  "imgs": [
+   {
+    "uuid": "887ea34b-b62a-4126-9e98-434d6000dd0c",
+    "title": "Ailuropoda melanoleuca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/887ea34b-b62a-4126-9e98-434d6000dd0c/raster/1548x1067.png",
+    "size": "1548x1067"
+   },
+   {
+    "uuid": "4b1f7a58-8713-4d6e-a130-4c8a1ac2f749",
+    "title": "Ailuropoda melanoleuca",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/4b1f7a58-8713-4d6e-a130-4c8a1ac2f749/raster/1371x1536.png",
+    "size": "1371x1536"
+   },
+   {
+    "uuid": "3d259941-f8c2-48cb-843b-af4a178031e9",
+    "title": "Ailuropoda melanoleuca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/3d259941-f8c2-48cb-843b-af4a178031e9/raster/1536x1515.png",
+    "size": "1536x1515"
+   },
+   {
+    "uuid": "64047853-e051-41a6-92ac-8f8845a76e42",
+    "title": "Ailuropoda melanoleuca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jiekun He",
+    "raster": "https://images.phylopic.org/images/64047853-e051-41a6-92ac-8f8845a76e42/raster/1186x742.png",
+    "size": "1186x742"
+   }
+  ]
+ },
+ "Kangaroo": {
+  "sci": "Macropus giganteus",
+  "node": "8479c1c9-c31d-4348-825a-0ad772cc442e",
+  "imgs": [
+   {
+    "uuid": "624e3d80-cba2-4465-8f3a-c9ae4025198b",
+    "title": "Macropus giganteus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Michael Scroggie",
+    "raster": "https://images.phylopic.org/images/624e3d80-cba2-4465-8f3a-c9ae4025198b/raster/1536x1049.png",
+    "size": "1536x1049"
+   }
+  ]
+ },
+ "Koala": {
+  "sci": "Phascolarctos cinereus",
+  "node": "c627f2de-2977-4196-8637-6ee87b582051",
+  "imgs": [
+   {
+    "uuid": "0904270e-b105-46e0-b81f-c4911d47d467",
+    "title": "Phascolarctos cinereus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sam Arman",
+    "raster": "https://images.phylopic.org/images/0904270e-b105-46e0-b81f-c4911d47d467/raster/377x430.png",
+    "size": "377x430"
+   },
+   {
+    "uuid": "132e695c-a23a-4e82-93c0-5ca8e8982844",
+    "title": "Phascolarctos cinereus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/132e695c-a23a-4e82-93c0-5ca8e8982844/raster/1354x1536.png",
+    "size": "1354x1536"
+   },
+   {
+    "uuid": "5cd33aab-9669-4550-988c-f3f482b97abd",
+    "title": "Phascolarctos cinereus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/5cd33aab-9669-4550-988c-f3f482b97abd/raster/1303x1536.png",
+    "size": "1303x1536"
+   }
+  ]
+ },
+ "Deer": {
+  "sci": "Odocoileus virginianus",
+  "node": "1053090a-6e55-4862-978f-3a0cb05c1517",
+  "imgs": [
+   {
+    "uuid": "09e12cc6-4885-402c-95df-f331608e27c1",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/09e12cc6-4885-402c-95df-f331608e27c1/raster/773x1536.png",
+    "size": "773x1536"
+   },
+   {
+    "uuid": "4b474bdd-24e0-428d-b1f0-6d221ffc6367",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/4b474bdd-24e0-428d-b1f0-6d221ffc6367/raster/1317x1536.png",
+    "size": "1317x1536"
+   },
+   {
+    "uuid": "5294755c-e43a-45b9-84c7-2a7069b6de1d",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/5294755c-e43a-45b9-84c7-2a7069b6de1d/raster/1536x1174.png",
+    "size": "1536x1174"
+   },
+   {
+    "uuid": "ccdfd1a8-f83b-43a2-8307-bf0338290150",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/ccdfd1a8-f83b-43a2-8307-bf0338290150/raster/1332x1536.png",
+    "size": "1332x1536"
+   },
+   {
+    "uuid": "4584be20-4514-4673-a3e8-97e2a6a10e57",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/4584be20-4514-4673-a3e8-97e2a6a10e57/raster/1223x1623.png",
+    "size": "1223x1623"
+   },
+   {
+    "uuid": "49a5a5db-047e-4e17-849b-9f96a93f0d2b",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/49a5a5db-047e-4e17-849b-9f96a93f0d2b/raster/1430x1536.png",
+    "size": "1430x1536"
+   },
+   {
+    "uuid": "56f6fdb2-15d0-43b5-b13f-714f2cb0f5d0",
+    "title": "Odocoileus virginianus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/56f6fdb2-15d0-43b5-b13f-714f2cb0f5d0/raster/1244x1536.png",
+    "size": "1244x1536"
+   }
+  ]
+ },
+ "Moose": {
+  "sci": "Alces alces",
+  "node": "60736917-9124-4fa4-ba87-14fb9e53014b",
+  "imgs": [
+   {
+    "uuid": "1a20a65d-1342-4833-a9dd-1611b9fb383c",
+    "title": "Alces alces",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/1a20a65d-1342-4833-a9dd-1611b9fb383c/raster/1536x1406.png",
+    "size": "1536x1406"
+   },
+   {
+    "uuid": "74eab34a-498c-4614-aece-f02361874f79",
+    "title": "Alces alces",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "xgirouxb",
+    "raster": "https://images.phylopic.org/images/74eab34a-498c-4614-aece-f02361874f79/raster/1536x1165.png",
+    "size": "1536x1165"
+   },
+   {
+    "uuid": "94397ceb-67dc-4dcd-93bf-1a5bf38bba61",
+    "title": "Alces alces",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/94397ceb-67dc-4dcd-93bf-1a5bf38bba61/raster/1536x1006.png",
+    "size": "1536x1006"
+   }
+  ]
+ },
+ "Fox": {
+  "sci": "Vulpes vulpes",
+  "node": "dfec5274-8d1a-4ef9-8140-1eae6e712bbe",
+  "imgs": [
+   {
+    "uuid": "3e1e7a08-a0d8-45f8-b5ef-731da951f048",
+    "title": "Vulpes alopecoides",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/3e1e7a08-a0d8-45f8-b5ef-731da951f048/raster/1536x800.png",
+    "size": "1536x800"
+   },
+   {
+    "uuid": "ca0d9304-02d5-4294-8600-78308c39f1ab",
+    "title": "Vulpes rueppellii",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/ca0d9304-02d5-4294-8600-78308c39f1ab/raster/1536x834.png",
+    "size": "1536x834"
+   },
+   {
+    "uuid": "40a5954e-ede1-4af6-9f65-209d1780e602",
+    "title": "Vulpes corsac",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/40a5954e-ede1-4af6-9f65-209d1780e602/raster/1536x1159.png",
+    "size": "1536x1159"
+   },
+   {
+    "uuid": "a1116e25-7b50-4666-bef5-de18b6e2778c",
+    "title": "Vulpes bengalensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/a1116e25-7b50-4666-bef5-de18b6e2778c/raster/1527x1536.png",
+    "size": "1527x1536"
+   },
+   {
+    "uuid": "b8ceb3e3-5d4f-4d26-9195-20c3dffc26aa",
+    "title": "Vulpes corsac",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/b8ceb3e3-5d4f-4d26-9195-20c3dffc26aa/raster/1536x1329.png",
+    "size": "1536x1329"
+   },
+   {
+    "uuid": "c669db3a-ccac-400c-9588-f7d408153256",
+    "title": "Vulpes corsac",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/c669db3a-ccac-400c-9588-f7d408153256/raster/1536x1160.png",
+    "size": "1536x1160"
+   },
+   {
+    "uuid": "1782b520-f427-42f4-9034-74ffef3febfb",
+    "title": "Vulpes ferrilata",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/1782b520-f427-42f4-9034-74ffef3febfb/raster/1536x808.png",
+    "size": "1536x808"
+   },
+   {
+    "uuid": "4a2143fc-4bfb-4188-b0fa-f2d2094349a4",
+    "title": "Vulpes vulpes",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/4a2143fc-4bfb-4188-b0fa-f2d2094349a4/raster/176x102.png",
+    "size": "176x102"
+   }
+  ]
+ },
+ "Squirrel": {
+  "sci": "Sciurus carolinensis",
+  "node": "38b6da28-abe3-4ba9-8a5a-80295c153dcd",
+  "imgs": [
+   {
+    "uuid": "2916f8fe-290a-423b-b6f7-fb975c30d518",
+    "title": "Neosciurus carolinensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/2916f8fe-290a-423b-b6f7-fb975c30d518/raster/1578x1318.png",
+    "size": "1578x1318"
+   },
+   {
+    "uuid": "d02f50ba-af71-4997-860a-ff11e8d1cbcc",
+    "title": "Neosciurus carolinensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Anthony Caravaggi",
+    "raster": "https://images.phylopic.org/images/d02f50ba-af71-4997-860a-ff11e8d1cbcc/raster/1536x1427.png",
+    "size": "1536x1427"
+   }
+  ]
+ },
+ "Raccoon": {
+  "sci": "Procyon lotor",
+  "node": "8bc2b264-77f8-4bd0-a2a4-cb2882a6c75b",
+  "imgs": [
+   {
+    "uuid": "047f311e-d566-4922-95f9-90ed0b8da9a4",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/047f311e-d566-4922-95f9-90ed0b8da9a4/raster/1536x963.png",
+    "size": "1536x963"
+   },
+   {
+    "uuid": "2f08862f-4c98-4d51-9e39-481528b7a76a",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mathieu Basille",
+    "raster": "https://images.phylopic.org/images/2f08862f-4c98-4d51-9e39-481528b7a76a/raster/1536x759.png",
+    "size": "1536x759"
+   },
+   {
+    "uuid": "52193065-f85e-4e4d-a677-11d08aed8c2e",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/52193065-f85e-4e4d-a677-11d08aed8c2e/raster/1536x1185.png",
+    "size": "1536x1185"
+   },
+   {
+    "uuid": "5dca4757-56a5-4321-a3ed-08731046c4e9",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/5dca4757-56a5-4321-a3ed-08731046c4e9/raster/1536x1134.png",
+    "size": "1536x1134"
+   },
+   {
+    "uuid": "e805d164-21e7-4657-979a-226f6ccc7f15",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mathieu Basille",
+    "raster": "https://images.phylopic.org/images/e805d164-21e7-4657-979a-226f6ccc7f15/raster/1536x747.png",
+    "size": "1536x747"
+   },
+   {
+    "uuid": "fb1daf6a-0db6-4b3f-ab84-289760c9c5b2",
+    "title": "Procyon lotor",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/fb1daf6a-0db6-4b3f-ab84-289760c9c5b2/raster/1536x820.png",
+    "size": "1536x820"
+   }
+  ]
+ },
+ "Hedgehog": {
+  "sci": "Erinaceus europaeus",
+  "node": "2d34e7f6-c8a5-46e8-b7bc-d1acc0c15950",
+  "imgs": [
+   {
+    "uuid": "049203c6-9bcd-4345-a47f-19eb2cce2792",
+    "title": "Erinaceus europaeus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/049203c6-9bcd-4345-a47f-19eb2cce2792/raster/1072x1536.png",
+    "size": "1072x1536"
+   },
+   {
+    "uuid": "6ecff71e-fcfc-4cb9-b773-9e6e21607587",
+    "title": "Erinaceus europaeus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/6ecff71e-fcfc-4cb9-b773-9e6e21607587/raster/1536x623.png",
+    "size": "1536x623"
+   }
+  ]
+ },
+ "Mouse": {
+  "sci": "Mus musculus",
+  "node": "2a557f56-b400-4d51-9d4a-1d74b7ed1cf9",
+  "imgs": [
+   {
+    "uuid": "36dc0476-ae7d-49ed-85c4-220139930bfc",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Cagri CEVRIM",
+    "raster": "https://images.phylopic.org/images/36dc0476-ae7d-49ed-85c4-220139930bfc/raster/1536x871.png",
+    "size": "1536x871"
+   },
+   {
+    "uuid": "6b2b98f6-f879-445f-9ac2-2c2563157025",
+    "title": "Mus musculus domesticus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/6b2b98f6-f879-445f-9ac2-2c2563157025/raster/1536x813.png",
+    "size": "1536x813"
+   },
+   {
+    "uuid": "92989e35-4e68-4a2d-b3a2-191ba9da671a",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kamil S. Jaron",
+    "raster": "https://images.phylopic.org/images/92989e35-4e68-4a2d-b3a2-191ba9da671a/raster/1536x659.png",
+    "size": "1536x659"
+   },
+   {
+    "uuid": "b1e0d893-a8e2-48e9-9850-4045d29ec2be",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Arcadia Science",
+    "raster": "https://images.phylopic.org/images/b1e0d893-a8e2-48e9-9850-4045d29ec2be/raster/1536x1099.png",
+    "size": "1536x1099"
+   },
+   {
+    "uuid": "c8f71c27-71db-4b34-ac2d-e97fea8762cf",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tony Goldberg",
+    "raster": "https://images.phylopic.org/images/c8f71c27-71db-4b34-ac2d-e97fea8762cf/raster/210x143.png",
+    "size": "210x143"
+   },
+   {
+    "uuid": "dd0a795e-4be3-4f99-a084-2427c1319d31",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/dd0a795e-4be3-4f99-a084-2427c1319d31/raster/1536x1418.png",
+    "size": "1536x1418"
+   },
+   {
+    "uuid": "fe09db98-924b-4ad4-bcfc-2b660732ff9d",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ben Murrell",
+    "raster": "https://images.phylopic.org/images/fe09db98-924b-4ad4-bcfc-2b660732ff9d/raster/1536x713.png",
+    "size": "1536x713"
+   },
+   {
+    "uuid": "11ccace5-9ad4-409b-97fe-9320058280c7",
+    "title": "Mus musculus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Schmitz",
+    "raster": "https://images.phylopic.org/images/11ccace5-9ad4-409b-97fe-9320058280c7/raster/1536x796.png",
+    "size": "1536x796"
+   }
+  ]
+ },
+ "Camel": {
+  "sci": "Camelus dromedarius",
+  "node": "d95251db-ce6b-4763-9109-74883949be94",
+  "imgs": [
+   {
+    "uuid": "93c5e5b0-6606-4e10-97e8-699156c57042",
+    "title": "Camelus dromedarius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/93c5e5b0-6606-4e10-97e8-699156c57042/raster/1536x1182.png",
+    "size": "1536x1182"
+   },
+   {
+    "uuid": "d3aa9186-85bf-466d-8810-79c690b2f38d",
+    "title": "Camelus dromedarius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/d3aa9186-85bf-466d-8810-79c690b2f38d/raster/176x139.png",
+    "size": "176x139"
+   },
+   {
+    "uuid": "e52676dd-272c-4b14-8c99-ea5dc98942e5",
+    "title": "Camelus dromedarius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/e52676dd-272c-4b14-8c99-ea5dc98942e5/raster/1536x1209.png",
+    "size": "1536x1209"
+   }
+  ]
+ },
+ "Rhinoceros": {
+  "sci": "Ceratotherium simum",
+  "node": "1f337bb0-020b-491f-a28c-75d149607e81",
+  "imgs": [
+   {
+    "uuid": "55b24c01-3552-4c09-a485-087e4d2c4889",
+    "title": "Ceratotherium simum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Christophe Mallet",
+    "raster": "https://images.phylopic.org/images/55b24c01-3552-4c09-a485-087e4d2c4889/raster/1536x656.png",
+    "size": "1536x656"
+   },
+   {
+    "uuid": "74542562-bb0f-4323-b85d-6056c2729db8",
+    "title": "Ceratotherium simum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/74542562-bb0f-4323-b85d-6056c2729db8/raster/149x120.png",
+    "size": "149x120"
+   },
+   {
+    "uuid": "8896498f-faf5-47df-82eb-1d7db9cbbf6f",
+    "title": "Ceratotherium simum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/8896498f-faf5-47df-82eb-1d7db9cbbf6f/raster/178x88.png",
+    "size": "178x88"
+   },
+   {
+    "uuid": "fdfaac80-2382-4d80-888b-bca2ca3ca2e7",
+    "title": "Ceratotherium simum simum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Oscar Sanisidro",
+    "raster": "https://images.phylopic.org/images/fdfaac80-2382-4d80-888b-bca2ca3ca2e7/raster/1536x755.png",
+    "size": "1536x755"
+   },
+   {
+    "uuid": "7f867be1-815c-4fe4-a341-be7c22970890",
+    "title": "Ceratotherium simum simum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/7f867be1-815c-4fe4-a341-be7c22970890/raster/1536x687.png",
+    "size": "1536x687"
+   }
+  ]
+ },
+ "Hippopotamus": {
+  "sci": "Hippopotamus amphibius",
+  "node": "953cdc76-b2f9-4d50-bf59-62d1041c9c4c",
+  "imgs": [
+   {
+    "uuid": "3769e205-b10c-4aab-affc-b4f0302f4eaa",
+    "title": "Hippopotamus amphibius",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Evan Boucher",
+    "raster": "https://images.phylopic.org/images/3769e205-b10c-4aab-affc-b4f0302f4eaa/raster/832x677.png",
+    "size": "832x677"
+   },
+   {
+    "uuid": "bab03f09-73ba-45ea-8534-ea176c82a1a0",
+    "title": "Hippopotamus amphibius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/bab03f09-73ba-45ea-8534-ea176c82a1a0/raster/1536x944.png",
+    "size": "1536x944"
+   },
+   {
+    "uuid": "e130f877-a96c-48d8-9f26-bb131021397f",
+    "title": "Hippopotamus amphibius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/e130f877-a96c-48d8-9f26-bb131021397f/raster/184x97.png",
+    "size": "184x97"
+   }
+  ]
+ },
+ "Gorilla": {
+  "sci": "Gorilla gorilla",
+  "node": "388978a5-7a3b-4cef-ad8b-87dc76955af4",
+  "imgs": [
+   {
+    "uuid": "142e0571-3b5f-443d-a887-b572a224ea22",
+    "title": "Gorilla gorilla",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/142e0571-3b5f-443d-a887-b572a224ea22/raster/741x790.png",
+    "size": "741x790"
+   },
+   {
+    "uuid": "d9af529d-e426-4c7a-922a-562d57a7872e",
+    "title": "Gorilla gorilla gorilla",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/d9af529d-e426-4c7a-922a-562d57a7872e/raster/1536x1385.png",
+    "size": "1536x1385"
+   },
+   {
+    "uuid": "dd10acd5-fef8-41b4-b7af-fd8f651cc8b3",
+    "title": "Gorilla gorilla",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/dd10acd5-fef8-41b4-b7af-fd8f651cc8b3/raster/1396x1536.png",
+    "size": "1396x1536"
+   },
+   {
+    "uuid": "f9bb81be-bd1e-4513-a92e-2cee296fb357",
+    "title": "Gorilla gorilla",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/f9bb81be-bd1e-4513-a92e-2cee296fb357/raster/476x680.png",
+    "size": "476x680"
+   }
+  ]
+ },
+ "Chimpanzee": {
+  "sci": "Pan troglodytes",
+  "node": "c3e554d6-113c-497b-ae4f-660fd4dda5c7",
+  "imgs": [
+   {
+    "uuid": "7133ab33-cc79-4d7c-9656-48717359abb4",
+    "title": "Pan troglodytes",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jonathan Lawley",
+    "raster": "https://images.phylopic.org/images/7133ab33-cc79-4d7c-9656-48717359abb4/raster/398x512.png",
+    "size": "398x512"
+   }
+  ]
+ },
+ "Sea Otter": {
+  "sci": "Enhydra lutris",
+  "node": "56ad68f9-42b1-48a9-b1f0-fbe1f41b7506",
+  "imgs": [
+   {
+    "uuid": "d1e9b847-ab06-4663-8095-c65c08bfe21e",
+    "title": "Enhydra lutris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kiara Kattler",
+    "raster": "https://images.phylopic.org/images/d1e9b847-ab06-4663-8095-c65c08bfe21e/raster/1536x624.png",
+    "size": "1536x624"
+   },
+   {
+    "uuid": "d3a78afb-1b9e-45e0-b6f4-144d79f399f0",
+    "title": "Enhydra lutris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/d3a78afb-1b9e-45e0-b6f4-144d79f399f0/raster/1536x870.png",
+    "size": "1536x870"
+   }
+  ]
+ },
+ "Harbor Seal": {
+  "sci": "Phoca vitulina",
+  "node": "56c13f0a-3e32-4b70-b0cc-0be159c932ef",
+  "imgs": [
+   {
+    "uuid": "1925a9aa-bf33-4270-824c-b8f781f8ec82",
+    "title": "Phoca vitulina",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/1925a9aa-bf33-4270-824c-b8f781f8ec82/raster/1654x1585.png",
+    "size": "1654x1585"
+   }
+  ]
+ },
+ "Walrus": {
+  "sci": "Odobenus rosmarus",
+  "node": "13c02042-059f-498d-bf27-21dbb94b2104",
+  "imgs": [
+   {
+    "uuid": "16cfde1b-d577-4de8-82b9-62b760aacba5",
+    "title": "Odobenus rosmarus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/16cfde1b-d577-4de8-82b9-62b760aacba5/raster/1536x1315.png",
+    "size": "1536x1315"
+   },
+   {
+    "uuid": "d2575005-1fcb-4a86-8c83-e3bda619adf2",
+    "title": "Odobenus rosmarus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/d2575005-1fcb-4a86-8c83-e3bda619adf2/raster/1536x892.png",
+    "size": "1536x892"
+   }
+  ]
+ },
+ "Humpback Whale": {
+  "sci": "Megaptera novaeangliae",
+  "node": "07dc7cf4-9c52-4a1d-9ccc-9db356958351",
+  "imgs": [
+   {
+    "uuid": "012afb33-55c3-4fc6-9ae3-3a91fda32fd5",
+    "title": "Balaenoptera novaeangliae",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/012afb33-55c3-4fc6-9ae3-3a91fda32fd5/raster/1266x1536.png",
+    "size": "1266x1536"
+   },
+   {
+    "uuid": "fd8d3e5e-24a0-4aa2-9211-987ff86007dd",
+    "title": "Balaenoptera novaeangliae",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/fd8d3e5e-24a0-4aa2-9211-987ff86007dd/raster/1536x409.png",
+    "size": "1536x409"
+   }
+  ]
+ },
+ "Dolphin": {
+  "sci": "Tursiops truncatus",
+  "node": "d16616ef-3427-4464-ad66-fc16c8c87ef4",
+  "imgs": [
+   {
+    "uuid": "10af79a9-36b4-4be3-8a5d-dadea9cea810",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/10af79a9-36b4-4be3-8a5d-dadea9cea810/raster/496x1536.png",
+    "size": "496x1536"
+   },
+   {
+    "uuid": "4ac248c2-da47-4c20-ad5a-30c45dc38fa0",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Amy Beauvois",
+    "raster": "https://images.phylopic.org/images/4ac248c2-da47-4c20-ad5a-30c45dc38fa0/raster/1536x1164.png",
+    "size": "1536x1164"
+   },
+   {
+    "uuid": "6260355c-1f7b-491c-baa5-4268710276d6",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Olesja Bogomaz",
+    "raster": "https://images.phylopic.org/images/6260355c-1f7b-491c-baa5-4268710276d6/raster/1536x497.png",
+    "size": "1536x497"
+   },
+   {
+    "uuid": "6682f694-1c10-4386-a6e5-361581400f15",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/6682f694-1c10-4386-a6e5-361581400f15/raster/1387x1536.png",
+    "size": "1387x1536"
+   },
+   {
+    "uuid": "d529a97f-a912-4c74-ace8-d18f6eddf203",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/d529a97f-a912-4c74-ace8-d18f6eddf203/raster/1536x654.png",
+    "size": "1536x654"
+   },
+   {
+    "uuid": "388e792c-f8fd-4bd8-ad38-e251b5244ac0",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Michael Day",
+    "raster": "https://images.phylopic.org/images/388e792c-f8fd-4bd8-ad38-e251b5244ac0/raster/1536x1266.png",
+    "size": "1536x1266"
+   },
+   {
+    "uuid": "6e892ffc-4443-4213-8c97-bb9c0950f0b7",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Michael Day",
+    "raster": "https://images.phylopic.org/images/6e892ffc-4443-4213-8c97-bb9c0950f0b7/raster/1536x790.png",
+    "size": "1536x790"
+   },
+   {
+    "uuid": "ddaedcc2-7fb3-4b1e-a8e9-e3074b2e58a7",
+    "title": "Tursiops truncatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Michael Day",
+    "raster": "https://images.phylopic.org/images/ddaedcc2-7fb3-4b1e-a8e9-e3074b2e58a7/raster/1536x497.png",
+    "size": "1536x497"
+   }
+  ]
+ },
+ "Great White Shark": {
+  "sci": "Carcharodon carcharias",
+  "node": "943e6d54-1adb-4f97-b5ce-525a10c3ede9",
+  "imgs": [
+   {
+    "uuid": "00f208a3-887d-4ae8-838c-2124f53b9fc1",
+    "title": "Carcharodon carcharias",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/00f208a3-887d-4ae8-838c-2124f53b9fc1/raster/614x1536.png",
+    "size": "614x1536"
+   },
+   {
+    "uuid": "36d54b94-35a6-4a66-a41e-b8f28534e70c",
+    "title": "Carcharodon carcharias",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/36d54b94-35a6-4a66-a41e-b8f28534e70c/raster/1536x848.png",
+    "size": "1536x848"
+   },
+   {
+    "uuid": "545d45f0-0dd1-4cfd-aad6-2b835223ea0d",
+    "title": "Carcharodon carcharias",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/545d45f0-0dd1-4cfd-aad6-2b835223ea0d/raster/1536x656.png",
+    "size": "1536x656"
+   }
+  ]
+ },
+ "Seahorse": {
+  "sci": "Hippocampus",
+  "node": "ef148c64-b9b0-4b51-9f38-d86417f739b4",
+  "imgs": [
+   {
+    "uuid": "1ce0d9a9-c644-4cc6-b4b3-02e2e7aa2266",
+    "title": "Hippocampus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/1ce0d9a9-c644-4cc6-b4b3-02e2e7aa2266/raster/586x1536.png",
+    "size": "586x1536"
+   },
+   {
+    "uuid": "47badac3-c4be-407c-93f7-e7218f81321a",
+    "title": "Hippocampus hippocampus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/47badac3-c4be-407c-93f7-e7218f81321a/raster/897x1536.png",
+    "size": "897x1536"
+   },
+   {
+    "uuid": "6cf73e55-4e10-47ad-9b7e-33645536863f",
+    "title": "Hippocampus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Corrine Avidan",
+    "raster": "https://images.phylopic.org/images/6cf73e55-4e10-47ad-9b7e-33645536863f/raster/938x1536.png",
+    "size": "938x1536"
+   },
+   {
+    "uuid": "07f0b41f-b065-4083-a941-76fe202653d7",
+    "title": "Hippocampus bargibanti",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/07f0b41f-b065-4083-a941-76fe202653d7/raster/929x1536.png",
+    "size": "929x1536"
+   },
+   {
+    "uuid": "716d0282-67ec-423a-8287-fd3370bb2804",
+    "title": "Hippocampus jayakari",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Corrine Avidan",
+    "raster": "https://images.phylopic.org/images/716d0282-67ec-423a-8287-fd3370bb2804/raster/1053x1536.png",
+    "size": "1053x1536"
+   }
+  ]
+ },
+ "Sea Turtle": {
+  "sci": "Chelonia mydas",
+  "node": "08d596a8-30f4-413d-87c3-3560cee9c42f",
+  "imgs": [
+   {
+    "uuid": "09e1c81c-459f-4b44-b475-546380fa1998",
+    "title": "Chelonia mydas",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Edwin Price",
+    "raster": "https://images.phylopic.org/images/09e1c81c-459f-4b44-b475-546380fa1998/raster/1536x1410.png",
+    "size": "1536x1410"
+   },
+   {
+    "uuid": "6cebfd77-1ad5-449f-8440-c6f9f18f41d8",
+    "title": "Chelonia mydas",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Danny Anduza",
+    "raster": "https://images.phylopic.org/images/6cebfd77-1ad5-449f-8440-c6f9f18f41d8/raster/1325x1536.png",
+    "size": "1325x1536"
+   },
+   {
+    "uuid": "95a56d8c-896f-44ed-bf00-5f07d64ca6f8",
+    "title": "Chelonia mydas",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ray Chatterji",
+    "raster": "https://images.phylopic.org/images/95a56d8c-896f-44ed-bf00-5f07d64ca6f8/raster/1536x1185.png",
+    "size": "1536x1185"
+   },
+   {
+    "uuid": "b76ae98d-894d-4490-a587-edf66650bc25",
+    "title": "Chelonia mydas",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Danny Anduza",
+    "raster": "https://images.phylopic.org/images/b76ae98d-894d-4490-a587-edf66650bc25/raster/1536x1384.png",
+    "size": "1536x1384"
+   }
+  ]
+ },
+ "Tortoise": {
+  "sci": "Testudo",
+  "node": "2397c9a1-36a7-4f33-b06a-6bcbfafa0513",
+  "imgs": [
+   {
+    "uuid": "3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e",
+    "title": "Testudo kleinmanni",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e/raster/1536x974.png",
+    "size": "1536x974"
+   },
+   {
+    "uuid": "5170633b-b867-4c98-acc0-fbb823fc0aaa",
+    "title": "Testudo hermanni",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Carola Mauel",
+    "raster": "https://images.phylopic.org/images/5170633b-b867-4c98-acc0-fbb823fc0aaa/raster/840x528.png",
+    "size": "840x528"
+   },
+   {
+    "uuid": "d57e095a-eae7-4fca-90da-1355cad04dfa",
+    "title": "Testudo graeca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/d57e095a-eae7-4fca-90da-1355cad04dfa/raster/1536x852.png",
+    "size": "1536x852"
+   }
+  ]
+ },
+ "Snail": {
+  "sci": "Helix pomatia",
+  "node": "52a5eab6-1e0e-4c79-91b4-7bb750cc57f2",
+  "imgs": [
+   {
+    "uuid": "4ce5601f-cf94-4d21-b3a1-07bd58a811c2",
+    "title": "Helix pomatia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/4ce5601f-cf94-4d21-b3a1-07bd58a811c2/raster/786x1536.png",
+    "size": "786x1536"
+   },
+   {
+    "uuid": "d8f236a7-e36b-4313-9162-8f2dead31a8a",
+    "title": "Helix pomatia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Martin R Smith",
+    "raster": "https://images.phylopic.org/images/d8f236a7-e36b-4313-9162-8f2dead31a8a/raster/1536x700.png",
+    "size": "1536x700"
+   }
+  ]
+ },
+ "Monarch Butterfly": {
+  "sci": "Danaus plexippus",
+  "node": "a71ca729-ed8d-454b-a07f-a4eebe53de34",
+  "imgs": [
+   {
+    "uuid": "e6705593-91ba-4b6e-9dfd-515005e35fc6",
+    "title": "Danaus plexippus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/e6705593-91ba-4b6e-9dfd-515005e35fc6/raster/1372x1393.png",
+    "size": "1372x1393"
+   },
+   {
+    "uuid": "19d4f22f-3dd9-4d6e-a739-cb81cbea197c",
+    "title": "Danaus plexippus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/19d4f22f-3dd9-4d6e-a739-cb81cbea197c/raster/1536x935.png",
+    "size": "1536x935"
+   },
+   {
+    "uuid": "68d37f0c-5a39-44bc-8163-a5fa75c95945",
+    "title": "Danaus plexippus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/68d37f0c-5a39-44bc-8163-a5fa75c95945/raster/1536x935.png",
+    "size": "1536x935"
+   },
+   {
+    "uuid": "e2cdafc4-2e97-45e3-8799-1a965fc24d85",
+    "title": "Danaus plexippus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/e2cdafc4-2e97-45e3-8799-1a965fc24d85/raster/1536x885.png",
+    "size": "1536x885"
+   }
+  ]
+ },
+ "Honey Bee": {
+  "sci": "Apis mellifera",
+  "node": "07899bdf-6ce3-408c-91d2-124c482d8149",
+  "imgs": [
+   {
+    "uuid": "5fdc4327-2881-4664-9e42-f176d95568c9",
+    "title": "Apis mellifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kamil S. Jaron",
+    "raster": "https://images.phylopic.org/images/5fdc4327-2881-4664-9e42-f176d95568c9/raster/1536x680.png",
+    "size": "1536x680"
+   },
+   {
+    "uuid": "956cf95f-9cbd-459b-a457-c80ba19877a4",
+    "title": "Apis mellifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Adrian Reich",
+    "raster": "https://images.phylopic.org/images/956cf95f-9cbd-459b-a457-c80ba19877a4/raster/1816x1397.png",
+    "size": "1816x1397"
+   },
+   {
+    "uuid": "b199a5f5-20c4-4cc9-9c54-1b51578c2487",
+    "title": "Apis mellifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mattia Menchetti",
+    "raster": "https://images.phylopic.org/images/b199a5f5-20c4-4cc9-9c54-1b51578c2487/raster/888x584.png",
+    "size": "888x584"
+   },
+   {
+    "uuid": "d98ca79d-443e-466b-b78e-c8a6f8ecfa40",
+    "title": "Apis mellifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kamil S. Jaron",
+    "raster": "https://images.phylopic.org/images/d98ca79d-443e-466b-b78e-c8a6f8ecfa40/raster/1536x1009.png",
+    "size": "1536x1009"
+   },
+   {
+    "uuid": "f551f54e-1e17-4b0e-985c-74d34a53cb63",
+    "title": "Apis mellifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lubna Maherally",
+    "raster": "https://images.phylopic.org/images/f551f54e-1e17-4b0e-985c-74d34a53cb63/raster/1536x1484.png",
+    "size": "1536x1484"
+   }
+  ]
+ },
+ "Crab": {
+  "sci": "Callinectes sapidus",
+  "node": "7412ab2e-17c5-40ce-993c-e755027532f5",
+  "imgs": [
+   {
+    "uuid": "7197c71a-0653-4e82-bcbb-b156c150826a",
+    "title": "Callinectes sapidus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/7197c71a-0653-4e82-bcbb-b156c150826a/raster/1536x1121.png",
+    "size": "1536x1121"
+   }
+  ]
+ },
+ "Lobster": {
+  "sci": "Homarus americanus",
+  "node": "f16b017e-ea6a-47fe-9183-973a7e71a9cc",
+  "imgs": [
+   {
+    "uuid": "5adf8508-fd49-42f6-b76b-48c1ab84d7a4",
+    "title": "Homarus americanus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/5adf8508-fd49-42f6-b76b-48c1ab84d7a4/raster/1765x1021.png",
+    "size": "1765x1021"
+   },
+   {
+    "uuid": "4256e839-f525-47a2-8bb8-fd56f2623cc3",
+    "title": "Homarus americanus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/4256e839-f525-47a2-8bb8-fd56f2623cc3/raster/1884x1370.png",
+    "size": "1884x1370"
+   },
+   {
+    "uuid": "46f3f90b-48ee-4d25-b751-e5070e37532e",
+    "title": "Homarus americanus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Micha\u00ebl Rabiller",
+    "raster": "https://images.phylopic.org/images/46f3f90b-48ee-4d25-b751-e5070e37532e/raster/1100x1536.png",
+    "size": "1100x1536"
+   }
+  ]
+ },
+ "Octopus": {
+  "sci": "Octopus vulgaris",
+  "node": "ed84dcdc-1b32-46de-8c09-c0d7261fb557",
+  "imgs": [
+   {
+    "uuid": "f400b519-3564-4183-b4bd-c3b922cc7c5e",
+    "title": "Octopus vulgaris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/f400b519-3564-4183-b4bd-c3b922cc7c5e/raster/2272x1657.png",
+    "size": "2272x1657"
+   }
+  ]
+ },
+ "Goldfish": {
+  "sci": "Carassius auratus",
+  "node": "a70b88c1-b11b-4f28-bf0b-02efedff5b00",
+  "imgs": [
+   {
+    "uuid": "abcb9d2c-db21-4b63-b8e7-b770b11ad288",
+    "title": "Carassius auratus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Fidji Berio",
+    "raster": "https://images.phylopic.org/images/abcb9d2c-db21-4b63-b8e7-b770b11ad288/raster/1536x736.png",
+    "size": "1536x736"
+   },
+   {
+    "uuid": "ace2b280-abe8-4dce-96db-be4e393f836d",
+    "title": "Carassius auratus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Carlos Cano-Barbacil",
+    "raster": "https://images.phylopic.org/images/ace2b280-abe8-4dce-96db-be4e393f836d/raster/1536x594.png",
+    "size": "1536x594"
+   },
+   {
+    "uuid": "b1995423-0170-4ff1-af49-1cdf692d8fc7",
+    "title": "Carassius auratus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Corrine Avidan",
+    "raster": "https://images.phylopic.org/images/b1995423-0170-4ff1-af49-1cdf692d8fc7/raster/1536x616.png",
+    "size": "1536x616"
+   },
+   {
+    "uuid": "de187ba5-0498-4d2e-a688-70245c354c5f",
+    "title": "Carassius auratus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andrew Hoadley",
+    "raster": "https://images.phylopic.org/images/de187ba5-0498-4d2e-a688-70245c354c5f/raster/1536x833.png",
+    "size": "1536x833"
+   },
+   {
+    "uuid": "26c60d0b-4675-43aa-8908-588492b0bc16",
+    "title": "Carassius auratus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/26c60d0b-4675-43aa-8908-588492b0bc16/raster/4567x5324.png",
+    "size": "4567x5324"
+   },
+   {
+    "uuid": "abafa10e-1be3-4cb0-849b-ff198e5f6948",
+    "title": "Wakin goldfish",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tetsuo Kon, MD, PhD",
+    "raster": "https://images.phylopic.org/images/abafa10e-1be3-4cb0-849b-ff198e5f6948/raster/1536x977.png",
+    "size": "1536x977"
+   }
+  ]
+ },
+ "Trout": {
+  "sci": "Oncorhynchus mykiss",
+  "node": "e9f1624b-5d96-4d3c-b67c-a22c79d536fc",
+  "imgs": [
+   {
+    "uuid": "1df5b970-3302-4e5b-8df1-a3d9fb5744d3",
+    "title": "Oncorhynchus mykiss",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/1df5b970-3302-4e5b-8df1-a3d9fb5744d3/raster/4895x1783.png",
+    "size": "4895x1783"
+   }
+  ]
+ },
+ "Tyrannosaurus": {
+  "sci": "Tyrannosaurus rex",
+  "node": "1ff7c84e-2812-49fc-b432-6b3bbfbd107f",
+  "imgs": [
+   {
+    "uuid": "0c393043-8916-49b7-95df-5216285e7d17",
+    "title": "Tyrannosaurus rex",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "JFstudios",
+    "raster": "https://images.phylopic.org/images/0c393043-8916-49b7-95df-5216285e7d17/raster/1536x511.png",
+    "size": "1536x511"
+   },
+   {
+    "uuid": "6a38b924-85c4-46b6-a04a-0e53f2f4d77f",
+    "title": "Tyrannosaurus rex",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Manuel Brea Lueiro",
+    "raster": "https://images.phylopic.org/images/6a38b924-85c4-46b6-a04a-0e53f2f4d77f/raster/1536x463.png",
+    "size": "1536x463"
+   },
+   {
+    "uuid": "ccb9b896-20b5-4e0b-8979-001742a884c5",
+    "title": "Tyrannosaurus rex",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Richard Rich",
+    "raster": "https://images.phylopic.org/images/ccb9b896-20b5-4e0b-8979-001742a884c5/raster/1536x762.png",
+    "size": "1536x762"
+   }
+  ]
+ },
+ "Stegosaurus": {
+  "sci": "Stegosaurus",
+  "node": "a43f4677-50c2-443d-acb5-bac638d971ab",
+  "imgs": [
+   {
+    "uuid": "429d71d8-2940-449b-838b-a5b7f1733eba",
+    "title": "Stegosaurus stenops",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Olivia Binfield",
+    "raster": "https://images.phylopic.org/images/429d71d8-2940-449b-838b-a5b7f1733eba/raster/1536x682.png",
+    "size": "1536x682"
+   },
+   {
+    "uuid": "caba4158-01c7-4dfe-a02c-b136852a4b68",
+    "title": "Stegosaurus stenops",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "JFstudios",
+    "raster": "https://images.phylopic.org/images/caba4158-01c7-4dfe-a02c-b136852a4b68/raster/1536x631.png",
+    "size": "1536x631"
+   }
+  ]
+ },
+ "Triceratops": {
+  "sci": "Triceratops",
+  "node": "ddfc0da4-cb40-4ecc-880f-50baec8b5efd",
+  "imgs": [
+   {
+    "uuid": "0388ee19-b40e-46fd-92f5-8ef6b9075590",
+    "title": "Triceratops prorsus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jagged Fang Designs",
+    "raster": "https://images.phylopic.org/images/0388ee19-b40e-46fd-92f5-8ef6b9075590/raster/4643x1742.png",
+    "size": "4643x1742"
+   },
+   {
+    "uuid": "075de9e2-1b71-49d3-8d22-9eb2a78248e4",
+    "title": "Triceratops horridus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Danny Anduza",
+    "raster": "https://images.phylopic.org/images/075de9e2-1b71-49d3-8d22-9eb2a78248e4/raster/1536x726.png",
+    "size": "1536x726"
+   },
+   {
+    "uuid": "1ef8f3a2-6c8b-400e-ab01-cc26ed9d1a4d",
+    "title": "Triceratops prorsus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jagged Fang Designs",
+    "raster": "https://images.phylopic.org/images/1ef8f3a2-6c8b-400e-ab01-cc26ed9d1a4d/raster/4802x2017.png",
+    "size": "4802x2017"
+   },
+   {
+    "uuid": "4d63d730-10b0-4f69-b7c9-390fad409e7b",
+    "title": "Triceratops prorsus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jagged Fang Designs",
+    "raster": "https://images.phylopic.org/images/4d63d730-10b0-4f69-b7c9-390fad409e7b/raster/4628x2026.png",
+    "size": "4628x2026"
+   },
+   {
+    "uuid": "57d2507a-be74-453b-8522-f6993b2fc401",
+    "title": "Triceratops",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Richard Rich",
+    "raster": "https://images.phylopic.org/images/57d2507a-be74-453b-8522-f6993b2fc401/raster/1536x656.png",
+    "size": "1536x656"
+   },
+   {
+    "uuid": "c85d760c-f4ec-466b-906f-e9f43e7a1406",
+    "title": "Triceratops prorsus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jagged Fang Designs",
+    "raster": "https://images.phylopic.org/images/c85d760c-f4ec-466b-906f-e9f43e7a1406/raster/4801x2051.png",
+    "size": "4801x2051"
+   },
+   {
+    "uuid": "0bb6e6b8-a60b-404d-8285-f29c67086fb0",
+    "title": "Triceratops horridus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Itai Fein",
+    "raster": "https://images.phylopic.org/images/0bb6e6b8-a60b-404d-8285-f29c67086fb0/raster/1536x684.png",
+    "size": "1536x684"
+   },
+   {
+    "uuid": "62621aa5-de31-4a41-bbca-03cd9dd5d4a9",
+    "title": "Triceratops prorsus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Itai Fein",
+    "raster": "https://images.phylopic.org/images/62621aa5-de31-4a41-bbca-03cd9dd5d4a9/raster/1536x618.png",
+    "size": "1536x618"
+   }
+  ]
+ },
+ "Beaver": {
+  "sci": "Castor canadensis",
+  "node": "d0f36fb1-4c6e-4f0b-87b1-06a61a6d5512",
+  "imgs": [
+   {
+    "uuid": "be8670c2-a5bd-4b44-88e8-92f8b0c7f4c6",
+    "title": "Castor canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/be8670c2-a5bd-4b44-88e8-92f8b0c7f4c6/raster/1536x684.png",
+    "size": "1536x684"
+   },
+   {
+    "uuid": "b3dd721e-6084-4413-8300-44e10d8fd3ca",
+    "title": "Castor canadensis",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "xgirouxb",
+    "raster": "https://images.phylopic.org/images/b3dd721e-6084-4413-8300-44e10d8fd3ca/raster/1536x846.png",
+    "size": "1536x846"
+   }
+  ]
+ },
+ "Armadillo": {
+  "sci": "Dasypus novemcinctus",
+  "node": "61a5cea9-e8e6-419a-8185-68669b6abafb",
+  "imgs": [
+   {
+    "uuid": "5d59b5ce-c1dd-40f6-b295-8d2629b9775e",
+    "title": "Dasypus novemcinctus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/5d59b5ce-c1dd-40f6-b295-8d2629b9775e/raster/1536x740.png",
+    "size": "1536x740"
+   },
+   {
+    "uuid": "780109d6-9c70-4b1e-880e-d70e545d35ec",
+    "title": "Dasypus novemcinctus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Fabio Machado",
+    "raster": "https://images.phylopic.org/images/780109d6-9c70-4b1e-880e-d70e545d35ec/raster/2564x930.png",
+    "size": "2564x930"
+   }
+  ]
+ },
+ "Alligator": {
+  "sci": "Alligator mississippiensis",
+  "node": "d1ba70d3-be07-4589-8c4e-45814557ea90",
+  "imgs": [
+   {
+    "uuid": "eefc0a4d-24b5-4c91-b687-8bd28c414295",
+    "title": "Alligator mississippiensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/eefc0a4d-24b5-4c91-b687-8bd28c414295/raster/1536x287.png",
+    "size": "1536x287"
+   },
+   {
+    "uuid": "0f07b2f6-92f5-40df-9cb0-6f30cb18dc60",
+    "title": "Alligator mississippiensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/0f07b2f6-92f5-40df-9cb0-6f30cb18dc60/raster/1512x1536.png",
+    "size": "1512x1536"
+   },
+   {
+    "uuid": "422cd2ba-8b3a-4101-886e-af520101fd96",
+    "title": "Alligator mississippiensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/422cd2ba-8b3a-4101-886e-af520101fd96/raster/1320x1536.png",
+    "size": "1320x1536"
+   },
+   {
+    "uuid": "9ae2be6e-95fa-4514-955e-130236fc07b7",
+    "title": "Alligator mississippiensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ananth Srinivas",
+    "raster": "https://images.phylopic.org/images/9ae2be6e-95fa-4514-955e-130236fc07b7/raster/1536x573.png",
+    "size": "1536x573"
+   }
+  ]
+ },
+ "Iguana": {
+  "sci": "Iguana iguana",
+  "node": "f7fc324d-e8e7-419d-b1c1-2136064b5b46",
+  "imgs": [
+   {
+    "uuid": "99e98767-3788-41a8-80ac-2394a7e51315",
+    "title": "Iguana iguana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Amy Beauvois",
+    "raster": "https://images.phylopic.org/images/99e98767-3788-41a8-80ac-2394a7e51315/raster/1536x894.png",
+    "size": "1536x894"
+   },
+   {
+    "uuid": "5dec03d9-66a2-4033-b1a9-6dbb3485199f",
+    "title": "Iguana iguana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jack Mayer Wood",
+    "raster": "https://images.phylopic.org/images/5dec03d9-66a2-4033-b1a9-6dbb3485199f/raster/4567x3868.png",
+    "size": "4567x3868"
+   },
+   {
+    "uuid": "618bc4ee-b96a-46ab-8b20-e9a6f674c690",
+    "title": "Iguana iguana",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Becky Barnes",
+    "raster": "https://images.phylopic.org/images/618bc4ee-b96a-46ab-8b20-e9a6f674c690/raster/1536x1056.png",
+    "size": "1536x1056"
+   }
+  ]
+ },
+ "Skunk": {
+  "sci": "Mephitis mephitis",
+  "node": "0e24ddad-5dce-4985-971e-0c179bbc51d5",
+  "imgs": [
+   {
+    "uuid": "11fa3ad4-8d6d-4e3d-947d-644bb5c1dd7f",
+    "title": "Mephitis mephitis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/11fa3ad4-8d6d-4e3d-947d-644bb5c1dd7f/raster/1266x1536.png",
+    "size": "1266x1536"
+   },
+   {
+    "uuid": "4a78cd1b-fd1f-496c-aa96-1b98aba17375",
+    "title": "Mephitis mephitis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/4a78cd1b-fd1f-496c-aa96-1b98aba17375/raster/2133x2452.png",
+    "size": "2133x2452"
+   },
+   {
+    "uuid": "9b98049a-4653-433a-94c8-308c0e044f34",
+    "title": "Mephitis mephitis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Edwin Price",
+    "raster": "https://images.phylopic.org/images/9b98049a-4653-433a-94c8-308c0e044f34/raster/1091x1536.png",
+    "size": "1091x1536"
+   }
+  ]
+ },
+ "Otter": {
+  "sci": "Lontra canadensis",
+  "node": "44aeafd1-9941-4496-af7c-8a36c3c0ba6e",
+  "imgs": [
+   {
+    "uuid": "0d07e899-5a02-4302-b20f-32aa8afdff7f",
+    "title": "Lontra canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/0d07e899-5a02-4302-b20f-32aa8afdff7f/raster/1536x1127.png",
+    "size": "1536x1127"
+   },
+   {
+    "uuid": "51510f2d-8803-4386-89b3-b04e90a32c4d",
+    "title": "Lontra canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/51510f2d-8803-4386-89b3-b04e90a32c4d/raster/1536x490.png",
+    "size": "1536x490"
+   },
+   {
+    "uuid": "9618064a-51bb-4e74-8367-dc14e4eaf618",
+    "title": "Lontra canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/9618064a-51bb-4e74-8367-dc14e4eaf618/raster/1294x1536.png",
+    "size": "1294x1536"
+   },
+   {
+    "uuid": "d3882718-65d6-43ce-9a25-90d1c583f2fc",
+    "title": "Lontra canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/d3882718-65d6-43ce-9a25-90d1c583f2fc/raster/1536x999.png",
+    "size": "1536x999"
+   }
+  ]
+ },
+ "Wolf": {
+  "sci": "Canis lupus",
+  "node": "758ecde1-5a13-4ca7-8acc-ee82248d0bbb",
+  "imgs": [
+   {
+    "uuid": "11658f8c-e0c2-4612-85ef-bdc44acdae0b",
+    "title": "Canis (lupus)",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/11658f8c-e0c2-4612-85ef-bdc44acdae0b/raster/1536x837.png",
+    "size": "1536x837"
+   },
+   {
+    "uuid": "171a1fd1-797b-404c-b942-604cc2c508af",
+    "title": "Canis latrans",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Richard Rich",
+    "raster": "https://images.phylopic.org/images/171a1fd1-797b-404c-b942-604cc2c508af/raster/1536x1304.png",
+    "size": "1536x1304"
+   },
+   {
+    "uuid": "5a0398e3-a455-4ca6-ba86-cf3f1b25977a",
+    "title": "Canis latrans",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/5a0398e3-a455-4ca6-ba86-cf3f1b25977a/raster/1536x1341.png",
+    "size": "1536x1341"
+   },
+   {
+    "uuid": "98e693d8-b353-4952-9547-e60ec8fe8386",
+    "title": "Canis lupus italicus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Fran\u00e7ois-Louis PELISSIER",
+    "raster": "https://images.phylopic.org/images/98e693d8-b353-4952-9547-e60ec8fe8386/raster/1536x1296.png",
+    "size": "1536x1296"
+   },
+   {
+    "uuid": "d451e353-585a-4543-84e7-7ef2f90aa407",
+    "title": "Canis latrans",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Patricia Holroyd",
+    "raster": "https://images.phylopic.org/images/d451e353-585a-4543-84e7-7ef2f90aa407/raster/804x458.png",
+    "size": "804x458"
+   },
+   {
+    "uuid": "da5faa63-085f-4523-a542-e71cb386c999",
+    "title": "Canis latrans",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "David Orr",
+    "raster": "https://images.phylopic.org/images/da5faa63-085f-4523-a542-e71cb386c999/raster/1536x916.png",
+    "size": "1536x916"
+   },
+   {
+    "uuid": "e629188b-2242-46b9-8720-d876ff03581a",
+    "title": "Canis rufus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/e629188b-2242-46b9-8720-d876ff03581a/raster/1536x1504.png",
+    "size": "1536x1504"
+   },
+   {
+    "uuid": "f0c6c94e-9d13-427c-82e6-5687a97aab08",
+    "title": "Canis rufus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/f0c6c94e-9d13-427c-82e6-5687a97aab08/raster/1536x1014.png",
+    "size": "1536x1014"
+   }
+  ]
+ },
+ "Bison": {
+  "sci": "Bison bison",
+  "node": "5d8cf804-1d8f-42bf-9927-ceec1f7bd268",
+  "imgs": [
+   {
+    "uuid": "d44d834e-1c32-4a08-a5d5-f30139de4450",
+    "title": "Bos bison",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/d44d834e-1c32-4a08-a5d5-f30139de4450/raster/1536x915.png",
+    "size": "1536x915"
+   },
+   {
+    "uuid": "d65f6782-5a32-4b77-8448-4081bf1dfa02",
+    "title": "Bos bison",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Patricia Holroyd",
+    "raster": "https://images.phylopic.org/images/d65f6782-5a32-4b77-8448-4081bf1dfa02/raster/1536x1038.png",
+    "size": "1536x1038"
+   },
+   {
+    "uuid": "dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c",
+    "title": "Bos bison",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c/raster/1536x1174.png",
+    "size": "1536x1174"
+   }
+  ]
+ },
+ "Llama": {
+  "sci": "Lama glama",
+  "node": "54d3efe4-2dc0-4531-b641-1226cacb82a6",
+  "imgs": [
+   {
+    "uuid": "aca9eeb8-21bc-4315-a351-17c1c1169801",
+    "title": "Lama glama",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/aca9eeb8-21bc-4315-a351-17c1c1169801/raster/1536x1399.png",
+    "size": "1536x1399"
+   }
+  ]
+ },
+ "Donkey": {
+  "sci": "Equus asinus",
+  "node": "8623c16b-49d6-47cc-86e6-09c6398bd606",
+  "imgs": [
+   {
+    "uuid": "d874b4d0-92f2-4503-80ce-f728ca0b03c8",
+    "title": "Equus africanus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/d874b4d0-92f2-4503-80ce-f728ca0b03c8/raster/1536x960.png",
+    "size": "1536x960"
+   },
+   {
+    "uuid": "eed9512e-fb13-46b2-a846-8b149cea7288",
+    "title": "Equus hemionus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mathew Stewart",
+    "raster": "https://images.phylopic.org/images/eed9512e-fb13-46b2-a846-8b149cea7288/raster/2611x2124.png",
+    "size": "2611x2124"
+   },
+   {
+    "uuid": "ab0c5152-01eb-4d29-8d2f-74dd155bd06a",
+    "title": "Equus africanus asinus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Ando",
+    "raster": "https://images.phylopic.org/images/ab0c5152-01eb-4d29-8d2f-74dd155bd06a/raster/1536x1205.png",
+    "size": "1536x1205"
+   },
+   {
+    "uuid": "c4484ad7-4bf3-48cd-9eaf-a8b3235a8adc",
+    "title": "Equus africanus asinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/c4484ad7-4bf3-48cd-9eaf-a8b3235a8adc/raster/1536x1268.png",
+    "size": "1536x1268"
+   }
+  ]
+ },
+ "Cheetah": {
+  "sci": "Acinonyx jubatus",
+  "node": "1361e71e-d35f-48a9-9b14-c94135fb1bae",
+  "imgs": [
+   {
+    "uuid": "0f43b377-b62f-4a4c-bdf4-bd7b5c779735",
+    "title": "Acinonyx jubatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/0f43b377-b62f-4a4c-bdf4-bd7b5c779735/raster/184x74.png",
+    "size": "184x74"
+   },
+   {
+    "uuid": "1b25ddef-22f8-467e-a8b1-0846bcba9b3b",
+    "title": "Acinonyx jubatus venaticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/1b25ddef-22f8-467e-a8b1-0846bcba9b3b/raster/1536x629.png",
+    "size": "1536x629"
+   },
+   {
+    "uuid": "36338b79-0f53-4977-9e1b-e61c89cdaf4b",
+    "title": "Acinonyx jubatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/36338b79-0f53-4977-9e1b-e61c89cdaf4b/raster/1536x614.png",
+    "size": "1536x614"
+   },
+   {
+    "uuid": "6290407d-2193-4d97-a194-2a7afc8f89c6",
+    "title": "Acinonyx jubatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/6290407d-2193-4d97-a194-2a7afc8f89c6/raster/1536x659.png",
+    "size": "1536x659"
+   },
+   {
+    "uuid": "981961da-ae1a-46f8-b1ab-64b6e4b8cb49",
+    "title": "Acinonyx jubatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/981961da-ae1a-46f8-b1ab-64b6e4b8cb49/raster/1296x1536.png",
+    "size": "1296x1536"
+   },
+   {
+    "uuid": "b660d937-a5e8-48de-875a-8fc68e1c1c51",
+    "title": "Acinonyx jubatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/b660d937-a5e8-48de-875a-8fc68e1c1c51/raster/1536x1269.png",
+    "size": "1536x1269"
+   }
+  ]
+ },
+ "Leopard": {
+  "sci": "Panthera pardus",
+  "node": "b82f7d8c-fd95-4d0b-aa69-4e6d5524986b",
+  "imgs": [
+   {
+    "uuid": "78dbe564-bcba-4dc3-8bdc-fb95fc288580",
+    "title": "Panthera pardus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/78dbe564-bcba-4dc3-8bdc-fb95fc288580/raster/1536x795.png",
+    "size": "1536x795"
+   },
+   {
+    "uuid": "9f33e613-944c-483d-8275-cc59a1b470c2",
+    "title": "Panthera pardus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/9f33e613-944c-483d-8275-cc59a1b470c2/raster/1536x767.png",
+    "size": "1536x767"
+   },
+   {
+    "uuid": "a8be3867-83d4-4614-9fed-9bcd2546dd5b",
+    "title": "Panthera pardus japonensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/a8be3867-83d4-4614-9fed-9bcd2546dd5b/raster/1536x732.png",
+    "size": "1536x732"
+   }
+  ]
+ },
+ "Hyena": {
+  "sci": "Crocuta crocuta",
+  "node": "5f7e18ca-c87f-45a3-adb6-b09992a19db0",
+  "imgs": [
+   {
+    "uuid": "9d2832fd-5b5a-4876-bbc5-ea0971079410",
+    "title": "Crocuta spelaea spelaea",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/9d2832fd-5b5a-4876-bbc5-ea0971079410/raster/1536x884.png",
+    "size": "1536x884"
+   },
+   {
+    "uuid": "145ab8b1-95ec-473d-b6e7-1b1b41a868e4",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/145ab8b1-95ec-473d-b6e7-1b1b41a868e4/raster/1536x993.png",
+    "size": "1536x993"
+   },
+   {
+    "uuid": "485d294a-c9e5-43e4-be67-efc762ec1a00",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/485d294a-c9e5-43e4-be67-efc762ec1a00/raster/171x118.png",
+    "size": "171x118"
+   },
+   {
+    "uuid": "49b72776-1f99-442b-a084-65f402cdbd69",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/49b72776-1f99-442b-a084-65f402cdbd69/raster/1536x856.png",
+    "size": "1536x856"
+   },
+   {
+    "uuid": "a160fd31-c6ba-4bd1-b2a1-dbd77014139d",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/a160fd31-c6ba-4bd1-b2a1-dbd77014139d/raster/1536x1110.png",
+    "size": "1536x1110"
+   },
+   {
+    "uuid": "f032c54a-7c1a-4ee2-8f3c-06dbbf002d63",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Augustin BROUILLET",
+    "raster": "https://images.phylopic.org/images/f032c54a-7c1a-4ee2-8f3c-06dbbf002d63/raster/1536x923.png",
+    "size": "1536x923"
+   },
+   {
+    "uuid": "f1b665ae-8fe9-42e4-b03a-4e9ae8213244",
+    "title": "Crocuta crocuta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Oscar Sanisidro",
+    "raster": "https://images.phylopic.org/images/f1b665ae-8fe9-42e4-b03a-4e9ae8213244/raster/1536x1176.png",
+    "size": "1536x1176"
+   }
+  ]
+ },
+ "Anteater": {
+  "sci": "Myrmecophaga tridactyla",
+  "node": "fa3a3a7d-4740-4793-aad5-71ec6c7e0f76",
+  "imgs": [
+   {
+    "uuid": "d52b48fc-be52-46a1-94b7-ac7790b4730c",
+    "title": "Myrmecophaga tridactyla",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/d52b48fc-be52-46a1-94b7-ac7790b4730c/raster/1536x609.png",
+    "size": "1536x609"
+   }
+  ]
+ },
+ "Platypus": {
+  "sci": "Ornithorhynchus anatinus",
+  "node": "efaf96e3-dc41-4c1e-9638-2ebde3d45207",
+  "imgs": [
+   {
+    "uuid": "162021b6-349b-4a64-906f-33d4a191b30e",
+    "title": "Ornithorhynchus anatinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rachel T Mason",
+    "raster": "https://images.phylopic.org/images/162021b6-349b-4a64-906f-33d4a191b30e/raster/1536x667.png",
+    "size": "1536x667"
+   },
+   {
+    "uuid": "3ca524e8-74c5-45ad-a267-9f599ab7d751",
+    "title": "Ornithorhynchus anatinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/3ca524e8-74c5-45ad-a267-9f599ab7d751/raster/1536x816.png",
+    "size": "1536x816"
+   },
+   {
+    "uuid": "61932f57-1fd2-49d9-bb86-042d6005581a",
+    "title": "Ornithorhynchus anatinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/61932f57-1fd2-49d9-bb86-042d6005581a/raster/1536x727.png",
+    "size": "1536x727"
+   },
+   {
+    "uuid": "f11ede6b-240d-487c-bdea-f2eb082c479f",
+    "title": "Ornithorhynchus anatinus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/f11ede6b-240d-487c-bdea-f2eb082c479f/raster/725x1536.png",
+    "size": "725x1536"
+   }
+  ]
+ },
+ "Ostrich": {
+  "sci": "Struthio camelus",
+  "node": "66a4c9c1-7ed4-4718-9261-0a711c5c62c7",
+  "imgs": [
+   {
+    "uuid": "31789d9c-30e0-4f40-8c21-6f76cd5d339b",
+    "title": "Struthio camelus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Marie Attard",
+    "raster": "https://images.phylopic.org/images/31789d9c-30e0-4f40-8c21-6f76cd5d339b/raster/372x428.png",
+    "size": "372x428"
+   },
+   {
+    "uuid": "df5979fc-7cdd-41c7-ac47-7107ba3f7e1a",
+    "title": "Struthio camelus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/df5979fc-7cdd-41c7-ac47-7107ba3f7e1a/raster/1166x1536.png",
+    "size": "1166x1536"
+   }
+  ]
+ },
+ "Toucan": {
+  "sci": "Ramphastos toco",
+  "node": "8959aa44-176c-4ff1-b10a-61afa89cee89",
+  "imgs": [
+   {
+    "uuid": "fc6845fb-070a-45bc-a537-79154a054d99",
+    "title": "Ramphastos toco",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jun Mencius",
+    "raster": "https://images.phylopic.org/images/fc6845fb-070a-45bc-a537-79154a054d99/raster/1477x1536.png",
+    "size": "1477x1536"
+   }
+  ]
+ },
+ "Woodpecker": {
+  "sci": "Dryocopus pileatus",
+  "node": "b6885f7d-ed83-4453-9133-eabbaa614d98",
+  "imgs": [
+   {
+    "uuid": "b8883a4e-6cf6-4068-93b0-c2f132a20fbb",
+    "title": "Dryocopus pileatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/b8883a4e-6cf6-4068-93b0-c2f132a20fbb/raster/753x1536.png",
+    "size": "753x1536"
+   },
+   {
+    "uuid": "b4aa54ef-23fb-4098-9802-c4fbf666c112",
+    "title": "Dryocopus pileatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/b4aa54ef-23fb-4098-9802-c4fbf666c112/raster/753x1536.png",
+    "size": "753x1536"
+   }
+  ]
+ },
+ "Blue Jay": {
+  "sci": "Cyanocitta cristata",
+  "node": "389eba7c-fb99-4247-bb53-d3545867c6af",
+  "imgs": [
+   {
+    "uuid": "8ab3d95f-042e-4940-b95f-fdee7fdc44a0",
+    "title": "Cyanocitta cristata",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/8ab3d95f-042e-4940-b95f-fdee7fdc44a0/raster/1161x1536.png",
+    "size": "1161x1536"
+   },
+   {
+    "uuid": "1b3b362a-6692-4398-a6a9-9af02007e293",
+    "title": "Cyanocitta cristata",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mat\u00edas Mu\u00f1oz",
+    "raster": "https://images.phylopic.org/images/1b3b362a-6692-4398-a6a9-9af02007e293/raster/1536x1063.png",
+    "size": "1536x1063"
+   },
+   {
+    "uuid": "a88fd916-4a0f-49f9-a418-fc47da7fd66a",
+    "title": "Cyanocitta cristata",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jason Dilworth",
+    "raster": "https://images.phylopic.org/images/a88fd916-4a0f-49f9-a418-fc47da7fd66a/raster/1536x1530.png",
+    "size": "1536x1530"
+   }
+  ]
+ },
+ "Crow": {
+  "sci": "Corvus brachyrhynchos",
+  "node": "5688b785-d49e-4b31-af39-0a8989eb9663",
+  "imgs": [
+   {
+    "uuid": "f0662de3-3161-4db6-b7bf-1b69e408b242",
+    "title": "Corvus brachyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/f0662de3-3161-4db6-b7bf-1b69e408b242/raster/1536x1528.png",
+    "size": "1536x1528"
+   },
+   {
+    "uuid": "2172a3f1-d7a1-48b7-a109-172a37eac806",
+    "title": "Corvus brachyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/2172a3f1-d7a1-48b7-a109-172a37eac806/raster/1536x1484.png",
+    "size": "1536x1484"
+   },
+   {
+    "uuid": "2db31c7c-b0a9-460f-807e-da9181f21cf6",
+    "title": "Corvus brachyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/2db31c7c-b0a9-460f-807e-da9181f21cf6/raster/1230x1536.png",
+    "size": "1230x1536"
+   },
+   {
+    "uuid": "be215386-95b3-4477-a657-cbf0d7b6d669",
+    "title": "Corvus splendens",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/be215386-95b3-4477-a657-cbf0d7b6d669/raster/1536x1021.png",
+    "size": "1536x1021"
+   },
+   {
+    "uuid": "10fa9256-0c25-4513-9f92-2707daff0d5e",
+    "title": "Corvus brachyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/10fa9256-0c25-4513-9f92-2707daff0d5e/raster/1536x1241.png",
+    "size": "1536x1241"
+   },
+   {
+    "uuid": "2898c1c6-aa12-4c55-a70c-bdd25ab5df27",
+    "title": "Corvus tasmanicus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kawinwit Kittipalawattanapol",
+    "raster": "https://images.phylopic.org/images/2898c1c6-aa12-4c55-a70c-bdd25ab5df27/raster/1536x1187.png",
+    "size": "1536x1187"
+   }
+  ]
+ },
+ "Seagull": {
+  "sci": "Larus argentatus",
+  "node": "dec1aad9-0328-4b43-8ac0-fa9ba3eedc07",
+  "imgs": [
+   {
+    "uuid": "0871b630-2dcd-4d35-b0a4-6a6551140553",
+    "title": "Larus argentatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sharon Wegner-Larsen",
+    "raster": "https://images.phylopic.org/images/0871b630-2dcd-4d35-b0a4-6a6551140553/raster/1536x1347.png",
+    "size": "1536x1347"
+   },
+   {
+    "uuid": "1e45eae7-b1eb-4a08-9e1f-4f34f2fb7710",
+    "title": "Larus argentatus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/1e45eae7-b1eb-4a08-9e1f-4f34f2fb7710/raster/1536x1411.png",
+    "size": "1536x1411"
+   }
+  ]
+ },
+ "Stork": {
+  "sci": "Ciconia ciconia",
+  "node": "673a2f47-5fe1-4b72-b98a-18b055ff86bc",
+  "imgs": [
+   {
+    "uuid": "2babc63a-873c-4274-a4c0-2d8d32a09d6d",
+    "title": "Ciconia ciconia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/2babc63a-873c-4274-a4c0-2d8d32a09d6d/raster/1536x934.png",
+    "size": "1536x934"
+   },
+   {
+    "uuid": "7b0a6f36-ffe9-45b7-a095-a5f7a09b9104",
+    "title": "Ciconia ciconia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Bruno Maggia",
+    "raster": "https://images.phylopic.org/images/7b0a6f36-ffe9-45b7-a095-a5f7a09b9104/raster/1536x1447.png",
+    "size": "1536x1447"
+   },
+   {
+    "uuid": "6846ae3b-0fdb-4cee-8d83-1f3c47e68fbc",
+    "title": "Ciconia ciconia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/6846ae3b-0fdb-4cee-8d83-1f3c47e68fbc/raster/1536x934.png",
+    "size": "1536x934"
+   }
+  ]
+ },
+ "Puffin": {
+  "sci": "Fratercula arctica",
+  "node": "b81acff4-e39c-4589-a260-533afc90e97f",
+  "imgs": [
+   {
+    "uuid": "18ff6244-3ec9-4750-a29a-aaad7e2f14ad",
+    "title": "Fratercula arctica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/18ff6244-3ec9-4750-a29a-aaad7e2f14ad/raster/1005x1536.png",
+    "size": "1005x1536"
+   }
+  ]
+ },
+ "Mallard": {
+  "sci": "Anas",
+  "node": "641e68b3-2bb8-4c87-aa44-55059d6baa08",
+  "imgs": [
+   {
+    "uuid": "1c044a03-f1ba-49fd-857e-f10aa8778e30",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/1c044a03-f1ba-49fd-857e-f10aa8778e30/raster/1536x653.png",
+    "size": "1536x653"
+   },
+   {
+    "uuid": "97f833ff-fcd8-4113-8948-721c75372462",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/97f833ff-fcd8-4113-8948-721c75372462/raster/1536x653.png",
+    "size": "1536x653"
+   },
+   {
+    "uuid": "cf522e02-35cc-44f5-841c-0e642987c2e4",
+    "title": "Anas fulvigula",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sharon Wegner-Larsen",
+    "raster": "https://images.phylopic.org/images/cf522e02-35cc-44f5-841c-0e642987c2e4/raster/1536x1302.png",
+    "size": "1536x1302"
+   },
+   {
+    "uuid": "d20848dc-7587-4a4e-8abd-3cc69c7a0f23",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sharon Wegner-Larsen",
+    "raster": "https://images.phylopic.org/images/d20848dc-7587-4a4e-8abd-3cc69c7a0f23/raster/1536x1251.png",
+    "size": "1536x1251"
+   },
+   {
+    "uuid": "f562234a-9b05-439c-aad5-0ea83ed4c553",
+    "title": "Anas platyrhynchos",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/f562234a-9b05-439c-aad5-0ea83ed4c553/raster/1536x694.png",
+    "size": "1536x694"
+   },
+   {
+    "uuid": "f5e93464-f80d-495b-af6f-9b03fb0820e0",
+    "title": "Anas crecca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/f5e93464-f80d-495b-af6f-9b03fb0820e0/raster/1616x970.png",
+    "size": "1616x970"
+   },
+   {
+    "uuid": "485562a6-3199-4ef1-863a-ab591f2c54a5",
+    "title": "Anas crecca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/485562a6-3199-4ef1-863a-ab591f2c54a5/raster/1536x972.png",
+    "size": "1536x972"
+   },
+   {
+    "uuid": "acd492be-5bfd-4b00-ac5f-e1ec6461fe3c",
+    "title": "Anas discors",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/acd492be-5bfd-4b00-ac5f-e1ec6461fe3c/raster/1536x1199.png",
+    "size": "1536x1199"
+   }
+  ]
+ },
+ "Pigeon": {
+  "sci": "Columba livia",
+  "node": "3fd5454f-8cd5-48fe-8d16-b7265703e5d5",
+  "imgs": [
+   {
+    "uuid": "310b4994-af54-4d7b-93ac-27bbf80f7706",
+    "title": "Columba livia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Amy Beauvois",
+    "raster": "https://images.phylopic.org/images/310b4994-af54-4d7b-93ac-27bbf80f7706/raster/1536x1054.png",
+    "size": "1536x1054"
+   },
+   {
+    "uuid": "39d1dc9d-520d-4a53-bff2-f47aeebca709",
+    "title": "Columba livia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/39d1dc9d-520d-4a53-bff2-f47aeebca709/raster/1300x1536.png",
+    "size": "1300x1536"
+   },
+   {
+    "uuid": "72b244df-e746-4109-83c0-a21d8de309f0",
+    "title": "Columba livia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/72b244df-e746-4109-83c0-a21d8de309f0/raster/1536x1076.png",
+    "size": "1536x1076"
+   },
+   {
+    "uuid": "93124ce1-73c9-4278-bfd4-a29886bc7ca7",
+    "title": "Columba livia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/93124ce1-73c9-4278-bfd4-a29886bc7ca7/raster/1536x1488.png",
+    "size": "1536x1488"
+   },
+   {
+    "uuid": "cbe76bdb-5a89-4577-8472-6af7c2052d70",
+    "title": "Columba livia",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/cbe76bdb-5a89-4577-8472-6af7c2052d70/raster/1386x1536.png",
+    "size": "1386x1536"
+   },
+   {
+    "uuid": "3f75b867-68d4-4777-8106-2db9cda770f9",
+    "title": "Columba livia domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Shoubhik",
+    "raster": "https://images.phylopic.org/images/3f75b867-68d4-4777-8106-2db9cda770f9/raster/1428x1536.png",
+    "size": "1428x1536"
+   },
+   {
+    "uuid": "63162c8d-4961-43d6-98d3-466c46dfd1f6",
+    "title": "Columba livia domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Shoubhik",
+    "raster": "https://images.phylopic.org/images/63162c8d-4961-43d6-98d3-466c46dfd1f6/raster/1176x1536.png",
+    "size": "1176x1536"
+   },
+   {
+    "uuid": "a3085acc-e8bd-4a76-9a45-01950b568603",
+    "title": "Columba livia domestica",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Shoubhik",
+    "raster": "https://images.phylopic.org/images/a3085acc-e8bd-4a76-9a45-01950b568603/raster/1148x1536.png",
+    "size": "1148x1536"
+   }
+  ]
+ },
+ "Sparrow": {
+  "sci": "Passer domesticus",
+  "node": "da64d85b-8e70-4c9a-a762-d84771a0136d",
+  "imgs": [
+   {
+    "uuid": "3a4cdd72-e553-40ad-838e-3b23037b2010",
+    "title": "Passer domesticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/3a4cdd72-e553-40ad-838e-3b23037b2010/raster/1289x1367.png",
+    "size": "1289x1367"
+   },
+   {
+    "uuid": "a7c18cef-c5d8-4cf9-95b3-83c166ac8259",
+    "title": "Passer domesticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/a7c18cef-c5d8-4cf9-95b3-83c166ac8259/raster/1536x1027.png",
+    "size": "1536x1027"
+   }
+  ]
+ },
+ "Lamb": {
+  "sci": "Ovis",
+  "node": "e0bcb29e-9d5b-496e-a93f-af842c307135",
+  "imgs": [
+   {
+    "uuid": "b7344c53-6115-49cf-836d-ae71cc3853a8",
+    "title": "Ovis canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Scott Hartman",
+    "raster": "https://images.phylopic.org/images/b7344c53-6115-49cf-836d-ae71cc3853a8/raster/1022x769.png",
+    "size": "1022x769"
+   },
+   {
+    "uuid": "cbea1964-89bf-4ce1-99b0-58fe0f9170b3",
+    "title": "Ovis orientalis ophion",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/cbea1964-89bf-4ce1-99b0-58fe0f9170b3/raster/1386x1536.png",
+    "size": "1386x1536"
+   },
+   {
+    "uuid": "cd7c624f-d93d-45fb-86a3-052885af2471",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/cd7c624f-d93d-45fb-86a3-052885af2471/raster/1536x1458.png",
+    "size": "1536x1458"
+   },
+   {
+    "uuid": "14012740-e356-464b-b84d-fa6c4a0b34a9",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Katy Lawler",
+    "raster": "https://images.phylopic.org/images/14012740-e356-464b-b84d-fa6c4a0b34a9/raster/1536x1222.png",
+    "size": "1536x1222"
+   },
+   {
+    "uuid": "d9c0cddb-6f19-4570-94f4-60316d3f3051",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/d9c0cddb-6f19-4570-94f4-60316d3f3051/raster/1536x1215.png",
+    "size": "1536x1215"
+   },
+   {
+    "uuid": "fbe25684-0b48-4569-947b-2702822cf5b0",
+    "title": "Ovis aries",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andr\u00e9s Delgado",
+    "raster": "https://images.phylopic.org/images/fbe25684-0b48-4569-947b-2702822cf5b0/raster/1247x1536.png",
+    "size": "1247x1536"
+   }
+  ]
+ },
+ "Pony": {
+  "sci": "Equus ferus",
+  "node": "09ac3662-ef05-463a-8746-bd7bce9adb7f",
+  "imgs": [
+   {
+    "uuid": "9f550f9e-b8df-43c4-9f00-396548507424",
+    "title": "Equus ferus przewalskii",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/9f550f9e-b8df-43c4-9f00-396548507424/raster/1536x863.png",
+    "size": "1536x863"
+   },
+   {
+    "uuid": "071ee517-a0f1-4d19-aa29-812b9f86cb53",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "David Orr",
+    "raster": "https://images.phylopic.org/images/071ee517-a0f1-4d19-aa29-812b9f86cb53/raster/969x931.png",
+    "size": "969x931"
+   },
+   {
+    "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5/raster/166x158.png",
+    "size": "166x158"
+   },
+   {
+    "uuid": "26d41545-17ea-4be5-8296-05d6ffd05360",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/26d41545-17ea-4be5-8296-05d6ffd05360/raster/184x126.png",
+    "size": "184x126"
+   },
+   {
+    "uuid": "7aa15a09-470e-4e71-b1fe-5ab15622cbb2",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/7aa15a09-470e-4e71-b1fe-5ab15622cbb2/raster/173x139.png",
+    "size": "173x139"
+   },
+   {
+    "uuid": "b302ceef-072c-471c-bc7d-164c428dd57a",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/b302ceef-072c-471c-bc7d-164c428dd57a/raster/1536x1320.png",
+    "size": "1536x1320"
+   },
+   {
+    "uuid": "d0847124-56fe-4ca5-8415-e75b0afdc751",
+    "title": "Equus ferus caballus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/d0847124-56fe-4ca5-8415-e75b0afdc751/raster/177x128.png",
+    "size": "177x128"
+   }
+  ]
+ },
+ "Orca": {
+  "sci": "Orcinus orca",
+  "node": "411dab86-317c-4461-8dce-a65a00cb1fe5",
+  "imgs": [
+   {
+    "uuid": "c8cbec13-a69c-40d8-836b-902a6b1defcf",
+    "title": "Orcinus orca",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Olesja Bogomaz",
+    "raster": "https://images.phylopic.org/images/c8cbec13-a69c-40d8-836b-902a6b1defcf/raster/1536x911.png",
+    "size": "1536x911"
+   }
+  ]
+ },
+ "Narwhal": {
+  "sci": "Monodon monoceros",
+  "node": "863c4e6f-cd27-48cc-8c7c-7591b80663fb",
+  "imgs": [
+   {
+    "uuid": "d2616332-2584-4504-a463-2bf6f9fc6412",
+    "title": "Monodon monoceros",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Olesja Bogomaz",
+    "raster": "https://images.phylopic.org/images/d2616332-2584-4504-a463-2bf6f9fc6412/raster/1536x369.png",
+    "size": "1536x369"
+   },
+   {
+    "uuid": "e4727152-9904-4222-8e47-35e71b1595d7",
+    "title": "Monodon monoceros",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/e4727152-9904-4222-8e47-35e71b1595d7/raster/385x1536.png",
+    "size": "385x1536"
+   }
+  ]
+ },
+ "Manta Ray": {
+  "sci": "Mobula birostris",
+  "node": "412cecbc-7610-4c6c-88e2-34c49d12579e",
+  "imgs": [
+   {
+    "uuid": "0c459848-4b59-46ce-b5aa-ff0aa265c07f",
+    "title": "Mobula birostris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/0c459848-4b59-46ce-b5aa-ff0aa265c07f/raster/1536x1515.png",
+    "size": "1536x1515"
+   },
+   {
+    "uuid": "f3fa5012-3c60-4d0d-9f78-ffdeef367411",
+    "title": "Mobula birostris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/f3fa5012-3c60-4d0d-9f78-ffdeef367411/raster/3657x2530.png",
+    "size": "3657x2530"
+   }
+  ]
+ },
+ "Jellyfish": {
+  "sci": "Aurelia aurita",
+  "node": "60880298-3002-46d9-909b-b7d56eaabb4e",
+  "imgs": [
+   {
+    "uuid": "f0494167-77f6-46eb-841d-c4cefb683bbd",
+    "title": "Aurelia aurita",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lodewijk van Walraven",
+    "raster": "https://images.phylopic.org/images/f0494167-77f6-46eb-841d-c4cefb683bbd/raster/1536x1465.png",
+    "size": "1536x1465"
+   }
+  ]
+ },
+ "Guinea Pig": {
+  "sci": "Cavia porcellus",
+  "node": "79d17714-b78e-4c44-8be5-12c1b1a3bfd0",
+  "imgs": [
+   {
+    "uuid": "75836dad-906e-4066-8518-ab60f0f96b73",
+    "title": "Cavia porcellus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Daniel Stadtmauer",
+    "raster": "https://images.phylopic.org/images/75836dad-906e-4066-8518-ab60f0f96b73/raster/1536x759.png",
+    "size": "1536x759"
+   },
+   {
+    "uuid": "c154232a-10f7-404e-a917-01ec87513c65",
+    "title": "Cavia porcellus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mozillian",
+    "raster": "https://images.phylopic.org/images/c154232a-10f7-404e-a917-01ec87513c65/raster/1536x1518.png",
+    "size": "1536x1518"
+   }
+  ]
+ },
+ "Mole": {
+  "sci": "Talpa europaea",
+  "node": "332b30d1-28e9-4e23-9578-516e1e7fdd17",
+  "imgs": [
+   {
+    "uuid": "0465d81c-0def-4478-af15-a075d472e957",
+    "title": "Talpa europaea",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/0465d81c-0def-4478-af15-a075d472e957/raster/1536x536.png",
+    "size": "1536x536"
+   },
+   {
+    "uuid": "823fa387-793a-41b0-8c91-73f4519504ce",
+    "title": "Talpa europaea",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Birgit Lang",
+    "raster": "https://images.phylopic.org/images/823fa387-793a-41b0-8c91-73f4519504ce/raster/1536x579.png",
+    "size": "1536x579"
+   }
+  ]
+ },
+ "Porcupine": {
+  "sci": "Erethizon dorsatum",
+  "node": "41ca3f70-67b0-406f-b219-fb149750ec7f",
+  "imgs": [
+   {
+    "uuid": "be839ae5-9c7c-42f2-a9a1-0326d70a3b82",
+    "title": "Erethizon dorsatum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/be839ae5-9c7c-42f2-a9a1-0326d70a3b82/raster/1536x782.png",
+    "size": "1536x782"
+   },
+   {
+    "uuid": "c55d913e-26a9-4cc1-a647-7800ac6128ce",
+    "title": "Erethizon dorsatum",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/c55d913e-26a9-4cc1-a647-7800ac6128ce/raster/1536x877.png",
+    "size": "1536x877"
+   }
+  ]
+ },
+ "Meerkat": {
+  "sci": "Suricata suricatta",
+  "node": "48984721-255c-442a-a4c1-9cf67c937b2c",
+  "imgs": [
+   {
+    "uuid": "3f51cce3-2a3e-4569-8a1e-500d33a43c23",
+    "title": "Suricata suricatta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/3f51cce3-2a3e-4569-8a1e-500d33a43c23/raster/1112x1502.png",
+    "size": "1112x1502"
+   },
+   {
+    "uuid": "44ead7ca-cc09-4469-8975-17827084abb3",
+    "title": "Suricata suricatta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/44ead7ca-cc09-4469-8975-17827084abb3/raster/1125x1050.png",
+    "size": "1125x1050"
+   },
+   {
+    "uuid": "71cc5f62-d26d-4ea9-8637-c8ac39ea1533",
+    "title": "Suricata suricatta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/71cc5f62-d26d-4ea9-8637-c8ac39ea1533/raster/1536x1527.png",
+    "size": "1536x1527"
+   },
+   {
+    "uuid": "a7243ae1-4147-45a1-a42e-fd4c95b85d4a",
+    "title": "Suricata suricatta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/a7243ae1-4147-45a1-a42e-fd4c95b85d4a/raster/1470x1536.png",
+    "size": "1470x1536"
+   }
+  ]
+ },
+ "Red Panda": {
+  "sci": "Ailurus fulgens",
+  "node": "a747b6fc-39e6-4404-bc0e-7a4167f9ec38",
+  "imgs": [
+   {
+    "uuid": "02990f6d-82d3-45a9-b85e-99deb69d2a96",
+    "title": "Ailurus fulgens",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Xavier Jenkins",
+    "raster": "https://images.phylopic.org/images/02990f6d-82d3-45a9-b85e-99deb69d2a96/raster/782x443.png",
+    "size": "782x443"
+   },
+   {
+    "uuid": "b83b758f-1d17-4d70-bf0b-38d8192133e3",
+    "title": "Ailurus fulgens",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/b83b758f-1d17-4d70-bf0b-38d8192133e3/raster/1536x1275.png",
+    "size": "1536x1275"
+   }
+  ]
+ },
+ "Lemur": {
+  "sci": "Lemur catta",
+  "node": "3f968ae4-f307-4a47-b766-3dd797c6f725",
+  "imgs": [
+   {
+    "uuid": "8a187391-82a3-4d9b-a402-3a310bf7dc38",
+    "title": "Lemur catta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/8a187391-82a3-4d9b-a402-3a310bf7dc38/raster/1536x1486.png",
+    "size": "1536x1486"
+   }
+  ]
+ },
+ "Orangutan": {
+  "sci": "Pongo pygmaeus",
+  "node": "4bb5ba15-77e2-4d51-95ea-b0ed6a196a14",
+  "imgs": [
+   {
+    "uuid": "2f701a27-2f0b-4a97-9caa-206251edfe90",
+    "title": "Pongo pygmaeus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Rowan Sherwood",
+    "raster": "https://images.phylopic.org/images/2f701a27-2f0b-4a97-9caa-206251edfe90/raster/832x1536.png",
+    "size": "832x1536"
+   },
+   {
+    "uuid": "4a27dce0-012a-41ec-b831-a46e88108f3e",
+    "title": "Pongo pygmaeus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/4a27dce0-012a-41ec-b831-a46e88108f3e/raster/1313x1536.png",
+    "size": "1313x1536"
+   },
+   {
+    "uuid": "0173bfdd-b5ab-4e8f-9053-b33830690ac5",
+    "title": "Pongo pygmaeus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/0173bfdd-b5ab-4e8f-9053-b33830690ac5/raster/1475x1536.png",
+    "size": "1475x1536"
+   }
+  ]
+ },
+ "Elk": {
+  "sci": "Cervus canadensis",
+  "node": "57aad84c-d62f-4f4d-89f6-2ad477a22201",
+  "imgs": [
+   {
+    "uuid": "97f83f5e-9afe-4ce8-812e-337f506ca841",
+    "title": "Cervus canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Tracy Heath",
+    "raster": "https://images.phylopic.org/images/97f83f5e-9afe-4ce8-812e-337f506ca841/raster/1536x1507.png",
+    "size": "1536x1507"
+   },
+   {
+    "uuid": "b156cc5b-3c1b-4c10-9de8-dfa9b6840f1a",
+    "title": "Cervus canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/b156cc5b-3c1b-4c10-9de8-dfa9b6840f1a/raster/1536x1251.png",
+    "size": "1536x1251"
+   },
+   {
+    "uuid": "b960d496-81f5-43a1-9acd-159bfa3d7b79",
+    "title": "Cervus canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Richard Rich",
+    "raster": "https://images.phylopic.org/images/b960d496-81f5-43a1-9acd-159bfa3d7b79/raster/1439x1536.png",
+    "size": "1439x1536"
+   },
+   {
+    "uuid": "b9a9382d-cb9f-4499-b14e-60faad285bb4",
+    "title": "Cervus canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Patricia Holroyd",
+    "raster": "https://images.phylopic.org/images/b9a9382d-cb9f-4499-b14e-60faad285bb4/raster/1493x1536.png",
+    "size": "1493x1536"
+   }
+  ]
+ },
+ "Reindeer": {
+  "sci": "Rangifer tarandus",
+  "node": "334e0118-ddf1-4ae0-8c96-b08ab67e1ccd",
+  "imgs": [
+   {
+    "uuid": "09c5d6bf-8ed9-4dc3-86f1-6b75dbe63952",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Laura Barbero-Palacios",
+    "raster": "https://images.phylopic.org/images/09c5d6bf-8ed9-4dc3-86f1-6b75dbe63952/raster/1049x1536.png",
+    "size": "1049x1536"
+   },
+   {
+    "uuid": "570d32a2-0d42-4e97-9461-31b3a9b0b531",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "TAAF",
+    "raster": "https://images.phylopic.org/images/570d32a2-0d42-4e97-9461-31b3a9b0b531/raster/1536x1292.png",
+    "size": "1536x1292"
+   },
+   {
+    "uuid": "76bb1db0-18b9-4aa4-9c6e-75c88c91741f",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Ando",
+    "raster": "https://images.phylopic.org/images/76bb1db0-18b9-4aa4-9c6e-75c88c91741f/raster/1307x1536.png",
+    "size": "1307x1536"
+   },
+   {
+    "uuid": "95fb3246-7008-419e-9974-d844fecfb3cc",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Monica Trondrud",
+    "raster": "https://images.phylopic.org/images/95fb3246-7008-419e-9974-d844fecfb3cc/raster/1536x1236.png",
+    "size": "1536x1236"
+   },
+   {
+    "uuid": "a7e8f29e-a4e2-499a-b913-491f78f44f1d",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/a7e8f29e-a4e2-499a-b913-491f78f44f1d/raster/1374x1536.png",
+    "size": "1374x1536"
+   },
+   {
+    "uuid": "d2e268c1-1937-4308-9fa4-9adc55cc5e8b",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mason McNair",
+    "raster": "https://images.phylopic.org/images/d2e268c1-1937-4308-9fa4-9adc55cc5e8b/raster/1538x1429.png",
+    "size": "1538x1429"
+   },
+   {
+    "uuid": "e60cd072-d9ce-4d13-a79c-aa3d8086d37a",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Ando",
+    "raster": "https://images.phylopic.org/images/e60cd072-d9ce-4d13-a79c-aa3d8086d37a/raster/1536x1233.png",
+    "size": "1536x1233"
+   },
+   {
+    "uuid": "e6e864fd-8e3d-435f-9db3-dc6869c589f1",
+    "title": "Rangifer tarandus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "T. Michael Keesey",
+    "raster": "https://images.phylopic.org/images/e6e864fd-8e3d-435f-9db3-dc6869c589f1/raster/1536x1536.png",
+    "size": "1536x1536"
+   }
+  ]
+ },
+ "Mountain Goat": {
+  "sci": "Oreamnos americanus",
+  "node": "92b503bf-2e72-43ef-8c65-587b0139d3e6",
+  "imgs": [
+   {
+    "uuid": "5474bc8a-939f-4e9f-bd4a-7b012111009d",
+    "title": "Oreamnos americanus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Abby Weber",
+    "raster": "https://images.phylopic.org/images/5474bc8a-939f-4e9f-bd4a-7b012111009d/raster/1536x1170.png",
+    "size": "1536x1170"
+   }
+  ]
+ },
+ "Ram": {
+  "sci": "Ovis canadensis",
+  "node": "75f66096-ad14-41d2-a892-2d858c99efc9",
+  "imgs": [
+   {
+    "uuid": "b7344c53-6115-49cf-836d-ae71cc3853a8",
+    "title": "Ovis canadensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Scott Hartman",
+    "raster": "https://images.phylopic.org/images/b7344c53-6115-49cf-836d-ae71cc3853a8/raster/1022x769.png",
+    "size": "1022x769"
+   }
+  ]
+ },
+ "Swordfish": {
+  "sci": "Xiphias gladius",
+  "node": "8fd35d56-fce5-430a-9aa3-aeabbb2735a6",
+  "imgs": [
+   {
+    "uuid": "c892eff7-52de-46cf-b056-5cd4496ed47f",
+    "title": "Xiphias gladius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/c892eff7-52de-46cf-b056-5cd4496ed47f/raster/238x1536.png",
+    "size": "238x1536"
+   }
+  ]
+ },
+ "Pufferfish": {
+  "sci": "Takifugu",
+  "node": "76ef3043-e4d7-4943-9aae-a66c645a2ea5",
+  "imgs": [
+   {
+    "uuid": "648aeaaa-cc03-4105-b4f4-4769d09ba9a8",
+    "title": "Takifugu rubripes rubripes",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "seung9park",
+    "raster": "https://images.phylopic.org/images/648aeaaa-cc03-4105-b4f4-4769d09ba9a8/raster/1175x442.png",
+    "size": "1175x442"
+   }
+  ]
+ },
+ "Clownfish": {
+  "sci": "Amphiprion ocellaris",
+  "node": "1860ad41-c494-4941-b6d2-b9d6e741b8e4",
+  "imgs": [
+   {
+    "uuid": "b7ef52c0-e6a1-4914-b37f-f1a87fe435dc",
+    "title": "Amphiprion ocellaris",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kamil S. Jaron",
+    "raster": "https://images.phylopic.org/images/b7ef52c0-e6a1-4914-b37f-f1a87fe435dc/raster/1536x718.png",
+    "size": "1536x718"
+   }
+  ]
+ },
+ "Angelfish": {
+  "sci": "Pterophyllum scalare",
+  "node": "d904f041-cf3a-4b1f-86b3-ab363edb954b",
+  "imgs": [
+   {
+    "uuid": "9ece62f9-a922-40ff-a0dd-1cc4fa40a565",
+    "title": "Pterophyllum scalare",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/9ece62f9-a922-40ff-a0dd-1cc4fa40a565/raster/1228x1681.png",
+    "size": "1228x1681"
+   }
+  ]
+ },
+ "Frog": {
+  "sci": "Anura",
+  "node": "1ccf2477-1681-4a57-b4a8-45a479f33626",
+  "imgs": [
+   {
+    "uuid": "c387bde8-a9de-4101-928b-e99f2a7a33e5",
+    "title": "Leiopelma archeyi",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jose Carlos Arenas-Monroy",
+    "raster": "https://images.phylopic.org/images/c387bde8-a9de-4101-928b-e99f2a7a33e5/raster/1536x1006.png",
+    "size": "1536x1006"
+   },
+   {
+    "uuid": "ee39605f-ab69-4789-a0ee-97535c768644",
+    "title": "Bombina pachypus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Beth Reinke",
+    "raster": "https://images.phylopic.org/images/ee39605f-ab69-4789-a0ee-97535c768644/raster/1283x1311.png",
+    "size": "1283x1311"
+   },
+   {
+    "uuid": "6440f20b-da7b-4caf-bafb-60861e46af63",
+    "title": "Ascaphus truei",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jose Carlos Arenas-Monroy",
+    "raster": "https://images.phylopic.org/images/6440f20b-da7b-4caf-bafb-60861e46af63/raster/2793x2687.png",
+    "size": "2793x2687"
+   },
+   {
+    "uuid": "b6c5409f-abce-4221-b084-c8ae30157e68",
+    "title": "Silurana tropicalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Nikaidolab.student",
+    "raster": "https://images.phylopic.org/images/b6c5409f-abce-4221-b084-c8ae30157e68/raster/1536x931.png",
+    "size": "1536x931"
+   },
+   {
+    "uuid": "bf17dd78-044d-4219-9a7c-2e5c46ad70f9",
+    "title": "Silurana tropicalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Chuanxin Yu",
+    "raster": "https://images.phylopic.org/images/bf17dd78-044d-4219-9a7c-2e5c46ad70f9/raster/3883x2592.png",
+    "size": "3883x2592"
+   },
+   {
+    "uuid": "c012efed-300b-4fe8-aecc-b1914f226ffc",
+    "title": "Silurana tropicalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Arcadia Science",
+    "raster": "https://images.phylopic.org/images/c012efed-300b-4fe8-aecc-b1914f226ffc/raster/1536x1017.png",
+    "size": "1536x1017"
+   },
+   {
+    "uuid": "ece07f70-61bc-47e2-afb3-3aa6965f414f",
+    "title": "Xenopus laevis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/ece07f70-61bc-47e2-afb3-3aa6965f414f/raster/1536x1467.png",
+    "size": "1536x1467"
+   },
+   {
+    "uuid": "ede88c1c-7ae1-4610-a75e-42fc73b66612",
+    "title": "Silurana tropicalis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ingo Braasch",
+    "raster": "https://images.phylopic.org/images/ede88c1c-7ae1-4610-a75e-42fc73b66612/raster/1005x1062.png",
+    "size": "1005x1062"
+   }
+  ]
+ },
+ "Owl": {
+  "sci": "Tyto alba",
+  "node": "6e469115-5b37-4096-abeb-5456af318d43",
+  "imgs": [
+   {
+    "uuid": "088bc660-44e4-4717-b5fc-13ee15ade62b",
+    "title": "Tyto alba",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Sharon Wegner-Larsen",
+    "raster": "https://images.phylopic.org/images/088bc660-44e4-4717-b5fc-13ee15ade62b/raster/1307x1536.png",
+    "size": "1307x1536"
+   },
+   {
+    "uuid": "5672d2a9-8f5f-449c-a6dd-ba4ebe3f768b",
+    "title": "Tyto alba",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/5672d2a9-8f5f-449c-a6dd-ba4ebe3f768b/raster/1324x1536.png",
+    "size": "1324x1536"
+   },
+   {
+    "uuid": "89ffe48f-32da-430c-bd83-2dce5d5936be",
+    "title": "Tyto alba furcata",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Alyssa",
+    "raster": "https://images.phylopic.org/images/89ffe48f-32da-430c-bd83-2dce5d5936be/raster/1536x888.png",
+    "size": "1536x888"
+   }
+  ]
+ },
+ "Barred Owl": {
+  "sci": "Strix varia",
+  "err": "HTTP Error 404: Not Found"
+ },
+ "Giraffe": {
+  "sci": "Giraffa",
+  "node": "64747569-ad1e-4bab-8801-b9c39aa47a07",
+  "imgs": [
+   {
+    "uuid": "7a0981e5-7614-4922-8e92-42098499cc8b",
+    "title": "Giraffa tippelskirchi",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Matthew Speight",
+    "raster": "https://images.phylopic.org/images/7a0981e5-7614-4922-8e92-42098499cc8b/raster/1326x1536.png",
+    "size": "1326x1536"
+   },
+   {
+    "uuid": "a0b3548c-3757-48e5-8b3f-5c42d212a4a8",
+    "title": "Giraffa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/a0b3548c-3757-48e5-8b3f-5c42d212a4a8/raster/1457x1536.png",
+    "size": "1457x1536"
+   },
+   {
+    "uuid": "bbce74cf-4df3-4b7d-8b1d-f5b24dd3264a",
+    "title": "Giraffa",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jody Taylor",
+    "raster": "https://images.phylopic.org/images/bbce74cf-4df3-4b7d-8b1d-f5b24dd3264a/raster/144x190.png",
+    "size": "144x190"
+   }
+  ]
+ },
+ "Peacock": {
+  "sci": "Pavo",
+  "node": "41c9474d-324a-49e2-8f1c-e1e7cc62b462",
+  "imgs": [
+   {
+    "uuid": "2928641d-32f3-4543-889e-dd891c1a7783",
+    "title": "Pavo muticus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Holly Marshall",
+    "raster": "https://images.phylopic.org/images/2928641d-32f3-4543-889e-dd891c1a7783/raster/1536x607.png",
+    "size": "1536x607"
+   }
+  ]
+ },
+ "Ladybug": {
+  "sci": "Coccinellidae",
+  "node": "6d6736e8-c8de-43d1-809a-4c7fc1fda465",
+  "imgs": [
+   {
+    "uuid": "87b5e182-6fcf-40c7-af75-af41a04ca5fd",
+    "title": "Coccinella",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Amy Beauvois",
+    "raster": "https://images.phylopic.org/images/87b5e182-6fcf-40c7-af75-af41a04ca5fd/raster/1536x1074.png",
+    "size": "1536x1074"
+   },
+   {
+    "uuid": "c44522ad-12c1-4830-94e7-1d7803563f0a",
+    "title": "Coccinella",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Jan V",
+    "raster": "https://images.phylopic.org/images/c44522ad-12c1-4830-94e7-1d7803563f0a/raster/1536x911.png",
+    "size": "1536x911"
+   }
+  ]
+ },
+ "Bat": {
+  "sci": "Pteropus",
+  "node": "06122d00-b7a2-4d9d-9b33-f74ebf563781",
+  "imgs": [
+   {
+    "uuid": "1dda6a3d-e407-47fb-add8-fb6b0572f688",
+    "title": "Pteropus medius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/1dda6a3d-e407-47fb-add8-fb6b0572f688/raster/724x1213.png",
+    "size": "724x1213"
+   },
+   {
+    "uuid": "940f9ad9-9993-4981-8590-d601595a0a12",
+    "title": "Pteropus rodricensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/940f9ad9-9993-4981-8590-d601595a0a12/raster/1030x1536.png",
+    "size": "1030x1536"
+   },
+   {
+    "uuid": "9999598f-e938-4467-8088-57ef85bffe05",
+    "title": "Pteropus medius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/9999598f-e938-4467-8088-57ef85bffe05/raster/1536x698.png",
+    "size": "1536x698"
+   },
+   {
+    "uuid": "e4ab0438-794b-4030-8e2a-7b5c1f23bf03",
+    "title": "Pteropus poliocephalus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Margot Michaud",
+    "raster": "https://images.phylopic.org/images/e4ab0438-794b-4030-8e2a-7b5c1f23bf03/raster/1536x926.png",
+    "size": "1536x926"
+   },
+   {
+    "uuid": "60d01694-35b2-43a2-88b3-9640d28043b9",
+    "title": "Pteropus medius",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/60d01694-35b2-43a2-88b3-9640d28043b9/raster/1536x672.png",
+    "size": "1536x672"
+   },
+   {
+    "uuid": "2c6817e4-7a3c-4b76-a454-72a1dee22ab9",
+    "title": "Pteropus rodricensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/2c6817e4-7a3c-4b76-a454-72a1dee22ab9/raster/1030x1536.png",
+    "size": "1030x1536"
+   }
+  ]
+ },
+ "Bullfrog": {
+  "sci": "Rana",
+  "err": "HTTP Error 404: Not Found"
+ },
+ "Heron": {
+  "sci": "Ardea",
+  "node": "34753762-7537-48a5-b980-0ab727243b23",
+  "imgs": [
+   {
+    "uuid": "0733834b-18e7-4309-b4e4-4f5b6209f5bc",
+    "title": "Ardea alba",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/0733834b-18e7-4309-b4e4-4f5b6209f5bc/raster/1304x1536.png",
+    "size": "1304x1536"
+   },
+   {
+    "uuid": "212cc317-8edf-4ae3-9743-761cb94b6aab",
+    "title": "Ardea alba",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Caleb M. Gordon",
+    "raster": "https://images.phylopic.org/images/212cc317-8edf-4ae3-9743-761cb94b6aab/raster/658x1536.png",
+    "size": "658x1536"
+   },
+   {
+    "uuid": "5d38ae89-8938-427d-ba49-3ae4cde0016c",
+    "title": "Ardea cinerea",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/5d38ae89-8938-427d-ba49-3ae4cde0016c/raster/1536x1000.png",
+    "size": "1536x1000"
+   },
+   {
+    "uuid": "b415196d-355a-408d-a73b-1567c87a1721",
+    "title": "Ardea goliath",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kai Caspar",
+    "raster": "https://images.phylopic.org/images/b415196d-355a-408d-a73b-1567c87a1721/raster/699x1536.png",
+    "size": "699x1536"
+   }
+  ]
+ },
+ "Manatee": {
+  "sci": "Trichechus",
+  "node": "573a3889-e0b2-4087-a822-d3881201faba",
+  "imgs": [
+   {
+    "uuid": "2e6db053-f531-4dea-aeba-e88c7dd3523c",
+    "title": "Trichechus senegalensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/2e6db053-f531-4dea-aeba-e88c7dd3523c/raster/879x1536.png",
+    "size": "879x1536"
+   },
+   {
+    "uuid": "d88fc903-0deb-4b78-b2fd-7c15d206d3f9",
+    "title": "Trichechus senegalensis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Steven Traver",
+    "raster": "https://images.phylopic.org/images/d88fc903-0deb-4b78-b2fd-7c15d206d3f9/raster/1536x999.png",
+    "size": "1536x999"
+   }
+  ]
+ },
+ "Hamster": {
+  "sci": "Cricetus",
+  "err": "HTTP Error 404: Not Found"
+ },
+ "Chipmunk": {
+  "sci": "Tamias",
+  "err": "HTTP Error 404: Not Found"
+ },
+ "Starfish": {
+  "sci": "Asteroidea",
+  "node": "8c2abdac-adf0-4d29-b9b9-dcae2dc422ce",
+  "imgs": [
+   {
+    "uuid": "37d1d45b-66c7-4240-a81c-bad76f27443d",
+    "title": "Odontaster validus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/37d1d45b-66c7-4240-a81c-bad76f27443d/raster/1401x1536.png",
+    "size": "1401x1536"
+   },
+   {
+    "uuid": "7e27ce06-1f4f-45d8-a359-dcba8fc54b9b",
+    "title": "Tethyaster subinermis",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Birgit Lang",
+    "raster": "https://images.phylopic.org/images/7e27ce06-1f4f-45d8-a359-dcba8fc54b9b/raster/1536x1474.png",
+    "size": "1536x1474"
+   },
+   {
+    "uuid": "19f846e4-62f6-4081-9e52-b933792c5bcd",
+    "title": "Asteriidae",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Mario Quevedo",
+    "raster": "https://images.phylopic.org/images/19f846e4-62f6-4081-9e52-b933792c5bcd/raster/322x292.png",
+    "size": "322x292"
+   },
+   {
+    "uuid": "1e5bf32d-3f47-42ee-98e4-ddbd11e0f7be",
+    "title": "Asteriidae",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "MBARI and FathomVerse",
+    "raster": "https://images.phylopic.org/images/1e5bf32d-3f47-42ee-98e4-ddbd11e0f7be/raster/1536x1394.png",
+    "size": "1536x1394"
+   },
+   {
+    "uuid": "a409939b-2260-40c6-a4b7-1f527dd27fed",
+    "title": "Pisaster ochraceus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Nikolas J. Kaplanis",
+    "raster": "https://images.phylopic.org/images/a409939b-2260-40c6-a4b7-1f527dd27fed/raster/1515x1536.png",
+    "size": "1515x1536"
+   },
+   {
+    "uuid": "b189093b-ad2a-43a6-b691-518b2cba64d5",
+    "title": "Patiria pectinifera",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Kanchi Nanjo",
+    "raster": "https://images.phylopic.org/images/b189093b-ad2a-43a6-b691-518b2cba64d5/raster/1144x1168.png",
+    "size": "1144x1168"
+   },
+   {
+    "uuid": "b7a75547-2a58-4303-9497-42eee2412700",
+    "title": "Acanthaster planci",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Zechariah Meunier",
+    "raster": "https://images.phylopic.org/images/b7a75547-2a58-4303-9497-42eee2412700/raster/1536x1520.png",
+    "size": "1536x1520"
+   },
+   {
+    "uuid": "c3b6f519-544c-4869-afca-3c5775df73ce",
+    "title": "Forcipulatida",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Fernando Carezzano",
+    "raster": "https://images.phylopic.org/images/c3b6f519-544c-4869-afca-3c5775df73ce/raster/982x984.png",
+    "size": "982x984"
+   }
+  ]
+ },
+ "Sloth": {
+  "sci": "Choloepus",
+  "node": "2a6cf7a1-5ba7-432c-98ff-4ee9b3875136",
+  "imgs": [
+   {
+    "uuid": "361913c8-6f63-412e-9792-da4651619454",
+    "title": "Choloepus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Xavier Jenkins",
+    "raster": "https://images.phylopic.org/images/361913c8-6f63-412e-9792-da4651619454/raster/508x370.png",
+    "size": "508x370"
+   }
+  ]
+ },
+ "Grasshopper": {
+  "sci": "Caelifera",
+  "node": "f32fd751-2d26-4e1c-b6e8-9bdd151f5c70",
+  "imgs": [
+   {
+    "uuid": "1690cd12-3cb6-48ae-a9b7-92a22ce7516f",
+    "title": "Tetrigidae",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Ferran Sayol",
+    "raster": "https://images.phylopic.org/images/1690cd12-3cb6-48ae-a9b7-92a22ce7516f/raster/1536x496.png",
+    "size": "1536x496"
+   },
+   {
+    "uuid": "7b3f79f4-9d30-42c2-bb04-6b7d2a83da04",
+    "title": "Phaeoparia lineaalba",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Fernando Domenico",
+    "raster": "https://images.phylopic.org/images/7b3f79f4-9d30-42c2-bb04-6b7d2a83da04/raster/1097x418.png",
+    "size": "1097x418"
+   },
+   {
+    "uuid": "7c142ec5-aebb-495d-80fa-1b575090d5db",
+    "title": "Acridomorpha",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Birgit Lang",
+    "raster": "https://images.phylopic.org/images/7c142ec5-aebb-495d-80fa-1b575090d5db/raster/1536x1084.png",
+    "size": "1536x1084"
+   },
+   {
+    "uuid": "99c96e5c-37d6-4215-9b26-c0ef7a81d2dd",
+    "title": "Arcyptera fusca",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Pascal Abel",
+    "raster": "https://images.phylopic.org/images/99c96e5c-37d6-4215-9b26-c0ef7a81d2dd/raster/1536x825.png",
+    "size": "1536x825"
+   },
+   {
+    "uuid": "e7ba011c-6172-47ca-84bf-0dfc87b47a32",
+    "title": "Trimerotropis maritima",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/e7ba011c-6172-47ca-84bf-0dfc87b47a32/raster/1742x948.png",
+    "size": "1742x948"
+   }
+  ]
+ },
+ "Dragonfly": {
+  "sci": "Anisoptera",
+  "node": "0b5626ea-e2da-4ad8-ba44-eac98fc40ad8",
+  "imgs": [
+   {
+    "uuid": "2ef6d810-dc60-4dd2-aaba-bc0313c66ff6",
+    "title": "Anax imperator",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Guillaume Dera",
+    "raster": "https://images.phylopic.org/images/2ef6d810-dc60-4dd2-aaba-bc0313c66ff6/raster/1536x1239.png",
+    "size": "1536x1239"
+   },
+   {
+    "uuid": "36543d34-f5d6-48a1-818f-eca72bfe1a19",
+    "title": "Aeshna mixta",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Wouter Koch",
+    "raster": "https://images.phylopic.org/images/36543d34-f5d6-48a1-818f-eca72bfe1a19/raster/1536x1157.png",
+    "size": "1536x1157"
+   },
+   {
+    "uuid": "9b2ec25e-1b65-49d9-9f25-bf5cf6dedb52",
+    "title": "Aeshna juncea",
+    "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "contributor": "Pascal Abel",
+    "raster": "https://images.phylopic.org/images/9b2ec25e-1b65-49d9-9f25-bf5cf6dedb52/raster/1536x1229.png",
+    "size": "1536x1229"
+   },
+   {
+    "uuid": "ba61ce1b-b940-433b-a573-5e338ca4ef87",
+    "title": "Gomphus vulgatissimus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lisa Nicvert",
+    "raster": "https://images.phylopic.org/images/ba61ce1b-b940-433b-a573-5e338ca4ef87/raster/1536x1056.png",
+    "size": "1536x1056"
+   },
+   {
+    "uuid": "e6c899da-cd92-4d23-87c2-8ea3c9f70f1d",
+    "title": "Dromogomphus spinosus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/e6c899da-cd92-4d23-87c2-8ea3c9f70f1d/raster/1536x1476.png",
+    "size": "1536x1476"
+   },
+   {
+    "uuid": "f9f40ed4-c092-4456-aade-acf36174dfdd",
+    "title": "Cordulegaster boltonii",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lisa Nicvert",
+    "raster": "https://images.phylopic.org/images/f9f40ed4-c092-4456-aade-acf36174dfdd/raster/1536x1364.png",
+    "size": "1536x1364"
+   },
+   {
+    "uuid": "1ff3ed21-bbde-44a1-b0aa-e4eb578e8086",
+    "title": "Dromogomphus spinosus",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Andy Wilson",
+    "raster": "https://images.phylopic.org/images/1ff3ed21-bbde-44a1-b0aa-e4eb578e8086/raster/1602x1483.png",
+    "size": "1602x1483"
+   },
+   {
+    "uuid": "546c0612-c80c-4f61-bcd1-93eabbc5eda0",
+    "title": "Macromia splendens",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "contributor": "Lisa Nicvert",
+    "raster": "https://images.phylopic.org/images/546c0612-c80c-4f61-bcd1-93eabbc5eda0/raster/1536x1240.png",
+    "size": "1536x1240"
+   }
+  ]
+ }
+}

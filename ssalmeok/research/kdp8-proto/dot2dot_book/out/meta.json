@@ -1,0 +1,22 @@
+{
+ "title": "Large Print Dot-to-Dot for Seniors",
+ "author": "Ben Whitaker",
+ "series": "Clear Print Puzzles",
+ "puzzles": 77,
+ "cover_spec": {
+  "spine_in": 0.3648,
+  "full_w_in": 17.6148,
+  "full_h_in": 11.25,
+  "pages": 162
+ },
+ "label_fail": [
+  [
+   "Wild Donkey",
+   1
+  ],
+  [
+   "Bighorn Sheep",
+   1
+  ]
+ ]
+}

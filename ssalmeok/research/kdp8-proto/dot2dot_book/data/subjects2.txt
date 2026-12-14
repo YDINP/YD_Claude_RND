@@ -1,0 +1,16 @@
+Owl|Tyto alba
+Barred Owl|Strix varia
+Giraffe|Giraffa
+Peacock|Pavo
+Ladybug|Coccinellidae
+Bat|Pteropus
+Bullfrog|Rana
+Heron|Ardea
+Manatee|Trichechus
+Hamster|Cricetus
+Chipmunk|Tamias
+Starfish|Asteroidea
+Sloth|Choloepus
+Grasshopper|Caelifera
+Dragonfly|Anisoptera
+Frog|Anura
