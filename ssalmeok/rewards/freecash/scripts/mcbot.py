@@ -913,9 +913,9 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread'): return False  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
-    if m and BUILD.get('reread'):  # 건설 직후 첫 판독: 이전 필요량(last_need) 하한 없이 새 값으로
+    if m and BUILD.get('reread') and int(m.group(2)) >= 100:  # 00:41 '47/290' 을 '7/29' 로 읽음 — 레벨 9+ 필요량은 세 자리, 두 자리면 다시 읽기  # 건설 직후 첫 판독: 이전 필요량(last_need) 하한 없이 새 값으로
         BUILD['reread'] = False; BUILD['needs'] = [int(m.group(2))]; BUILD['last_need'] = int(m.group(2)); open(T + 'mc_build_need.txt', 'w').write(m.group(2)); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 새 필요량 판독 {m.group(0)}\n')
-    if m: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)]); open(T + 'mc_build_need_cur.txt', 'w').write(str(BUILD['need']))  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
+    if m and int(m.group(2)) >= 100: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)]); open(T + 'mc_build_need_cur.txt', 'w').write(str(BUILD['need']))  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
         BUILD['short'] = False; sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
