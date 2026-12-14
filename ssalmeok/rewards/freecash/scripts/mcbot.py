@@ -104,7 +104,7 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
     gl = [k for k, v in bright if k in GENS]
     if gl and free0 > 4 and getattr(main, 'en0', 0) >= 100 and getattr(lite_step, 'alt', False):  # 에너지 상한 위면 생산·합치기 번갈아
         lite_step.alt = False; g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
-        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2); bump('produce', 1, GNAME.get(g, '?').replace(' ', '')); main.en0 -= 1; log('lite produce (energy cap)', g); return True
+        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(2.5); bump('produce', 1, GNAME.get(g, '?').replace(' ', '')); main.en0 -= 1; log('lite produce (energy cap)', g); return True
     lite_step.alt = True
     its = [(k, v) for k, v in bright if k not in GENS and LITE.get(k, 0) < time.time()]
     best = None
@@ -121,7 +121,7 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
     gl = [k for k, v in bright if k in GENS]
     if gl and free0 > 2:
         g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
-        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2); im2 = shot(fresh=True)
+        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(2.5); im2 = shot(fresh=True)  # 13:1x: 1.2초는 아이템이 날아가는 중이라 거짓 'no'·탭 간격 1초(사람 속도 아님)
         ok = im2 is not None and sum(1 for k, v in cells(im2).items() if v[0] == 'open' and not v[1]) < free0
         if ok: bump('produce', 1, GNAME.get(g, '?').replace(' ', ''))
         log('lite produce', g, GNAME.get(g), 'ok' if ok else 'no'); return True
