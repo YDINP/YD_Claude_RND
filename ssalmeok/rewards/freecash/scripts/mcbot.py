@@ -997,7 +997,7 @@ def main(dur):
             if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
-        if en and int(en[0]) < 10 and stall >= 2:  # 코디 08:5x: 0 → 10 미만  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
+        if en and int(en[0]) < 10 and stall >= 2 and not os.path.exists(T + 'hwbot.hold'):  # 코디 13:5x: 헌터W 중지(hwbot.hold) 중엔 양보 안 함(MC 60분 공회전 방지)  # 코디 08:5x: 0 → 10 미만  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
             open(T + 'hw.roundnow', 'w').write('mc'); open(T + 'mc.yield', 'w').write(str(time.time() + 30 * 120))
             log('energy 0 -> yield screen to hunterW for 60min'); stall = 0; continue
         log('idle', 'free', free, 'gens', len(gens), 'energy', en[:1], 'stall', stall)
