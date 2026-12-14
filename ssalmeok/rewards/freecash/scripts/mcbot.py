@@ -173,6 +173,10 @@ def on_board(im):  # 판 화면인지(오른쪽 위 잠긴 풀밭 칸 (5,0)·(6,
     return True
 
 
+try: GOLD = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'mc_gold.png'), np.uint8), 1)
+except Exception: GOLD = None
+
+
 def cells(im):
     out = {}
     learn = on_board(im)
@@ -693,6 +697,14 @@ try: NOSELL = set(json.load(open(T + 'mc_nosell.json', encoding='utf-8')))
 except Exception: NOSELL = set()
 
 
+def reward_popup(im):  # 코디 20:1x: 건설 뒤 '축하해요! 보상을 획득했어요'(청록 받기)·'바다의 편지'(X)에서 BACK 만 9분 반복
+    if im is None: return False
+    t = ocr(im, 1470, 330, 500, 90) or ''
+    if re.search(r'축하|보상을 *획득', t): sh('input tap 1471 1651'); time.sleep(3); log('reward popup -> 받기', t[:20]); return True
+    if re.search(r'바다의 *편지|편지', t): sh('input tap 1886 323'); time.sleep(2); log('letter popup -> X', t[:20]); return True
+    return False
+
+
 def rare_dialog(im):  # 코디 17:5x: '특별한/희귀한 아이템입니다! 정말 판매하실 건가요?' → 항상 초록 '아니요'(예 금지)
     if im is None: return False
     t = ocr(im, 1470, 960, 420, 140) or ''
@@ -700,12 +712,15 @@ def rare_dialog(im):  # 코디 17:5x: '특별한/희귀한 아이템입니다! �
     sh('input tap 1270 1232'); time.sleep(1.5); log('rare sell dialog -> 아니요', t[:30]); return True
 
 
-def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
+def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
-    lv, k, n = min(cand)  # 21:3x: 낮은 레벨부터(칸 비우기 목적)
+    if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
+        cand = [c_ for c_ in cand if c_[0] >= 3]
+        if not cand: return False
+    lv, k, n = min(cand) if space else max(cand)  # 21:3x: 칸 비우기는 낮은 레벨부터
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
     t = ocr(im, 2260, 1735, 200, 50) if im is not None else ''
     m = re.search(r'\+\s*(\d+)', t)
@@ -728,7 +743,7 @@ SOLDX = {}
 
 
 def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_quests.log 의 납품 줄 누계(판매·건설 줄 제외)
-    try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설|의뢰완료시간|레벨업|생산기', l))
+    try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설|의뢰완료시간|레벨업|생산기|무료 에너지|섬 생산|거짓', l))
     except Exception: return 0
 
 
@@ -1027,6 +1042,7 @@ def main(dur):
         if not calm and popup(im): continue
         if tutorial(im): continue
         if not on_board(im) and rare_dialog(im): continue
+        if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
             main.offb = getattr(main, 'offb', 0) or time.time()
             if time.time() - main.offb > 20 and time.time() - getattr(main, 'offb_back', 0) > 30:
@@ -1059,6 +1075,10 @@ def main(dur):
                 if ch_: log('order cards changed -> reread')
                 if LITE['until'] < time.time(): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
+        gk = [k for k, v in items if GOLD is not None and same(v[2], GOLD) > 0.85] if on_board(im) else []
+        if gk:  # 코디 20:2x: 판의 골드 아이템 즉시 수령(탭 2번 — 첫 탭은 선택)
+            for _ in range(2): sh(f'input tap {XS[gk[0][0]]} {YS[gk[0][1]]}'); time.sleep(1.2)
+            log('gold item collect', gk[0]); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'골드 아이템 수령 {gk[0]}\n'); continue
         bright = [(k, v) for k, v in items if v[0] == 'open']
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump([[k[0], k[1], GNAME.get(k, '?'), GLV.get(k, '?')] for k in sorted(GENS)], open(T + 'mc_gens.json', 'w', encoding='utf-8'), ensure_ascii=False)
@@ -1087,8 +1107,10 @@ def main(dur):
         cmiss0 = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
-            k_ = min(len(c) for c in cmiss); cc = ORDER.get('coins') or []
-            best = sorted([i for i, c in enumerate(cmiss0) if c and len(c) == k_], key=lambda i: -(cc[i] if i < len(cc) else 0))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
+            cc = ORDER.get('coins') or []; cv_ = lambda i: cc[i] if i < len(cc) else 0
+            pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
+            k_ = min(len(cmiss0[i]) for i in pool)
+            best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
@@ -1148,15 +1170,19 @@ def main(dur):
         gens = [k for k, v in bright if gen_badge(v[2], k)]
         priceguard._cache.clear(); en = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22))
         if not en: priceguard._cache.clear(); im_e = shot(fresh=True); en = re.findall(r'\d+', ocr(im_e, 1240, 55, 60, 22)) if im_e is not None else []  # 코디 17:2x: 스트림 프레임에서 에너지 빈 값(17:12~) → 원본 screencap 으로 한 번 더
+        if en: main.en_t = time.time(); main.en_miss = 0
+        else: main.en_miss = getattr(main, 'en_miss', 0) + 1
         if en: main.en_last = int(en[0]); open(T + 'mc_energy.txt', 'w').write(f'{en[0]} {time.strftime("%H:%M")}')  # 코디 08:5x: 재시작 직후 양보 중엔 못 읽어 '?' → 파일에 남겨 상태에 씀
         clear = time.time() - getattr(main, 't_start', time.time()) > 600 and last10('merges') + last10('produce') < 10  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
-        if (free <= 4 or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > (20 if 0 < (BUILD.get('need') or 0) - coin_now() <= 30 else 180)))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
+        if (free <= 4 or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > (20 if 0 < (BUILD.get('need') or 0) - coin_now() <= 30 else 180)))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named, space=free <= 4 or clear)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free <= 4 and recycle(named): continue  # 코디 14:2x: 빈칸 4 이하면(에너지 무관) 의뢰 체인 밖 Lv1 짝 없는 아이템 무료 재활용으로 칸 확보  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
-        en_now = int(en[0]) if en else getattr(main, 'en_last', None)  # 17:2x: 'en0' 은 아무도 안 쓰는 이름이라 늘 None → 에너지 18 에서도 생산(회복분 즉시 소모)  # 코디 16:5x: 에너지 판독 실패(None)여도 마지막 값으로 20 미만 판정
+        en_now = int(en[0]) if en else getattr(main, 'en_last', None)
+        if not en and en_now is not None and getattr(main, 'en_miss', 0) >= 3 and en_now < 100:  # 코디 20:1x: 판독 3회 연속 실패 → 마지막 값 + 경과 시간/100초(회복 실측 1/100초)로 추정
+            en_now = min(100, en_now + int((time.time() - getattr(main, 'en_t', time.time())) / 100))  # 17:2x: 'en0' 은 아무도 안 쓰는 이름이라 늘 None → 에너지 18 에서도 생산(회복분 즉시 소모)  # 코디 16:5x: 에너지 판독 실패(None)여도 마지막 값으로 20 미만 판정
         if en_now is not None and en_now < 20:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if disney_turn(): continue
