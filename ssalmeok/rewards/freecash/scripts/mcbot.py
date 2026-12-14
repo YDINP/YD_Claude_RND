@@ -596,9 +596,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
         if not any(n in ch for ch in CHAINS) or n != t: cv2.imwrite(T + f'mc_ord_{cx}.png', im)  # 계열표에 없는 품목·보정한 창 저장(cv2 는 한글 경로 저장 못 함)
         if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): unread += 1; continue  # 끝내 못 읽은 이름은 넣지 않음
-        if len(n) <= 10: cards.setdefault(ci, [])
-        if len(n) <= 10 and n not in cards[ci]: cards[ci].append(n)  # 코디 01:2x: 카드별 품목(2품목 카드는 둘 다 있어야 납품)
-        if len(n) <= 10 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
+        if len(n) <= 14: cards.setdefault(ci, [])
+        if len(n) <= 14 and n not in cards[ci]: cards[ci].append(n)  # 코디 01:2x: 카드별 품목(2품목 카드는 둘 다 있어야 납품)
+        if len(n) <= 14 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(1.6)  # 코디 09:2x: 창 닫히는 중에 다음 카드를 누르면 탭이 씹혀 다음 칸(프레첼)을 못 읽음
     im1 = shot(fresh=True)
     if im1 is not None and order_open(im1): sh(f'input tap 1842 {order_x(im1) or bar_y(im1) or 372}'); log('order window still open -> X')
