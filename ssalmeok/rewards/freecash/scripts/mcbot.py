@@ -16,6 +16,8 @@ BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패�
 
 
 def sh(c):
+    if c.startswith('input') and (locked() or (c == 'input keyevent 4' and PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout)):
+        log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 코디 13:3x: 헌터W 라운드가 앞에 올라온 순간 MC 봇의 BACK·탭이 헌터W 로 가서 '종료하시겠습니까' 창
     try: subprocess.run([ADB, 'shell', c], timeout=30)
     except subprocess.TimeoutExpired: log('adb timeout', c[:30])  # 코디 12:0x: 11:55 adb 탭 30초 초과로 r91 이 죽음 → 이번 탭만 건너뜀
     sh.t = time.time()
@@ -498,6 +500,9 @@ def lv_badge(im, y, lt):
     return re.fullmatch(r'([0-9SsuUyY])', t.strip()) and _M(t.strip().translate(str.maketrans('SsuUyY', '554444')))  # 한 글자만 믿음('I$' 같은 건 버림)
 
 
+SKIPCARD = {}
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -509,12 +514,16 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if not v and st is not None:
                 if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
-    unread = 0
-    for ci, cx in list(zip(cid, xs))[:15]:  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
+    unread = 0; nonord = {}
+    for ci, cx in list(zip(cid, xs))[:15]:
+        if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
+        if nonord.get(ci, 0) >= 2 or SKIPCARD.get(spans[ci][0] // 60, 0) > time.time(): continue  # 코디 13:3x: 카드 탭이 재료 정보 창만 열면 그 카드 건너뜀(10분)  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is not None and not order_open(im): time.sleep(1.2); im = shot(fresh=True)  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
             if im is not None and not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
+            nonord[ci] = nonord.get(ci, 0) + 1
+            if nonord[ci] >= 3 or (nonord[ci] >= 2 and ci not in cards): SKIPCARD[spans[ci][0] // 60] = time.time() + 600; log('card', ci, 'opens item info only -> skip 10min')
             continue
         y = bar_y(im) or 372; sh(f'input tap 1842 {order_x(im) or y}')  # 코디 23:1x: 화면만 잡고 바로 닫기(판독은 잡은 화면으로) — 창이 판을 오래 덮던 것
         t = title_ocr(im)
