@@ -147,3 +147,9 @@
 - **Screw Out 3D**: 12/11 00:30 Freecash 검색 '아직 Freecash에 없어요' → 미설치. t1 Goblin 은 중복 오퍼라 실행 금지.
 
 - 12/12 14:4x 헌터W: 전투력 93,648→169,086(강화석·혼석·수렵령 갈까마귀·신병, 무료), 14관문 방치 700+1260/분. 일일 던전 자동화 `D:/Temp/freecash-work/t1/dungeon_daily.sh`(매일 00:20, 심해2·영수2 쉬움 → 관문 복귀).
+
+## 태블릿1 메모리·앱 종료 규칙 (12/14 13:5x 사용자 승인)
+- `am kill` 허용: 백그라운드일 때 Chrome·토이(일일 뒤)·설정 앱·apkpure·Play 스토어·Mistplay·헌터W, 그리고 머지 캠프(MC). force-stop 은 전부 금지.
+- Play 스토어처럼 화면(task)이 남아 `am kill` 이 안 먹으면 최근 앱에서 그 task 만 제거(`dumpsys activity recents` 로 id → `am stack remove <id>`) 뒤 `am kill`. MC task 는 제거하지 않음.
+- MC 재시작: mcbot `mc_recycle()` — MC PSS 2GB 넘으면(최소 1시간 간격, 10분마다 잼) 판 화면에서 HOME → `am kill` MC → `am start` MC → 판 복귀 확인. 전후 MC PSS·여유 MB 를 decision.log 에 남김. 즉시 1회는 `t1/mc.recycle_now` 파일.
+- 헌터W 는 12/14 13:41 부터 MC L37 마감(12/19)까지 중지: `t1/hwbot.hold`·`noah_reset.hold`·`dungeon_daily.hold`. 이 동안 mcbot 은 에너지 0 이어도 헌터W 로 양보하지 않음.

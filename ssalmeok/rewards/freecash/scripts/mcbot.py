@@ -503,6 +503,32 @@ def lv_badge(im, y, lt):
 SKIPCARD = {}
 
 
+def mc_pss():  # MC 앱 PSS(MB)
+    try: o = subprocess.run([ADB, 'shell', f'dumpsys meminfo {PKG} | grep -m1 "TOTAL PSS"'], capture_output=True, text=True, timeout=60).stdout
+    except subprocess.TimeoutExpired: return 0
+    m = re.search(r'TOTAL PSS:\s*(\d+)', o); return int(m.group(1)) // 1024 if m else 0
+
+
+def free_mb():
+    try: o = subprocess.run([ADB, 'shell', 'free -m'], capture_output=True, text=True, timeout=30).stdout
+    except subprocess.TimeoutExpired: return 0
+    m = re.search(r'Mem:\s+\d+\s+\d+\s+(\d+)', o); return int(m.group(1)) if m else 0
+
+
+def mc_recycle(force=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으면(최소 1시간 간격) HOME → am kill MC → am start MC → 판 복귀. force-stop 금지
+    if not force and time.time() - getattr(mc_recycle, 'at', 0) < 3600: return False
+    pss = mc_pss()
+    if not force and pss < 2048: mc_recycle.at = time.time() - 3000; return False  # 10분 뒤 다시 잼
+    mc_recycle.at = time.time(); f0 = free_mb()
+    subprocess.run([ADB, 'shell', 'input keyevent 3'], timeout=30); time.sleep(4)
+    subprocess.run([ADB, 'shell', f'am kill {PKG}'], timeout=30); time.sleep(4)
+    alive = bool(subprocess.run([ADB, 'shell', f'pidof {PKG}'], capture_output=True, text=True, timeout=30).stdout.strip())
+    f1 = free_mb()
+    subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'], timeout=30); main.front_at = time.time()
+    msg = f'MC 재시작(am kill): MC PSS {pss}MB, 여유 {f0}→{f1}MB' + (' (am kill 안 먹음 — 프로세스 남음)' if alive else '')
+    log('mc recycle', msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); time.sleep(20); return True
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -867,6 +893,9 @@ def main(dur):
             if time.time() - main.same_at > 60 and hand_tap(im): main.same_at = time.time(); continue  # 22:1x 밝은 판에서도 손가락 안내(보관함 버튼 등)가 1분 그대로면 따라 탭
             if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): (red_x(im) or stuck_fix(im)); main.same_at = time.time(); continue  # 22:2x 판 아닌 창에 3분 → 빨간 X 먼저  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
+        if on_board(im) and (os.path.exists(T + 'mc.recycle_now') or time.time() - getattr(mc_recycle, 'at', 0) > 3600):
+            fr = os.path.exists(T + 'mc.recycle_now'); fr and os.remove(T + 'mc.recycle_now')
+            if mc_recycle(force=fr): continue
         if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
         if on_board(im) and time.time() - getattr(main, 'isl_at', time.time() - 1500) > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
