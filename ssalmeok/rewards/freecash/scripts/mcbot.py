@@ -621,6 +621,28 @@ def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB
     log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); main.ds_at = time.time(); time.sleep(10); return True
 
 
+def mission_claim():  # 코디 23:2x 승인: '오늘의 임무' 무료 받기만(왼쪽 보상 열 x≈1600). 오른쪽 열(임무 패스 ₩ 잠금)·위쪽 패스/광고 새로고침 버튼은 절대 안 누름
+    sh('input tap 75 262'); time.sleep(2.5); n = 0
+    for sweep in range(3):
+        im = shot(None)
+        if im is None: break
+        if not re.search(r'임무', ocr(im, 1470, 108, 200, 40) or ''): log('mission: window not open'); break
+        hsv = cv2.cvtColor(im[740:1500, 1540:1660], cv2.COLOR_BGR2HSV)
+        m_ = cv2.inRange(hsv, (80, 120, 150), (95, 255, 255))  # 청록 '받기' 띠
+        rows = [y for y in range(0, m_.shape[0], 4) if (m_[y] > 0).mean() > 0.5]
+        ys = []
+        for y in rows:
+            if not ys or y - ys[-1][-1] > 12: ys.append([y])
+            else: ys[-1].append(y)
+        for g in ys:
+            y = 740 + (g[0] + g[-1]) // 2
+            if 700 < y < 1500: sh(f'input tap 1600 {y}'); time.sleep(2.0); n += 1
+        sh('input swipe 1470 1350 1470 950 700'); time.sleep(1.5)
+    sh('input tap 1878 108'); time.sleep(1.5)
+    log('mission claim', n); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'오늘의 임무 무료 받기 {n}회\n')
+    return n
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     im0 = shot()
@@ -1085,6 +1107,9 @@ def main(dur):
         if not calm and grandpa(im): continue
         if not calm and popup(im): continue
         if tutorial(im): continue
+        hm_ = time.strftime('%H:%M')
+        if on_board(im) and (time.time() - getattr(main, 'mis_at', 0) > 3600 or (hm_ in ('23:30', '23:31', '23:50', '23:51') and time.time() - getattr(main, 'mis_at', 0) > 300)):
+            main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
