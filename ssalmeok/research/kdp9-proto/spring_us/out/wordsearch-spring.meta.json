@@ -1,0 +1,33 @@
+{
+  "id": "wordsearch-spring",
+  "title": "Large Print Spring Word Search",
+  "pages": 153,
+  "total_words": 2400,
+  "cover_spec": {
+    "spine_in": 0.3446,
+    "full_w_in": 17.5946,
+    "full_h_in": 11.25,
+    "pages": 153,
+    "paper": "white",
+    "art_ppi": 300
+  },
+  "series": "Clear Print Puzzles",
+  "subtitle_kdp": "100 Cheerful Large Print Puzzles for Adults & Seniors, 2,400 Words in 50 Spring & Easter Themes, One Puzzle Per Page, Solutions Included",
+  "keywords": [
+    "easter gifts for grandparents",
+    "spring activity book for seniors",
+    "easter basket stuffers for adults",
+    "garden flowers birds word find",
+    "mothers day gift for grandma",
+    "large letters puzzle book easy to read",
+    "april may brain games with answers"
+  ],
+  "categories": [
+    "Humor & Entertainment > Puzzles & Games > Word Search",
+    "Health, Fitness & Dieting > Aging > General",
+    "Humor & Entertainment > Puzzles & Games > Puzzles"
+  ],
+  "price_usd_note": "8.5x11 153p printing cost $3.60 (2026-12-15 KDP). Royalty 50% below $9.99, 60% at $9.99+. Decide after the 12/15-12/28 price test.",
+  "description": "<p><b>100 LARGE PRINT WORD SEARCH PUZZLES · 2,400 WORDS · 50 SPRING & EASTER THEMES · ALL SOLUTIONS INCLUDED</b></p><p>Welcome spring with 100 cheerful word search puzzles, from tulips, robins and April showers to Easter morning, Mother's Day, opening day baseball and an afternoon tea party. Every puzzle has its own theme and 24 words to find, printed extra large with one puzzle per page so the letters are easy on the eyes.</p><p>A bright Easter basket stuffer and a thoughtful gift for parents and grandparents. Complete solutions are in the back.</p>",
+  "ai_disclosure": "Texts: word lists and descriptions written with Claude (AI-generated, minimal editing). Images: cover art drawn by code written with Claude (no image model) - answer conservatively per 15번 4절."
+}

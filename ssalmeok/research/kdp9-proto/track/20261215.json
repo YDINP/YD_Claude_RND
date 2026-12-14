@@ -1,0 +1,109 @@
+{
+ "date": "2026-12-14T17:09:36.263Z",
+ "books": {
+  "B0HBWD17BX": {
+   "name": "sudoku-adults (TEST $6.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,197"
+  },
+  "B0HBY697PK": {
+   "name": "ws-bible (TEST $7.49)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "$10.99"
+  },
+  "B0HBW8YFGS": {
+   "name": "sudoku-seniors (ctrl $9.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,197"
+  },
+  "B0HBYR6C3V": {
+   "name": "ws-nostalgia (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,518"
+  },
+  "B0HBXWW4ZV": {
+   "name": "ws-christmas (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,518"
+  },
+  "B0HW3213G7": {
+   "name": "p1vp2 couples ($8.99, 12/14 new)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": ""
+  }
+ },
+ "queries": {
+  "Clear Print Puzzles": {
+   "organic_seen": 32,
+   "ours": {
+    "B0HBW8YFGS": 5,
+    "B0HBWD17BX": 7,
+    "B0HBYR6C3V": 8,
+    "B0HBXWW4ZV": 9,
+    "B0HBY697PK": 10
+   }
+  },
+  "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print sudoku for adults": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print bible word search": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "large print sudoku for seniors": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "1950s word search for seniors": {
+   "organic_seen": 32,
+   "ours": {}
+  }
+ },
+ "zg": {
+  "puzzles-games": {
+   "seen": 60,
+   "plain_puzzle": 4,
+   "plain_titles": [
+    "Lowkey Bored: An Activity Book Teens Will Actually Enjoy…Quizzes, Puzzles, Creative Challenges, Word Search, and More",
+    "The Ultimate Stress Relief Adult Activity Book: Cozy Coloring, Word Searches, Sudoku, Crosswords, Acrostics, Mazes, and More (Activity Book for Women; ... Elephant Gifts; Stocking Stuffer for Adults)",
+    "Turner Classic Movies: Crossword Puzzles for Movie Lovers",
+    "New York Times Games Fireside Mini Crosswords"
+   ]
+  },
+  "aging": {
+   "seen": 60,
+   "plain_puzzle": 0,
+   "plain_titles": []
+  },
+  "memory": {
+   "seen": 60,
+   "plain_puzzle": 7,
+   "plain_titles": [
+    "Grandma's Off-Duty Puzzle Book: A Fun Gift of 100 Large-Print Brain Games, Word Searches, Crosswords, and More to Keep the Mind Sharp and the Feet Up",
+    "Easy Jumbo Word Search for Seniors: Eye - Friendly Puzzles for Relaxation & Fun | Gentle Word Finds with 36-Point Extra Large Print, No Backward Solving and Full-Page Solutions (Easy–To–See Series)",
+    "America's National Treasures Word Search: 100 Large Print Puzzles of Mindful Exploration (America's Word Search)",
+    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
+    "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "Everyday Memory Puzzles for Seniors: 150 Large Print Brain Games, Word Searches, Picture Puzzles & Memory Activities | To Keep Your Mind Active",
+    "Daily Memory Activities: 100 Large-Print Activities: Word Search, Sudoku, Mazes & Memory Lane Journal Prompts for Adults & Seniors"
+   ]
+  }
+ }
+}

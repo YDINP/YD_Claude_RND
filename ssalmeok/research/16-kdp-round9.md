@@ -130,7 +130,7 @@
 5. **독일 판단의 원어민 공백.** 독일어 단어 목록과 문장은 Claude 가 썼다. 경쟁작 내지의 움라우트 처리도 확인하지 않았다(Look Inside 미확인). 리뷰 문턱이 낮다는 근거는 4권뿐이다.
 
 ## 6. 기존 책이 30일 판매 0인 이유 — 가설 3개와 검증 방법
-지금 상태(12/15 실측): 라이브 페이퍼백 5권([B0HBW8YFGS](https://www.amazon.com/dp/B0HBW8YFGS) · [B0HBWD17BX](https://www.amazon.com/dp/B0HBWD17BX) · [B0HBYR6C3V](https://www.amazon.com/dp/B0HBYR6C3V) · [B0HBXWW4ZV](https://www.amazon.com/dp/B0HBXWW4ZV) · [B0HBY697PK](https://www.amazon.com/dp/B0HBY697PK)) 모두 **BSR 없음·리뷰 0**이다. 출간 후 한 권도 팔리지 않았다는 뜻이다. 7차 문서는 «라이브 6권»이라 했지만 저자 검색에는 5권만 나왔다(6번째는 이 워커가 못 찾음).
+지금 상태(12/15 실측): 라이브 페이퍼백 5권([B0HBW8YFGS](https://www.amazon.com/dp/B0HBW8YFGS) · [B0HBWD17BX](https://www.amazon.com/dp/B0HBWD17BX) · [B0HBYR6C3V](https://www.amazon.com/dp/B0HBYR6C3V) · [B0HBXWW4ZV](https://www.amazon.com/dp/B0HBXWW4ZV) · [B0HBY697PK](https://www.amazon.com/dp/B0HBY697PK)) 모두 **BSR 없음·리뷰 0**이다. 출간 후 한 권도 팔리지 않았다는 뜻이다. 7차 문서의 «라이브 6권» 중 6번째는 KDP 책장에서 확인했다: **Player 1 vs Player 2**(커플 게임북, [B0HW3213G7](https://www.amazon.com/dp/B0HW3213G7), $8.99, 2026-12-14 제출·라이브). 출간 하루째라 저자 검색에 아직 안 잡혔다. 판매 0 가설 대상은 7/28 출간 5권이다.
 
 | # | 가설 | 지금 있는 근거 | 검증 방법 (무료·무인 우선) |
 |---|---|---|---|
@@ -165,3 +165,47 @@
 4. 독일어·일본어 새 시리즈명: 기존 "Clear Print Puzzles"를 독일어 책에 쓸지, 별도 시리즈로 할지.
 5. 하드커버 추가(D): 기존 5권에 하드커버를 붙일지. 판형 재조판이 필요하고, 주 2권 한도에 형식별로 잡힌다(8차 4절).
 6. 측정 한계: Movers & Shakers 는 비로그인으로 비어 왔다. 이탈리아는 파싱에 실패했다. BSR 은 한 번 잰 값이다.
+
+## 9. 12/15 실행 기록 (코디 결정: 가격 시험 시작·봄 미국판 완성·살인 미스터리 보류)
+
+### 9-1. 가설 3 가격 시험 — 2권 인하, 3권 대조군 [KDP Bookshelf, ego 로그인 탭, 가격·설명 첫 줄만 수정]
+- 경쟁가(분량 표기 셀러 평균 약 $4.8)는 **최저가보다 낮아 불가능**했다. 2026-12 KDP 화면 기준:
+  - $9.99 미만은 인세율이 **50%**다($9.99 이상 60%). 8.5×11 흑백 인쇄비는 128쪽 $3.18, 153쪽 $3.60이다.
+  - 그래서 «인세가 0보다 큰 가장 낮은 가격 근처»로 정했다.
+- 처리군과 대조군은 같은 유형끼리 짝을 지었다: 스도쿠 2권 중 1권, 7/28→12/14 개정 워드서치(성경·향수) 중 1권. 향수는 12/14 개정 심사 중이라 편집이 막혀 대조군으로 두었다.
+
+| 책 (ASIN) | 군 | 가격 전 → 후 | Amazon.com 인세/권 (전 → 후) | 설명 첫 줄 추가 | 제출 (KST) | 상태 |
+|---|---|---|---|---|---|---|
+| Large Print Sudoku for Adults (B0HBWD17BX) | **시험** | $9.99 → **$6.99** | $2.81 → **$0.32** | **100 LARGE PRINT SUDOKU PUZZLES · EASY TO HARD · ONE PUZZLE PER PAGE · ALL SOLUTIONS INCLUDED** | 12-15 01:5x | Live · Updates in review |
+| Large Print Bible Word Search (B0HBY697PK) | **시험** | $10.99 → **$7.49** | $2.99 → **$0.14** ($6.99면 −$0.11이라 불가, 최저 $7.20) | **100 LARGE PRINT WORD SEARCH PUZZLES · 2,400 WORDS · A KJV VERSE ON EVERY PAGE · ALL SOLUTIONS INCLUDED** | 12-15 02:03 | Live · Updates in review |
+| Large Print Sudoku for Seniors (B0HBW8YFGS) | 대조 | $9.99 그대로 | – | 안 함 | – | Live |
+| Large Print Word Search for Seniors · 향수 (B0HBYR6C3V) | 대조 | $10.99 그대로 | – | 안 함 | – | Live · 12/14 개정 심사 중 |
+| Large Print Christmas Word Search (B0HBXWW4ZV) | 대조 | $10.99 그대로 | – | 안 함 | – | Live |
+
+- 바꾼 것은 Amazon.com 가격과 그것을 따르는 Amazon.ca뿐이다. UK·EU·JP 가격, 제목, 키워드, 카테고리, 원고, 표지, AI 표기(기존 답 그대로)는 손대지 않았다.
+- 덤으로 고쳐진 것: 스도쿠 성인판 가격 페이지에 «이전 단계에 문제가 있다»는 배너가 있어 게시가 막혀 있었다. Details·Content 를 다시 저장하니 사라졌다(새 필수 항목을 다시 저장해야 했던 것으로 보임 [추정]).
+- 심사(보통 72시간 이내)가 끝나야 새 가격이 상품 페이지에 뜬다. 12/15 0일차 추적에서 성경판 상품 페이지는 아직 $10.99였다.
+- 판정 기준(12/28): 시험 2권 중 하나라도 BSR 이 생기고 대조 3권은 계속 없으면, 가격이 첫 판매를 막고 있었다는 근거다. 다섯 권 모두 계속 없으면 가격 가설은 약해지고 가설 1(노출)만 남는다. 1~2권 판매는 우연일 수 있으므로 «판매 0 → 1 이상»이 나온 날짜와 검색 순위 변화를 같이 본다.
+
+### 9-2. 14일 무료 추적 (가설 1·2·3 공통)
+- 스크립트: `kdp9-proto/measure/track_daily.mjs`. ego lite 의 amazon.com `robots.txt` 탭에서 쿠키 없이 읽는다. 결과는 `kdp9-proto/track/<날짜>.json` 과 `track/log.md` 한 줄로 남는다.
+- 매일 재는 것:
+  - 6권의 BSR·리뷰·보이는 가격.
+  - 검색 6개(시리즈명, 저자 없이 자기 제목, 대표 키워드 4개)의 2쪽 안 우리 순위.
+  - 신작 순위표 3개(Puzzles & Games·Aging·Memory)에 일반 스도쿠·워드서치가 몇 권 있는지.
+- **0일차(12/15)**: 6권 모두 BSR 없음·리뷰 0. 시리즈명 "Clear Print Puzzles" 검색에서 5권이 **#5·#7·#8·#9·#10**이다(남의 «Large Print … for Seniors» 신간 4권이 위). 저자 없이 자기 제목을 넣은 검색과 대표 키워드 4개에서는 2쪽(32~48권) 안에 한 권도 없다. 신작표의 일반 퍼즐(섞음 활동책 포함 느슨한 기준)은 P&G 4/60·Aging 0/60·Memory 7/60이다.
+- **매일 실행은 코디 세션 cron 에 걸어야 한다**(이 워커는 예약을 걸지 않았다). 명령: `ego-browser nodejs < ssalmeok/research/kdp9-proto/measure/track_daily.mjs`, 1회 약 4분, 12/28까지.
+
+### 9-3. 봄 큰 글씨 워드서치 미국판 완성본 (2위, 출간·초안 없음)
+- `kdp9-proto/spring_us/` — `build_spring.py` 가 Ben_Claude v2 엔진(라이브 워드서치 3권과 같은 규격)으로 만든다.
+  - 내지 `out/wordsearch-spring.pdf` **153쪽**: 퍼즐 100개(봄 주제 50개 × 2), 16×16 격자, 퍼즐당 24단어, **2,400단어**, 본문 16pt 이상, 해답, 시리즈 쪽.
+  - 표지 `out/wordsearch-spring.cover.pdf` 17.5946×11.25in: 책등 0.3446in, 바코드 자리 비움. 그림은 생성형 이미지 없이 PIL 코드로 그렸다(튤립 언덕).
+- 검증: 엔진의 `verify_v2.py` 를 이 파일에 돌렸다. PDF 에서 글자를 직접 읽어 확인한 결과 `pages=153 puzzles=100 words=2400 solutions=100 errors=0`이다.
+  - 모든 단어가 격자에 정확히 한 번, 허용 방향으로만 있다.
+  - 해답 격자가 문제 격자와 같다.
+- 빌드 중 고친 것:
+  - 결혼 주제는 BRIDE/BRIDESMAIDS 처럼 서로 포함되는 단어가 많아 24개를 못 채웠다 → 단어를 바꿨다.
+  - 목록 열을 넘는 긴 단어 3개(HAPPILY EVER AFTER·MOMENT OF SILENCE·FINGER SANDWICHES)를 뺐다.
+- 메타 초안: `out/wordsearch-spring.meta.json`. 부제, 키워드 7칸, 카테고리 3개, 설명(첫 줄 «100 PUZZLES · 2,400 WORDS»), AI 표기 안이 들어 있다.
+  - 가격은 비워 두고 9-1 결과로 정한다(153쪽은 $7.20 미만 불가, $9.99 면 인세 $2.39).
+- 일정: 봄 시즌을 맞추려면 1월 초 라이브가 필요하다. 12/28 관문을 통과하면 점잇기와 같은 주에 제출한다(형식별 주 2권 한도 안). 독일어판은 원어민 검수가 안 되어 보류, 살인 미스터리는 신규 공급 범람으로 보류.
