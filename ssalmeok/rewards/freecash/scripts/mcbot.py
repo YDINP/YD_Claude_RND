@@ -601,6 +601,54 @@ def mc_recycle(force=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으
     log('mc recycle', msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); time.sleep(20); return True
 
 
+try: EN100 = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_en100.png'), np.uint8), 1)
+except Exception: EN100 = None
+GEM_BAD = re.compile(r'₩|원|KRW|결제|패키지|광고|Google|Play')
+def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
+    if EN100 is None or os.path.exists(T + 'mc_gem.hold') or time.time() < getattr(gem_energy, 'next', 0): return False
+    gem_energy.next = time.time() + 300
+    rd = lambda im_, x: (re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '') or [None])[0]
+    im = shot(fresh=True)
+    if im is None or not on_board(im): return False
+    priceguard._cache.clear(); e0 = rd(im, 1240)
+    try: g0 = int(open(T + 'mc_gems.txt').read().split()[0])  # 보석 숫자는 Windows OCR 이 못 읽음(빈 글자) → 23:52 화면 61 에서 충전마다 10씩 빼서 셈
+    except Exception: g0 = None
+    if g0 is None or e0 is None: log('gem energy: read fail', g0, e0); return False
+    if int(g0) < 10: open(T + 'mc_gem.hold', 'w').write(f'gems {g0}'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 {g0} < 10 → 보석 충전 중단(mc_gem.hold)\n'); return False
+    if int(e0) >= 20: return False
+    def close(why):
+        s_ = shot(fresh=True); s_ is not None and cv2.imwrite(T + 'mc_gem_last.jpg', cv2.resize(s_, (1472, 920))); sh('input keyevent 4'); time.sleep(1.5)
+        im3 = shot(fresh=True)
+        if im3 is not None and not on_board(im3): sh('input tap 2876 200'); time.sleep(1.5)
+        log('gem energy:', why)
+    sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); hit = None
+    for _ in range(5):
+        im2 = shot(fresh=True)
+        if im2 is None: break
+        _, mv, _, ml = cv2.minMaxLoc(cv2.matchTemplate(im2, EN100, cv2.TM_CCOEFF_NORMED))
+        if mv > 0.7: hit = ml; break
+        sh('input swipe 2700 1400 2700 700 600'); time.sleep(1.5)
+    if hit is None: close('energy card not found'); return False
+    priceguard._cache.clear(); lab = ocr(im2, hit[0] + 140, hit[1] + 252, 140, 30) or ''; btn = ocr(im2, hit[0] + 140, hit[1] + 345, 120, 40) or ''
+    if '에너' not in lab or GEM_BAD.search(btn): close(f'label/button check fail {lab!r} {btn!r}'); return False
+    sh(f'input tap {hit[0] + 140} {hit[1] + 345}'); time.sleep(3)
+    im4 = shot(fresh=True); priceguard._cache.clear()
+    e1 = rd(im4, 1240) if im4 is not None else None; g1 = g0 - 10; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+    ok = e1 is not None and int(e1) >= int(e0) + 90
+    if not ok and GEM_BAD.search(mid or ''):
+        close('price/ad text -> close'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 보석 충전 중 결제·광고 글자 → 닫음: {(mid or "")[:40]}\n'); open(T + 'mc_gem.hold', 'w').write('price'); return False
+    if not ok:  # 확인 창 등 예상 밖 화면 — 누르지 않고 닫고 멈춤(코디가 화면 확인)
+        close('unexpected after tap'); open(T + 'mc_gem.hold', 'w').write(f'unexpected g{g0}->{g1} e{e0}->{e1} {(mid or "")[:40]}')
+        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 보석 충전 예상 밖 화면(보석 {g0}, 에너지 {e0}→{e1}) → 닫고 정지(mc_gem.hold, 화면 t1/mc_gem_last.jpg)\n'); return False
+    sh('input tap 2876 200'); time.sleep(2)
+    im5 = shot(fresh=True); priceguard._cache.clear(); e2 = rd(im5, 1240) if im5 is not None else e1
+    if im5 is not None and not on_board(im5): sh('input keyevent 4'); time.sleep(1.5)
+    open(T + 'mc_gems.txt', 'w').write(f'{g1} {time.strftime("%m/%d %H:%M")}')
+    msg = f'MC 보석→에너지 충전: 보석 {g0}→{g1}(셈), 에너지 {e0}→{e2 or e1}'
+    log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + msg + '\n')
+    main.en_last = int(e2 or e1 or e0); main.en_t = time.time(); return True
+
+
 DS_PKG = 'com.superplaystudios.disneysolitairedreams'
 def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB 이상일 때만 Disney 최대 20분(dbot, 결제 가드 유지) → MC am start(Disney am kill 금지)
     if os.path.exists(T + 'disney.off') or time.time() - getattr(main, 'ds_at', 0) < 600: return False
@@ -1268,6 +1316,7 @@ def main(dur):
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now < 20 and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
+            if gem_energy(): continue  # 코디 23:5x: 회복 대기면 무료 보석 10 → 에너지 100 먼저
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
         if gens and free > 0 and en_now is not None and (en_now >= 20 or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
