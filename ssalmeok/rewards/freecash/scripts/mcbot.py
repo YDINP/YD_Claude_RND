@@ -401,10 +401,10 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         for i, v in enumerate(list(row) + [False]):
             if v and st is None: st = i
             if not v and st is not None:
-                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (3, 5, 7)]; cid += [ncard] * 3; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
+                if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
     unread = 0
-    for ci, cx in list(zip(cid, xs))[:12]:  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
+    for ci, cx in list(zip(cid, xs))[:15]:  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
             if im is not None and not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
