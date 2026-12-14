@@ -1,7 +1,7 @@
 # 머지 캠프(puzzle.merge.camp.high) — 코디 12/13 16:3x. 기본 화면을 차지하고, hwbot 라운드·노아·던전·토이·Freecash 확인(hw.busy/hw.manual/hw.pause)이 있으면 손을 떼고 기다림.
 # 판 7x9 격자: 밝은 칸(활성)·흐린 칸(안개 아이템, 같은 아이템을 끌어다 놓으면 풀림)·초록 칸(잠김). 같은 아이템 쌍을 찾아 끌어 합치기(튜토리얼은 한 방향만 받아 실패하면 반대로),
 # 합칠 쌍이 없으면 생산 블록(번개 배지) 탭, 손님 주문 '팔기'(노란 버튼) 탭, 레벨업·보상 팝업은 OCR 로 무료 버튼만. 가격·광고 글자 근처는 priceguard 가 막음.
-import subprocess, time, sys, os, re
+import json, subprocess, time, sys, os, re
 import cv2, numpy as np
 import priceguard
 
@@ -174,6 +174,18 @@ def probe(k):
     if m and lv:  # 코디 22:5x: 정보줄 이름이 깨져도('초콜렛 g') 계열+레벨로 이름표 이름에 맞춤
         cn = canon(m.group(1)); ch = next((c for c in CHAINS if cn in c), None)
         if ch and int(lv.group(1)) <= len(ch) and ch[int(lv.group(1)) - 1][:2] == cn[:2]: LVL[ch[int(lv.group(1)) - 1]] = int(lv.group(1))
+    if m and lv and k in PENDING:
+        ci_, want = PENDING.pop(k); lvn = int(lv.group(1)); nm = m.group(1).strip()
+        if lvn == want and lvn <= len(CHAINS[ci_]) and re.fullmatch(r'(스낵|캔디)\d+', CHAINS[ci_][lvn - 1]) and not any(canon(nm) in ch for ch in CHAINS) and re.search(r'[가-힣]{2}', nm):
+            old_ = CHAINS[ci_][lvn - 1]; CHAINS[ci_][lvn - 1] = nm; log('chain learned', old_, '->', nm)
+            try: L_ = json.load(open(T + 'mc_chains.json', encoding='utf-8'))
+            except Exception: L_ = []
+            json.dump(L_ + [[ci_, lvn - 1, nm]], open(T + 'mc_chains.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M') + f' MC 계열 이름 배움: {old_} → {nm}\n')
+            for o in ORDER.get('all') or []:
+                if o == old_: ORDER['all'] = [nm if x == old_ else x for x in ORDER['all']]
+            ORDER['cards'] = [[nm if x == old_ else x for x in c] for c in ORDER.get('cards') or []]
+            if ORDER.get('name') == old_: ORDER['name'] = nm
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if re.search(r'탭 *해서.{0,12}획득', t or '') and '생산' not in t:  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
@@ -265,6 +277,10 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '스낵6', '스낵7', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '캔디4', '캔디5']]  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
+try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
+    for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
+except Exception: pass
+PENDING = {}  # 합친 대상 칸 → (계열, 기대 레벨) — 다음 탐지에서 정보줄 이름이 자리표시 단계면 기록
 
 
 def jamo(t):  # 한글 음절 → 초·중·종성(편집거리를 글자보다 잘게 — '초콜뎋보'·'초콜릿 볼')
@@ -771,6 +787,9 @@ def main(dur):
             drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
                 drag(kb, ka); moved = ok_after(kb, ka, va)
+            if moved:
+                cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
+                if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
             main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
