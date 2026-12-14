@@ -3,7 +3,7 @@
 # XP Hero 이동식 창 영역(XP_WIN, 기본 5 1100 455 = 왼쪽 아래)은 판정에서 뺀다.
 # 사용: python dbot.py <초>
 import cv2, numpy as np, subprocess, time, sys, os, re
-import easyocr
+import easyocr, payguard
 ADB = 'adb'
 WX, WY, WW = [int(v) for v in os.environ.get('XP_WIN', '5 1180 401').split()]
 WH = int(WW * 1472 / 909)
@@ -55,7 +55,7 @@ def screen_step(img):
         tap(1470, 900); return 'touch to collect'
     if '레벨' in allt and '아이템' not in allt:
         # 판 입장 전 코인 확인(맵·레벨 팝업의 코인 칸은 판 화면보다 왼쪽) — 3,000 밑이면 입장 안 함
-        t = ''.join(ocr.readtext(img[95:185, 300:640], allowlist='0123456789,', detail=0)).replace(',', '')
+        t = ''.join(ocr.readtext(img[95:185, 235:700], allowlist='0123456789,', detail=0)).replace(',', '')
         if t.isdigit() and int(t) < 3000 and '수집' not in allt:
             return 'COIN FLOOR at entry ' + t
     for t, b in texts:
@@ -82,7 +82,7 @@ def screen_step(img):
         p = img[1560:1700, 1300:1650].reshape(-1, 3).astype(int)
         if ((p[:, 2] > 170) & (p[:, 0] > 170) & (p[:, 1] < 110)).mean() > 0.3:
             tap(1470, 1625, 2400, 1000); return 'claim map bonus (보라 버튼)'
-        t = ''.join(ocr.readtext(img[95:185, 300:640], allowlist='0123456789,', detail=0)).replace(',', '')
+        t = ''.join(ocr.readtext(img[95:185, 235:700], allowlist='0123456789,', detail=0)).replace(',', '')
         if t.isdigit() and int(t) < 3000:
             return 'COIN FLOOR at entry ' + t
         tap(2700, 1600, 2400, 1000); return 'tap green level button'  # 맵 포커스 회수는 오른쪽 바다 배경(1470,230 은 «심해 챌린지» 막대)
@@ -173,6 +173,7 @@ def adj(a, b): return abs(a - b) == 1 or {a, b} == {1, 13}
 def main(dur):
     end = time.time() + dur; idle_since = None; plays = draws = 0; same = 0; prev = None; nodraw = 0; buys = int(os.environ.get("D_BUYS", "0"))  # 재시작한 판에서 이미 산 횟수
     while time.time() < end:
+        if payguard.vending_guard('dbot', log): continue  # 코디 17:2x: Disney 턴 결제 가드
         img = shot()
         cs = cards(img)
         waste = [c for c in cs if c[1] > 1350 and c[2] <= 225]
@@ -186,6 +187,7 @@ def main(dur):
         if not waste:
             did = screen_step(img)
             if did and did.startswith('COIN FLOOR'):
+                cv2.imwrite('D:/Temp/freecash-work/t1/ds_floor.jpg', cv2.resize(img, None, fx=0.4, fy=0.4))  # 코인 판독 검증용
                 log(did, '— stop until map bonus'); return
             if did:
                 if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level')  # 판 클리어 → 다음 판은 다시 2번
