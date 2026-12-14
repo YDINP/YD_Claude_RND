@@ -323,6 +323,10 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
+try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
+    _o = json.load(open(T + 'mc_order.json', encoding='utf-8'))
+    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), at=time.time(), cached=True)
+except Exception: pass
 try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
     for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
 except Exception: pass
@@ -478,7 +482,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         lt = ''
         for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
             priceguard._cache.clear(); lt = priceguard.price_near(1470, y + dy, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
-            if re.search(r'L\S{0,2}\.?\s*\S', lt): break
+            if re.search(r'L\S{0,2}\.?\s*\S', lt) or not lt: break  # 코디 12:1x: OCR '' (실패·시간 초과)면 위치 바꿔 재시도하지 않음
         lv = lv_badge(im, y, lt)  # 코디 01:1x: 'LV.I$' 를 1 로 읽어 볼(4)→사탕(1) — 깨끗한 숫자만 OCR, 나머진 배지 그림 대조
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
@@ -503,6 +507,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     if names:
         ORDER['name'] = min(names, key=olv)  # 필요 레벨 낮은(빨리 끝나는) 카드 품목을 합치기 1순위로
         log('orders', names, '-> focus', ORDER['name'])
+        if not unread and ORDER.get('hash') is not None:
+            json.dump({'name': ORDER['name'], 'all': ORDER['all'], 'cards': ORDER.get('cards') or [], 'spans': ORDER.get('spans') or [], 'hash': ORDER['hash'].tolist()}, open(T + 'mc_order.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 
 SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱|캔디')
@@ -809,7 +815,11 @@ def main(dur):
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
         if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
             ch_ = ORDER.get('hash') is not None and float(np.abs(card_hash(im) - ORDER['hash']).mean()) > 12
-            if time.time() - ORDER['at'] > 600 or (ch_ and time.time() - ORDER['at'] > 90):
+            if ORDER.get('cached'):
+                ORDER['cached'] = False
+                if ch_: ORDER['at'] = 0; log('cached orders: cards changed -> read')
+                else: log('orders from cache', ORDER.get('all'), '-> focus', ORDER.get('name'))
+            if time.time() - ORDER['at'] > 3600 or (ch_ and time.time() - ORDER['at'] > 90):  # 코디 12:1x: 판독은 재시작 직후 1회·납품 직후·카드 줄 그림 변화 때만(10분 주기 재판독 → 1시간 안전 주기)
                 if ch_: log('order cards changed -> reread')
                 read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
