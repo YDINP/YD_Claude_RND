@@ -309,7 +309,13 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
 
 
 
-def bar_y(im):  # 의뢰 창 제목 띠(갈색) 세로 위치 — 계열 길이에 따라 창 크기가 달라 과일 372·채소 517(21:0x)
+def bar_y(im):  # 코디 09:3x: 빨간 X 가 보이면 그 높이(-11)가 제목 띠 기준 — 갈색 행 평균 추정은 큰 창·스트림에서 60px 어긋남
+    ox = order_x(im) if 'order_x' in globals() else None
+    if ox is not None: return ox - 11
+    return bar_y0(im)
+
+
+def bar_y0(im):  # 의뢰 창 제목 띠(갈색) 세로 위치 — 계열 길이에 따라 창 크기가 달라 과일 372·채소 517(21:0x)
     col = im[150:900, 1350:1600].mean(1)
     rows = [i for i, (b, g, r) in enumerate(col) if b < 115 and 65 < g < 135 and r > 125]
     if len(rows) < 20: return None
@@ -364,7 +370,7 @@ def order_x(im):  # 의뢰 창 오른쪽 위 빨간 X 의 y(띠 x 1790~1900, y 8
 
 
 def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 오른쪽 위 빨간 X(흰 X 든 빨간 원)
-    return bar_y(im) is not None and order_x(im) is not None
+    return bar_y0(im) is not None and order_x(im) is not None
 
 
 def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
