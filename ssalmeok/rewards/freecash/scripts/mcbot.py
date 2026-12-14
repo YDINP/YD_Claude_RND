@@ -101,6 +101,11 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
     if not GENS:
         try: GENS.update(tuple(k) for k in json.load(open(T + 'mc_gens.json')))
         except Exception: pass
+    gl = [k for k, v in bright if k in GENS]
+    if gl and free0 > 4 and getattr(main, 'en0', 0) >= 100 and getattr(lite_step, 'alt', False):  # 에너지 상한 위면 생산·합치기 번갈아
+        lite_step.alt = False; g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
+        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.2); bump('produce', 1, GNAME.get(g, '?').replace(' ', '')); main.en0 -= 1; log('lite produce (energy cap)', g); return True
+    lite_step.alt = True
     its = [(k, v) for k, v in bright if k not in GENS and LITE.get(k, 0) < time.time()]
     best = None
     for a in range(len(its)):
@@ -873,6 +878,7 @@ def main(dur):
         main.alt = not getattr(main, 'alt', False)
         skip_merge = getattr(main, 'en0', 0) > 100 and free0 > 3 and main.alt  # 코디 02:1x: 빈칸 3 이하면 합치기 건너뛰지 않음(칸 확보)  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
         if getattr(main, 'psince', 0) >= 3 or free0 <= 4: skip_merge = False  # 코디 07:5x: 생산 3회마다 합치기 패스 강제, 빈칸 ≤4 면 합치기 우선
+        if getattr(main, 'en0', 0) >= 100 and free0 > 4: skip_merge = True  # 코디 13:1x: 에너지 상한(100) 넘으면 회복이 멈춤 → 생산 우선으로 상한 아래 유지
         if getattr(main, 'msince', 0) >= 2 and free0 > 4: skip_merge = True  # 코디 11:1x: 태블릿 느릴 때(adb 4초) 합치기만 25분 이어져 생산 0·에너지 쌓임 → 합치기 2번마다 생산 1번 보장
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
