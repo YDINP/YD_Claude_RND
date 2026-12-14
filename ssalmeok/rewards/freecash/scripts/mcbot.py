@@ -1243,6 +1243,7 @@ def main(dur):
             pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]
             def can_make(o):  # 코디 22:2x: 모자란 품목의 생산기가 판에 있고 막힘(BADG)·쿨다운이 아니어야 그 카드에 집중
                 g_ = gen_for(o); now_ = time.time()
+                if g_ == '람스터' and not any(re.search(r'람스터|랍스터', GNAME.get(k2, '')) for k2 in GENS): g_ = '산호초'  # 코디 03:1x: 랍스터 생산기 소진 → 산호초 탭 → 게+게 = 랍스터(생산기) 경로(게임 '아이템 획득 경로' 창 확인)
                 return any(re.search({'추억': r'추억|억상자|역상자|리의', '과일': r'과일|채소|개소', '스낵': r'스낵|스택|스넥', '산호초': r'산호', '람스터': r'람스터|랍스터'}.get(g_, '^$'), GNAME.get(k_, '')) and BADG.get(k_, 0) < now_ and COOL.get(k_, 0) < now_ for k_ in GENS)
             pool = [i for i in pool if all(can_make(o) for o in cmiss0[i])] or pool  # 틴케이스(추억상자 막힘) 카드만 붙잡고 생산 0 이던 것  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
             need_, cn0_ = BUILD.get('need') or 0, coin_now() or 0; co_ = ORDER.get('coins') or []
@@ -1344,6 +1345,10 @@ def main(dur):
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
             absent = [w_ for w_ in want if w_ and not any(gcat(k) == w_ for k in gens)]  # 코디 02:4x: 랍스터 생산기가 소진돼 판에서 사라짐 → 초밥 카드만 붙잡고 14분 생산 0
+            if not pick and '람스터' in absent:  # 랍스터 생산기가 없으면 바로 산호초로 게를 만들어 게+게 = 랍스터 생산기
+                pick = [k for k in gs if gcat(k) == '산호초']
+                if pick and time.time() - getattr(main, 'lob_at', 0) > 600:
+                    main.lob_at = time.time(); log('lobster gen absent -> coral for crab->lobster', pick[:2]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 랍스터 생산기 없음 → 산호초 생산(게+게 = 랍스터 생산기 경로)\n')
             if not pick and absent and len(absent) == len([w_ for w_ in want if w_]):
                 main.absent_since = getattr(main, 'absent_since', 0) or time.time()
                 if time.time() - main.absent_since > 180:  # 3분 넘게 원하는 생산기가 판에 없으면 다른 의뢰 계열 → 과일·스낵 → 아무 생산기로
