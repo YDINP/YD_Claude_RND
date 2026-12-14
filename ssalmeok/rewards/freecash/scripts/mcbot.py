@@ -698,6 +698,7 @@ SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤
 
 def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
     if re.search(r'사진|액자|리의 오래|추억', order or ''): return '추억'  # 코디 15:1x: 이야기 카드 '마리의 오래된 사진'(10단계) 생산지 = '마리의 추억상자'(이야기 보상 상자에서 나온 생성기, 무료)
+    if re.search(r'오징어|게$|해마|랍스터|람스터|조개|불가사리|문어|새우|물고기|해초|산호', order or ''): return '산호초'  # 코디 21:5x: 바다 품목은 산호초 생산기(오징어 → None 이라 배정 안 됨)
     if canon(order) in CHAINS[2] + CHAINS[3] or SNACK.search(order or ''): return '스낵'
     return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
@@ -1218,17 +1219,21 @@ def main(dur):
         en_now = int(en[0]) if en else getattr(main, 'en_last', None)
         if not en and en_now is not None and getattr(main, 'en_miss', 0) >= 3 and en_now < 100:  # 코디 20:1x: 판독 3회 연속 실패 → 마지막 값 + 경과 시간/100초(회복 실측 1/100초)로 추정
             en_now = min(100, en_now + int((time.time() - getattr(main, 'en_t', time.time())) / 100))  # 17:2x: 'en0' 은 아무도 안 쓰는 이름이라 늘 None → 에너지 18 에서도 생산(회복분 즉시 소모)  # 코디 16:5x: 에너지 판독 실패(None)여도 마지막 값으로 20 미만 판정
-        if en_now is not None and en_now < 20:
+        near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
+        if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
+        if en_now is not None and en_now < 20 and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
-        if gens and free > 0 and en_now is not None and en_now >= 20:  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
+        if gens and free > 0 and en_now is not None and (en_now >= 20 or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
-            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
+                main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
             if not pick: stall += 1; time.sleep(1); continue
             g = pick[0]; e0 = int(en[0]) if en else None
