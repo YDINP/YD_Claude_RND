@@ -27,8 +27,8 @@ const USER = /사용자 몫|사용자 할|사용자가 직접|직접 응답|사�
 
 export const SECTIONS = [
   { key: 'money', icon: '💰', name: '적립', lane: /포인트|적립|Freecash|TimeBucks|ySense|PrizeRebel|패널|설문/i },
-  { key: 'tablet', icon: '🎮', name: '태블릿', lane: /태블릿|게임/, body: /태블릿|MC |머지|고블린|헌터|솔리테어|SGH|Superheroes|토이|슬라임|Lv\s?\d|스테이지/ },
-  { key: 'event', icon: '📝', name: '공모/이벤트', lane: /이벤트|공모|응모/ },
+  { key: 'tablet', icon: '🎮', name: '태블릿', lane: /태블릿|게임/, body: /태블릿|MC |머지|Merge Camp|고블린|헌터|솔리테어|SGH|Superheroes|토이|슬라임|Lv\s?\d|스테이지/ },
+  { key: 'event', icon: '📝', name: '공모/이벤트', lane: /이벤트|event|공모|응모/i, body: /응모|공모|퀴즈/ },
   { key: 'sell', icon: '📦', name: '생산 판매처', lane: /platform|KDP|Apify|LINE|Merch|스톡|Adobe|생산|판매|출판|스티커/i },
   { key: 'etc', icon: '🔧', name: '기타', lane: /(?!)/ },
 ];
@@ -79,6 +79,60 @@ export function parseLines(lines, startDate) {
   return out;
 }
 
+// ── 규칙 기반 요약기: 줄 하나 → { mark, title, line, key } ─────────────────────
+const JARGON = [
+  /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g, /\b(ctx|task|msg|term)_\w+/g, /\br\d{2,}\b/g, /#\d{3,}/g,
+  /[\w.-]*\/[\w./-]+/g, /\b[\w-]+\.(py|mjs|js|ts|md|json|png|jpe?g|txt|sh|ps1|svp)\b/g, /«[^»]*»/g, /\b[A-Z]{2,}\d+[A-Z\d]*\b/g,
+];
+const ALIAS = [[/^(MC|Merge Camp|머지)/i, '머지 캠프'], [/^고블린/, '고블린 광부'], [/^SGH|^솔리테어/i, '솔리테어'], [/^네이버페이|^네이버 ?포인트/, '네이버 포인트'], [/^헌터W?/, '헌터W']];
+const TITLE_MAP = [[/추가 발굴|게이트 답|새 후보/, '이벤트 응모'], [/체크인/, '매일 출석']];
+const dejargon = (s) => JARGON.reduce((a, r) => a.replace(r, ''), s).replace(/\(\s*[,·]?\s*\)/g, '').replace(/\s+([,·)])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+export const commas = (s) => s.replace(/(?<![\d.,:])(\d{4,})(?![\d:])/g, (m, d, i, all) => (/^(19|20)\d\d$/.test(d) && !/[원T명P]/.test(all[i + d.length] || '') ? d : (+d).toLocaleString('ko-KR')));
+const cut = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/[\s,·(→-]+$/, '') + '…' : s);
+
+export function digest(x) {
+  let b = dejargon(x.body);
+  let title = '', rest = '', sep = ' — ';
+  let m = b.match(/^([^:：]{1,14})[:：]\s*(.+)$/);
+  if (m) [title, rest] = [m[1], m[2]];
+  else if ((m = b.match(/^(.{2,20}?)\s*→\s*(.+)$/))) [title, rest, sep] = [m[1], m[2], ' → '];
+  else {
+    const i = [...b.matchAll(/[(,]| — |(?<!\d)·(?!\d)/g)].map((q) => q.index).find((k) => k >= 3 && k <= 24);
+    if (i !== undefined) [title, rest] = [b.slice(0, i), b.slice(i).replace(/^[\s,·—]+/, '')];
+    else if (b.length <= 26) title = b;
+    else { const sp = b.lastIndexOf(' ', 22); [title, rest] = [b.slice(0, sp > 6 ? sp : 22), b.slice(sp > 6 ? sp + 1 : 22)]; }
+  }
+  for (const [re, t] of TITLE_MAP) if (re.test(title)) { rest = `${title.replace(re, '').trim()} ${rest}`.trim(); title = t; }
+  title = title.replace(/[()「」]/g, '').trim();
+  for (const [re, t] of ALIAS) if (re.test(title)) { title = title.replace(re, t); break; }
+  rest = rest.replace(/^\(([^)]*)\)\s*,?\s*/, '$1 · ').replace(/\(\s*,\s*/g, '(').replace(/\s*·\s*$/, '').trim();
+  const all = `${title} ${rest.slice(0, 50)}`;
+  rest = rest.replace(/\s*\(?사용자 (몫|결정)\)?\s*[,·]?\s*/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s,·]+/, '').trim();
+  const mark = x.user ? '⚠️'
+    : /수정|고침|보강|재시작|재가동|복구|오류|버그|막힘|끊김|실패|오탭|원인|떠오름/.test(all) ? '🔧'
+    : /달성|도달|수령|완료|성공|당첨|승인|공개|응모 ?\+?\d|고용|레벨업|\+₩|\+\d+원/.test(all) ? '✅'
+    : /대기|심사|제출|신청|접수|확인 중|예정|In review|Waiting|요청/.test(all) ? '⏳' : '✅';
+  const key = (title.match(/^[^\s\d(]+(?:\s(?:캠프|광부|포인트|스티커|on Demand|Stock))?/) || [title])[0].toLowerCase();
+  const tech = !/[가-힣]/.test(all) && !/\d/.test(all);
+  return { mark, title: cut(commas(title), 26), line: cut(commas(rest), 70), sep, key, skip: tech || !title };
+}
+
+const ord = (x) => `${x.date} ${x.time.replace(/x/g, '0').padStart(5, '0')}`;
+// 카테고리마다: 같은 대상은 최신 하나로 합치고(외 N건), 최대 5묶음, 넘치면 more
+export function digestSections(items, max = 5) {
+  return group(items.filter((x) => !digest(x).skip)).map((s) => {
+    const byKey = new Map();
+    for (const x of [...s.items].sort((a, c) => ord(a).localeCompare(ord(c)))) {
+      const d = { ...digest(x), time: x.time, user: x.user };
+      const g = byKey.get(d.key);
+      if (g) { byKey.delete(d.key); byKey.set(d.key, { ...d, merged: g.merged + 1 }); }
+      else byKey.set(d.key, { ...d, merged: 0 });
+    }
+    const rows = [...byKey.values()];
+    return { ...s, rows: rows.slice(-max), more: Math.max(0, rows.length - max) + rows.slice(0, -max).reduce((a, r) => a + r.merged, 0) };
+  });
+}
+
 export function group(items) {
   return SECTIONS.map((s) => ({ ...s, items: items.filter((x) => x.section === s.key) })).filter((s) => s.items.length);
 }
@@ -121,9 +175,9 @@ export function takeNew(state, now = new Date()) {
 
 export function linesReport(items, prevBalances, now = new Date()) {
   return {
-    kind: 'lines', title: `쌀먹 보고 ${hhmm(now)}`, sections: group(items),
+    kind: 'lines', title: `쌀먹 보고 ${hhmm(now)}`, sections: digestSections(items), count: items.length,
     balances: prevBalances ? balanceRows(prevBalances, true) : [],
-    todo: items.filter((x) => x.user).map((x) => x.short),
+    todo: [...new Map(items.filter((x) => x.user).map((x) => { const d = digest(x); return [d.key, `${d.title}${d.sep}${d.line.length > 50 ? d.line.slice(0, 49) + '…' : d.line}`]; })).values()],
     images: items.flatMap((x) => x.images.map((p) => ({ path: p, caption: `[${x.lane || '기타'}] ${x.short}` }))),
   };
 }

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, parseLines, linesReport, dailySummary, bar, mmdd, TIMELINE } from './report-source.mjs';
+import { run, parseLines, linesReport, dailySummary, bar, TIMELINE } from './report-source.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VC = process.env.ARIS_VOICE_CHAT || 'D:/park/YD_Claude_RND/tools/voice-chat/data';
@@ -73,17 +73,41 @@ async function sendImages(imgs) {
   }
 }
 
-const balanceLine = (b) => `· ${esc(b.name)} <b>${esc(b.text)}</b>${b.pct !== null ? `\n   <code>${bar(b.pct)}</code> ${esc(b.goal || '')}` : ''}${b.pending ? ' (확정 전)' : ''}`;
-const itemLine = (x) => `· ${x.highlight ? `<b>${esc(x.short)}</b>` : esc(x.short)} <i>${esc(x.time)}</i>`;
+const balanceLine = (b) => `${b.diff > 0 ? '📈' : b.diff < 0 ? '📉' : '·'} <b>${esc(b.name)}</b> ${b.diff ? hl(esc(b.text)) : esc(b.text)}${b.pct !== null ? `\n   <code>${bar(b.pct)}</code> ${esc(b.goal || '')}` : ''}${b.pending ? ' (확정 전)' : ''}`;
+// 숫자 강조: 전→후(+차이)·증감은 굵게, 시각·ETA 는 code
+const NUM = String.raw`[+~약]?[₩$]?\d[\d,.]*(?:\s?(?:원|T\/분|T|%|명|건|개|장|P)(?![가-힣]))?`;
+const hl = (h) => h
+  .replace(new RegExp(`(${NUM})\\s?→\\s?(${NUM})`, 'g'), '<b>$1 → $2</b>')
+  .replace(new RegExp(`(?<![\\w>])([+＋]${NUM})`, 'g'), '<b>$1</b>')
+  .replace(/(?<![\d:])(~?\d{1,2}:\d[\dx])(?![\d])/g, '<code>$1</code>');
+const rowLine = (r) => `${r.mark} <b>${esc(r.title)}</b>${r.line ? `${r.sep}${hl(esc(r.line))}` : ''}${r.merged ? ` <i>(외 ${r.merged}건)</i>` : ''}`;
+
+function headline(r) {
+  const rows = r.sections.flatMap((s) => s.rows);
+  const cnt = (m) => rows.filter((x) => x.mark === m).length;
+  const parts = [`새 소식 ${r.count}건`];
+  const done = cnt('✅'), wait = cnt('⏳'), fix = cnt('🔧');
+  if (done) parts.push(`완료 ${done}`);
+  if (wait) parts.push(`대기 ${wait}`);
+  if (fix) parts.push(`손봄 ${fix}`);
+  const top = [...r.balances].sort((a, c) => Math.abs(c.diff) - Math.abs(a.diff))[0];
+  if (top) parts.push(`${top.name} ${top.text.match(/\(([^)]+)\)$/)?.[1] || ''}`.trim());
+  if (r.todo.length) parts.push(`할 일 ${r.todo.length}`);
+  return parts.join(' · ');
+}
 
 function linesBlocks(r) {
-  const out = [`🗂 <b>${esc(r.title)}</b>`];
+  const out = [`🗂 <b>${esc(r.title)}</b>`, `<i>한 줄 요약:</i> ${hl(esc(headline(r)))}`];
   const money = r.sections.find((s) => s.key === 'money');
   if (r.balances.length || money) {
-    out.push('', '💰 <b>적립</b>', ...r.balances.map(balanceLine), ...(money ? money.items.map(itemLine) : []));
+    out.push('', '💰 <b>적립</b>', ...r.balances.map(balanceLine), ...(money ? money.rows.map(rowLine) : []));
+    if (money?.more) out.push(`<i>… 외 ${money.more}건</i>`);
   }
-  for (const s of r.sections.filter((s) => s.key !== 'money')) out.push('', `${s.icon} <b>${esc(s.name)}</b>`, ...s.items.map(itemLine));
-  if (r.todo.length) out.push('', '⚠️ <b>사용자 할 일</b>', ...r.todo.map((t) => `· ${esc(t)}`));
+  for (const s of r.sections.filter((s) => s.key !== 'money')) {
+    out.push('', `${s.icon} <b>${esc(s.name)}</b>`, ...s.rows.map(rowLine));
+    if (s.more) out.push(`<i>… 외 ${s.more}건</i>`);
+  }
+  if (r.todo.length) out.push('', '⚠️ <b>사용자 할 일</b>', ...r.todo.map((t) => `· ${hl(esc(t))}`));
   return out;
 }
 
@@ -104,7 +128,7 @@ async function send(r) {
 }
 
 if (args.includes('--test')) {
-  const items = parseLines(fs.readFileSync(TIMELINE, 'utf8').split(/\r?\n/)).filter((x) => x.date === mmdd(new Date()));
+  const items = parseLines(fs.readFileSync(TIMELINE, 'utf8').split(/\r?\n/)).filter((x) => x.date >= '12/14');
   const prev = {};
   for (const b of JSON.parse(fs.readFileSync(path.join(HERE, 'targets.json'), 'utf8')).balances) prev[b.name] = b.name === 'Freecash' ? 14666 : b.now;
   const rep = linesReport(items, prev);
