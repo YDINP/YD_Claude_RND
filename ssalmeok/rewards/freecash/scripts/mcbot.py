@@ -1069,7 +1069,8 @@ def main(dur):
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
-            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
+            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
             if not pick: stall += 1; time.sleep(1); continue
             g = pick[0]; e0 = int(en[0]) if en else None
