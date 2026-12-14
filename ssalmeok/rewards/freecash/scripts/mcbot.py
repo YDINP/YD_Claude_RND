@@ -387,7 +387,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
 
 
 def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G 100 vs 평소 180) → 위 말풍선(흰색)이면 말풍선 탭, 아래 청록 안내 버튼(재활용·되돌리기)이 밝으면 그것 탭. 평소엔 아무것도 안 함
-    if im[1200, 300, 1] > 140: return False
+    if im[1200, 300, 1] > 140 or im[45:70, 1290:1320].mean() > 180: return False  # 코디 01:3x: 밤 조명(12/15 0시~)으로 풀밭 G 124 → 튜토리얼로 오판, 청록 반복 → 위 에너지 칸(흰색 225)이 밝으면 덮개 없음
     hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
     now_ = time.time(); tutorial.teal = [t_ for t_ in getattr(tutorial, 'teal', []) if now_ - t_ < 180]
     if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5 and now_ > getattr(tutorial, 'teal_off', 0):
