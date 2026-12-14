@@ -389,8 +389,15 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
 def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G 100 vs 평소 180) → 위 말풍선(흰색)이면 말풍선 탭, 아래 청록 안내 버튼(재활용·되돌리기)이 밝으면 그것 탭. 평소엔 아무것도 안 함
     if im[1200, 300, 1] > 140: return False
     hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
-    if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5:
-        sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
+    now_ = time.time(); tutorial.teal = [t_ for t_ in getattr(tutorial, 'teal', []) if now_ - t_ < 180]
+    if (cv2.inRange(hb, (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.5 and now_ > getattr(tutorial, 'teal_off', 0):
+        if len(tutorial.teal) >= 5:  # 코디 00:4x: 복사 블록 튜토리얼('사용하고 싶은 블록을 터치')에서 청록 'X'(판매 바 닫기)만 133회 → 3분에 5회면 10분 쿨다운, 손가락 안내·말풍선으로 진행, 그래도 막히면 멈추고 보고
+            if now_ - getattr(tutorial, 'cd_at', 0) > 3600: tutorial.stuck_n = 0  # 1시간 넘게 안 걸렸으면 새로 셈
+            tutorial.cd_at = now_; tutorial.teal_off = now_ + 600; tutorial.teal = []; log('tutorial teal button 5x/3min -> cooldown 10min')
+            if getattr(tutorial, 'stuck_n', 0) >= 1: open(T + 'mc.manual', 'w').write('teal loop'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 튜토리얼 청록 버튼 반복(쿨다운 2회째) → mc.manual 로 멈춤, 손 처리 필요\n')
+            tutorial.stuck_n = getattr(tutorial, 'stuck_n', 0) + 1
+        else:
+            tutorial.teal.append(now_); sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
     if hand_tap(im): time.sleep(2.5); return True  # 19:4x 손가락 안내(보상 아이콘·버튼 가리킴)
     if im[300:320, 1300:1800].mean() > 225:
         sh('input tap 1470 380'); log('tutorial bubble'); time.sleep(2); return True
