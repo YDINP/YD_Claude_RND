@@ -579,7 +579,10 @@ def mc_recycle(force=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으
 
 DS_PKG = 'com.superplaystudios.disneysolitairedreams'
 def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB 이상일 때만 Disney 최대 20분(dbot, 결제 가드 유지) → MC am start(Disney am kill 금지)
-    if os.path.exists(T + 'disney.off') or time.time() - getattr(main, 'ds_at', 0) < 600: return False  # MC 복귀 뒤 10분은 MC(합치기·납품)
+    if os.path.exists(T + 'disney.off') or time.time() - getattr(main, 'ds_at', 0) < 600: return False
+    try:
+        if time.time() - float(open(T + 'ds_floor_at').read()) < 3300: return False  # 19:5x: 코인 하한 멈춤 뒤 맵 보너스(60분)까지는 헛전환 안 함
+    except (OSError, ValueError): pass  # MC 복귀 뒤 10분은 MC(합치기·납품)
     main.ds_at = time.time(); f0 = avail_mb()
     if f0 < 500: log('disney turn skipped: avail', f0, 'MB'); return False
     act = subprocess.run([ADB, 'shell', f'cmd package resolve-activity --brief {DS_PKG} | tail -1'], capture_output=True, text=True, timeout=30).stdout.strip()

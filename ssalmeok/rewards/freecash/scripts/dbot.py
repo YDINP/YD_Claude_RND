@@ -197,7 +197,7 @@ def main(dur):
             did = screen_step(img)
             if did and did.startswith('COIN FLOOR'):
                 cv2.imwrite('D:/Temp/freecash-work/t1/ds_floor.jpg', cv2.resize(img, None, fx=0.4, fy=0.4))  # 코인 판독 검증용
-                log(did, '— stop until map bonus'); return
+                open('D:/Temp/freecash-work/t1/ds_floor_at', 'w').write(str(time.time())); log(did, '— stop until map bonus'); return
             if did:
                 if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level')  # 판 클리어 → 다음 판은 다시 2번
                 log('screen', did); idle_since = None; time.sleep(4); continue
@@ -239,7 +239,7 @@ def main(dur):
             if c and c < 3000:
                 # 코인 하한(코디네이터 23:15): 맵 무료 보너스(60분마다 1,600)를 받을 때까지 쉬었다가 자동 재개
                 # 기다리는 동안 화면을 다른 게임에 쓰도록 봇은 종료(관리 세션이 맵 보너스 시각에 다시 띄움). 뒤로가기 금지 — 앱이 닫힘(12/8 23:46)
-                log('COIN FLOOR stop (coins', c, ') — rest Disney until map bonus'); return
+                open('D:/Temp/freecash-work/t1/ds_floor_at', 'w').write(str(time.time())); log('COIN FLOOR stop (coins', c, ') — rest Disney until map bonus'); return
             continue
         if not moved:
             nodraw += 1
