@@ -787,6 +787,15 @@ def dex(im):  # 코디 22:0x: '도감' 창(청록 제목 띠·오른쪽 위 빨�
     log('dex gifts', n); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'도감 선물 {n}개 수령\n'); return True
 
 
+def story_run():  # 이야기 장면: 대사·선택지(청록 말풍선) 탭으로 넘기고 '획득하기!' 누르고 판 복귀까지(최대 40회)
+    for i in range(40):
+        im = shot(fresh=True)
+        if im is not None and on_board(im) and im[1200, 300, 1] > 140: log('story done', i); return
+        if im is not None and re.search(r'획득', ocr(im, 1472, 1569, 220, 60)): sh('input tap 1472 1569'); log('story reward 획득하기'); time.sleep(4); continue
+        sh('input tap 1472 1320'); time.sleep(2.5)
+    log('story_run: 40 taps, not back on board')
+
+
 def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:1700], cv2.COLOR_BGR2HSV)  # 코디 01:3x: 카드 줄 전체(둘째·셋째 카드 '팔기!'를 00:15부터 못 봤음 — x 620 까지만 찾았음)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
@@ -795,7 +804,11 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
         x, y, w, hh = cv2.boundingRect(c)
         cx, cy = 180 + x + w // 2, 150 + y + hh // 2
         priceguard._cache.clear()  # 01:4x: 캐시에 남은 첫 실패('')가 계속 재사용돼 '팔기!' 를 못 봤음
-        if re.search(r'팔|파기|기[!1lI]|열기|열 기', ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
+        bt_ = ocr(im, cx, cy, w // 2 + 10, hh // 2 + 8)
+        if re.search(r'이야|야기|시작', bt_):  # 12/14 14:1x Lv8: 이야기 손님 카드는 '팔기' 대신 '이야기 시작'(무료) — 누르면 납품 + 대화 장면 + '획득하기!'(보석·상자 무료)
+            sh(f'input tap {cx} {cy}'); log('story card -> 이야기 시작', cx, cy); time.sleep(5); story_run()
+            sell.what = '이야기 카드'; ORDER['spans'] = []; return True
+        if re.search(r'팔|파기|기[!1lI]|열기|열 기', bt_):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
             sell.what = next(('+'.join(ORDER.get('cards', [])[k]) for k, (a, b) in enumerate(ORDER.get('spans', [])) if a - 40 <= cx <= b + 40 and k < len(ORDER.get('cards', []))), None) or ORDER.get('name') or '?'  # 코디 01:5x: 납품 기록에 그 카드 품목(01:51 'None')
             sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); ORDER['spans'] = []; time.sleep(2.5); return True  # 코디 04:2x: 납품 뒤 카드가 당겨져 옛 위치로 이름을 붙이면 틀림(04:24) — 다시 읽기 전까진 이름 모름
     return False
