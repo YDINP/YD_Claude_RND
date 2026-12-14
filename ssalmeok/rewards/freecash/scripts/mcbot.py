@@ -353,10 +353,14 @@ RCY = []
 PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '키위', '귀일', '라임')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
 
 
+def rocky(c):  # 돌 위 잠긴 아이템은 회색(채도 38~59), 보통 아이템 67 이상
+    return float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean()) < 62
+
+
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
     now = time.time(); RCY[:] = [t for t in RCY if now - t < 3600]
     if len(RCY) >= 6 or os.path.exists(T + 'mc_recycle.hold'): return False
-    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
+    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS) and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
     if not cand: return False
     k, v = cand[0]
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -614,7 +618,7 @@ def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 
 def coin_sell(named):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time()]
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     lv, k, n = min(cand)  # 21:3x: 낮은 레벨부터(칸 비우기 목적)
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -889,8 +893,8 @@ def main(dur):
             sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = '' if calm else ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
-        if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200):  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
-            sh('input tap 1470 1570'); log('village build'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
+        if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200 and time.time() - getattr(main, 'vb_at', 0) > 60):  # 14:4x: 건설 연출의 초록 잔디를 버튼으로 오인해 6회 — 색만으로는 1분에 1번  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
+            main.vb_at = time.time(); sh('input tap 1470 1570'); log('village build'); re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
