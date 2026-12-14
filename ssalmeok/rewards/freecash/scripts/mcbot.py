@@ -120,7 +120,7 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
         else: LITE[ka] = LITE[kb] = time.time() + 900  # 잠긴 칸·다른 레벨 — 15분 제외
         log('lite merge', ka, '->', kb, '%.2f' % r, 'ok' if ok else 'no'); return True
     gl = [k for k, v in bright if k in GENS]
-    if gl and free0 > 4: return lite_produce(gl, free0)  # 코디 13:2x: 빈칸 4 이하면 생산 멈추고 합치기만(합칠 쌍은 매 루프 먼저 찾음)
+    if gl and free0 > 4 and getattr(main, 'en0', 99) >= 20: return lite_produce(gl, free0)  # 코디 13:2x: 빈칸 4 이하면 생산 멈추고 합치기만(합칠 쌍은 매 루프 먼저 찾음)
     return False
 
 
@@ -308,6 +308,10 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
         if not bb: break
         sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); sh('input tap 1270 1120'); time.sleep(2.5); n += 1
     sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
+    im2 = shot(fresh=True); priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im2, 1240, 55, 60, 22)) if im2 is not None else []
+    e0_ = getattr(main, 'en0', None); e1_ = int(e_[0]) if e_ else None
+    open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'무료 에너지 확인(섬 생산 보상 {n}개): 에너지 {e0_} → {e1_}\n')  # 코디 14:4x: 받은 양 기록
+    if e1_: main.en0 = main.en_last = e1_
     if n: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'섬 생산 보상 받기 {n}개(무료, 두 배=광고 안 누름)\n')
 
 
@@ -1012,7 +1016,7 @@ def main(dur):
         if (free <= 4 or clear or (BUILD.get('short') and not ORDER.get('all'))) and coin_sell(named): continue  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
         if gens and free <= 4 and recycle(named): continue  # 코디 14:2x: 빈칸 4 이하면(에너지 무관) 의뢰 체인 밖 Lv1 짝 없는 아이템 무료 재활용으로 칸 확보  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
-        if gens and free > 0 and (not en or int(en[0]) > 0):
+        if gens and free > 0 and (not en or int(en[0]) >= 20):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
