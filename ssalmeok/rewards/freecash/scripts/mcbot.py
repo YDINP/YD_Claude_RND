@@ -183,7 +183,7 @@ def cells(im):
     for j, y in enumerate(YS):
         for i, x in enumerate(XS):
             b = im[y - 52:y - 46, x - 52:x - 46, 0].mean()
-            c = im[y - 40:y + 40, x - 40:x + 40]
+            c = im[y - 40:y + 40, x - 40:x + 40].copy()  # 코디 20:1x 메모리 누수: 뷰로 두면 NAMES 등에 남은 칸마다 원본 프레임(16MB) 통째로 살아남음
             pb = im[y - 52:y - 46, x - 52:x - 46].reshape(-1, 3).mean(0)
             if 155 < pb[0] < 215 and pb[1] > 205 and 220 < pb[2] < 250 and pb[2] > pb[0] + 25 and learn and (i, j) not in OPEN:  # 베이지(170,218,236)/(194,229,241)만 — 흰 팝업·말풍선(250+)이 덮은 잠긴 칸 (5,4~6)을 열린 칸으로 배운 적 있음
                 OPEN.add((i, j)); open(T + 'mc_open.txt', 'w').write(repr(sorted(OPEN)))
@@ -197,7 +197,9 @@ GENS = set()
 GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
 PCOUNT = {}
 GLV = {}
-GMBLK = {}  # (이름, 레벨) → 합치기 막힘 기한  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
+GMBLK = {}
+try: GMBLK.update({(a_, b_): c_ for a_, b_, c_ in json.load(open('D:/Temp/freecash-work/t1/mc_gmblk.json', encoding='utf-8'))})  # 재시작해도 가짜 짝 막음 유지
+except Exception: pass  # (이름, 레벨) → 합치기 막힘 기한  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
 PROBED = {}
 try:  # 코디 16:0x: 재시작 뒤 생성기마다 정보 탭(probe) 반복 — 캐시(mc_gens.json)의 생성기는 이름·위치를 그대로 쓰고 1시간 다시 안 엶
     for _g in json.load(open(T + 'mc_gens.json', encoding='utf-8')):
@@ -328,6 +330,10 @@ def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨
         h_, s_, v_ = hsv[int(420 - 72 * math.cos(math.radians(a))), int(1596 + 72 * math.sin(math.radians(a)))]
         hit += 95 < h_ < 125 and s_ > 120 and v_ > 150
     pct = round(hit / 120 * 100); sh('input tap 1873 195'); time.sleep(1.5)
+    rp = getattr(main, 'ring_pre', None)
+    if rp and isinstance(rp[0], (int, float)) and isinstance(pct, (int, float)):  # 코디 20:4x: 건설 1회 링 상승폭(레벨업이면 100-전+후)
+        d = (pct - rp[0]) if getattr(level, 'lv', None) == rp[1] else (100 - rp[0] + pct)
+        open(T + 'mc_lvxp.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 1회 링 +{d}% ({rp[0]}%→{pct}%)\n'); log('build ring delta', d); main.ring_pre = None
     main.lvxp = pct; open(T + 'mc_lvxp.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {pct}%\n'); log('level progress', pct, '%')
 
 
@@ -718,7 +724,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
-        cand = [c_ for c_ in cand if c_[0] >= 3]
+        if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
         if not cand: return False
     lv, k, n = min(cand) if space else max(cand)  # 21:3x: 칸 비우기는 낮은 레벨부터
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -1035,7 +1041,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['needs'] = []; COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
@@ -1155,7 +1161,7 @@ def main(dur):
                         drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
                         if not ok:  # 20:48 잠긴(회색) Lv7 바구니 (4,2)는 끌리지 않음 → 반대로 풀린 쪽을 잠긴 쪽에
                             ka, kb = kb, ka; drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
-                        GMBLK.__setitem__((GNAME.get(ka), GLV[ka]), time.time() + 10800) if not ok else None; tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
+                        (GMBLK.__setitem__((GNAME.get(ka), GLV[ka]), time.time() + 10800), json.dump([[k_[0], k_[1], v_] for k_, v_ in GMBLK.items()], open(T + 'mc_gmblk.json', 'w', encoding='utf-8'), ensure_ascii=False)) if not ok else None; tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
                         if ok:
                             lv0 = GLV.get(kb); GENS.discard(ka); PROBED.pop(ka, None); time.sleep(2.5); probe(kb)  # 20:43 합친 직후엔 정보줄이 옛 레벨(Lv.6)을 보여 거짓 '안 합쳐짐' → 2.5초 뒤 확인  # 20:37 합쳐지지 않고 자리만 옮긴 걸 ok 로 셌음 → 대상 레벨이 올랐는지 재확인
                             if GLV.get(kb) == lv0: GMBLK[(GNAME.get(kb), lv0)] = time.time() + 3600; log('generator merge not real (moved only) -> block 1h', GNAME.get(kb), lv0)
