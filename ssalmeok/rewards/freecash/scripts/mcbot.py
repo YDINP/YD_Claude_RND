@@ -915,11 +915,12 @@ def main(dur):
         bright = [(k, v) for k, v in items if v[0] == 'open']
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump(sorted(GENS), open(T + 'mc_gens.json', 'w'))
+        if time.time() - getattr(main, 'en_at', 0) > (120 if LITE['until'] > time.time() else 20):  # 코디 13:5x: 에너지 판독을 상태(mc_state)·생산 우선 규칙에 바로 반영, 부하 모드는 2분마다
+            priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en_at = time.time()
+            if e_: main.en0 = main.en_last = int(e_[0]); open(T + 'mc_energy.txt', 'w').write(f'{e_[0]} {time.strftime("%H:%M")}')
         if LITE['until'] > time.time() and on_board(im):
             if not lite_step(cs, bright, free0): time.sleep(3)
             continue
-        if time.time() - getattr(main, 'en_at', 0) > 20:
-            priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en0 = int(e_[0]) if e_ else 0; main.en_at = time.time()
         main.alt = not getattr(main, 'alt', False)
         skip_merge = getattr(main, 'en0', 0) > 100 and free0 > 3 and main.alt  # 코디 02:1x: 빈칸 3 이하면 합치기 건너뛰지 않음(칸 확보)  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
         if getattr(main, 'psince', 0) >= 3 or free0 <= 4: skip_merge = False  # 코디 07:5x: 생산 3회마다 합치기 패스 강제, 빈칸 ≤4 면 합치기 우선
