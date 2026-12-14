@@ -186,3 +186,5 @@
 - 12/15 01:5x **[platforms]** Redbubble 패스(사용자 결정), 공공데이터 관광 API 2종 승인·LINE Creators 신청
 - 12/15 01:4x **[platforms]** 패널파워 메일 설문 4건 확인 → 약관이 AI 대리 응답 금지라 응답 안 함(사용자 몫), 웹 적립금 조회는 로그아웃, 출금은 앱 전용
 - 12/15 02:3x **[platforms]** LINE 스티커 1호 「ウミウシのヌディ」 24장(SVG 코드 제작) 심사 요청 — 정산 정보 미등록(사용자 몫)
+- 12/15 02:4x **[platforms]** Merch on Demand 가입 신청 제출(심사 2~12주), LINE 스티커 1호 심사 요청, Apify korea-tourism-api 무료 공개
+- 12/15 03:xx **[platforms]** LINE 스티커 2·3호(しいたけ 일상·鏡もち 연말연시) 제작, 품질 상향 지시로 상위 20 기준표 만들고 1~3호 모두 v2로 다시 그려 심사 요청(3세트 Waiting for Review)

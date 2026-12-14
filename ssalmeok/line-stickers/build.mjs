@@ -174,10 +174,11 @@ const FX = {
 const H = { C, LW, f, eyes, mouth, FX, heartPath, starPath };
 const SETDEF = SET === "nudi" ? { character: nudiCharacter, STICKERS: NUDI.STICKERS, COVER: NUDI.COVER } : (await import(`./sets/${SET}.mjs`)).make(H);
 const { character, STICKERS, COVER } = SETDEF;
+Object.assign(FX, SETDEF.FX ?? {});
 
 function text(t, o = {}) {
   const size = o.size ?? 54, x = o.x ?? 185, y = o.y ?? 66, fill = o.fill ?? "#5b4fd1", rot = o.rot ?? 0;
-  return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Rounded Mplus 1c ExtraBold" font-size="${size}" fill="${fill}" stroke="#fff" stroke-width="${size * 0.22}" stroke-linejoin="round" paint-order="stroke" transform="rotate(${rot} ${x} ${y})" letter-spacing="${o.ls ?? 0}">${t}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Rounded Mplus 1c ExtraBold" font-size="${size}" fill="${fill}" stroke="#fff" stroke-width="${size * 0.22}" stroke-linejoin="round" paint-order="stroke" transform="rotate(${rot} ${x} ${y})" letter-spacing="${o.ls ?? 0}">${t.includes("\n") ? t.split("\n").map((l, i) => `<tspan x="${x}" dy="${i ? size * 1.2 : 0}">${l}</tspan>`).join("") : t}</text>`;
 }
 
 export function svgFor(s, w = 370, h = 320) {

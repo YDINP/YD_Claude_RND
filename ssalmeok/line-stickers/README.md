@@ -1,40 +1,58 @@
-# LINE 스티커 1호 — ウミウシのヌディ (Nudi the Sea Slug)
+# LINE 스티커 1~3호 (Nudi Studio)
 
-- LINE Creators Market 스티커 ID **50135797**, 24장 + main + tab, 2026-12-15 02:3x **심사 요청 완료 (Waiting for Review)**
-- 가격 최저(1,900원+ / 태국 1,200원+), 판매 지역 전체, 심사 통과 시 자동 판매, Premium·Arranging·체험 기능 참여
-- 제작자명 `Nudi Studio`, 저작권 표기 `Nudi Studio`, 스타일 Cute / 캐릭터 Other
-- 제목·설명: 영어·일본어·번체·태국어·한국어 5개 언어
-- **AI 사용: 「AI was used」로 표기**. 그림은 이미지 생성 모델 없이 SVG 코드로 그렸지만 코드와 디자인을 AI(Claude)가 만들었으므로 정직하게 '예'. 보충 메모(Supplementary Notes)에 제작 방식·폰트 라이선스 적음
+| 호 | 세트 | ID | 장수 | 상태 (12/15 03시대) |
+|---|---|---|---|---|
+| 1 | ウミウシのヌディ / Nudi the Sea Slug: Everyday Chat — 일상 대화 | 50135797 | 24 + main + tab | v2로 다시 그려 **재심사 요청, Waiting for Review** (v1 요청은 Revert to Edit로 취소) |
+| 2 | しいたけのシイ / Shii the Shiitake: Everyday Chat — 일상 대화 | 50136264 | 24 + main + tab | v2 **Waiting for Review** (v1로 한 번 요청했다가 품질 상향 지시로 취소 후 교체) |
+| 3 | かがみもちのモッチ / Mocchi: Winter & New Year Greetings — 겨울·연말연시 | 50136306 | 24 + main + tab | v2 **Waiting for Review** |
 
-## 기획 근거 (12/15 LINE STORE 공개 페이지 실측, ego lite)
+공통 설정: 최저가(1,900원+ / 태국 1,200원+), 판매 지역 전체, 심사 통과 시 자동 판매, Premium·Arranging·체험 기능 참여, 제목·설명 5개 언어(영·일·번체·태국·한국), 제작자명·저작권 `Nudi Studio`, **AI 사용 「AI was used」**(그림은 이미지 생성 모델 없이 SVG 코드로 그렸지만 코드·디자인을 AI가 만들었으므로 '예'), 심사 메모(Supplementary Notes)에 제작 방식·폰트 라이선스 기재. 카테고리: 1호 Cute/Other, 2호 Cute/Food, 3호 Seasonal/Food.
 
-- 크리에이터 인기 순위(일·대만·태국 동일 목록): 햄스터·강아지 커플·고양이·토끼·곰, 대부분 한국 작가·애니메이션. 동물 포유류 + 커플물이 포화
-- 스티커 검색 결과 수(영어 검색): cat 5000+, rabbit 2834, hamster 1169, otter 660, penguin 577, frog 519, seal 495, capybara 298 → 포화
-- 빈 틈 후보: **sea slug 14, ウミウシ 9**, pufferfish 31(단 일본어 フグ 16개가 «화나면 부푸는» 같은 콘셉트로 이미 최근 몰림), yeti 5, bean sprout 14
-- 갯민숭달팽이(ウミウシ)를 고른 이유: 일본에서 «바다의 보석»으로 인지도 있음, 경쟁 9~14세트, 팔다리가 없어 손가락·손 그림 오류 위험이 아예 없고 몸 모양(눌림·늘어남)·더듬이·아가미로 감정을 표현하기 좋음
-- 이름 «ヌディ»: «ぷる…» 계열은 이미 많아(ぷるりん·ぷるお 등) nudibranch에서 따온 이름으로 회피
-- 문구: 일본어 짧은 일상 대화 24개(おはよう·ありがとう·りょうかい·おつかれさま·ごめんね·まって 등). JP가 최대 시장, 대만·태국은 글자 없이도 뜻이 통하는 표정 위주로 설계
+## 소재 선정 (LINE STORE 공개 검색 실측, ego lite)
+
+- 포화: cat 5000+, rabbit 2834, hamster 1169, mochi 1182, otter 660, penguin 577 / 일본어 お正月 307, みかん 139, こたつ 126
+- 1호 갯민숭달팽이: sea slug 14, ウミウシ 9
+- 2호 표고버섯: shiitake 5(그중 시리즈 1개), しいたけ 4, mushroom 97, きのこ 19, 태국 เห็ด 8
+- 3호 가가미모치: 鏡もち 5, 鏡餅 22, kagami mochi 15 — 대부분 «동물 캐릭터가 설날 인사»하는 세트이고 가가미모치 자체가 캐릭터인 세트는 드묾. 年賀 46세트는 2027 미년(양) 위주
+- 후보로 쟀던 것: ダンゴムシ 2, イエティ 2, もやし 18, クラゲ 39, ハシビロコウ 6, 焼き芋 25, おでん 16
+- 문구: 1호·2호 일상 대화는 서로 겹치지 않게(1호 おはよう·ありがとう·りょうかい…, 2호 こんにちは·おねがい·すごい·いまどこ？·www…), 3호는 겨울·연말연시(メリークリスマス·よいお年を·あけおめ·大吉·さむい…·こたつから でられない 등)
+
+## 품질 기준표 (상위 20 판매작 실측 → v2 반영)
+
+크리에이터 인기 순위 상위 20세트의 대표 이미지 80장을 내려받아 비교함(저작물이므로 저장소에는 넣지 않고 작업 폴더에서만 봄).
+
+| 항목 | 상위 20 공통점 | v1 (코드 단색) | v2 반영 |
+|---|---|---|---|
+| 선 | 얇거나 중간 굵기의 **손그림 선**, 살짝 흔들림 | 균일한 벡터 선 | 흔들림 필터(feTurbulence+DisplacementMap)로 손그림 느낌 |
+| 채색 | **파스텔 평면 채색** + 볼터치, 명암은 거의 없음 (굵은 외곽선·강한 명암은 상위권 공통점이 아님) | 단색 + 하이라이트 한 줄 | 평면색 + 그림자 면 하나 + 하이라이트 면 (과하지 않게) |
+| 연기 | 팔·손으로 하는 **동작**, 소품(하트·폰·숟가락), **장면**(침대·벽·문), 클로즈업 | 24장 모두 같은 정면 자세 | 둥근 손(손가락 없음) 팔, 들기 소품, 이불·벽 엿보기·고타쓰·클로즈업·점프·녹아내림 |
+| 화면 | 캐릭터가 화면을 꽉 채움 | 캐릭터 작고 글자 띠가 큼 | 캐릭터 키우고 글자는 옆·위에 작게 |
+| 글자 | 작은 **손글씨** | 굵은 둥근 고딕 띠 | Yomogi 손글씨(굵기 보강) + 강조만 Zen Maru Gothic |
+| 채팅 크기 | 작게 줄여도 표정이 읽힘 | — | `chat_<set>.png`로 가로 150px(대화창 크기) 확인 |
 
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
-| `stickers.mjs` | 24장 정의(문구·표정·자세·효과) + 표지 `COVER` |
-| `build.mjs` | SVG 캐릭터 생성기 → `raw/*.svg`, `raw/*.png`(2배) — `@resvg/resvg-js` |
-| `post.py` | 흰 테두리, 규격 맞춤(≤370×320·짝수·여백 10px·투명), main 240×240, tab 96×74, 자동 검사 → `out/`, `check.json`, `contact.png` |
-| `upload.zip` | 업로드한 묶음(main·tab·01~24) |
-| `fonts/MPLUSRounded1c-ExtraBold.ttf` | M PLUS Rounded 1c, SIL Open Font License 1.1 (google/fonts `ofl/mplusrounded1c`) |
+| `build2.mjs` | **v2 렌더러**(공통 얼굴·팔·소품·장면·글자·흔들림 필터). `node build2.mjs <nudi\|shii\|mochi>` → `raw/<set>/`, `charsheet_<set>.png` |
+| `sets2/*.mjs` | 세트별 캐릭터·24장 연출·캐릭터 시트 정의 |
+| `post.py` | 흰 테두리, 규격 맞춤(≤370×320·짝수·여백 10px·투명), main 240×240, tab 96×74, 자동 검사 → `out/<set>/`, `check_<set>.json`, `contact_<set>.png`, `chat_<set>.png`, `upload_<set>.zip` |
+| `charsheet_<set>.png` | 캐릭터 시트(일관성 고정용, 24장 전에 먼저 그림) |
+| `compare_v1_v2.png` | 세 세트 v1 대 v2 비교 |
+| `contact_<set>_v1.png` | v1 기록(1호 v1은 git 이력에 원본 있음) |
+| `build.mjs`, `stickers.mjs` | v1 렌더러(1호 v1 재현용, 이제 안 씀) |
+| `fonts/` | Yomogi, Zen Maru Gothic, M PLUS Rounded 1c — 모두 SIL Open Font License 1.1 (google/fonts `ofl/`) |
 
-다시 만들기: `npm i && node build.mjs && python post.py` (검사 실패 시 exit 1)
+다시 만들기: `npm i && node build2.mjs shii && python post.py shii` (검사 실패 시 exit 1)
 
 ## 검수
 
-- 자동: 24장 + main + tab 모두 크기·짝수·투명·여백·1MB 통과 (`check.json`)
-- 눈 검수: `contact.png`(밝은/어두운 배경 번갈아)로 확인. 1차에서 «しょぼん»·«ぷんぷん» 눈썹 방향이 반대로 나와(슬픔이 화남처럼) 고침, «ぷんぷん»은 몸을 부풀림
-- 팔·손가락 없는 캐릭터라 손 검수 항목 해당 없음, 더듬이·아가미 잘림 없음
+- 자동: 세 세트 72장 + main·tab 모두 크기·짝수·투명·여백·1MB 통과
+- 눈 검수: 접촉 시트(밝은/어두운 배경 번갈아) + 채팅 크기 시트. 고친 것: 2호 갓이 얼굴을 덮음 → 갓 88%로, 누운 자세가 안 읽힘 → 녹아내린 자세로, 클로즈업 위치. 3호 두 줄 글자가 귤과 겹침 → 캐릭터 내림, 이불이 캐릭터를 가림 → 이불 낮춤, 김이 얼굴을 가로지름 → 제거. 1호 팔 위치를 몸통 중간으로
+- 손: 세 캐릭터 모두 손가락 없는 둥근 손(상위 판매작과 같은 관례)이라 손가락 수 오류 없음
 
 ## 사용자 남은 일
 
-1. **정산(Transfer Information) 등록** — Account Settings > Transfer Information. 미등록 경고가 떴지만 심사 요청은 막히지 않았음. 판매 수익 받으려면 필요
-2. 심사 결과는 메일·Message Center로 옴(공지상 심사 지연 중). 반려 사유 오면 이 폴더에서 고쳐 재제출
-3. (선택) Tag Settings 미설정 — 자동 추천 태그는 심사 후에도 설정 가능
+1. **정산 정보(Transfer Information) 등록** — Account Settings > Transfer Information. 심사 요청은 막히지 않았지만 수익을 받으려면 필요
+2. 심사 결과는 메일·Message Center로 옴(공지상 심사 지연 중). 반려 사유가 오면 이 폴더에서 고쳐 재제출
+3. (선택) Tag Settings — 비워 둠

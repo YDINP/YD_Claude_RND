@@ -103,6 +103,16 @@ def main():
     with zipfile.ZipFile(D / f"upload_{SET}.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for q in sorted(OUT.glob("*.png")):
             z.write(q, q.name)
+    # 채팅 크기 미리보기: LINE 대화창에서 스티커가 보이는 크기(가로 약 150px)로 축소
+    cw = 150
+    chat = Image.new("RGB", (cols * (cw + 20) + 20, rows * (int(cw * 320 / 370) + 24) + 20), (140, 171, 217))
+    for k, t in enumerate(tiles):
+        r, c = divmod(k, cols)
+        sm = t.copy(); sm.thumbnail((cw, cw), Image.LANCZOS)
+        cell = Image.new("RGBA", (cw, int(cw * 320 / 370)), (140, 171, 217, 255))
+        cell.alpha_composite(sm, ((cw - sm.width) // 2, (cell.height - sm.height) // 2))
+        chat.paste(cell.convert("RGB"), (20 + c * (cw + 20), 20 + r * (cell.height + 24)))
+    chat.save(D / f"chat_{SET}.png")
     bad = {k: v for k, v in report.items() if v}
     (D / f"check_{SET}.json").write_text(json.dumps({"count": len(tiles), "errors": bad}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("count", len(tiles), "errors", bad or "없음")
