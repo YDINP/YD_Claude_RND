@@ -259,7 +259,7 @@ PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '�
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
     now = time.time(); RCY[:] = [t for t in RCY if now - t < 3600]
     if len(RCY) >= 6 or os.path.exists(T + 'mc_recycle.hold'): return False
-    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT)]
+    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
     if not cand: return False
     k, v = cand[0]
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -275,7 +275,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '스낵6', '스낵7', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '캔디4', '캔디5']]  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
     for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
@@ -300,7 +300,7 @@ def edist(a, b):
 
 
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
-    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위'}.get(n, n)
+    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플'}.get(n, n)
     if not n: return n
     a = jamo(n); best = min(((edist(a, jamo(x)), x) for ch in CHAINS for x in ch), default=(99, n))
     cn = best[1] if best[0] <= max(1, int(len(jamo(best[1])) * 0.35)) else n
