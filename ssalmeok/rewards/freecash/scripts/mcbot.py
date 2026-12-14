@@ -93,6 +93,7 @@ LITE = {'until': 0}  # 코디 13:0x: PC 부하(OCR 1회 5초 초과)면 3분간 
 
 
 def ocr(im, x, y, rx, ry):
+    priceguard._cache.clear()  # 코디 18:3x: 캐시 키(12x7 축소)가 363/263·380/280 을 같은 키로 봐 옛 글자를 돌려줌 → 매번 새로 읽음(상주 OCR 0.02초)
     t0 = time.time(); r = priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
     if time.time() - t0 > 5:
         if LITE['until'] < time.time(): log('OCR %.1fs > 5s -> lite mode 3min (no OCR)' % (time.time() - t0))
@@ -1121,7 +1122,7 @@ def main(dur):
                         drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
                         if not ok:  # 20:48 잠긴(회색) Lv7 바구니 (4,2)는 끌리지 않음 → 반대로 풀린 쪽을 잠긴 쪽에
                             ka, kb = kb, ka; drag(ka, kb); time.sleep(1.5); im2 = shot(); ok = im2 is not None and not cells(im2)[ka][1]
-                        tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
+                        GMBLK.__setitem__((GNAME.get(ka), GLV[ka]), time.time() + 10800) if not ok else None; tried[(ka, kb)] = time.time() + (5 if ok else 1800); log('merge generators', GNAME.get(ka), 'Lv', GLV[ka], ka, '->', kb, 'ok' if ok else 'no')
                         if ok:
                             lv0 = GLV.get(kb); GENS.discard(ka); PROBED.pop(ka, None); time.sleep(2.5); probe(kb)  # 20:43 합친 직후엔 정보줄이 옛 레벨(Lv.6)을 보여 거짓 '안 합쳐짐' → 2.5초 뒤 확인  # 20:37 합쳐지지 않고 자리만 옮긴 걸 ok 로 셌음 → 대상 레벨이 올랐는지 재확인
                             if GLV.get(kb) == lv0: GMBLK[(GNAME.get(kb), lv0)] = time.time() + 3600; log('generator merge not real (moved only) -> block 1h', GNAME.get(kb), lv0)

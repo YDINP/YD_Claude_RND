@@ -14,6 +14,15 @@ ocr = kocr  # 영어 전용 모델을 따로 올리지 않음(PC 메모리 절�
 NEVER = ('구매', '₩', '광고', '설치', '연결', '친구', '결제', '보석', '600', '+5')
 GO = ('계속', '받기', '수집', '확인', '플레이')
 
+def entry_coins(img):  # 18:3x: 11,597 을 1597 로 읽어 하한 멈춤 → 원본·2배·여백 세 번 읽어 가장 큰 값
+    c = img[95:185, 235:700]; vals = []
+    for v in (c, cv2.resize(c, None, fx=2, fy=2), cv2.copyMakeBorder(c, 20, 20, 40, 40, cv2.BORDER_REPLICATE)):
+        t = ''.join(ocr.readtext(v, allowlist='0123456789,', detail=0)).replace(',', '')
+        if t.isdigit() and int(t) < 10000000: vals.append(int(t))
+    cv2.imwrite('D:/Temp/freecash-work/t1/ds_coin_crop.png', c)
+    return str(max(vals)) if vals else ''
+
+
 def screen_step(img):
     # 판이 없을 때: 흔한 화면만 넘긴다. 성공하면 무엇을 눌렀는지, 모르면 None
     sm = cv2.resize(img, None, fx=0.5, fy=0.5)
@@ -55,7 +64,7 @@ def screen_step(img):
         tap(1470, 900); return 'touch to collect'
     if '레벨' in allt and '아이템' not in allt:
         # 판 입장 전 코인 확인(맵·레벨 팝업의 코인 칸은 판 화면보다 왼쪽) — 3,000 밑이면 입장 안 함
-        t = ''.join(ocr.readtext(img[95:185, 235:700], allowlist='0123456789,', detail=0)).replace(',', '')
+        t = entry_coins(img)
         if t.isdigit() and int(t) < 3000 and '수집' not in allt:
             return 'COIN FLOOR at entry ' + t
     for t, b in texts:
@@ -82,7 +91,7 @@ def screen_step(img):
         p = img[1560:1700, 1300:1650].reshape(-1, 3).astype(int)
         if ((p[:, 2] > 170) & (p[:, 0] > 170) & (p[:, 1] < 110)).mean() > 0.3:
             tap(1470, 1625, 2400, 1000); return 'claim map bonus (보라 버튼)'
-        t = ''.join(ocr.readtext(img[95:185, 235:700], allowlist='0123456789,', detail=0)).replace(',', '')
+        t = entry_coins(img)
         if t.isdigit() and int(t) < 3000:
             return 'COIN FLOOR at entry ' + t
         tap(2700, 1600, 2400, 1000); return 'tap green level button'  # 맵 포커스 회수는 오른쪽 바다 배경(1470,230 은 «심해 챌린지» 막대)
