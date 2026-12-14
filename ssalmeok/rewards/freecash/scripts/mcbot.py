@@ -803,6 +803,7 @@ def main(dur):
         main.alt = not getattr(main, 'alt', False)
         skip_merge = getattr(main, 'en0', 0) > 100 and free0 > 3 and main.alt  # 코디 02:1x: 빈칸 3 이하면 합치기 건너뛰지 않음(칸 확보)  # 코디 21:3x: 에너지 100 초과·빈칸 3+ 이면 합치기·생산 번갈아(합치기만 계속돼 에너지 120 정체)
         if getattr(main, 'psince', 0) >= 3 or free0 <= 4: skip_merge = False  # 코디 07:5x: 생산 3회마다 합치기 패스 강제, 빈칸 ≤4 면 합치기 우선
+        if getattr(main, 'msince', 0) >= 2 and free0 > 4: skip_merge = True  # 코디 11:1x: 태블릿 느릴 때(adb 4초) 합치기만 25분 이어져 생산 0·에너지 쌓임 → 합치기 2번마다 생산 1번 보장
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
@@ -861,7 +862,7 @@ def main(dur):
                             else: open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'생산기 합치기 {GNAME.get(kb)} Lv{lv0}→{GLV.get(kb)} (자동)\n')
                         done = True; break
                 if done: break
-        if done: stall = 0; main.psince = 0; main.nomerge = 0; continue
+        if done: stall = 0; main.psince = 0; main.nomerge = 0; main.msince = getattr(main, 'msince', 0) + 1; continue
         main.nomerge = getattr(main, 'nomerge', 0) + (0 if skip_merge else 1)  # 합칠 짝을 못 찾은 루프 수
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
@@ -899,6 +900,7 @@ def main(dur):
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
             main.psince = getattr(main, 'psince', 0) + (1 if ok else 0)
+            if ok: main.msince = 0
             main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
             if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
