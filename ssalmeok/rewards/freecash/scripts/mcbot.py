@@ -103,8 +103,7 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
         except Exception: pass
     gl = [k for k, v in bright if k in GENS]
     if gl and free0 > 4 and getattr(main, 'en0', 0) >= 100 and getattr(lite_step, 'alt', False):  # 에너지 상한 위면 생산·합치기 번갈아
-        lite_step.alt = False; g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
-        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(2.5); bump('produce', 1, GNAME.get(g, '?').replace(' ', '')); main.en0 -= 1; log('lite produce (energy cap)', g); return True
+        lite_step.alt = False; return lite_produce(gl, free0)
     lite_step.alt = True
     its = [(k, v) for k, v in bright if k not in GENS and LITE.get(k, 0) < time.time()]
     best = None
@@ -119,13 +118,21 @@ def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기
         else: LITE[ka] = LITE[kb] = time.time() + 900  # 잠긴 칸·다른 레벨 — 15분 제외
         log('lite merge', ka, '->', kb, '%.2f' % r, 'ok' if ok else 'no'); return True
     gl = [k for k, v in bright if k in GENS]
-    if gl and free0 > 2:
-        g = gl[getattr(lite_step, 'i', 0) % len(gl)]; lite_step.i = getattr(lite_step, 'i', 0) + 1
-        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(2.5); im2 = shot(fresh=True)  # 13:1x: 1.2초는 아이템이 날아가는 중이라 거짓 'no'·탭 간격 1초(사람 속도 아님)
-        ok = im2 is not None and sum(1 for k, v in cells(im2).items() if v[0] == 'open' and not v[1]) < free0
-        if ok: bump('produce', 1, GNAME.get(g, '?').replace(' ', ''))
-        log('lite produce', g, GNAME.get(g), 'ok' if ok else 'no'); return True
+    if gl and free0 > 2: return lite_produce(gl, free0)
     return False
+
+
+def lite_produce(gl, free0):  # 13:2x: 첫 탭은 선택만 됨 — 생성기를 번갈아 누르면 선택만 바뀌어 생산 0(55탭 헛수고). 같은 생성기를 이어서 누르고, 2번 연속 실패하면 다음 생성기
+    g = gl[getattr(lite_produce, 'i', 0) % len(gl)]
+    for n in range(2):
+        sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(2.5); im2 = shot(fresh=True)
+        ok = im2 is not None and sum(1 for k, v in cells(im2).items() if v[0] == 'open' and not v[1]) < free0
+        if ok: break
+    if ok: bump('produce', 1, GNAME.get(g, '?').replace(' ', '')); main.en0 = getattr(main, 'en0', 0) - 1; lite_produce.fail = 0
+    else:
+        lite_produce.fail = getattr(lite_produce, 'fail', 0) + 1
+        if lite_produce.fail >= 2: lite_produce.fail = 0; lite_produce.i = getattr(lite_produce, 'i', 0) + 1
+    log('lite produce', g, 'ok' if ok else 'no'); return True
 
 
 def stale_locks():  # 코디 01:1x: hw.busy 15분(일일 라운드는 hwbot 이 적은 상한)·hw.manual 40분 넘으면 자동 해제 + decision.log 경고
