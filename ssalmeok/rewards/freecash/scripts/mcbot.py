@@ -234,7 +234,7 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
     for _ in range(4):
         im = shot(fresh=True)
         if im is None: break
-        if re.search(r'패키지|가득한', ocr(im, 1470, 330, 400, 60) or ''): sh('input tap 1870 300'); time.sleep(2); continue  # 섬 들어갈 때 뜨는 유료 패키지 창(₩4,900)은 X(빨간 등대를 X 로 오인하지 않게 위치 고정)
+        if re.search(r'패키지|가득한', ocr(im, 1470, 300, 500, 70) or ''): sh('input tap 1870 300'); time.sleep(2); continue  # 섬 들어갈 때 뜨는 유료 패키지 창(₩4,900)은 X(빨간 등대를 X 로 오인하지 않게 위치 고정)
         bb = island_bubbles(im)
         if not bb: break
         sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); sh('input tap 1270 1120'); time.sleep(2.5); n += 1
