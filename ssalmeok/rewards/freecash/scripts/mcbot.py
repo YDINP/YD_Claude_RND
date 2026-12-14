@@ -622,11 +622,11 @@ def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB
 
 
 def mission_claim():  # 코디 23:2x 승인: '오늘의 임무' 무료 받기만(왼쪽 보상 열 x≈1600). 오른쪽 열(임무 패스 ₩ 잠금)·위쪽 패스/광고 새로고침 버튼은 절대 안 누름
-    sh('input tap 75 262'); time.sleep(2.5); n = 0
+    sh('input tap 75 262'); time.sleep(2.5); n = 0; opened = True
     for sweep in range(3):
         im = shot(None)
         if im is None: break
-        if not re.search(r'임무', ocr(im, 1470, 108, 200, 40) or ''): log('mission: window not open'); break
+        if not re.search(r'오늘의|임[무부]', ocr(im, 1470, 115, 300, 60) or ''): log('mission: window not open'); opened = sweep > 0; break  # '임무'를 '임부'로 읽음
         hsv = cv2.cvtColor(im[740:1500, 1540:1660], cv2.COLOR_BGR2HSV)
         m_ = cv2.inRange(hsv, (80, 120, 150), (95, 255, 255))  # 청록 '받기' 띠
         rows = [y for y in range(0, m_.shape[0], 4) if (m_[y] > 0).mean() > 0.5]
@@ -638,7 +638,7 @@ def mission_claim():  # 코디 23:2x 승인: '오늘의 임무' 무료 받기만
             y = 740 + (g[0] + g[-1]) // 2
             if 700 < y < 1500: sh(f'input tap 1600 {y}'); time.sleep(2.0); n += 1
         sh('input swipe 1470 1350 1470 950 700'); time.sleep(1.5)
-    sh('input tap 1878 108'); time.sleep(1.5)
+    if opened: sh('input tap 1878 108'); time.sleep(1.5)  # 창이 열렸을 때만 X
     log('mission claim', n); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'오늘의 임무 무료 받기 {n}회\n')
     return n
 
