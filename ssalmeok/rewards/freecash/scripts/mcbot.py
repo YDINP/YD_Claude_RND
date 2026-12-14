@@ -92,6 +92,15 @@ def log(*a):
 LITE = {'until': 0}  # 코디 13:0x: PC 부하(OCR 1회 5초 초과)면 3분간 OCR 없이 그림 매칭 합치기·생성기 탭 생산만
 
 
+def num_ocr(im, x0, y0, x1, y1, white=False):  # 코디 06:1x: 짧은 숫자(보석 34·버튼 20)는 Windows OCR 이 빈 글자 → 2배·세 번 이어 붙여 읽기(흰 글씨는 흑백 반전)
+    c = im[y0:y1, x0:x1]
+    if white: g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); c = cv2.cvtColor(np.where(g > 200, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+    c = cv2.resize(c, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST if white else cv2.INTER_CUBIC); row = np.hstack([c, c, c])
+    pad = np.full((300, 1400, 3), 255 if white else int(im[y0 + 2, x0 + 2].mean()), np.uint8); h, w = row.shape[:2]; pad[80:80 + h, 80:80 + w] = row
+    v = re.findall(r'\d+', ocr(pad, 80 + w // 2, 80 + h // 2, w // 2 + 30, h // 2 + 20) or '')
+    return int(max(set(v), key=v.count)) if v else None
+
+
 def en_ocr(im):  # 코디 06:1x: 에너지 한 자리('6'·'9')는 Windows OCR 이 빈 글자 → 칸을 2배로 키워 세 번 이어 붙여 읽고 가장 많은 값
     d = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22) or '')
     if d: return d
@@ -630,8 +639,10 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     im = shot(None)  # 코디 03:3x: 스트림 프레임에선 에너지 '19' 판독 실패(read fail 61 None) → 원본 screencap
     if im is None or not on_board(im): return False
     priceguard._cache.clear(); e0 = rd(im, 1240) or (str(main.en_last) if getattr(main, 'en_last', None) is not None else None)
-    try: g0 = int(open(T + 'mc_gems.txt').read().split()[0])  # 보석 숫자는 Windows OCR 이 못 읽음(빈 글자) → 23:52 화면 61 에서 충전마다 10씩 빼서 셈
-    except Exception: g0 = None
+    g0 = num_ocr(im, 1415, 35, 1520, 75)  # 06:1x: 화면에서 직접(세 번 이어 붙여 OCR)
+    if g0 is None:
+        try: g0 = int(open(T + 'mc_gems.txt').read().split()[0])
+        except Exception: g0 = None
     if g0 is None or e0 is None: log('gem energy: read fail', g0, e0); return False
     if int(g0) < 10: open(T + 'mc_gem.hold', 'w').write(f'gems {g0}'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 {g0} < 10 → 보석 충전 중단(mc_gem.hold)\n'); return False
     if int(e0) >= 20: return False
@@ -653,10 +664,15 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     if hit is None: close('energy card not found'); return False
     priceguard._cache.clear(); lab = ocr(im2, hit[0] + 140, hit[1] + 252, 140, 30) or ''; btn = ocr(im2, hit[0] + 140, hit[1] + 345, 120, 40) or ''
     if '에너' not in lab or GEM_BAD.search(btn): close(f'label/button check fail {lab!r} {btn!r}'); return False
+    price = num_ocr(im2, hit[0] + 130, hit[1] + 315, hit[0] + 220, hit[1] + 375, white=True)
+    if price is None or price > g0:  # 코디 06:0x: 다음 가격이 보유 보석보다 크면 중단(가격 못 읽으면 안 누름)
+        close(f'price {price} > gems {g0} -> stop'); open(T + 'mc_gem.hold', 'w').write(f'price {price} gems {g0}')
+        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 충전 중단: 에너지 100개 가격 {price} > 보유 보석 {g0} (mc_gem.hold)\n'); return False
     sh(f'input tap {hit[0] + 140} {hit[1] + 345}'); time.sleep(3)
     im4 = shot(None); priceguard._cache.clear()
     e1 = rd(im4, 1240) if im4 is not None else None
-    if im4 is not None: cv2.imwrite(T + 'mc_gem_after.jpg', cv2.resize(im4, (1472, 920))); g1 = g0 - 10; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+    if im4 is not None: cv2.imwrite(T + 'mc_gem_after.jpg', cv2.resize(im4, (1472, 920)))
+    g1 = g0 - price; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
     if re.search(r'보석을? *사용', mid or '') and not GEM_BAD.search(mid or ''):  # 코디 04:0x: '보석 사용 확인' 창(확인버튼을 클릭하여 보석을 사용합니다) → 초록 '확인'
         sh('input tap 1672 1234'); time.sleep(3); im4 = shot(None); priceguard._cache.clear()
         e1 = rd(im4, 1240) if im4 is not None else None; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
@@ -671,7 +687,8 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     im5 = shot(fresh=True); priceguard._cache.clear(); e2 = rd(im5, 1240) if im5 is not None else e1
     if im5 is not None and not on_board(im5): sh('input keyevent 4'); time.sleep(1.5)
     open(T + 'mc_gems.txt', 'w').write(f'{g1} {time.strftime("%m/%d %H:%M")}')
-    msg = f'MC 보석→에너지 충전: 보석 {g0}→{g1}(셈), 에너지 {e0}→{e2 or e1}'
+    g1 = (num_ocr(im5, 1415, 35, 1520, 75) if im5 is not None else None) or g1
+    msg = f'MC 보석→에너지 충전: 보석 {g0}→{g1}(가격 {price}), 에너지 {e0}→{e2 or e1}'
     log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + msg + '\n')
     main.en_last = int(e2 or e1 or e0); main.en_t = time.time(); return True
 
