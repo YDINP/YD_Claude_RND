@@ -45,11 +45,11 @@
     },
     {
       "name": "ySense",
-      "now": 0,
+      "now": 4.5,
       "unit": "$",
       "goal": 5.8,
       "goal_label": "PayPal €5",
-      "note": ""
+      "note": "12/14 PureSpectrum $4.50 완료(대기, 확정 전) — 사용자 응답"
     }
   ],
   "games": [
