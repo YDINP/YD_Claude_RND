@@ -961,8 +961,10 @@ def main(dur):
             fr = os.path.exists(T + 'mc.recycle_now'); fr and os.remove(T + 'mc.recycle_now')
             if mc_recycle(force=fr): continue
         if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
-        if on_board(im) and calm and time.time() - getattr(main, 'lvx_at', time.time() - 540) > 600: main.lvx_at = time.time(); level_check(im); continue
-        if on_board(im) and time.time() - getattr(main, 'isl_at', time.time() - 1500) > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
+        if not hasattr(main, 'lvx_at'): main.lvx_at = time.time() - 540  # 기동 1분 뒤 첫 판독(기본값을 매번 다시 계산하면 영원히 안 돎)
+        if on_board(im) and calm and time.time() - main.lvx_at > 600: main.lvx_at = time.time(); level_check(im); continue
+        if not hasattr(main, 'isl_at'): main.isl_at = time.time() - 1500  # 기동 5분 뒤 첫 섬 수령(10:3x 이후 같은 버그로 한 번도 안 돌았음)
+        if on_board(im) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
