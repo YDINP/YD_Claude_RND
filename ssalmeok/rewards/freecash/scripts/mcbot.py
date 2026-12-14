@@ -755,6 +755,8 @@ def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_
 
 
 BUILD = {'need': 45, 'at': 0}
+try: BUILD['last_need'] = int(open(T + 'mc_build_need.txt').read().split()[0])  # 재시작해도 이전 건설 필요량 기억
+except Exception: pass
 
 
 COINS = []
@@ -782,6 +784,18 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
     return f'coin {cur}/{need} coin/h {int(rate)} (납품 {int((gain - sale) / hrs)}·판매 {int(sale / hrs)}) build_eta {eta}h'
 
 
+def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, 이전 건설 필요량보다 작으면 의심 → 원본 크기 판독과 비교해 큰 쪽
+    c = cv2.resize(im2[742:802, 1042:1222], None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+    pad = np.full((600, 1200, 3), 255, np.uint8); pad[:180, :540] = c
+    got = []
+    for img_, args in ((pad, (270, 90, 280, 100)), (im2, (1132, 772, 90, 30))):
+        mm = re.search(r'(\d+)\s*\D\s*(\d{2,4})', ocr(img_, *args) or '')
+        if mm: got.append(mm)
+        if mm and int(mm.group(2)) >= BUILD.get('last_need', 0): return mm
+    if got: log('build need suspicious', [g.group(0) for g in got], 'last', BUILD.get('last_need'))
+    return max(got, key=lambda g: int(g.group(2))) if got else None
+
+
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
     imc = shot(fresh=True)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
@@ -794,8 +808,8 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']): return False  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
-    m = re.search(r'(\d+)\D(\d+)', ocr(im2, 1132, 772, 90, 30)) if im2 is not None else None  # '45/45' 가 '45145' 로 읽힘
-    if m: BUILD.setdefault('needs', []).append(int(m.group(2)[-3:])); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'])  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
+    m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
+    if m: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)])  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
         BUILD['short'] = False; sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
@@ -1041,7 +1055,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
