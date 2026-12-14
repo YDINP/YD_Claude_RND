@@ -205,6 +205,7 @@ def main(dur):
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()
             time.sleep(8); continue
         idle_since = None
+        if not getattr(main, 'saved', False): main.saved = True; cv2.imwrite('D:/Temp/freecash-work/t1/ds_board.png', img)  # 19:1x: 와일드·되돌리기 버튼 위치 확인용
         w = max(waste, key=lambda c: c[0])
         wr = rank(img, w[0], w[1])
         if wr is None:

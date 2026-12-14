@@ -759,7 +759,9 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
 
 
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
-    c = re.findall(r'\d+', ocr(im, 1680, 56, 70, 24))
+    if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
+    imc = shot(fresh=True)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
+    c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
     if c and int(c[0]) < 100000: COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
     near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
