@@ -433,7 +433,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
-CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '초밥4', '초밥5', '초밥6', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
+CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '새우 초밥', '연어 초밥', '초밥6', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 추억4', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
 ORDER = {'name': None, 'at': 0}
@@ -1343,6 +1343,15 @@ def main(dur):
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
+            absent = [w_ for w_ in want if w_ and not any(gcat(k) == w_ for k in gens)]  # 코디 02:4x: 랍스터 생산기가 소진돼 판에서 사라짐 → 초밥 카드만 붙잡고 14분 생산 0
+            if not pick and absent and len(absent) == len([w_ for w_ in want if w_]):
+                main.absent_since = getattr(main, 'absent_since', 0) or time.time()
+                if time.time() - main.absent_since > 180:  # 3분 넘게 원하는 생산기가 판에 없으면 다른 의뢰 계열 → 과일·스낵 → 아무 생산기로
+                    pick = [k for k in gs if gcat(k) in {gen_for(o) for o in ORDER.get('all') or []} - set(absent)] or [k for k in gs if gcat(k) in ('과일', '스낵')] or [k for k in gs if gcat(k) != '추억'] or gs
+                    if time.time() - getattr(main, 'abs_at', 0) > 300:
+                        main.abs_at = time.time(); log('wanted gen absent', absent, '-> produce other', [(k, GNAME.get(k)) for k in pick[:2]])
+                        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 필요한 생산기 {absent} 가 판에 없음(소진·창고) → 다른 생산기로 생산 {[GNAME.get(k) for k in pick[:2]]}\n')
+            else: main.absent_since = 0
             if not pick and en_now >= 90:  # 코디 22:5x: 에너지 90 이상(상한 100 직전)이면 회복분 버리지 않게 대기 없이 생산 — 의뢰 계열 → 그 밖(스낵·산호초 등 판매가 높은 쪽)
                 pick = [k for k in gs if gcat(k) in {gen_for(o) for o in ORDER.get('all') or []}] or [k for k in gs if gcat(k) != '추억'] or gs
                 if pick and time.time() - getattr(main, 'cap_at', 0) > 300: main.cap_at = time.time(); log('energy near cap', en_now, '-> produce anyway', [(k, GNAME.get(k)) for k in pick[:2]])
