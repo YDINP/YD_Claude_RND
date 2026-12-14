@@ -220,7 +220,14 @@ def main(dur):
             # 놓은 뒤 다른 앞면 카드로 이어질 수 있는 수를 먼저(연쇄가 길수록 덱을 덜 씀 — 레벨 18 연속 실패 대응)
             def chain(cr):
                 return sum(1 for c2, r2 in ranks if c2 is not cr[0] and r2 is not None and adj(r2, cr[1]))
-            (x, y, cw, ch), r = max(cands, key=chain)
+            def run(cur, left, depth=0):  # 코디 19:1x: 앞면 카드들로 이어지는 가장 긴 연쇄 길이(깊이 8 제한)
+                if depth >= 8: return 0
+                best = 0
+                for i, (c2, r2) in enumerate(left):
+                    if r2 is not None and adj(r2, cur): best = max(best, 1 + run(r2, left[:i] + left[i + 1:], depth + 1))
+                return best
+            known = [(c, r) for c, r in ranks if r is not None]
+            (x, y, cw, ch), r = max(cands, key=lambda cr: (run(cr[1], [k for k in known if k[0] is not cr[0]]), chain(cr), cr[0][1]))  # 가장 긴 연쇄 → 다음 수 많은 것 → 아래 줄(가린 카드를 여는 쪽)
             log('play', r, 'on', wr, (int(x), int(y))); tap(x + cw // 2, y + ch // 2); plays += 1; moved = (int(x), int(y))
         if not moved and end_screen(img):
             left = len(tab) + facedown(img)
