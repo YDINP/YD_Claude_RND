@@ -567,7 +567,14 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is not None and not order_open(im): time.sleep(1.2); im = shot(fresh=True)  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
-            if im is not None and not on_board(im): sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
+            if im is not None and not on_board(im):
+                it_ = ocr(im, 1470, 305, 500, 50)
+                if re.search(r'마리|오래|리의', it_):  # 15:5x: 이야기 카드는 품목 정보 창이 열림 — 제목·Lv 가 곧 의뢰 품목(아래 유료 배너는 안 누름) → X
+                    lvm = re.search(r'(\d+)', (ocr(im, 1472, 691, 160, 45) or '').replace('S', '5').replace('u', '4')); n_ = canon(it_)
+                    if lvm and 1 <= int(lvm.group(1)) <= 10: n_ = CHAINS[-1][int(lvm.group(1)) - 1]
+                    sh('input tap 1842 304'); time.sleep(1.2); log('story item info', repr(it_), '->', n_)
+                    cards.setdefault(ci, []); n_ in cards[ci] or cards[ci].append(n_); n_ in names or names.append(n_); nonord[ci] = 9; continue
+                sh('input keyevent 4'); time.sleep(1.2); log('order tap opened non-order window -> BACK')
             nonord[ci] = nonord.get(ci, 0) + 1
             if nonord[ci] >= 3 or (nonord[ci] >= 2 and ci not in cards): SKIPCARD[spans[ci][0] // 60] = time.time() + 600; log('card', ci, 'opens item info only -> skip 10min')
             continue
