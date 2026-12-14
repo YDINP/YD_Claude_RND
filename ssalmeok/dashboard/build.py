@@ -3,84 +3,133 @@ from datetime import datetime, timedelta
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SSAL = os.path.dirname(ROOT)
+REPO = os.path.dirname(SSAL)
 WORK = "D:/Temp/freecash-work"
 OUT = os.path.join(ROOT, "index.html")
 SNAP = os.path.join(ROOT, "snapshots.json")
+SUBMITTED = os.path.join(REPO, "reports", "공모전", "제출완료목록.md")
 USD = 1400
 
 LANE_NAMES = {
     "naver-points": "네이버 포인트", "contests": "공모전", "events": "이벤트", "life-channel": "생활 채널",
-    "platforms": "리워드 플랫폼", "rewards": "리워드 플랫폼", "freecash": "Freecash",
+    "platforms": "플랫폼", "rewards": "리워드", "freecash": "Freecash", "포인트": "네이버 포인트",
 }
+STATE = {"go": "진행", "wait": "대기", "user": "사용자 할 일", "hold": "보류", "low": "느림", "stop": "중지"}
+STATE_ORDER = {"user": 0, "go": 1, "wait": 2, "low": 3, "hold": 4, "stop": 5}
 
 CSS = """
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-:root{--bg:#f3f2ee;--panel:#fff;--line:#e2dfd7;--soft:#efede6;--ink:#1c1e1b;--ink2:#53584f;--ink3:#686c63;
---go:#22663f;--go-bg:#e2f1e7;--low:#7f560a;--low-bg:#f8eed8;--stop:#5f625b;--stop-bg:#ebeae5;--bad:#a8261e;--r:12px}
+:root{color-scheme:dark;
+--bg:#111412;--panel:#181c19;--raise:#1f241f;--line:#2a302b;--soft:#222823;
+--ink:#e6eae4;--ink2:#a8b0a5;--ink3:#868e83;
+--go:#6fd394;--go-bg:#1b3325;--wait:#e3b75a;--wait-bg:#372c14;--user:#8fb8ff;--user-bg:#1c2a44;
+--stop:#959c92;--stop-bg:#262a26;--bad:#ff8574;--bad-bg:#3d1f1b;--bar:#2e3a31;--r:10px}
+:root[data-theme=light]{color-scheme:light;
+--bg:#f3f2ee;--panel:#fff;--raise:#f8f7f3;--line:#e2dfd7;--soft:#efede6;
+--ink:#1c1e1b;--ink2:#4f544b;--ink3:#686c63;
+--go:#22663f;--go-bg:#e2f1e7;--wait:#7f560a;--wait-bg:#f8eed8;--user:#1f4f9e;--user-bg:#e3ecfb;
+--stop:#5f625b;--stop-bg:#ebeae5;--bad:#a8261e;--bad-bg:#fbe7e4;--bar:#dfe4dc}
 *{box-sizing:border-box}html{background:var(--bg)}
-body{margin:0;font:16px/1.55 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:var(--ink);font-feature-settings:'tnum' 1;-webkit-font-smoothing:antialiased}
-::selection{background:#cfe6d7}
-main{max-width:1180px;margin:0 auto;padding:28px 22px 70px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-h1{font-size:28px;letter-spacing:-.02em;margin:0;font-weight:760}
-.stamp{color:var(--ink3);font-size:13.5px}
-.live{display:flex;gap:8px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink2)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--stop)}.dot.go{background:#2e8a55}.dot.low{background:#d39a1c}.dot.bad{background:var(--bad)}
-h2{font-size:18px;font-weight:720;margin:34px 0 12px;letter-spacing:-.01em}
-h2 small{font-weight:500;color:var(--ink3);font-size:13.5px;margin-left:8px}
+body{margin:0;font:15px/1.55 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:var(--ink);
+font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+::selection{background:var(--go-bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--user);outline-offset:2px;border-radius:4px}
+main{max-width:1240px;margin:0 auto;padding:24px 22px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:-.02em;margin:0;font-weight:760}
+.stamp{color:var(--ink3);font-size:13px;margin-top:2px}
+.theme{font:inherit;font-size:13px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.theme:hover{color:var(--ink);border-color:var(--ink3)}
+h2{font-size:15px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+h2 small{font-weight:500;color:var(--ink3);font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-.kpi .k{font-size:13.5px;color:var(--ink2)}
-.kpi .v{font-size:30px;font-weight:760;letter-spacing:-.02em;line-height:1.25;margin-top:4px}
-.kpi .d{font-size:13.5px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.kpi{padding:16px 20px;border-left:1px solid var(--line);min-width:0}.kpi:first-child{border-left:0}
+.kpi .k{font-size:13px;color:var(--ink2)}
+.kpi .v{font-size:28px;font-weight:740;letter-spacing:-.02em;line-height:1.2;margin-top:4px;white-space:nowrap}
+.kpi .d{font-size:13px;margin-top:4px;color:var(--ink3)}
+.kpi .meter{margin-top:8px}
 .up{color:var(--go)}.down{color:var(--bad)}.flat{color:var(--ink3)}
-.kpi.alert .v{color:var(--bad)}
-.days{display:flex;align-items:flex-end;gap:10px;height:150px;padding:18px 18px 0}
-.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.day .bar{width:100%;max-width:54px;background:#cfd8cc;border-radius:6px 6px 0 0;min-height:3px}
-.day.today .bar{background:#2e8a55}
-.day .amt{font-size:12.5px;color:var(--ink2);margin-bottom:4px;white-space:nowrap}
-.daylabels{display:flex;gap:10px;padding:6px 18px 14px;border-top:1px solid var(--soft)}
-.daylabels span{flex:1;text-align:center;font-size:12.5px;color:var(--ink3)}
-.daylabels span.today{color:var(--ink);font-weight:650}
+.meter{height:6px;background:var(--bar);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--go);border-radius:3px}
+.meter.wait i{background:var(--wait)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--stop);margin-right:5px;vertical-align:1px}
+.dot.go{background:var(--go)}.dot.low{background:var(--wait)}.dot.bad{background:var(--bad)}
+.tag{display:inline-block;white-space:nowrap;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:5px;font-weight:600}
+.tag.go{background:var(--go-bg);color:var(--go)}.tag.wait,.tag.low{background:var(--wait-bg);color:var(--wait)}
+.tag.user{background:var(--user-bg);color:var(--user)}.tag.stop,.tag.hold{background:var(--stop-bg);color:var(--stop)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.todo{border-color:color-mix(in srgb,var(--user) 45%,var(--line))}
+.todo .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 16px;border-top:1px solid var(--soft)}
+.todo .row:first-child{border-top:0}
+.todo .t{font-weight:640}.todo .w{grid-column:1/2;font-size:13px;color:var(--ink2)}
+.todo .row .due{grid-row:1/3;grid-column:2;align-self:center}
+.todo .gate .t{font-weight:560;color:var(--ink2);font-size:14px}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:grid;grid-template-columns:64px 48px 1fr;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid var(--soft);font-size:14px}
+.dl li:first-child{border-top:0}
+.dl .date{color:var(--ink2);font-size:13px}
+.dl .dd{font-size:12.5px;font-weight:650;color:var(--ink3);text-align:right}
+.dl .dd.hot{color:var(--bad)}.dl .dd.near{color:var(--wait)}
+.dl .who{font-size:12px;color:var(--user);margin-left:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-left:auto;font-weight:500}
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.plat.user{border-color:color-mix(in srgb,var(--user) 40%,var(--line))}
+.plat .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plat .name{font-weight:700;font-size:15px}.plat .kind{font-size:12px;color:var(--ink3);margin-left:6px;font-weight:500}
+.plat .amt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.plat .amt b{font-size:19px;font-weight:720;letter-spacing:-.01em}
+.plat .amt span{font-size:12.5px;color:var(--ink3)}
+.plat .now{font-size:13.5px;color:var(--ink2)}
+.plat .next{font-size:13.5px;color:var(--ink)}.plat .next::before{content:'다음 ';color:var(--ink3)}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:11px 16px;border-top:1px solid var(--soft);vertical-align:top;font-size:14.5px}
-th{background:#f8f7f3;font-weight:600;color:var(--ink2);font-size:13px;border-top:0}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--soft);vertical-align:top;font-size:14px}
+th{background:var(--raise);font-weight:600;color:var(--ink2);font-size:12.5px;border-top:0;white-space:nowrap}
 td.num,th.num{text-align:right;white-space:nowrap}
 td.name{font-weight:640;white-space:nowrap}
-.games{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;display:flex;flex-direction:column;gap:6px}
-.game.stop{background:#f7f6f2}
-.game .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.game .name{font-weight:700;font-size:16.5px}
-.game .meta{font-size:12.5px;color:var(--ink3)}
-.game .next{font-size:15px;font-weight:620}
-.game .now{font-size:14px;color:var(--ink2)}
-.game.stop .name,.game.stop .next{color:var(--stop)}
-.tag{white-space:nowrap;font-size:12.5px;padding:2px 10px;border-radius:999px;font-weight:560}
-.tag.go{background:var(--go-bg);color:var(--go)}.tag.low{background:var(--low-bg);color:var(--low)}.tag.stop{background:var(--stop-bg);color:var(--stop)}
-.bal{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 16px;border-top:1px solid var(--soft)}
-.bal:first-child{border-top:0}
-.bal .n{font-weight:640}.bal .v{font-weight:720;text-align:right}
-.bal .meter{grid-column:1/-1;height:7px;background:#ebe8e0;border-radius:4px;overflow:hidden;margin:4px 0 2px}
-.bal .meter i{display:block;height:100%;background:#2e8a55}
-.bal .g{font-size:13px;color:var(--ink2)}.bal .dd{font-size:13px;text-align:right}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+td.sub{color:var(--ink2);font-size:13px}
+.days{display:flex;align-items:flex-end;gap:10px;height:120px;padding:16px 16px 0}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.day .bar{width:100%;max-width:46px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.day.today .bar{background:var(--go)}
+.day .amt{font-size:12px;color:var(--ink2);margin-bottom:4px;white-space:nowrap}
+.daylabels{display:flex;gap:10px;padding:6px 16px 12px;border-top:1px solid var(--soft)}
+.daylabels span{flex:1;text-align:center;font-size:12px;color:var(--ink3)}
+.daylabels span.today{color:var(--ink);font-weight:650}
 .tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:58px 96px 1fr;gap:10px;padding:10px 16px;border-top:1px solid var(--soft);font-size:14.5px}
+.tl li{display:grid;grid-template-columns:92px 92px 1fr;gap:10px;padding:9px 16px;border-top:1px solid var(--soft);font-size:14px}
 .tl li:first-child{border-top:0}
-.tl .time{color:var(--ink3);font-size:13px;padding-top:1px}
-.lane{align-self:start;justify-self:start;font-size:12.5px;padding:1px 8px;border-radius:6px;background:#eef0ea;color:#3d443a;white-space:nowrap}
-.tl li.warn{background:#fff7f5}
+.tl .time{color:var(--ink3);font-size:12.5px;padding-top:1px;white-space:nowrap}
+.lane{align-self:start;justify-self:start;font-size:12px;padding:1px 7px;border-radius:5px;background:var(--raise);color:var(--ink2);white-space:nowrap;border:1px solid var(--line)}
+.tl li.warn .body::before{content:'주의 ';color:var(--bad);font-weight:650}
 .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-details{margin-top:10px}details>summary{cursor:pointer;color:var(--ink2);font-size:14px;padding:6px 0}
-.gate{padding:12px 16px;border-top:1px solid var(--soft)}.gate:first-child{border-top:0}
-.gate .t{font-weight:620}.gate .d{font-size:13.5px;color:var(--ink2);margin-top:2px}
-.mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12.5px;color:#3d423b;word-break:break-all}
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.games{grid-template-columns:1fr}.two{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:52px 1fr}.tl .lane{display:none}.panel{overflow-x:auto}}
+details{margin-top:10px}
+details>summary{cursor:pointer;color:var(--ink2);font-size:13.5px;padding:8px 2px;list-style-position:inside}
+details>summary:hover{color:var(--ink)}
+details.fold>summary{padding:10px 16px;border-top:1px solid var(--soft)}
+code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12.5px;background:var(--raise);padding:0 4px;border-radius:4px}
+.mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;color:var(--ink2);word-break:break-all}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:4px 16px}
+.shelf div{padding:8px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.shelf b{font-weight:640;margin-right:8px}.shelf span{color:var(--ink2)}
+@media (max-width:980px){.plats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
+.duo{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:78px 1fr}.tl .lane{display:none}.panel{overflow-x:auto}}
+@media (max-width:560px){main{padding:16px 12px 48px}.kpi{padding:13px 14px}.kpi .v{font-size:22px}.plats{grid-template-columns:minmax(0,1fr)}
+.shelf{grid-template-columns:minmax(0,1fr)}.games .later{display:none}th,td{padding:9px 10px}}
 """
+
+THEME_JS = """<script>
+(function(){var r=document.documentElement,k='ssalmeok-theme';var t=localStorage.getItem(k);if(t)r.dataset.theme=t;
+window.toggleTheme=function(){var n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;localStorage.setItem(k,n);
+var b=document.getElementById('themebtn');if(b)b.textContent=n==='light'?'어두운 테마':'밝은 테마'};
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themebtn');if(b)b.textContent=r.dataset.theme==='light'?'어두운 테마':'밝은 테마'});
+var o=JSON.parse(sessionStorage.getItem('ssalmeok-open')||'{}');
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('details[id]').forEach(function(d){if(o[d.id])d.open=true;
+d.addEventListener('toggle',function(){o[d.id]=d.open;sessionStorage.setItem('ssalmeok-open',JSON.stringify(o))})})});
+})();</script>"""
 
 
 def read(path):
@@ -123,7 +172,7 @@ def won(v, unit):
     return v * USD if unit == "$" else v
 
 
-def delta(cur, prev, unit):
+def delta(cur, prev, unit, word="어제보다 "):
     if prev is None:
         return "<span class='flat'>어제 기록 없음</span>"
     d = cur - prev
@@ -131,7 +180,7 @@ def delta(cur, prev, unit):
         return "<span class='flat'>어제와 같음</span>"
     cls = "up" if d > 0 else "down"
     sign = "+" if d > 0 else "−"
-    return f"<span class='{cls}'>어제보다 {sign}{money(abs(d), unit)}</span>"
+    return f"<span class='{cls}'>{word}{sign}{money(abs(d), unit)}</span>"
 
 
 def age_min(path):
@@ -139,7 +188,37 @@ def age_min(path):
 
 
 def tone(m):
-    return "bad" if m is None else ("go" if m < 6 else ("low" if m < 20 else "bad"))
+    return "bad" if m is None else ("go" if m < 15 else ("low" if m < 45 else "bad"))
+
+
+def ago(m):
+    return "기록 없음" if m is None else ("방금" if m < 1 else (f"{m:.0f}분 전" if m < 90 else f"{m / 60:.0f}시간 전"))
+
+
+def parse_md_date(s, year):
+    m = re.search(r"(\d{1,2})/(\d{1,2})", s)
+    if not m:
+        return None
+    try:
+        return datetime(year, int(m.group(1)), int(m.group(2)))
+    except ValueError:
+        return None
+
+
+def parse_timeline(now):
+    out, cur = [], None
+    for l in read(os.path.join(ROOT, "timeline.md")).splitlines():
+        m = re.match(r"^- (?:(\d+)/(\d+) )?(\d{1,2}:\d\dx?|\d{1,2}:\dx)\s+(?:\*\*\[(.+?)\]\*\*\s*)?(.*)$", l)
+        if not m:
+            continue
+        mo, dy, tm, lane, body = m.groups()
+        if mo:
+            cur = (int(mo), int(dy))
+        if not cur:
+            continue
+        out.append((cur, tm, lane or "", body))
+    out.sort(key=lambda x: (x[0], x[1].replace("x", "0")))
+    return out
 
 
 def build():
@@ -151,71 +230,164 @@ def build():
     ledger = read(os.path.join(SSAL, "LEDGER.md"))
     lanes = md_table(status, "레인 상태")
     gates = [g for g in md_table(status, "사용자 결정 대기")
-             if g and g[0].startswith("G") and not re.search(r"결정됨|해소|착수함", " ".join(g[2:4]))]
+             if g and g[0].startswith("G") and not re.search(r"결정됨|해소|착수함|결정:", " ".join(g[2:4]))]
+    results = md_table(status, "결과 대기 중인 응모")
 
     led = [[c.strip() for c in l.strip().strip("|").split("|")] for l in ledger.splitlines() if re.match(r"^\| 20\d\d-", l)]
 
     def amt(r):
         d = re.sub(r"[^\d]", "", r[3]) if len(r) > 3 else ""
-        return int(d) if d else 0
+        return int(d) if d and "$" not in r[3] else 0
 
     days = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(6, -1, -1)]
     by_day = {d: sum(amt(r) for r in led if r[0] == d) for d in days}
-    def n_entries(r):
-        m = re.search(r"응모\s*(\d+)\s*건", r[2])
-        return int(m.group(1)) if m else 1
-    entries = {d: sum(n_entries(r) for r in led if r[0] == d and r[1] in ("events", "contests") and amt(r) == 0) for d in days}
 
+    sub = read(SUBMITTED)
+    nums = [int(x) for x in re.findall(r"^\|\s*(\d+)\s*\|", sub, re.M)]
+    sub_total = max(nums) if nums else 0
+    tag_today = f"{now.month}/{now.day}("
+    sub_today = sum(1 for l in sub.splitlines() if re.match(r"^\|\s*\d+\s*\|", l) and l.rstrip().rstrip("|").strip().split("|")[-1].strip().startswith(tag_today))
+
+    balances = t.get("balances", [])
+    bal = {b["name"]: b for b in balances}
     snaps = json.loads(read(SNAP) or "{}")
-    snaps[today] = {b["name"]: b["now"] for b in t.get("balances", [])}
+    snaps[today] = {b["name"]: b["now"] for b in balances}
     with open(SNAP, "w", encoding="utf-8", newline="") as f:
         json.dump(dict(sorted(snaps.items())[-60:]), f, ensure_ascii=False, indent=1)
     prev_days = [d for d in sorted(snaps) if d < today]
     prev = snaps[prev_days[-1]] if prev_days else {}
 
-    tl = []
-    for l in read(os.path.join(ROOT, "timeline.md")).splitlines():
-        m = re.match(r"^- (\d+)/(\d+) (\S+) \*\*\[(.+?)\]\*\* (.*)$", l)
-        if m:
-            tl.append(m.groups())
-    y = now - timedelta(days=1)
-    tl_today = [x for x in tl if (x[0], x[1]) == (str(now.month), str(now.day))]
-    tl_yest_n = sum(1 for x in tl if (x[0], x[1]) == (str(y.month), str(y.day)))
-
-    games = t.get("games", [])
-    balances = t.get("balances", [])
     bal_total = sum(won(b["now"], b["unit"]) for b in balances)
     bal_prev = sum(won(prev[b["name"]], b["unit"]) for b in balances if b["name"] in prev)
     bal_comp = sum(won(b["now"], b["unit"]) for b in balances if b["name"] in prev)
-    fc = next((b for b in balances if b["name"] == "Freecash"), None)
+    fc = bal.get("Freecash")
+
+    games = t.get("games", [])
+    active = [g for g in games if g.get("tone") != "stop"]
+    stopped = [g for g in games if g.get("tone") == "stop"]
+    logs = [("태블릿1", [f"{WORK}/t1/decision.log", f"{WORK}/t1/progress.log", f"{WORK}/t1/mc_state.txt"]),
+            ("태블릿2", [f"{WORK}/t2/decision.log", os.path.join(SSAL, "rewards/tablet2/progress.log")])]
+    log_age = {lab: min([m for m in map(age_min, ps) if m is not None], default=None) for lab, ps in logs}
+    bots = [g for g in games if g.get("tone") == "go" and tone(log_age.get(g["tablet"])) != "bad"]
 
     h = []
     a = h.append
-    a("<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><meta http-equiv='refresh' content='60'>"
-      "<meta name='viewport' content='width=device-width,initial-scale=1'><title>쌀먹 현황판</title>"
-      f"<style>{CSS}</style></head><body><main>")
+    a("<!DOCTYPE html><html lang='ko' data-theme='dark'><head><meta charset='utf-8'><meta http-equiv='refresh' content='60'>"
+      "<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark light'>"
+      f"<title>쌀먹 현황판</title><style>{CSS}</style>{THEME_JS}</head><body><main>")
 
-    a(f"<header><div><h1>쌀먹 현황판</h1><div class='stamp'>{now:%m월 %d일 %H:%M} 기준 · 1분마다 자동 새로고침</div></div><div class='live'>")
-    for label, path in [("태블릿1", f"{WORK}/t1/decision.log"), ("태블릿2", f"{WORK}/t2/decision.log")]:
-        m = age_min(path)
-        txt = "없음" if m is None else ("방금" if m < 1 else f"{m:.0f}분 전")
-        a(f"<span class='chip'><span class='dot {tone(m)}'></span>{label} 봇 {txt}</span>")
-    a("</div></header>")
+    a(f"<header><div><h1>쌀먹 현황판</h1><div class='stamp'>{now:%m월 %d일 %H:%M} 기준 · 1분마다 새로고침 · 수치 {html.escape(t.get('updated', ''))} 확인</div></div>"
+      "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></header>")
 
-    d_today, d_yest = by_day[today], by_day[yest]
-    a("<div class='kpis'>")
-    a(f"<div class='kpi'><div class='k'>오늘 적립 (장부)</div><div class='v'>₩{d_today:,}</div><div class='d'>{delta(d_today, d_yest, '원')}</div></div>")
+    # KPI strip
+    a("<section class='kpis' aria-label='핵심 숫자'>")
     dtxt = delta(bal_comp, bal_prev, "원") if prev else "<span class='flat'>어제 기록 없음</span>"
-    a(f"<div class='kpi'><div class='k'>잔액 합계 (원 환산)</div><div class='v'>₩{bal_total:,.0f}</div><div class='d'>{dtxt}</div></div>")
+    a(f"<div class='kpi'><div class='k'>총 적립 · 잔액 합계</div><div class='v'>₩{bal_total:,.0f}</div>"
+      f"<div class='d'>플랫폼 {len(balances)}곳 · 달러는 ₩{USD:,} 환산</div></div>")
     if fc:
         left = max(0, fc["goal"] - fc["now"])
-        a(f"<div class='kpi'><div class='k'>Freecash 첫 출금까지</div><div class='v'>₩{left:,.0f}</div><div class='d'>{delta(fc['now'], prev.get('Freecash'), '원')}</div></div>")
-    a(f"<div class='kpi{' alert' if gates else ''}'><div class='k'>내가 결정할 일</div><div class='v'>{len(gates)}건</div>"
-      f"<div class='d flat'>응모 오늘 {entries[today]}건 · 어제 {entries[yest]}건</div></div>")
+        pct = min(100, fc["now"] / fc["goal"] * 100)
+        a(f"<div class='kpi'><div class='k'>첫 출금까지 · Freecash</div><div class='v'>₩{left:,.0f}</div>"
+          f"<div class='meter' role='img' aria-label='{pct:.0f}%'><i style='width:{pct:.1f}%'></i></div>"
+          f"<div class='d'>₩{fc['now']:,.0f} / ₩{fc['goal']:,.0f} · {pct:.0f}%</div></div>")
+    if prev:
+        dv = bal_comp - bal_prev
+        cls = "up" if dv > 0.5 else ("down" if dv < -0.5 else "flat")
+        vtxt = f"<span class='{cls}'>{'+' if dv > 0.5 else ('−' if dv < -0.5 else '±')}₩{abs(dv):,.0f}</span>"
+    else:
+        vtxt = "<span class='flat'>—</span>"
+    a(f"<div class='kpi'><div class='k'>오늘 증감 · 잔액 기준</div><div class='v'>{vtxt}</div>"
+      f"<div class='d'>{prev_days[-1][5:].replace('-', '/') + ' 대비 · ' if prev_days else ''}응모 오늘 {sub_today}건</div></div>")
+    chips = " · ".join(f"<span class='dot {tone(log_age[l])}'></span>{l} {ago(log_age[l])}" for l, _ in logs)
+    a(f"<div class='kpi'><div class='k'>활성 봇</div><div class='v'>{len(bots)}<span style='font-size:16px;color:var(--ink3);font-weight:600'> / {len(active)}개</span></div>"
+      f"<div class='d'>{chips}</div></div>")
+    a("</section>")
+
+    # user to-do + deadlines
+    todo = t.get("todo", [])
+    a("<div class='duo'><div>")
+    a(f"<h2>사용자 할 일 <small>{len(todo)}건 · 에이전트가 대신 못 하는 일</small></h2><div class='panel todo'>")
+    for it in sorted(todo, key=lambda x: x.get("due") or "9999"):
+        due = ""
+        if it.get("due"):
+            dd = (datetime.strptime(it["due"], "%Y-%m-%d").date() - now.date()).days
+            due = f"<span class='tag {'bad' if dd <= 0 else ('wait' if dd <= 3 else 'stop')} due'>{'오늘' if dd == 0 else ('지남' if dd < 0 else f'D-{dd}')}</span>"
+        a(f"<div class='row'><span class='t'>{html.escape(it['what'])}</span>{due}<span class='w'>{html.escape(it.get('why', ''))}</span></div>")
+    for g in gates:
+        g = (g + [""] * 5)[:5]
+        a(f"<div class='row gate'><span class='t clip'>{html.escape(g[0])} · {inline(g[2])}</span><span class='w clip'>{inline(g[3])}</span></div>")
+    a("</div></div><div>")
+
+    dls = []
+    for d in t.get("deadlines", []):
+        dls.append((datetime.strptime(d["date"], "%Y-%m-%d"), d["what"], d.get("kind", "")))
+    for r in results:
+        dt = parse_md_date(r[0], now.year) if r else None
+        if dt:
+            dls.append((dt, f"발표 · {plain(r[1])}", "wait"))
+    dls = sorted([x for x in dls if x[0].date() >= now.date()], key=lambda x: x[0])[:10]
+    a(f"<h2>마감 임박 <small>{len(dls)}건 · 오늘부터</small></h2><div class='panel'><ul class='dl'>")
+    for dt, what, kind in dls:
+        dd = (dt.date() - now.date()).days
+        cls = "hot" if dd <= 1 else ("near" if dd <= 4 else "")
+        who = "<span class='who'>사용자</span>" if kind == "user" else ""
+        a(f"<li><span class='date'>{dt.month}/{dt.day} ({'월화수목금토일'[dt.weekday()]})</span>"
+          f"<span class='dd {cls}'>{'오늘' if dd == 0 else f'D-{dd}'}</span><span>{html.escape(what)}{who}</span></li>")
+    if not dls:
+        a("<li><span></span><span></span><span class='flat'>남은 마감 없음</span></li>")
+    a("</ul></div></div></div>")
+
+    # platforms
+    plats = sorted(t.get("platforms", []), key=lambda p: STATE_ORDER.get(p.get("state"), 9))
+    counts = {k: sum(1 for p in plats if p.get("state") == k) for k in ("go", "wait", "user")}
+    a(f"<h2>플랫폼 <small>{len(plats)}곳</small><span class='legend'>"
+      f"<span><span class='dot go'></span>진행 {counts['go']}</span><span><span class='dot low'></span>대기 {counts['wait']}</span>"
+      f"<span><span class='dot' style='background:var(--user)'></span>사용자 할 일 {counts['user']}</span></span></h2><div class='plats'>")
+    for p in plats:
+        st = p.get("state", "wait")
+        a(f"<article class='plat {st}'><div class='top'><span><span class='name'>{html.escape(p['name'])}</span>"
+          f"<span class='kind'>{html.escape(p.get('kind', ''))}</span></span><span class='tag {st}'>{STATE.get(st, st)}</span></div>")
+        b = bal.get(p.get("balance", ""))
+        if b:
+            pct = min(100, b["now"] / b["goal"] * 100) if b.get("goal") else 100
+            a(f"<div class='amt'><b>{money(b['now'], b['unit'])}</b><span>{html.escape(b['goal_label'])}</span></div>"
+              f"<div class='meter{' wait' if b.get('pending') else ''}'><i style='width:{pct:.1f}%'></i></div>"
+              f"<div class='now'>{delta(b['now'], prev.get(b['name']), b['unit'])}</div>")
+        if p.get("entries"):
+            a(f"<div class='amt'><b>누계 {sub_total}건</b><span>오늘 {sub_today}건 제출</span></div>")
+        a(f"<div class='now'>{html.escape(p['now'])}</div><div class='next'>{html.escape(p['next'])}</div></article>")
     a("</div>")
 
+    # games
+    a(f"<h2>태블릿 게임 <small>돌고 있는 {len(active)}개 · 다음 보상 기준</small></h2><div class='panel games'><table>"
+      "<tr><th>게임</th><th>상태</th><th>지금</th><th>다음 보상</th><th class='later'>그다음</th></tr>")
+    for g in sorted(active, key=lambda g: (STATE_ORDER.get(g.get("tone"), 9), g["tablet"])):
+        tn = g.get("tone", "go")
+        a(f"<tr><td class='name'>{html.escape(g['game'])}<div class='sub' style='font-weight:400;color:var(--ink3);font-size:12.5px'>{html.escape(g['tablet'])} · {html.escape(g['wall'])}</div></td>"
+          f"<td><span class='tag {tn}'>{STATE.get(tn, tn)}</span></td><td class='sub'>{html.escape(g['now'])}</td>"
+          f"<td>{html.escape(g['next'])}</td><td class='sub later'>{html.escape(g.get('later', ''))}</td></tr>")
+    a("</table></div>")
+
+    # timeline + daily chart
+    tl = parse_timeline(now)
+    recent = list(reversed(tl))[:60]
+    tl_today = sum(1 for x in tl if x[0] == (now.month, now.day))
+    a("<div class='duo'><div>")
+    a(f"<h2>최근 기록 <small>오늘 {tl_today}건 · 최신 20줄</small></h2><div class='panel'><ul class='tl'>")
+    for i, ((mo, dy), tm, lane, body) in enumerate(recent):
+        if i == 20:
+            a(f"</ul><details class='fold' id='tl-more'><summary>이전 기록 {len(recent) - 20}줄 더 보기</summary><ul class='tl'>")
+        lab = tm if (mo, dy) == (now.month, now.day) else f"{mo}/{dy} {tm}"
+        warn = "warn" if "⚠" in body else ""
+        body = body.replace("⚠", "").strip()
+        a(f"<li class='{warn}'><span class='time'>{html.escape(lab)}</span><span class='lane'>{html.escape(LANE_NAMES.get(lane, lane) or '기록')}</span>"
+          f"<span class='clip body' title='{html.escape(plain(body))}'>{inline(body)}</span></li>")
+    if not recent:
+        a("<li><span></span><span></span><span class='flat'>아직 기록 없음</span></li>")
+    a("</ul>" + ("</details>" if len(recent) > 20 else "") + "</div></div><div>")
+
     mx = max(by_day.values()) or 1
-    a("<h2>일별 적립 <small>최근 7일 · 장부 기준(원 환산)</small></h2><div class='panel'><div class='days'>")
+    a("<h2>일별 적립 <small>최근 7일 · 장부 원화분</small></h2><div class='panel'><div class='days'>")
     for d in days:
         v = by_day[d]
         a(f"<div class='day{' today' if d == today else ''}'><div class='amt'>₩{v:,}</div><div class='bar' style='height:{max(2, v / mx * 100):.0f}%'></div></div>")
@@ -225,57 +397,29 @@ def build():
         a(f"<span class='{'today' if d == today else ''}'>{lab}</span>")
     a("</div></div>")
 
-    a("<h2>태블릿 게임 <small>다음 보상 기준</small></h2><div class='games'>")
-    order = {"go": 0, "low": 1, "stop": 2}
-    for g in sorted(games, key=lambda g: (order.get(g.get("tone"), 1), g["tablet"])):
-        tn = g.get("tone", "go")
-        a(f"<div class='game {tn}'><div class='top'><div><div class='name'>{html.escape(g['game'])}</div>"
-          f"<div class='meta'>{html.escape(g['tablet'])} · {html.escape(g['wall'])}</div></div>"
-          f"<span class='tag {tn}'>{html.escape(g['state'])}</span></div>"
-          f"<div class='next'>다음 {html.escape(g['next'])}</div><div class='now'>지금 {html.escape(g['now'])}</div></div>")
-    a("</div>")
-
-    a("<div class='two'><div>")
-    a(f"<h2>오늘 한 일 <small>{len(tl_today)}건 · 어제 {tl_yest_n}건</small></h2><div class='panel'><ul class='tl'>")
-    recent = list(reversed(tl_today))
-    for i, (_, _, tm, lane, body) in enumerate(recent):
-        if i == 12:
-            a("</ul><details style='margin:0'><summary style='padding:10px 16px'>이전 기록 " + str(len(recent) - 12) + "건 더 보기</summary><ul class='tl'>")
-        warn = "warn" if "⚠" in body else ""
-        a(f"<li class='{warn}'><span class='time'>{html.escape(tm)}</span><span class='lane'>{html.escape(lane)}</span>"
-          f"<span class='clip' title='{html.escape(plain(body))}'>{inline(body)}</span></li>")
-    if not tl_today:
-        a("<li><span></span><span></span><span class='flat'>아직 기록 없음</span></li>")
-    a("</ul>" + ("</details>" if len(tl_today) > 12 else "") + "</div></div><div>")
-
-    a("<h2>잔액 · 출금 목표</h2><div class='panel'>")
-    for b in balances:
-        pct = min(100, b["now"] / b["goal"] * 100) if b.get("goal") else 100
-        a(f"<div class='bal'><span class='n'>{html.escape(b['name'])}</span><span class='v'>{money(b['now'], b['unit'])}</span>"
-          f"<div class='meter'><i style='width:{pct:.1f}%'></i></div>"
-          f"<span class='g'>{html.escape(b['goal_label'])}</span><span class='dd'>{delta(b['now'], prev.get(b['name']), b['unit'])}</span></div>")
-    a("</div>")
-
-    if gates:
-        a(f"<h2>내가 결정할 일 <small>{len(gates)}건</small></h2><div class='panel'>")
-        for r in gates:
-            r = (r + [""] * 5)[:5]
-            a(f"<div class='gate'><div class='t clip'>{inline(r[2])}</div><div class='d clip'>{inline(r[3])}</div></div>")
-        a("</div>")
-    a("</div></div>")
-
     a("<h2>레인별 최근 실행</h2><div class='panel'><table><tr><th>레인</th><th>마지막</th><th>결과</th></tr>")
     for r in lanes:
         r = (r + [""] * 5)[:5]
-        a(f"<tr><td class='name'>{inline(LANE_NAMES.get(r[0], r[0]))}</td><td style='white-space:nowrap'>{inline(r[2])}</td>"
+        if r[0] in ("freecash (태블릿)",) or r[0].startswith("태블릿2"):
+            continue
+        a(f"<tr><td class='name'>{inline(LANE_NAMES.get(r[0], r[0]))}</td><td style='white-space:nowrap' class='sub'>{inline(r[2])}</td>"
           f"<td><span class='clip' title='{html.escape(plain(r[3]))}'>{inline(r[3])}</span></td></tr>")
-    a("</table></div>")
+    a("</table></div></div></div>")
 
-    a("<details><summary>장부 최근 15줄 · 봇 원본 기록 펼치기</summary><div class='panel'><table><tr><th>날짜</th><th>내용</th><th class='num'>원</th></tr>")
+    # shelved
+    shelved = t.get("shelved", [])
+    a(f"<details id='shelf'><summary>보류 · 종료 {len(shelved) + len(stopped)}건</summary><div class='panel'><div class='shelf'>")
+    for s in shelved:
+        a(f"<div><b>{html.escape(s['name'])}</b><span>{html.escape(s['why'])}</span></div>")
+    for g in stopped:
+        a(f"<div><b>{html.escape(g['game'])}</b><span>{html.escape(g['tablet'])} · {html.escape(g['now'])}</span></div>")
+    a("</div></div></details>")
+
+    a("<details id='raw'><summary>장부 최근 15줄 · 봇 원본 기록</summary><div class='panel'><table><tr><th>날짜</th><th>내용</th><th class='num'>금액</th></tr>")
     for r in sorted(led, key=lambda r: r[0], reverse=True)[:15]:
         r = (r + [""] * 5)[:5]
-        a(f"<tr><td style='white-space:nowrap'>{html.escape(r[0][5:])}</td><td>{inline(r[2])}</td><td class='num'>{inline(r[3])}</td></tr>")
-    a("</table></div><div class='panel' style='margin-top:12px'><table>")
+        a(f"<tr><td style='white-space:nowrap' class='sub'>{html.escape(r[0][5:])}</td><td>{inline(r[2])}</td><td class='num'>{inline(r[3])}</td></tr>")
+    a("</table></div><div class='panel' style='margin-top:10px'><table>")
     for label, path in [("태블릿1 진행", f"{WORK}/t1/progress.log"), ("태블릿1 판단", f"{WORK}/t1/decision.log"),
                         ("태블릿2 진행", os.path.join(SSAL, "rewards/tablet2/progress.log")), ("태블릿2 판단", f"{WORK}/t2/decision.log")]:
         a(f"<tr><td class='name'>{label}</td><td class='mono'>{html.escape(tail(path)[:300])}</td></tr>")
