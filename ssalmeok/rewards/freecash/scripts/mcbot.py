@@ -281,6 +281,11 @@ def probe(k):
             if ORDER.get('name') == old_: ORDER['name'] = nm
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
+    if re.search(r'내용물', t or '') and '생산' not in (t or '') and getattr(main, 'free_last', 0) >= 2:  # 코디 21:3x 허용: 랜덤 상자 = 무료 두 번째 탭으로 열기(빈칸 2 이상일 때만), 가격·보석·₩ 보이면 닫기
+        sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(2.0); imb = shot(None); tb = ocr(imb, 1470, 920, 700, 500) if imb is not None and not on_board(imb) else ''  # 창이 떴을 때만 가격 글자 검사
+        if re.search(r'₩|원|보석|젬|구매|KRW|\d+,\d{3}', tb or ''): sh('input keyevent 4'); log('box open: price text -> back', (tb or '')[:30]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 상자 열기 중 가격 글자 → 뒤로: {(tb or "")[:40]}\n')
+        else: log('box open', k, t[:20]); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'상자 열기 {k} (무료)\n')
+        NAMES.pop(k, None); PROBED.pop(k, None); return
     if (re.search(r'탭 *해서.{0,12}획득', t or '') or re.search(r'^(골드|코인)|골드\(', t or '')) and '생산' not in t:  # 코디 16:4x: 코인 아이템 즉시 수령  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
         if re.search(r'에너지|번개', t or '') and c0 is not None and not any(same(c0[2], r_) > 0.85 for r_ in EREF): EREF.append(c0[2]); cv2.imencode('.png', c0[2])[1].tofile(os.path.join(REFD, 'mc_energy_%d.png' % len(EREF)))  # 코디 21:2x: 에너지 아이템 그림을 배워 판에서 즉시 수령
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
@@ -1194,6 +1199,7 @@ def main(dur):
         if done: stall = 0; main.psince = 0; main.nomerge = 0; main.msince = getattr(main, 'msince', 0) + 1; continue
         main.nomerge = getattr(main, 'nomerge', 0) + (0 if skip_merge else 1)  # 합칠 짝을 못 찾은 루프 수
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
+        main.free_last = free
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
