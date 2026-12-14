@@ -757,6 +757,7 @@ def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_
 BUILD = {'need': 45, 'at': 0}
 try: BUILD['last_need'] = int(open(T + 'mc_build_need.txt').read().split()[0])  # 재시작해도 이전 건설 필요량 기억
 except Exception: pass
+BUILD['need'] = max(BUILD['need'], BUILD.get('last_need', 0))  # 판독 실패해도 이전 필요량보다 작게 보지 않음
 
 
 COINS = []
@@ -798,7 +799,7 @@ def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, �
 
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
-    imc = shot(fresh=True)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
+    imc = shot(None)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
     c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
     if c and int(c[0]) < 100000: COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
@@ -807,7 +808,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     BUILD['at'] = time.time()
     if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']): return False  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
-    sh('input tap 110 430'); time.sleep(2.5); im2 = shot(fresh=True)
+    sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
     if m: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)])  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
