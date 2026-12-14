@@ -381,10 +381,9 @@ class _M:
 
 def lv_badge(im, y, lt):
     b = badge(im, y); m = re.fullmatch(r'\s*L[vV]\.?\s*(\d)\s*', lt or '')
-    if m and b is not None:
-        d = int(m.group(1))
-        if d not in LVT: LVT[d] = b; np.save(T + f'mc_lvbadge{d}.npy', b); log('lv badge learned', d)
-        return _M(d)
+    if m: return _M(int(m.group(1)))  # 코디 09:2x: 배지 그림 자동 저장 끔(큰 창에선 위치가 어긋난 그림이 저장돼 'Lv.S'를 6 으로 오판)
+    t1_ = re.sub(r'^.*?[Vv]\W*', '', lt or '').strip()
+    if re.fullmatch(r'[SsuUyY]', t1_): return _M(t1_.translate(str.maketrans('SsuUyY', '554444')))  # 한 글자 보정이 그림 대조보다 먼저
     reg = cv2.cvtColor(im[y + 356:y + 416, 1460:1540], cv2.COLOR_BGR2GRAY) if im[y + 356:y + 416, 1460:1540].shape[:2] == (60, 80) else None
     if reg is not None and LVT:  # 위치 ±10px 흔들림 허용 템플릿 대조
         sc = sorted((float(cv2.matchTemplate(reg, v, cv2.TM_SQDIFF_NORMED).min()), k) for k, v in LVT.items())
@@ -416,8 +415,12 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        if k is None and y < 260 and not re.search(r'[가-힣]{2}', t or ''): k = 2  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
-        priceguard._cache.clear(); lt = priceguard.price_near(1470, y + 386, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+        lt = ''
+        for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
+            priceguard._cache.clear(); lt = priceguard.price_near(1470, y + dy, 200, 60, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+            if re.search(r'L\S{0,2}\.?\s*\S', lt): break
         lv = lv_badge(im, y, lt)  # 코디 01:1x: 'LV.I$' 를 1 로 읽어 볼(4)→사탕(1) — 깨끗한 숫자만 OCR, 나머진 배지 그림 대조
         if lv and k is not None and 1 <= int(lv.group(1)) <= len(CHAINS[k]): n = CHAINS[k][int(lv.group(1)) - 1]
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
