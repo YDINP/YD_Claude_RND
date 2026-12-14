@@ -757,6 +757,8 @@ def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_
 BUILD = {'need': 45, 'at': 0}
 try: BUILD['last_need'] = int(open(T + 'mc_build_need.txt').read().split()[0])  # 재시작해도 이전 건설 필요량 기억
 except Exception: pass
+try: BUILD['need'] = int(open(T + 'mc_build_need_cur.txt').read().split()[0])  # 코디 21:0x: 마지막으로 읽은 현재 필요량(425) 유지
+except Exception: pass
 BUILD['need'] = max(BUILD['need'], BUILD.get('last_need', 0))  # 판독 실패해도 이전 필요량보다 작게 보지 않음
 
 
@@ -810,7 +812,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']): return False  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
-    if m: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)])  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
+    if m: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)]); open(T + 'mc_build_need_cur.txt', 'w').write(str(BUILD['need']))  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
         BUILD['short'] = False; sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
