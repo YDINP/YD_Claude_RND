@@ -2,10 +2,11 @@ import { Resvg } from "@resvg/resvg-js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { STICKERS, COVER } from "./stickers.mjs";
+import * as NUDI from "./stickers.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.join(DIR, "raw");
+const SET = process.argv[2] ?? "nudi";
+const OUT = path.join(DIR, "raw", SET);
 const FONT = path.join(DIR, "fonts", "MPLUSRounded1c-ExtraBold.ttf");
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -52,7 +53,7 @@ const BODY = "M -112 38 C -118 -22 -72 -78 0 -78 C 72 -78 118 -22 112 38 C 70 52
 const SKIRT = "M -118 36 Q -100 58 -78 50 Q -56 62 -34 54 Q -12 64 10 55 Q 32 64 54 54 Q 76 62 96 50 Q 116 56 118 36 Q 0 54 -118 36 Z";
 
 function eyes(type, k = {}) {
-  const ex = 32, ey = k.ey ?? -6;
+  const ex = k.ex ?? 32, ey = k.ey ?? -6;
   const L = [-ex, ex];
   const stroke = `stroke="${C.line}" stroke-width="6" stroke-linecap="round" fill="none"`;
   switch (type) {
@@ -126,7 +127,7 @@ function heartPath(cx, cy, s) {
   return `M ${cx} ${f(cy + s * 0.9)} C ${f(cx - s * 1.6)} ${f(cy - s * 0.1)} ${f(cx - s * 0.9)} ${f(cy - s * 1.2)} ${cx} ${f(cy - s * 0.45)} C ${f(cx + s * 0.9)} ${f(cy - s * 1.2)} ${f(cx + s * 1.6)} ${f(cy - s * 0.1)} ${cx} ${f(cy + s * 0.9)} Z`;
 }
 
-export function character(o = {}) {
+function nudiCharacter(o = {}) {
   const sx = o.sx ?? 1, sy = o.sy ?? 1, rot = o.rot ?? 0;
   const aL = o.aL ?? -18, aR = o.aR ?? 18, aLen = o.aLen ?? 46;
   const body = o.color ?? C.body;
@@ -170,13 +171,17 @@ const FX = {
   shadow: (x, y, w = 100) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="10" fill="#2f2a5a" opacity="0.12"/>`,
 };
 
+const H = { C, LW, f, eyes, mouth, FX, heartPath, starPath };
+const SETDEF = SET === "nudi" ? { character: nudiCharacter, STICKERS: NUDI.STICKERS, COVER: NUDI.COVER } : (await import(`./sets/${SET}.mjs`)).make(H);
+const { character, STICKERS, COVER } = SETDEF;
+
 function text(t, o = {}) {
   const size = o.size ?? 54, x = o.x ?? 185, y = o.y ?? 66, fill = o.fill ?? "#5b4fd1", rot = o.rot ?? 0;
   return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Rounded Mplus 1c ExtraBold" font-size="${size}" fill="${fill}" stroke="#fff" stroke-width="${size * 0.22}" stroke-linejoin="round" paint-order="stroke" transform="rotate(${rot} ${x} ${y})" letter-spacing="${o.ls ?? 0}">${t}</text>`;
 }
 
 export function svgFor(s, w = 370, h = 320) {
-  const ch = character({ x: 185, y: 230, ...s.c, sx: (s.c?.sx ?? 1) * (s.scale ?? 1), sy: (s.c?.sy ?? 1) * (s.scale ?? 1) });
+  const ch = character({ x: 185, y: SETDEF.baseY ?? 230, ...s.c, sx: (s.c?.sx ?? 1) * (s.scale ?? 1), sy: (s.c?.sy ?? 1) * (s.scale ?? 1) });
   const fx = (s.fx ?? []).map(([name, ...args]) => FX[name](...args)).join("");
   const fxBack = (s.fxBack ?? []).map(([name, ...args]) => FX[name](...args)).join("");
   const tx = s.text ? text(s.text, s.t ?? {}) : "";
@@ -188,7 +193,7 @@ function render(svg, file, width) {
   fs.writeFileSync(file, r.render().asPng());
 }
 
-const only = process.argv[2];
+const only = process.argv[3];
 for (const s of [...STICKERS, COVER]) {
   if (only && s.id !== only) continue;
   const svg = svgFor(s);

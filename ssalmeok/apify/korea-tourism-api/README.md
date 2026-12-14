@@ -87,12 +87,9 @@ Full field list: `contentId, contentTypeId, contentType, language, title, addres
 
 ## Pricing
 
-Pay per result:
+**Free during launch.** You only pay Apify platform usage, which is tiny because the Actor makes plain API calls (no browser, no proxy).
 
-- **$1.00 per 1,000 places** (list fields)
-- **$3.00 per 1,000 places with details** (overview, homepage, hours, fees)
-
-Set `maxItems` to cap your cost.
+Pay-per-result pricing may be introduced later with advance notice (planned: $1.00 per 1,000 places, $3.00 per 1,000 places with details). Set `maxItems` to keep runs small.
 
 ## License of the data
 
@@ -116,6 +113,6 @@ The data comes from the Korea Tourism Organization through data.go.kr, with no r
 
 **필요한 것: 공공데이터포털 인증키(무료, 자동 승인).** data.go.kr 가입 → 「한국관광공사_국문 관광정보 서비스_GW」(15101578) 또는 영문(15101753) **활용신청** → 마이페이지 개발계정에서 **일반 인증키(Decoding)** 를 복사해 `serviceKey` 에 넣으세요. 개발계정은 서비스별 하루 1,000건입니다.
 
-**요금:** 결과 1,000건당 $1, 상세 포함 1,000건당 $3.
+**요금:** 출시 기간 무료(Apify 플랫폼 사용료만). 나중에 사전 공지 후 결과 1,000건당 $1, 상세 포함 $3 예정.
 
 키워드: 한국 관광 API, 축제 정보, 지역 축제 일정, 관광지 데이터, TourAPI, 한국관광공사, visitkorea, 공공데이터포털, Korea festivals, Korea travel API, Korean events calendar, Seoul attractions, Busan, Jeju, K-culture tourism, POI dataset Korea.

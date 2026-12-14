@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korea Tourism & Festivals output",
+  "properties": {
+    "places": {
+      "type": "string",
+      "title": "Places",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

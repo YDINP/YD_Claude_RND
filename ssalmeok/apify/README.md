@@ -2,19 +2,16 @@
 
 근거 문서: `../research/18-new-directions.md` 2-1·81행. 12/15 사용자 Apify 가입, 착수 승인.
 
-## 현황 (2026-12-15)
+## 현황 (2026-12-15 02:20)
 
-| 액터 | 콘솔 | 상태 | 가격 초안 |
+| 액터 | 주소 | 상태 | 가격 |
 |---|---|---|---|
-| `korea-tourism-api` 한국관광공사 TourAPI (축제·관광지·음식점·숙박, 9개 언어) | `sizeable_valleyfloor/korea-tourism-api` (ID Za85MXe3HmSbM3FOn) | 빌드 성공(0.0.1), 비공개. **공개·유료화 대기: 사용자 행동 2가지** | 결과 1,000건당 $1, 상세 포함 1,000건당 $3 (pay-per-event `place` / `place-with-details`) |
+| `korea-tourism-api` 한국관광공사 TourAPI (축제·관광지·음식점·숙박, 9개 언어) | https://apify.com/kapilab/korea-tourism-api (콘솔 ID Za85MXe3HmSbM3FOn) | **공개(무료)** 12/15 02:1x, 빌드 0.0.3. 스토어 검색 노출은 Apify 자동 점검 후(최대 3일) | 지금 무료. 지급 정보가 들어오면 pay-per-event `place` $0.001·`place-with-details` $0.003 적용(공개 뒤 가격 변경은 14일 뒤 효력) |
 
-공개 후 스토어 주소(예정): https://apify.com/sizeable_valleyfloor/korea-tourism-api (공개 프로필 이름을 바꾸면 앞부분이 바뀜)
+공개 프로필: 사용자 이름 `kapilab`, 표시 이름 Kapi Lab, 영문 소개 1줄·README, 사진 없음, 연락 이메일 비공개 (12/15 사용자 위임 「웬만하면 알아서」). 옛 이름 sizeable_valleyfloor 는 버림.
 
-### 사용자가 해야 할 것
-1. Apify 콘솔 → Publishing → **Set up public profile** (스토어에 노출되는 공개 이름. 실명 대신 브랜드명 권장)
-2. Apify 콘솔 → Publishing → Monetization → **Set up monetization** (청구지·지급 수단 입력. 본인 정보라 에이전트가 하지 않음. 지급은 PayPal 최소 $20, 은행 최소 $100, 매월 11일 정산)
-
-둘이 끝나면 에이전트가 가격(`korea-tourism-api/.actor/pay_per_event.json` 값)을 넣고 Publish 한다.
+### 사용자가 해야 할 것 (남은 하나)
+- Apify 콘솔 → 액터 Publishing → Monetization → **Set up monetization**: 청구지·지급 수단(PayPal/Payoneer)·세금 양식. 본인 정보라 에이전트가 하지 않음. 지급은 PayPal 최소 $20, 은행 최소 $100, 매월 11일 정산. 끝나면 에이전트가 `korea-tourism-api/.actor/pay_per_event.json` 값으로 가격을 넣는다(14일 뒤 효력).
 
 ## 대상 고르기: 왜 TourAPI 인가
 
@@ -45,6 +42,7 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 ## 배포 방법 메모
 
 - Apify CLI 로그인 없이 콘솔 Web IDE 로 올렸다. Monaco 모델을 스크립트로 바꾸면 저장되지 않는다. 파일을 트리에서 열고 전체 선택 후 붙여넣기(`keyboard.paste`)해야 저장된다. 새 파일은 업로드 아이콘 → 이름 바꾸기에 `my_actor/tourapi.py` 처럼 경로를 넣으면 폴더로 옮겨진다.
+- 공개하려면 출력 스키마(`.actor/output_schema.json`, actor.json `outputSchema`)가 있어야 한다.
 - 콘솔 패키지 이름이 템플릿 기본값 `my_actor` 라 저장소도 같게 맞췄다.
 - 코드 고치면: 저장소 파일 수정 → 콘솔 Source 에서 같은 파일에 붙여넣기 → Save & build. CLI 를 쓰려면 사용자가 `! apify login` 1회.
 

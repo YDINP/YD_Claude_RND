@@ -6,8 +6,14 @@
   "version": "0.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "dockerfile": "../Dockerfile",
   "readme": "../README.md",
-  "categories": ["TRAVEL", "OPEN_SOURCE"]
+  "categories": [
+    "TRAVEL",
+    "OPEN_SOURCE"
+  ],
+  "outputSchema": "./output_schema.json"
 }

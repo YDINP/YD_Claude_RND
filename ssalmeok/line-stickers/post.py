@@ -6,8 +6,9 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFilter
 
 D = Path(__file__).parent
-RAW, OUT = D / "raw", D / "out"
-OUT.mkdir(exist_ok=True)
+SET = sys.argv[1] if len(sys.argv) > 1 else "nudi"
+RAW, OUT = D / "raw" / SET, D / "out" / SET
+OUT.mkdir(parents=True, exist_ok=True)
 MARGIN = 10
 BORDER = 6  # 1배 기준 흰 테두리 두께
 
@@ -97,9 +98,13 @@ def main():
         cell = Image.new("RGBA", (380, 330), bg + (255,))
         cell.alpha_composite(t, ((380 - t.width) // 2, (330 - t.height) // 2))
         sheet.paste(cell.convert("RGB"), (c * 380, r * 330))
-    sheet.save(D / "contact.png")
+    sheet.save(D / f"contact_{SET}.png")
+    import zipfile
+    with zipfile.ZipFile(D / f"upload_{SET}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for q in sorted(OUT.glob("*.png")):
+            z.write(q, q.name)
     bad = {k: v for k, v in report.items() if v}
-    (D / "check.json").write_text(json.dumps({"count": len(tiles), "errors": bad}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (D / f"check_{SET}.json").write_text(json.dumps({"count": len(tiles), "errors": bad}, ensure_ascii=False, indent=1), encoding="utf-8")
     print("count", len(tiles), "errors", bad or "없음")
     sys.exit(1 if bad else 0)
 
