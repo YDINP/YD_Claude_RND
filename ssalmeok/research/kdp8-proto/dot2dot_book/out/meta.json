@@ -11,12 +11,20 @@
  },
  "label_fail": [
   [
-   "Wild Donkey",
-   1
+   "Pig (line art)",
+   "no candidate"
   ],
   [
-   "Bighorn Sheep",
-   1
+   "Camel",
+   "no candidate"
+  ],
+  [
+   "Giraffe (line art)",
+   "no candidate"
+  ],
+  [
+   "Deer",
+   "no candidate"
   ]
  ]
 }

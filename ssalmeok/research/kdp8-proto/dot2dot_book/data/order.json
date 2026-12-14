@@ -56,6 +56,8 @@
 "Platypus"
 ],
 [
+"OC:248173",
+"Mallard Duck",
 "Duck",
 "Duck"
 ],
@@ -160,6 +162,8 @@
 "Gorilla"
 ],
 [
+"OC:75271",
+"Owl",
 "Owl",
 "Barn Owl"
 ],
@@ -172,6 +176,8 @@
 "Penguin"
 ],
 [
+"OC:245555",
+"Pig",
 "Pig",
 "Pig"
 ],
@@ -204,6 +210,8 @@
 "Moose"
 ],
 [
+"OC:297149",
+"Rabbit",
 "Rabbit",
 "Rabbit"
 ],
@@ -236,7 +244,7 @@
 "Reindeer"
 ],
 [
-"Camel",
+"OC:215615",
 "Camel"
 ],
 [
@@ -248,6 +256,8 @@
 "Zebu Cow"
 ],
 [
+"OC:295884",
+"Giraffe",
 "Giraffe",
 "Giraffe"
 ],
@@ -280,6 +290,8 @@
 "Crow"
 ],
 [
+"OC:214373",
+"Elephant",
 "Elephant",
 "Elephant"
 ],
@@ -288,6 +300,8 @@
 "Sea Turtle"
 ],
 [
+"OC:175473",
+"Sheep",
 "Sheep",
 "Sheep"
 ],
@@ -304,10 +318,12 @@
 "Ostrich"
 ],
 [
-"Deer",
+"OC:240552",
 "Deer"
 ],
 [
+"OC:213981",
+"Dog",
 "Dog",
 "Dingo"
 ],

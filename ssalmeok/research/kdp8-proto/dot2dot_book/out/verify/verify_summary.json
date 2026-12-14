@@ -1,0 +1,59 @@
+{
+ "criteria": {
+  "wrong": 0,
+  "ambiguous": 2,
+  "iou_orig": 0.85,
+  "chamfer": 1.5,
+  "iou_solved": 0.95,
+  "gap": 3.0
+ },
+ "summary": {
+  "iou_intended_vs_original": {
+   "min": 0.8829,
+   "median": 0.9688,
+   "max": 0.9879
+  },
+  "chamfer_intended_vs_original": {
+   "min": 0.157,
+   "median": 0.287,
+   "max": 1.162
+  },
+  "iou_solved_vs_original": {
+   "min": 0.8185,
+   "median": 0.9647,
+   "max": 0.9867
+  },
+  "chamfer_solved_vs_original": {
+   "min": 0.176,
+   "median": 0.311,
+   "max": 1.592
+  },
+  "label_min_gap": {
+   "min": 3.01,
+   "median": 3.86,
+   "max": 14.01
+  },
+  "label_dot_max": {
+   "min": 17.0,
+   "median": 17.4,
+   "max": 35.0
+  },
+  "ocr_read_rate": 0.9707,
+  "wrong_total": 1,
+  "ocr_misread_total": 1,
+  "pdf_wrong_total": 0,
+  "pdf_ambiguous_total": 0,
+  "iou_solved_vs_intended_raw": {
+   "min": 0.8944,
+   "median": 0.9957
+  },
+  "iou_corrected_vs_intended": {
+   "min": 1.0,
+   "median": 1.0
+  },
+  "ambiguous_total": 0,
+  "dots_detected_rate": 1.0,
+  "extra_blobs_total": 0
+ },
+ "rejects": {}
+}

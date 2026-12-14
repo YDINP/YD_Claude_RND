@@ -1,150 +1,6 @@
 [
  {
   "k": 1,
-  "name": "Porcupine",
-  "uuid": "c55d913e-26a9-4cc1-a647-7800ac6128ce",
-  "original_title": "Erethizon dorsatum",
-  "contributor": "Kai Caspar",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/c55d913e-26a9-4cc1-a647-7800ac6128ce"
- },
- {
-  "k": 2,
-  "name": "Robin",
-  "uuid": "7be55586-e993-4eb3-88a0-9ec7a2ba0c7d",
-  "original_title": "Turdus migratorius",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/7be55586-e993-4eb3-88a0-9ec7a2ba0c7d"
- },
- {
-  "k": 3,
-  "name": "Beaver",
-  "uuid": "b3dd721e-6084-4413-8300-44e10d8fd3ca",
-  "original_title": "Castor canadensis",
-  "contributor": "xgirouxb",
-  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://www.phylopic.org/images/b3dd721e-6084-4413-8300-44e10d8fd3ca"
- },
- {
-  "k": 4,
-  "name": "Sea Otter",
-  "uuid": "d3a78afb-1b9e-45e0-b6f4-144d79f399f0",
-  "original_title": "Enhydra lutris",
-  "contributor": "Margot Michaud",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/d3a78afb-1b9e-45e0-b6f4-144d79f399f0"
- },
- {
-  "k": 5,
-  "name": "Clownfish",
-  "uuid": "b7ef52c0-e6a1-4914-b37f-f1a87fe435dc",
-  "original_title": "Amphiprion ocellaris",
-  "contributor": "Kamil S. Jaron",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/b7ef52c0-e6a1-4914-b37f-f1a87fe435dc"
- },
- {
-  "k": 6,
-  "name": "Leopard",
-  "uuid": "a8be3867-83d4-4614-9fed-9bcd2546dd5b",
-  "original_title": "Panthera pardus japonensis",
-  "contributor": "Kai Caspar",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/a8be3867-83d4-4614-9fed-9bcd2546dd5b"
- },
- {
-  "k": 7,
-  "name": "Stegosaurus",
-  "uuid": "429d71d8-2940-449b-838b-a5b7f1733eba",
-  "original_title": "Stegosaurus stenops",
-  "contributor": "Olivia Binfield",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/429d71d8-2940-449b-838b-a5b7f1733eba"
- },
- {
-  "k": 8,
-  "name": "Triceratops",
-  "uuid": "c85d760c-f4ec-466b-906f-e9f43e7a1406",
-  "original_title": "Triceratops prorsus",
-  "contributor": "Jagged Fang Designs",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/c85d760c-f4ec-466b-906f-e9f43e7a1406"
- },
- {
-  "k": 9,
-  "name": "Walrus",
-  "uuid": "16cfde1b-d577-4de8-82b9-62b760aacba5",
-  "original_title": "Odobenus rosmarus",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/16cfde1b-d577-4de8-82b9-62b760aacba5"
- },
- {
-  "k": 10,
-  "name": "Anteater",
-  "uuid": "d52b48fc-be52-46a1-94b7-ac7790b4730c",
-  "original_title": "Myrmecophaga tridactyla",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/d52b48fc-be52-46a1-94b7-ac7790b4730c"
- },
- {
-  "k": 11,
-  "name": "Dolphin",
-  "uuid": "6682f694-1c10-4386-a6e5-361581400f15",
-  "original_title": "Tursiops truncatus",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/6682f694-1c10-4386-a6e5-361581400f15"
- },
- {
-  "k": 12,
-  "name": "Hummingbird",
-  "uuid": "9348ef0e-0b67-46de-b77e-298ad929ff4f",
-  "original_title": "Archilochus colubris",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/9348ef0e-0b67-46de-b77e-298ad929ff4f"
- },
- {
-  "k": 13,
-  "name": "Sparrow",
-  "uuid": "3a4cdd72-e553-40ad-838e-3b23037b2010",
-  "original_title": "Passer domesticus",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/3a4cdd72-e553-40ad-838e-3b23037b2010"
- },
- {
-  "k": 14,
-  "name": "Platypus",
-  "uuid": "f11ede6b-240d-487c-bdea-f2eb082c479f",
-  "original_title": "Ornithorhynchus anatinus",
-  "contributor": "Guillaume Dera",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/f11ede6b-240d-487c-bdea-f2eb082c479f"
- },
- {
-  "k": 15,
-  "name": "Duck",
-  "uuid": "d20848dc-7587-4a4e-8abd-3cc69c7a0f23",
-  "original_title": "Anas platyrhynchos",
-  "contributor": "Sharon Wegner-Larsen",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/d20848dc-7587-4a4e-8abd-3cc69c7a0f23"
- },
- {
-  "k": 16,
-  "name": "Kangaroo",
-  "uuid": "624e3d80-cba2-4465-8f3a-c9ae4025198b",
-  "original_title": "Macropus giganteus",
-  "contributor": "Michael Scroggie",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/624e3d80-cba2-4465-8f3a-c9ae4025198b"
- },
- {
-  "k": 17,
   "name": "Parrot",
   "uuid": "0d19238f-25ca-42a5-a1e2-d108defb75f1",
   "original_title": "Ara macao",
@@ -153,151 +9,97 @@
   "url": "https://www.phylopic.org/images/0d19238f-25ca-42a5-a1e2-d108defb75f1"
  },
  {
-  "k": 18,
-  "name": "Polar Bear",
-  "uuid": "a12876cb-0930-4310-8ea8-2378df8164e3",
-  "original_title": "Ursus maritimus",
-  "contributor": "Margot Michaud",
+  "k": 2,
+  "name": "Stegosaurus",
+  "uuid": "429d71d8-2940-449b-838b-a5b7f1733eba",
+  "original_title": "Stegosaurus stenops",
+  "contributor": "Olivia Binfield",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/a12876cb-0930-4310-8ea8-2378df8164e3"
+  "url": "https://www.phylopic.org/images/429d71d8-2940-449b-838b-a5b7f1733eba"
  },
  {
-  "k": 19,
-  "name": "Stork",
-  "uuid": "7b0a6f36-ffe9-45b7-a095-a5f7a09b9104",
-  "original_title": "Ciconia ciconia",
-  "contributor": "Bruno Maggia",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/7b0a6f36-ffe9-45b7-a095-a5f7a09b9104"
+  "k": 3,
+  "name": "Owl",
+  "uuid": "75271",
+  "original_title": "owl-line-art",
+  "contributor": "gammillian",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/75271/owl-line-art"
  },
  {
-  "k": 20,
-  "name": "Tortoise",
-  "uuid": "3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e",
-  "original_title": "Testudo kleinmanni",
-  "contributor": "Matthew Speight",
+  "k": 4,
+  "name": "Clownfish",
+  "uuid": "b7ef52c0-e6a1-4914-b37f-f1a87fe435dc",
+  "original_title": "Amphiprion ocellaris",
+  "contributor": "Kamil S. Jaron",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e"
+  "url": "https://www.phylopic.org/images/b7ef52c0-e6a1-4914-b37f-f1a87fe435dc"
  },
  {
-  "k": 21,
-  "name": "Seagull",
-  "uuid": "0871b630-2dcd-4d35-b0a4-6a6551140553",
-  "original_title": "Larus argentatus",
-  "contributor": "Sharon Wegner-Larsen",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/0871b630-2dcd-4d35-b0a4-6a6551140553"
+  "k": 5,
+  "name": "Beaver",
+  "uuid": "b3dd721e-6084-4413-8300-44e10d8fd3ca",
+  "original_title": "Castor canadensis",
+  "contributor": "xgirouxb",
+  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "url": "https://www.phylopic.org/images/b3dd721e-6084-4413-8300-44e10d8fd3ca"
  },
  {
-  "k": 22,
-  "name": "Bald Eagle",
-  "uuid": "3002e4de-eb9b-48a4-8921-57dfe0d2e169",
-  "original_title": "Haliaeetus leucocephalus",
+  "k": 6,
+  "name": "Dog",
+  "uuid": "213981",
+  "original_title": "dog-lineart",
+  "contributor": "frankes",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/213981/dog-lineart"
+ },
+ {
+  "k": 7,
+  "name": "Elephant",
+  "uuid": "214373",
+  "original_title": "elephant-lineart",
+  "contributor": "frankes",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/214373/elephant-lineart"
+ },
+ {
+  "k": 8,
+  "name": "Sparrow",
+  "uuid": "3a4cdd72-e553-40ad-838e-3b23037b2010",
+  "original_title": "Passer domesticus",
   "contributor": "Andy Wilson",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/3002e4de-eb9b-48a4-8921-57dfe0d2e169"
+  "url": "https://www.phylopic.org/images/3a4cdd72-e553-40ad-838e-3b23037b2010"
  },
  {
-  "k": 23,
-  "name": "Flamingo",
-  "uuid": "a1244226-f2c2-41dc-b113-f1c6545958ce",
-  "original_title": "Phoenicopterus roseus",
-  "contributor": "Ferran Sayol",
+  "k": 9,
+  "name": "Mallard Duck",
+  "uuid": "248173",
+  "original_title": "duck-coloured",
+  "contributor": "frankes",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/248173/duck-coloured"
+ },
+ {
+  "k": 10,
+  "name": "Robin",
+  "uuid": "7be55586-e993-4eb3-88a0-9ec7a2ba0c7d",
+  "original_title": "Turdus migratorius",
+  "contributor": "Andy Wilson",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/a1244226-f2c2-41dc-b113-f1c6545958ce"
+  "url": "https://www.phylopic.org/images/7be55586-e993-4eb3-88a0-9ec7a2ba0c7d"
  },
  {
-  "k": 24,
-  "name": "Goose",
-  "uuid": "1d7e3c02-e1c6-4f94-9568-e3cd6b01b854",
-  "original_title": "Anser anser",
-  "contributor": "Ando",
-  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://www.phylopic.org/images/1d7e3c02-e1c6-4f94-9568-e3cd6b01b854"
- },
- {
-  "k": 25,
-  "name": "Hippopotamus",
-  "uuid": "3769e205-b10c-4aab-affc-b4f0302f4eaa",
-  "original_title": "Hippopotamus amphibius",
-  "contributor": "Evan Boucher",
-  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://www.phylopic.org/images/3769e205-b10c-4aab-affc-b4f0302f4eaa"
- },
- {
-  "k": 26,
-  "name": "Lion",
-  "uuid": "76a5e7ce-53fa-46ae-af9e-fabd8b863dcf",
-  "original_title": "Panthera leo",
+  "k": 11,
+  "name": "Sea Otter",
+  "uuid": "d3a78afb-1b9e-45e0-b6f4-144d79f399f0",
+  "original_title": "Enhydra lutris",
   "contributor": "Margot Michaud",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/76a5e7ce-53fa-46ae-af9e-fabd8b863dcf"
+  "url": "https://www.phylopic.org/images/d3a78afb-1b9e-45e0-b6f4-144d79f399f0"
  },
  {
-  "k": 27,
-  "name": "Manatee",
-  "uuid": "2e6db053-f531-4dea-aeba-e88c7dd3523c",
-  "original_title": "Trichechus senegalensis",
-  "contributor": "Guillaume Dera",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/2e6db053-f531-4dea-aeba-e88c7dd3523c"
- },
- {
-  "k": 28,
-  "name": "Raccoon",
-  "uuid": "52193065-f85e-4e4d-a677-11d08aed8c2e",
-  "original_title": "Procyon lotor",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/52193065-f85e-4e4d-a677-11d08aed8c2e"
- },
- {
-  "k": 29,
-  "name": "Manta Ray",
-  "uuid": "0c459848-4b59-46ce-b5aa-ff0aa265c07f",
-  "original_title": "Mobula birostris",
-  "contributor": "Guillaume Dera",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/0c459848-4b59-46ce-b5aa-ff0aa265c07f"
- },
- {
-  "k": 30,
-  "name": "Brown Bear",
-  "uuid": "43e82541-0f4a-467c-864e-f7f44c38b5af",
-  "original_title": "Ursus arctos isabellinus",
-  "contributor": "Tracy Heath",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/43e82541-0f4a-467c-864e-f7f44c38b5af"
- },
- {
-  "k": 31,
-  "name": "Dragonfly",
-  "uuid": "ba61ce1b-b940-433b-a573-5e338ca4ef87",
-  "original_title": "Gomphus vulgatissimus",
-  "contributor": "Lisa Nicvert",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/ba61ce1b-b940-433b-a573-5e338ca4ef87"
- },
- {
-  "k": 32,
-  "name": "Bison",
-  "uuid": "dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c",
-  "original_title": "Bos bison",
-  "contributor": "Caleb M. Gordon",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c"
- },
- {
-  "k": 33,
-  "name": "Goat",
-  "uuid": "2c7d7efa-371e-4ff7-8754-11559792e199",
-  "original_title": "Capra aegagrus hircus",
-  "contributor": "Katy Lawler",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/2c7d7efa-371e-4ff7-8754-11559792e199"
- },
- {
-  "k": 34,
+  "k": 12,
   "name": "Grasshopper",
   "uuid": "99c96e5c-37d6-4215-9b26-c0ef7a81d2dd",
   "original_title": "Arcyptera fusca",
@@ -306,97 +108,52 @@
   "url": "https://www.phylopic.org/images/99c96e5c-37d6-4215-9b26-c0ef7a81d2dd"
  },
  {
-  "k": 35,
-  "name": "Lemur",
-  "uuid": "8a187391-82a3-4d9b-a402-3a310bf7dc38",
-  "original_title": "Lemur catta",
-  "contributor": "Ferran Sayol",
+  "k": 13,
+  "name": "Dragonfly",
+  "uuid": "ba61ce1b-b940-433b-a573-5e338ca4ef87",
+  "original_title": "Gomphus vulgatissimus",
+  "contributor": "Lisa Nicvert",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/8a187391-82a3-4d9b-a402-3a310bf7dc38"
+  "url": "https://www.phylopic.org/images/ba61ce1b-b940-433b-a573-5e338ca4ef87"
  },
  {
-  "k": 36,
-  "name": "Meerkat",
-  "uuid": "a7243ae1-4147-45a1-a42e-fd4c95b85d4a",
-  "original_title": "Suricata suricatta",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/a7243ae1-4147-45a1-a42e-fd4c95b85d4a"
- },
- {
-  "k": 37,
-  "name": "Pigeon",
-  "uuid": "93124ce1-73c9-4278-bfd4-a29886bc7ca7",
-  "original_title": "Columba livia",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/93124ce1-73c9-4278-bfd4-a29886bc7ca7"
- },
- {
-  "k": 38,
-  "name": "Tiger",
-  "uuid": "54700084-8764-4729-be71-5ed14c461cf2",
-  "original_title": "Panthera tigris",
-  "contributor": "Margot Michaud",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/54700084-8764-4729-be71-5ed14c461cf2"
- },
- {
-  "k": 39,
-  "name": "Blue Jay",
-  "uuid": "8ab3d95f-042e-4940-b95f-fdee7fdc44a0",
-  "original_title": "Cyanocitta cristata",
+  "k": 14,
+  "name": "Bison",
+  "uuid": "dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c",
+  "original_title": "Bos bison",
   "contributor": "Caleb M. Gordon",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/8ab3d95f-042e-4940-b95f-fdee7fdc44a0"
+  "url": "https://www.phylopic.org/images/dbf2f035-6c04-4c4f-a9aa-f01a1e35ea9c"
  },
  {
-  "k": 40,
-  "name": "Gorilla",
-  "uuid": "dd10acd5-fef8-41b4-b7af-fd8f651cc8b3",
-  "original_title": "Gorilla gorilla",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/dd10acd5-fef8-41b4-b7af-fd8f651cc8b3"
- },
- {
-  "k": 41,
-  "name": "Barn Owl",
-  "uuid": "5672d2a9-8f5f-449c-a6dd-ba4ebe3f768b",
-  "original_title": "Tyto alba",
-  "contributor": "Ferran Sayol",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/5672d2a9-8f5f-449c-a6dd-ba4ebe3f768b"
- },
- {
-  "k": 42,
-  "name": "Pelican",
-  "uuid": "10dcf852-73c6-4e19-b6e4-6041a0350f02",
-  "original_title": "Pelecanus occidentalis",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/10dcf852-73c6-4e19-b6e4-6041a0350f02"
- },
- {
-  "k": 43,
-  "name": "Penguin",
-  "uuid": "f2e02022-2700-484d-a66d-b2a900030371",
-  "original_title": "Aptenodytes forsteri",
-  "contributor": "Guillaume Dera",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/f2e02022-2700-484d-a66d-b2a900030371"
- },
- {
-  "k": 44,
-  "name": "Pig",
-  "uuid": "5cf39625-0de7-4ffe-a28f-9c88670af448",
-  "original_title": "Sus scrofa",
+  "k": 15,
+  "name": "Porcupine",
+  "uuid": "c55d913e-26a9-4cc1-a647-7800ac6128ce",
+  "original_title": "Erethizon dorsatum",
   "contributor": "Kai Caspar",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/5cf39625-0de7-4ffe-a28f-9c88670af448"
+  "url": "https://www.phylopic.org/images/c55d913e-26a9-4cc1-a647-7800ac6128ce"
  },
  {
-  "k": 45,
+  "k": 16,
+  "name": "Anteater",
+  "uuid": "d52b48fc-be52-46a1-94b7-ac7790b4730c",
+  "original_title": "Myrmecophaga tridactyla",
+  "contributor": "Steven Traver",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/d52b48fc-be52-46a1-94b7-ac7790b4730c"
+ },
+ {
+  "k": 17,
+  "name": "Dolphin",
+  "uuid": "6682f694-1c10-4386-a6e5-361581400f15",
+  "original_title": "Tursiops truncatus",
+  "contributor": "Steven Traver",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/6682f694-1c10-4386-a6e5-361581400f15"
+ },
+ {
+  "k": 18,
   "name": "Puffin",
   "uuid": "18ff6244-3ec9-4750-a29a-aaad7e2f14ad",
   "original_title": "Fratercula arctica",
@@ -405,16 +162,61 @@
   "url": "https://www.phylopic.org/images/18ff6244-3ec9-4750-a29a-aaad7e2f14ad"
  },
  {
-  "k": 46,
-  "name": "Sloth",
-  "uuid": "361913c8-6f63-412e-9792-da4651619454",
-  "original_title": "Choloepus",
-  "contributor": "Xavier Jenkins",
+  "k": 19,
+  "name": "Triceratops",
+  "uuid": "c85d760c-f4ec-466b-906f-e9f43e7a1406",
+  "original_title": "Triceratops prorsus",
+  "contributor": "Jagged Fang Designs",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/361913c8-6f63-412e-9792-da4651619454"
+  "url": "https://www.phylopic.org/images/c85d760c-f4ec-466b-906f-e9f43e7a1406"
  },
  {
-  "k": 47,
+  "k": 20,
+  "name": "Walrus",
+  "uuid": "16cfde1b-d577-4de8-82b9-62b760aacba5",
+  "original_title": "Odobenus rosmarus",
+  "contributor": "Steven Traver",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/16cfde1b-d577-4de8-82b9-62b760aacba5"
+ },
+ {
+  "k": 21,
+  "name": "Hummingbird",
+  "uuid": "9348ef0e-0b67-46de-b77e-298ad929ff4f",
+  "original_title": "Archilochus colubris",
+  "contributor": "Andy Wilson",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/9348ef0e-0b67-46de-b77e-298ad929ff4f"
+ },
+ {
+  "k": 22,
+  "name": "Sheep",
+  "uuid": "175473",
+  "original_title": "eid-sheep-1",
+  "contributor": "SeriousTux",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/175473/eid-sheep-1"
+ },
+ {
+  "k": 23,
+  "name": "Pig",
+  "uuid": "5cf39625-0de7-4ffe-a28f-9c88670af448",
+  "original_title": "Sus scrofa",
+  "contributor": "Kai Caspar",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/5cf39625-0de7-4ffe-a28f-9c88670af448"
+ },
+ {
+  "k": 24,
+  "name": "Kangaroo",
+  "uuid": "624e3d80-cba2-4465-8f3a-c9ae4025198b",
+  "original_title": "Macropus giganteus",
+  "contributor": "Michael Scroggie",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/624e3d80-cba2-4465-8f3a-c9ae4025198b"
+ },
+ {
+  "k": 25,
   "name": "Swan",
   "uuid": "05cd7d8c-6b2c-4b97-b7b8-053559019eeb",
   "original_title": "Cygnus olor",
@@ -423,25 +225,7 @@
   "url": "https://www.phylopic.org/images/05cd7d8c-6b2c-4b97-b7b8-053559019eeb"
  },
  {
-  "k": 48,
-  "name": "Turkey",
-  "uuid": "314834f1-c8d6-4631-b45e-786ad7b36d6c",
-  "original_title": "Meleagris gallopavo domestica",
-  "contributor": "Birgit Lang",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/314834f1-c8d6-4631-b45e-786ad7b36d6c"
- },
- {
-  "k": 49,
-  "name": "Zebra",
-  "uuid": "2adcd232-33de-4f81-9c2a-a0ff6054102d",
-  "original_title": "Equus quagga burchellii",
-  "contributor": "Andy Wilson",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/2adcd232-33de-4f81-9c2a-a0ff6054102d"
- },
- {
-  "k": 50,
+  "k": 26,
   "name": "Chicken",
   "uuid": "f16a316c-6580-4cc0-b6b5-fd2e895ba225",
   "original_title": "Gallus gallus domesticus",
@@ -450,52 +234,43 @@
   "url": "https://www.phylopic.org/images/f16a316c-6580-4cc0-b6b5-fd2e895ba225"
  },
  {
-  "k": 51,
-  "name": "Moose",
-  "uuid": "74eab34a-498c-4614-aece-f02361874f79",
-  "original_title": "Alces alces",
-  "contributor": "xgirouxb",
-  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://www.phylopic.org/images/74eab34a-498c-4614-aece-f02361874f79"
+  "k": 27,
+  "name": "Leopard",
+  "uuid": "a8be3867-83d4-4614-9fed-9bcd2546dd5b",
+  "original_title": "Panthera pardus japonensis",
+  "contributor": "Kai Caspar",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/a8be3867-83d4-4614-9fed-9bcd2546dd5b"
  },
  {
-  "k": 52,
+  "k": 28,
+  "name": "Manta Ray",
+  "uuid": "0c459848-4b59-46ce-b5aa-ff0aa265c07f",
+  "original_title": "Mobula birostris",
+  "contributor": "Guillaume Dera",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/0c459848-4b59-46ce-b5aa-ff0aa265c07f"
+ },
+ {
+  "k": 29,
+  "name": "Penguin",
+  "uuid": "f2e02022-2700-484d-a66d-b2a900030371",
+  "original_title": "Aptenodytes forsteri",
+  "contributor": "Guillaume Dera",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/f2e02022-2700-484d-a66d-b2a900030371"
+ },
+ {
+  "k": 30,
   "name": "Rabbit",
-  "uuid": "1e15411c-5394-4a9d-a209-76c8ac0c331d",
-  "original_title": "Oryctolagus cuniculus",
-  "contributor": "Steven Traver",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/1e15411c-5394-4a9d-a209-76c8ac0c331d"
+  "uuid": "297149",
+  "original_title": "rabbit",
+  "contributor": "johnny_automatic",
+  "license": "Openclipart Public Domain",
+  "url": "https://openclipart.org/detail/297149/rabbit"
  },
  {
-  "k": 53,
-  "name": "Squirrel",
-  "uuid": "d02f50ba-af71-4997-860a-ff11e8d1cbcc",
-  "original_title": "Neosciurus carolinensis",
-  "contributor": "Anthony Caravaggi",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/d02f50ba-af71-4997-860a-ff11e8d1cbcc"
- },
- {
-  "k": 54,
-  "name": "Toucan",
-  "uuid": "fc6845fb-070a-45bc-a537-79154a054d99",
-  "original_title": "Ramphastos toco",
-  "contributor": "Jun Mencius",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/fc6845fb-070a-45bc-a537-79154a054d99"
- },
- {
-  "k": 55,
-  "name": "Iguana",
-  "uuid": "5dec03d9-66a2-4033-b1a9-6dbb3485199f",
-  "original_title": "Iguana iguana",
-  "contributor": "Jack Mayer Wood",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/5dec03d9-66a2-4033-b1a9-6dbb3485199f"
- },
- {
-  "k": 56,
+  "k": 31,
   "name": "Cardinal",
   "uuid": "a05004e3-75c4-40b4-bb99-93228730a37a",
   "original_title": "Cardinalis cardinalis",
@@ -504,106 +279,196 @@
   "url": "https://www.phylopic.org/images/a05004e3-75c4-40b4-bb99-93228730a37a"
  },
  {
-  "k": 57,
-  "name": "Great Egret",
-  "uuid": "0733834b-18e7-4309-b4e4-4f5b6209f5bc",
-  "original_title": "Ardea alba",
-  "contributor": "Caleb M. Gordon",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/0733834b-18e7-4309-b4e4-4f5b6209f5bc"
+  "k": 32,
+  "name": "Moose",
+  "uuid": "74eab34a-498c-4614-aece-f02361874f79",
+  "original_title": "Alces alces",
+  "contributor": "xgirouxb",
+  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "url": "https://www.phylopic.org/images/74eab34a-498c-4614-aece-f02361874f79"
  },
  {
-  "k": 58,
-  "name": "Reindeer",
-  "uuid": "d2e268c1-1937-4308-9fa4-9adc55cc5e8b",
-  "original_title": "Rangifer tarandus",
-  "contributor": "Mason McNair",
+  "k": 33,
+  "name": "Wild Donkey",
+  "uuid": "eed9512e-fb13-46b2-a846-8b149cea7288",
+  "original_title": "Equus hemionus",
+  "contributor": "Mathew Stewart",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/d2e268c1-1937-4308-9fa4-9adc55cc5e8b"
+  "url": "https://www.phylopic.org/images/eed9512e-fb13-46b2-a846-8b149cea7288"
  },
  {
-  "k": 59,
-  "name": "Camel",
-  "uuid": "93c5e5b0-6606-4e10-97e8-699156c57042",
-  "original_title": "Camelus dromedarius",
-  "contributor": "Katy Lawler",
+  "k": 34,
+  "name": "Toucan",
+  "uuid": "fc6845fb-070a-45bc-a537-79154a054d99",
+  "original_title": "Ramphastos toco",
+  "contributor": "Jun Mencius",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/93c5e5b0-6606-4e10-97e8-699156c57042"
+  "url": "https://www.phylopic.org/images/fc6845fb-070a-45bc-a537-79154a054d99"
  },
  {
-  "k": 60,
-  "name": "Cheetah",
-  "uuid": "981961da-ae1a-46f8-b1ab-64b6e4b8cb49",
-  "original_title": "Acinonyx jubatus",
+  "k": 35,
+  "name": "Platypus",
+  "uuid": "f11ede6b-240d-487c-bdea-f2eb082c479f",
+  "original_title": "Ornithorhynchus anatinus",
+  "contributor": "Guillaume Dera",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/f11ede6b-240d-487c-bdea-f2eb082c479f"
+ },
+ {
+  "k": 36,
+  "name": "Stork",
+  "uuid": "7b0a6f36-ffe9-45b7-a095-a5f7a09b9104",
+  "original_title": "Ciconia ciconia",
+  "contributor": "Bruno Maggia",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/7b0a6f36-ffe9-45b7-a095-a5f7a09b9104"
+ },
+ {
+  "k": 37,
+  "name": "Lion",
+  "uuid": "76a5e7ce-53fa-46ae-af9e-fabd8b863dcf",
+  "original_title": "Panthera leo",
   "contributor": "Margot Michaud",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/981961da-ae1a-46f8-b1ab-64b6e4b8cb49"
+  "url": "https://www.phylopic.org/images/76a5e7ce-53fa-46ae-af9e-fabd8b863dcf"
  },
  {
-  "k": 61,
-  "name": "Zebu Cow",
-  "uuid": "87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a",
-  "original_title": "Bos primigenius indicus",
-  "contributor": "T. Michael Keesey",
+  "k": 38,
+  "name": "Pelican",
+  "uuid": "10dcf852-73c6-4e19-b6e4-6041a0350f02",
+  "original_title": "Pelecanus occidentalis",
+  "contributor": "Andy Wilson",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a"
+  "url": "https://www.phylopic.org/images/10dcf852-73c6-4e19-b6e4-6041a0350f02"
  },
  {
-  "k": 62,
-  "name": "Giraffe",
-  "uuid": "7a0981e5-7614-4922-8e92-42098499cc8b",
-  "original_title": "Giraffa tippelskirchi",
+  "k": 39,
+  "name": "Tortoise",
+  "uuid": "3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e",
+  "original_title": "Testudo kleinmanni",
   "contributor": "Matthew Speight",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/7a0981e5-7614-4922-8e92-42098499cc8b"
+  "url": "https://www.phylopic.org/images/3a5f5f5c-ebf6-4904-b026-4e06af4b6b2e"
  },
  {
-  "k": 63,
-  "name": "Horse",
-  "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
-  "original_title": "Equus ferus caballus",
-  "contributor": "Jody Taylor",
+  "k": 40,
+  "name": "Seagull",
+  "uuid": "0871b630-2dcd-4d35-b0a4-6a6551140553",
+  "original_title": "Larus argentatus",
+  "contributor": "Sharon Wegner-Larsen",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5"
+  "url": "https://www.phylopic.org/images/0871b630-2dcd-4d35-b0a4-6a6551140553"
  },
  {
-  "k": 64,
-  "name": "Llama",
-  "uuid": "aca9eeb8-21bc-4315-a351-17c1c1169801",
-  "original_title": "Lama glama",
-  "contributor": "Mozillian",
+  "k": 41,
+  "name": "Flamingo",
+  "uuid": "a1244226-f2c2-41dc-b113-f1c6545958ce",
+  "original_title": "Phoenicopterus roseus",
+  "contributor": "Ferran Sayol",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/aca9eeb8-21bc-4315-a351-17c1c1169801"
+  "url": "https://www.phylopic.org/images/a1244226-f2c2-41dc-b113-f1c6545958ce"
  },
  {
-  "k": 65,
-  "name": "Pony",
-  "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
-  "original_title": "Equus ferus caballus",
-  "contributor": "Jody Taylor",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5"
- },
- {
-  "k": 66,
-  "name": "Seahorse",
-  "uuid": "716d0282-67ec-423a-8287-fd3370bb2804",
-  "original_title": "Hippocampus jayakari",
-  "contributor": "Corrine Avidan",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/716d0282-67ec-423a-8287-fd3370bb2804"
- },
- {
-  "k": 67,
-  "name": "Coyote",
-  "uuid": "5a0398e3-a455-4ca6-ba86-cf3f1b25977a",
-  "original_title": "Canis latrans",
+  "k": 42,
+  "name": "Polar Bear",
+  "uuid": "a12876cb-0930-4310-8ea8-2378df8164e3",
+  "original_title": "Ursus maritimus",
   "contributor": "Margot Michaud",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/5a0398e3-a455-4ca6-ba86-cf3f1b25977a"
+  "url": "https://www.phylopic.org/images/a12876cb-0930-4310-8ea8-2378df8164e3"
  },
  {
-  "k": 68,
+  "k": 43,
+  "name": "Goose",
+  "uuid": "1d7e3c02-e1c6-4f94-9568-e3cd6b01b854",
+  "original_title": "Anser anser",
+  "contributor": "Ando",
+  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "url": "https://www.phylopic.org/images/1d7e3c02-e1c6-4f94-9568-e3cd6b01b854"
+ },
+ {
+  "k": 44,
+  "name": "Hippopotamus",
+  "uuid": "3769e205-b10c-4aab-affc-b4f0302f4eaa",
+  "original_title": "Hippopotamus amphibius",
+  "contributor": "Evan Boucher",
+  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "url": "https://www.phylopic.org/images/3769e205-b10c-4aab-affc-b4f0302f4eaa"
+ },
+ {
+  "k": 45,
+  "name": "Raccoon",
+  "uuid": "52193065-f85e-4e4d-a677-11d08aed8c2e",
+  "original_title": "Procyon lotor",
+  "contributor": "Steven Traver",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/52193065-f85e-4e4d-a677-11d08aed8c2e"
+ },
+ {
+  "k": 46,
+  "name": "Tiger",
+  "uuid": "54700084-8764-4729-be71-5ed14c461cf2",
+  "original_title": "Panthera tigris",
+  "contributor": "Margot Michaud",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/54700084-8764-4729-be71-5ed14c461cf2"
+ },
+ {
+  "k": 47,
+  "name": "Bighorn Sheep",
+  "uuid": "b7344c53-6115-49cf-836d-ae71cc3853a8",
+  "original_title": "Ovis canadensis",
+  "contributor": "Scott Hartman",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/b7344c53-6115-49cf-836d-ae71cc3853a8"
+ },
+ {
+  "k": 48,
+  "name": "Blue Jay",
+  "uuid": "8ab3d95f-042e-4940-b95f-fdee7fdc44a0",
+  "original_title": "Cyanocitta cristata",
+  "contributor": "Caleb M. Gordon",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/8ab3d95f-042e-4940-b95f-fdee7fdc44a0"
+ },
+ {
+  "k": 49,
+  "name": "Lemur",
+  "uuid": "8a187391-82a3-4d9b-a402-3a310bf7dc38",
+  "original_title": "Lemur catta",
+  "contributor": "Ferran Sayol",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/8a187391-82a3-4d9b-a402-3a310bf7dc38"
+ },
+ {
+  "k": 50,
+  "name": "Bald Eagle",
+  "uuid": "3002e4de-eb9b-48a4-8921-57dfe0d2e169",
+  "original_title": "Haliaeetus leucocephalus",
+  "contributor": "Andy Wilson",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/3002e4de-eb9b-48a4-8921-57dfe0d2e169"
+ },
+ {
+  "k": 51,
+  "name": "Manatee",
+  "uuid": "2e6db053-f531-4dea-aeba-e88c7dd3523c",
+  "original_title": "Trichechus senegalensis",
+  "contributor": "Guillaume Dera",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/2e6db053-f531-4dea-aeba-e88c7dd3523c"
+ },
+ {
+  "k": 52,
+  "name": "Sloth",
+  "uuid": "361913c8-6f63-412e-9792-da4651619454",
+  "original_title": "Choloepus",
+  "contributor": "Xavier Jenkins",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/361913c8-6f63-412e-9792-da4651619454"
+ },
+ {
+  "k": 53,
   "name": "Crow",
   "uuid": "f0662de3-3161-4db6-b7bf-1b69e408b242",
   "original_title": "Corvus brachyrhynchos",
@@ -612,16 +477,106 @@
   "url": "https://www.phylopic.org/images/f0662de3-3161-4db6-b7bf-1b69e408b242"
  },
  {
-  "k": 69,
-  "name": "Elephant",
-  "uuid": "2a070808-0874-409d-81c0-d0c1995e54bb",
-  "original_title": "Loxodonta africana",
+  "k": 54,
+  "name": "Cheetah",
+  "uuid": "981961da-ae1a-46f8-b1ab-64b6e4b8cb49",
+  "original_title": "Acinonyx jubatus",
   "contributor": "Margot Michaud",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/2a070808-0874-409d-81c0-d0c1995e54bb"
+  "url": "https://www.phylopic.org/images/981961da-ae1a-46f8-b1ab-64b6e4b8cb49"
  },
  {
-  "k": 70,
+  "k": 55,
+  "name": "Zebu Cow",
+  "uuid": "87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a",
+  "original_title": "Bos primigenius indicus",
+  "contributor": "T. Michael Keesey",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/87a491b1-8c8c-4e3b-a7ed-8d7399b7c51a"
+ },
+ {
+  "k": 56,
+  "name": "Brown Bear",
+  "uuid": "43e82541-0f4a-467c-864e-f7f44c38b5af",
+  "original_title": "Ursus arctos isabellinus",
+  "contributor": "Tracy Heath",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/43e82541-0f4a-467c-864e-f7f44c38b5af"
+ },
+ {
+  "k": 57,
+  "name": "Meerkat",
+  "uuid": "a7243ae1-4147-45a1-a42e-fd4c95b85d4a",
+  "original_title": "Suricata suricatta",
+  "contributor": "Andy Wilson",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/a7243ae1-4147-45a1-a42e-fd4c95b85d4a"
+ },
+ {
+  "k": 58,
+  "name": "Pigeon",
+  "uuid": "93124ce1-73c9-4278-bfd4-a29886bc7ca7",
+  "original_title": "Columba livia",
+  "contributor": "Steven Traver",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/93124ce1-73c9-4278-bfd4-a29886bc7ca7"
+ },
+ {
+  "k": 59,
+  "name": "Turkey",
+  "uuid": "314834f1-c8d6-4631-b45e-786ad7b36d6c",
+  "original_title": "Meleagris gallopavo domestica",
+  "contributor": "Birgit Lang",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/314834f1-c8d6-4631-b45e-786ad7b36d6c"
+ },
+ {
+  "k": 60,
+  "name": "Zebra",
+  "uuid": "2adcd232-33de-4f81-9c2a-a0ff6054102d",
+  "original_title": "Equus quagga burchellii",
+  "contributor": "Andy Wilson",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/2adcd232-33de-4f81-9c2a-a0ff6054102d"
+ },
+ {
+  "k": 61,
+  "name": "Squirrel",
+  "uuid": "d02f50ba-af71-4997-860a-ff11e8d1cbcc",
+  "original_title": "Neosciurus carolinensis",
+  "contributor": "Anthony Caravaggi",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/d02f50ba-af71-4997-860a-ff11e8d1cbcc"
+ },
+ {
+  "k": 62,
+  "name": "Horse",
+  "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
+  "original_title": "Equus ferus caballus",
+  "contributor": "Jody Taylor",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5"
+ },
+ {
+  "k": 63,
+  "name": "Pony",
+  "uuid": "1ca0863c-9285-4a74-902a-313d2822f5e5",
+  "original_title": "Equus ferus caballus",
+  "contributor": "Jody Taylor",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/1ca0863c-9285-4a74-902a-313d2822f5e5"
+ },
+ {
+  "k": 64,
+  "name": "Iguana",
+  "uuid": "5dec03d9-66a2-4033-b1a9-6dbb3485199f",
+  "original_title": "Iguana iguana",
+  "contributor": "Jack Mayer Wood",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/5dec03d9-66a2-4033-b1a9-6dbb3485199f"
+ },
+ {
+  "k": 65,
   "name": "Sea Turtle",
   "uuid": "09e1c81c-459f-4b44-b475-546380fa1998",
   "original_title": "Chelonia mydas",
@@ -630,13 +585,58 @@
   "url": "https://www.phylopic.org/images/09e1c81c-459f-4b44-b475-546380fa1998"
  },
  {
-  "k": 71,
-  "name": "Sheep",
-  "uuid": "fbe25684-0b48-4569-947b-2702822cf5b0",
-  "original_title": "Ovis aries",
-  "contributor": "Andrés Delgado",
+  "k": 66,
+  "name": "Goat",
+  "uuid": "2c7d7efa-371e-4ff7-8754-11559792e199",
+  "original_title": "Capra aegagrus hircus",
+  "contributor": "Katy Lawler",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/fbe25684-0b48-4569-947b-2702822cf5b0"
+  "url": "https://www.phylopic.org/images/2c7d7efa-371e-4ff7-8754-11559792e199"
+ },
+ {
+  "k": 67,
+  "name": "Fox",
+  "uuid": "a1116e25-7b50-4666-bef5-de18b6e2778c",
+  "original_title": "Vulpes bengalensis",
+  "contributor": "Margot Michaud",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/a1116e25-7b50-4666-bef5-de18b6e2778c"
+ },
+ {
+  "k": 68,
+  "name": "Great Egret",
+  "uuid": "0733834b-18e7-4309-b4e4-4f5b6209f5bc",
+  "original_title": "Ardea alba",
+  "contributor": "Caleb M. Gordon",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/0733834b-18e7-4309-b4e4-4f5b6209f5bc"
+ },
+ {
+  "k": 69,
+  "name": "Giraffe",
+  "uuid": "7a0981e5-7614-4922-8e92-42098499cc8b",
+  "original_title": "Giraffa tippelskirchi",
+  "contributor": "Matthew Speight",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/7a0981e5-7614-4922-8e92-42098499cc8b"
+ },
+ {
+  "k": 70,
+  "name": "Coyote",
+  "uuid": "5a0398e3-a455-4ca6-ba86-cf3f1b25977a",
+  "original_title": "Canis latrans",
+  "contributor": "Margot Michaud",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/5a0398e3-a455-4ca6-ba86-cf3f1b25977a"
+ },
+ {
+  "k": 71,
+  "name": "Gorilla",
+  "uuid": "dd10acd5-fef8-41b4-b7af-fd8f651cc8b3",
+  "original_title": "Gorilla gorilla",
+  "contributor": "Andy Wilson",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/dd10acd5-fef8-41b4-b7af-fd8f651cc8b3"
  },
  {
   "k": 72,
@@ -649,6 +649,15 @@
  },
  {
   "k": 73,
+  "name": "Llama",
+  "uuid": "aca9eeb8-21bc-4315-a351-17c1c1169801",
+  "original_title": "Lama glama",
+  "contributor": "Mozillian",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/aca9eeb8-21bc-4315-a351-17c1c1169801"
+ },
+ {
+  "k": 74,
   "name": "Cat",
   "uuid": "81e1f778-d176-47ba-a0c4-01f54e1157a9",
   "original_title": "Felis lybica catus",
@@ -657,7 +666,16 @@
   "url": "https://www.phylopic.org/images/81e1f778-d176-47ba-a0c4-01f54e1157a9"
  },
  {
-  "k": 74,
+  "k": 75,
+  "name": "Reindeer",
+  "uuid": "d2e268c1-1937-4308-9fa4-9adc55cc5e8b",
+  "original_title": "Rangifer tarandus",
+  "contributor": "Mason McNair",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://www.phylopic.org/images/d2e268c1-1937-4308-9fa4-9adc55cc5e8b"
+ },
+ {
+  "k": 76,
   "name": "Ostrich",
   "uuid": "31789d9c-30e0-4f40-8c21-6f76cd5d339b",
   "original_title": "Struthio camelus",
@@ -666,30 +684,12 @@
   "url": "https://www.phylopic.org/images/31789d9c-30e0-4f40-8c21-6f76cd5d339b"
  },
  {
-  "k": 75,
-  "name": "Deer",
-  "uuid": "49a5a5db-047e-4e17-849b-9f96a93f0d2b",
-  "original_title": "Odocoileus virginianus",
-  "contributor": "Margot Michaud",
-  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/49a5a5db-047e-4e17-849b-9f96a93f0d2b"
- },
- {
-  "k": 76,
-  "name": "Dingo",
-  "uuid": "77acd947-7660-4a34-8932-0b59d3cfe3fb",
-  "original_title": "Canis familiaris dingo",
-  "contributor": "T. Michael Keesey",
-  "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-  "url": "https://www.phylopic.org/images/77acd947-7660-4a34-8932-0b59d3cfe3fb"
- },
- {
   "k": 77,
-  "name": "Fox",
-  "uuid": "a1116e25-7b50-4666-bef5-de18b6e2778c",
-  "original_title": "Vulpes bengalensis",
-  "contributor": "Margot Michaud",
+  "name": "Seahorse",
+  "uuid": "716d0282-67ec-423a-8287-fd3370bb2804",
+  "original_title": "Hippocampus jayakari",
+  "contributor": "Corrine Avidan",
   "license": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "url": "https://www.phylopic.org/images/a1116e25-7b50-4666-bef5-de18b6e2778c"
+  "url": "https://www.phylopic.org/images/716d0282-67ec-423a-8287-fd3370bb2804"
  }
 ]
