@@ -365,6 +365,8 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
 
 
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
+    t0_ = ocr(im, 1470, 950, 420, 120) or ''
+    if re.search(r'포기하면|다시는 *표시', t0_): sh('input tap 1268 1234'); time.sleep(2); log('popup: give-up confirm -> 포기하기'); return True  # 코디 06:0x: 에너지 패키지(₩5,900) 창 X → '주의! 이번 기회를 포기하면…' 창을 BACK 이 되돌려 11분 왕복 → 빨간 '포기하기'
     if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I): log('popup: ad activity on top -> no tap'); return False  # 광고 화면에선 버튼 안 누름
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
