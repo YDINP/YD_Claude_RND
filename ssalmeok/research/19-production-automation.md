@@ -153,6 +153,48 @@
 - **결론 순위는 그대로(1위 코드 벡터, 2위 셔츠), 그러나 1위는 «Adobe 먼저, Freepik은 덤», 2위는 «신청은 해 두되 기대하지 않음»으로 바꾼다.**
 - 1위를 한다면 큰 키워드 말고 **결과 1천~4만 개짜리 작은 문양 키워드**(shippo 794·seigaiha 3,910·terrazzo 33,210 벡터)를 노린다. 이번 실측에서 새 업로드가 기본 화면에 뜬 곳이 여기였다.
 
+## 9. Adobe Stock 첫 배치 (2026-12-15 밤, 사용자 기여자 인증 뒤)
+
+### 9-1. 문양별 수요·경쟁 추가 실측 (ego, Adobe 공개 검색, 벡터만) — `prod11-proto/adobe-motifs-20261215.json`
+| 키워드 | 벡터 결과 | 관련순 상위 30 중 최근 업로드(ID 15억 이상) |
+|---|---|---|
+| bojagi pattern | 120 | 25 |
+| kikko pattern | 396 | 30 |
+| shippo pattern (8절) | 794 | 30 |
+| uroko pattern | 1,160 | 26 |
+| asanoha pattern | 1,385 | 30 |
+| seigaiha seamless pattern (8절) | 3,910 | 30 |
+| art deco fan seamless pattern | 9,595 | 28 |
+| korean traditional seamless pattern | 9,658 | 11 |
+| mid century modern seamless pattern | 29,808 | 15 |
+| terrazzo seamless pattern (8절) | 33,210 | 27 |
+| memphis seamless pattern | 77,043 | 11 |
+→ 경쟁이 적고 새 업로드가 기본 화면에 뜨는 전통 문양(보자기·귀갑·칠보·비늘·삼잎·청해파)과 아르데코 부채를 고르고, 비교용으로 테라조·미드센추리·야가스리를 넣어 **10개 문양 × 3색 = 30개**를 만들었다. memphis 는 경쟁이 커서 뺐다.
+
+### 9-2. 제작 — `prod11-proto/build_batch.py` → `prod11-proto/batch/`
+- 생성 모델 없이 도형을 코드로 계산했다. 각 파일은 무늬 주기의 정수배 크기라 이음새가 없다(2×2 확인 이미지로 30개 전부 눈으로 확인, `contact_v1~3.png`).
+- 규격: SVG, 4000×4000(16MP), 삼잎·귀갑은 삼각·육각 격자 주기에 맞춰 4000×4330·4000×4041(16.2~17.3MP). 파일당 6~393KB. Adobe 업로드 창이 SVG를 받는 것을 확인해서 EPS는 쓰지 않았다(EPS는 Ghostscript 미설치로 실제 렌더 검증을 못 했기 때문).
+- 메타데이터: `make_metadata.py` → `batch/adobe_batch1.csv`·`adobe_batch2.csv`. 영문 제목(문양명 + 색 + «Japanese/Korean traditional … vector background»), 키워드 36~39개(문양 고유어 10개 → 색 → 공통어 순), 카테고리 8(Graphic Resources). «AI» 단어 없음.
+- 1차 10개 = 문양마다 1색씩(10개가 서로 다른 문양 → «비슷한 것 대량 제출» 스팸 규정 회피), 2차 20개 = 나머지 2색.
+
+### 9-3. 업로드 (ego 작업 공간 «adobe upload 1215»)
+- 업로드 창 «Browse»로 SVG 10개 업로드 → 자동으로 파일 유형 Vectors·카테고리 Graphic Resources.
+- «Upload CSV»로 제목·키워드 적용(화면에 «Data from your CSV was applied» 표시). 10개를 하나씩 눌러 확인: 제목 일치 10/10, 키워드 수 일치 10/10, **«Created using generative AI tools» 체크 안 됨 10/10**, «Recognizable people or property?» 아니오 10/10.
+- 처음엔 «Submit» 버튼이 비활성이었다(도움말: «Please set up your payout information before submitting content.»). 사용자 지시로 W-8BEN 의 비식별 항목(영문 이름·주소·생년월일·조약국 한국·14조 1항 a목 저작권 사용료 10%)만 채우고 TIN·서명은 사용자가 했다. 지급 방법은 PayPal 을 골라 두고 연결은 사용자가 했다 → **W-8BEN Validated(만료 2029-12-31)·PayPal Connected.**
+- 사용자 지시(«첫 심사 결과 기다리지 말고»)로 1·2차를 합쳐 **30개를 한 번에 제출**했다. 제출 전 30개 재검사 30/30 통과. 약관 확인창 두 칸(모델 릴리스·상표 없음·AI 아님 등 사실) 체크 → 고양이 그림 CAPTCHA 는 사용자 → **12/15 02:5x In review 30개.** 통과율은 심사 결과가 나오면 여기에 적는다.
+
+### 9-4. Merch on Demand 신청 (12/15)
+- 로그인 뒤 «Sign up Form»(초대 신청) 단계였다. Industry = Novelty T-shirt Business, Organization = Clear Print Puzzles(기존 KDP 시리즈명), 소개 476자(512자 제한: 오리지널 글자 티셔츠, 코드·OFL 글꼴 제작, AI·상표 없음, USPTO 검사, KDP 같은 독자층). 첫 Send Request 는 접수되지 않았다(대시보드가 빈 신청서로 돌아가고 접수 메일 없음). 같은 내용으로 다시 채운 뒤 사용자가 CAPTCHA 를 풀고 보냄 → **«Your request was successfully submitted … average review time is approximately 14 days.»**
+- 승인 전엔 업로드할 수 없다. Tier 10 한도에 맞춘 10장을 `prod11-proto/tees/`에 준비해 두었다(4500×5400 투명 PNG, Andika OFL).
+
+### 9-5. 티셔츠 10장 문구 상표 검사 (USPTO 공개 검색, `tees/uspto-check-20261215.json`)
+- 검색 화면은 결과가 늦게 떠서 «결과 없음»으로 잘못 읽혔다(«JUST DO IT»도 0건으로 나옴). 같은 사이트가 쓰는 검색 요청을 페이지 안에서 직접 보내는 방식으로 바꿔 «JUST DO IT» 56건을 확인한 뒤 검사했다.
+- **의류(025류) 살아 있는 상표에 걸린 문구 → 교체:** «QUIET PLEASE»(025류 등록) → «PUZZLING IN PROGRESS / please whisper», «DO NOT DISTURB»(025류 5건, 예: «PLEASE DO NOT DISTURB I'M WATCHING TENNIS») → 스도쿠 아랫줄을 «back in five minutes» 로.
+- **다른 류에 살아 있는 문구 → 피함:** «PUZZLE CLUB»(016 퍼즐책·041 등 4건) → «MORNING PUZZLE CREW».
+- 나머지 문구(WORD SEARCH CHAMPION·FOUND MY TWO FAVORITE WORDS·I READ LARGE PRINT·SUDOKU BREAK·I SOLVE IN PEN·JUST ONE MORE PUZZLE·LOOK CLOSER·MY ERASER AND I·THROUGH A LOT·PUZZLING IN PROGRESS·BACK IN FIVE MINUTES·PLEASE WHISPER·PUZZLE CREW)는 등록 0건. «LARGE PRINT»는 016류 달력 1건뿐(의류 아님). 일반어 WORD SEARCH·SUDOKU·CROSSWORD 는 다른 류에만 살아 있다(025류 0건).
+- 최종 10장: word_search_champion(밝음·어두움), large_print_proud, sudoku_break, solve_in_pen, one_more_puzzle, look_closer, morning_puzzle_crew, eraser_through_a_lot, puzzling_in_progress.
+- 작업 메모: CSV 업로드 버튼은 네이티브 파일 창을 띄워 ego가 잠시 멈췄지만 결과적으로 적용됐다. 업로드 타일 선택은 DOM click 이 아니라 마우스 클릭이어야 바뀐다.
+
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.

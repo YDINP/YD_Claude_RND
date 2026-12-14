@@ -188,3 +188,5 @@
 - 12/15 02:3x **[platforms]** LINE 스티커 1호 「ウミウシのヌディ」 24장(SVG 코드 제작) 심사 요청 — 정산 정보 미등록(사용자 몫)
 - 12/15 02:4x **[platforms]** Merch on Demand 가입 신청 제출(심사 2~12주), LINE 스티커 1호 심사 요청, Apify korea-tourism-api 무료 공개
 - 12/15 03:xx **[platforms]** LINE 스티커 2·3호(しいたけ 일상·鏡もち 연말연시) 제작, 품질 상향 지시로 상위 20 기준표 만들고 1~3호 모두 v2로 다시 그려 심사 요청(3세트 Waiting for Review)
+- 12/15 02:5x **[platforms]** Adobe Stock 벡터 무늬 30개(코드 제작, AI 아님) 업로드·메타데이터·W-8BEN·PayPal 후 심사 제출 → In review 30
+- 12/15 02:5x **[platforms]** Merch on Demand 신청 재제출 접수 확인(«successfully submitted», 평균 14일), 티셔츠 10장 USPTO 문구 검사(QUIET PLEASE·DO NOT DISTURB 의류 등록 상표 → 문구 교체)
