@@ -610,7 +610,7 @@ def mc_recycle(force=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으
 
 try: EN100 = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_en100.png'), np.uint8), 1)
 except Exception: EN100 = None
-GEM_BAD = re.compile(r'₩|원|KRW|결제|패키지|광고|Google|Play')
+GEM_BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|Google|Play')  # 코디 04:0x: ₩·원·$·구매·결제·패키지 하나라도 있으면 취소
 def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
     if EN100 is None or os.path.exists(T + 'mc_gem.hold') or time.time() < getattr(gem_energy, 'next', 0): return False
     gem_energy.next = time.time() + 300
@@ -624,7 +624,9 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     if int(g0) < 10: open(T + 'mc_gem.hold', 'w').write(f'gems {g0}'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 {g0} < 10 → 보석 충전 중단(mc_gem.hold)\n'); return False
     if int(e0) >= 20: return False
     def close(why):
-        s_ = shot(fresh=True); s_ is not None and cv2.imwrite(T + 'mc_gem_last.jpg', cv2.resize(s_, (1472, 920))); sh('input keyevent 4'); time.sleep(1.5)
+        s_ = shot(fresh=True); s_ is not None and cv2.imwrite(T + 'mc_gem_last.jpg', cv2.resize(s_, (1472, 920)))
+        if s_ is not None and re.search(r'사용 *확인|확인버튼', ocr(s_, 1470, 760, 420, 80) or ''): sh('input tap 1268 1234'); time.sleep(1.5)  # 코디 04:1x: 확인 창은 BACK 으로 안 닫힘(03:58~04:10 갇힘) → 빨간 '취소'
+        sh('input keyevent 4'); time.sleep(1.5)
         im3 = shot(fresh=True)
         if im3 is not None and not on_board(im3): sh('input tap 2876 200'); time.sleep(1.5)
         log('gem energy:', why)
