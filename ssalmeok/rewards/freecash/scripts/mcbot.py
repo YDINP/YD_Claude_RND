@@ -101,7 +101,10 @@ def ocr(im, x, y, rx, ry):
 
 def lite_step(cs, bright, free0):  # OCR 없이: 같은 그림 두 칸 합치기 → 없으면 생성기 탭
     if not GENS:
-        try: GENS.update(tuple(k) for k in json.load(open(T + 'mc_gens.json')))
+        try:
+            for k in json.load(open(T + 'mc_gens.json', encoding='utf-8')):
+                if isinstance(k, list) and len(k) == 3: GENS.add((k[0], k[1])); GNAME.setdefault((k[0], k[1]), k[2])  # 코디 15:1x: 좌표→이름 캐시(부하 모드 생산 집계 '?' 방지)
+                else: GENS.add(tuple(k))
         except Exception: pass
     gl = [k for k, v in bright if k in GENS]
     if gl and free0 > 4 and getattr(main, 'en0', 0) >= 100 and getattr(lite_step, 'alt', False):  # 에너지 상한 위면 생산·합치기 번갈아
@@ -603,6 +606,7 @@ SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤
 
 
 def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스낵류는 스낵 바구니, 나머지는 과일 채소 바구니)
+    if re.search(r'사진|액자|리의 오래|추억', order or ''): return '추억'  # 코디 15:1x: 이야기 카드 '마리의 오래된 사진'(10단계) 생산지 = '마리의 추억상자'(이야기 보상 상자에서 나온 생성기, 무료)
     if canon(order) in CHAINS[2] + CHAINS[3] or SNACK.search(order or ''): return '스낵'
     return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
@@ -935,7 +939,7 @@ def main(dur):
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
         bright = [(k, v) for k, v in items if v[0] == 'open']
         free0 = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
-        if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump(sorted(GENS), open(T + 'mc_gens.json', 'w'))
+        if GENS and time.time() - getattr(main, 'gsave_at', 0) > 60: main.gsave_at = time.time(); json.dump([[k[0], k[1], GNAME.get(k, '?')] for k in sorted(GENS)], open(T + 'mc_gens.json', 'w', encoding='utf-8'), ensure_ascii=False)
         if time.time() - getattr(main, 'en_at', 0) > (120 if LITE['until'] > time.time() else 20):  # 코디 13:5x: 에너지 판독을 상태(mc_state)·생산 우선 규칙에 바로 반영, 부하 모드는 2분마다
             priceguard._cache.clear(); e_ = re.findall(r'\d+', ocr(im, 1240, 55, 60, 22)); main.en_at = time.time()
             if e_: main.en0 = main.en_last = int(e_[0]); open(T + 'mc_energy.txt', 'w').write(f'{e_[0]} {time.strftime("%H:%M")}')
@@ -1023,7 +1027,7 @@ def main(dur):
         if gens and free > 0 and (not en or int(en[0]) >= 20):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
-            gcat = lambda k: '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
+            gcat = lambda k: '추억' if re.search(r'추억|억상자', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in ('과일', '스낵')] or gs
             g = pick[0]; e0 = int(en[0]) if en else None
