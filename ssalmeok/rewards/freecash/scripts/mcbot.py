@@ -1250,7 +1250,7 @@ def main(dur):
                 sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.8)
                 im_p = shot(fresh=True); priceguard._cache.clear(); e1 = re.findall(r'\d+', ocr(im_p, 1240, 55, 60, 22)) if im_p is not None else []  # 탭 이후 새 프레임으로(낡은 프레임이면 '에너지 안 줆' 오판)
                 f1 = sum(1 for k_, v_ in cells(im_p).items() if v_[0] == 'open' and not v_[1]) if im_p is not None else free
-                ok = bool((e0 is not None and e1 and int(e1[0]) < e0) or f1 < free)  # 코디 15:4x: 에너지 못 읽을 때(None) 무조건 ok 로 세던 거짓 집계 — 에너지 감소 또는 빈칸 감소만 ok
+                ok = bool(int(e1[0]) < e0) if (e0 is not None and e1) else bool(f1 < free)  # 코디 22:3x: 에너지를 두 번 다 읽었으면 에너지 감소만 성공(회색 산호초 탭을 빈칸 변화로 '성공' 오판)  # 코디 15:4x: 에너지 못 읽을 때(None) 무조건 ok 로 세던 거짓 집계 — 에너지 감소 또는 빈칸 감소만 ok
                 if ok: break
             if not ok:  # 코디 23:2x: 정보줄 오른쪽 위 'N개 남음' / 충전 시간 — 0개·시간이면 그때까지 그 생산기 쉼(광고·젬 즉시 충전 금지)
                 priceguard._cache.clear(); rt = ocr(shot(), 2600, 1665, 300, 40) or ''
