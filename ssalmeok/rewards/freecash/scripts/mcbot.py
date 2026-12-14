@@ -173,6 +173,10 @@ def on_board(im):  # 판 화면인지(오른쪽 위 잠긴 풀밭 칸 (5,0)·(6,
     return True
 
 
+REFD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
+EREF = []
+for _f in sorted(os.listdir(REFD)) if os.path.isdir(REFD) else []:
+    if _f.startswith('mc_energy_'): EREF.append(cv2.imdecode(np.fromfile(os.path.join(REFD, _f), np.uint8), 1))
 try: GOLD = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'mc_gold.png'), np.uint8), 1)
 except Exception: GOLD = None
 
@@ -278,6 +282,7 @@ def probe(k):
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if (re.search(r'탭 *해서.{0,12}획득', t or '') or re.search(r'^(골드|코인)|골드\(', t or '')) and '생산' not in t:  # 코디 16:4x: 코인 아이템 즉시 수령  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
+        if re.search(r'에너지|번개', t or '') and c0 is not None and not any(same(c0[2], r_) > 0.85 for r_ in EREF): EREF.append(c0[2]); cv2.imencode('.png', c0[2])[1].tofile(os.path.join(REFD, 'mc_energy_%d.png' % len(EREF)))  # 코디 21:2x: 에너지 아이템 그림을 배워 판에서 즉시 수령
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
@@ -618,11 +623,12 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if not v and st is not None:
                 if i - st > 180: xs += [200 + st + (i - st) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((200 + st, 200 + i))  # 1품목 카드는 가운데, 2품목 카드는 좌우
                 st = None
-    coins = []
+    coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
         coins.append(int(nums[-1]) if nums else 0)
-    ORDER['coins'] = coins
+        ens.append(int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= 30 else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
+    ORDER['coins'] = coins; ORDER['ens'] = ens
     unread = 0; nonord = {}
     for ci, cx in list(zip(cid, xs))[:15]:
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
@@ -1098,7 +1104,7 @@ def main(dur):
                 if ch_: log('order cards changed -> reread')
                 if LITE['until'] < time.time(): read_order(); continue
         cs = cells(im); items = [(k, v) for k, v in cs.items() if v[1]]
-        gk = [k for k, v in items if GOLD is not None and same(v[2], GOLD) > 0.85] if on_board(im) else []
+        gk = [k for k, v in items if (GOLD is not None and same(v[2], GOLD) > 0.85) or any(same(v[2], r_) > 0.85 for r_ in EREF)] if on_board(im) else []  # 골드·에너지 아이템
         if gk:  # 코디 20:2x: 판의 골드 아이템 즉시 수령(탭 2번 — 첫 탭은 선택)
             for _ in range(2): sh(f'input tap {XS[gk[0][0]]} {YS[gk[0][1]]}'); time.sleep(1.2)
             log('gold item collect', gk[0]); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'골드 아이템 수령 {gk[0]}\n'); continue
@@ -1130,7 +1136,7 @@ def main(dur):
         cmiss0 = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
-            cc = ORDER.get('coins') or []; cv_ = lambda i: cc[i] if i < len(cc) else 0
+            cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
             pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]  # 코디 20:2x: 코인 보상 있는 카드 먼저, 별·이야기만 주는 카드는 후순위
             k_ = min(len(cmiss0[i]) for i in pool)
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
