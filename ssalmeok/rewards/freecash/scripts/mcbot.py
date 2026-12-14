@@ -315,7 +315,7 @@ def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨
     if re.search(r'모두|모았', ocr(im, 2634, 213, 150, 40) or ''):
         sh('input tap 2755 152'); time.sleep(3); sh('input tap 1471 1355'); time.sleep(4); log('sticker gift 받기')
         open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + '칭찬 스티커 4/4 선물 받기(무료)\n')
-    sh('input tap 85 79'); time.sleep(2.5); im2 = shot(fresh=True)
+    sh('input tap 85 79'); time.sleep(2.5); im2 = shot(fresh=None)  # 16:4x: 스트림 프레임은 색이 달라 40%(원본 57%) — 원본 screencap 으로
     if im2 is None or not re.search(r'프로', ocr(im2, 1470, 195, 200, 50) or ''): sh('input keyevent 4'); time.sleep(1.5); return
     hsv = cv2.cvtColor(im2, cv2.COLOR_BGR2HSV); hit = 0
     for a in range(0, 360, 3):
