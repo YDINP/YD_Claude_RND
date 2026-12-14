@@ -663,6 +663,40 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     main.en_last = int(e2 or e1 or e0); main.en_t = time.time(); return True
 
 
+def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에서 영상 아이콘 없는 '무료!'(낡은 랜덤 상자 등)만 받기 — 영상(광고)·₩·가격 칸은 안 누름
+    if EN100 is None: return False
+    sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); hit = None
+    for _ in range(5):
+        im2 = shot(fresh=True)
+        if im2 is None: break
+        _, mv, _, ml = cv2.minMaxLoc(cv2.matchTemplate(im2, EN100, cv2.TM_CCOEFF_NORMED))
+        if mv > 0.7: hit = ml; break
+        sh('input swipe 2700 1400 2700 700 600'); time.sleep(1.5)
+    got = []
+    if hit is not None:
+        for dx in (-14, 292, 598):  # 보석·낡은 랜덤 상자·낡은 선택 상자 칸 버튼(에너지 카드 왼쪽 위 기준)
+            bx, by = hit[0] + dx, hit[1] - 325
+            if not (0 < bx < 2944 and 0 < by < 1840): continue
+            b = im2[by - 40:by + 40, bx - 130:bx + 130]
+            if b.size == 0: continue
+            hv = cv2.cvtColor(b, cv2.COLOR_BGR2HSV); green = (cv2.inRange(hv, (35, 80, 80), (85, 255, 255)) > 0).mean()
+            vid = (b[:, :90].min(axis=2) > 225).mean()  # 영상 아이콘 = 버튼 왼쪽 흰 네모
+            priceguard._cache.clear(); t = ocr(im2, bx, by, 130, 40) or ''
+            if green > 0.35 and vid < 0.06 and '무료' in t and not GEM_BAD.search(t):
+                lab = ocr(im2, bx, by - 92, 140, 30) or ''
+                sh(f'input tap {bx} {by}'); time.sleep(2.5); im3 = shot(None)
+                mid = ocr(im3, 1470, 920, 900, 600) if im3 is not None else ''
+                if GEM_BAD.search(mid or ''): sh('input keyevent 4'); time.sleep(1.5); log('shop free: price text -> back', (mid or '')[:30]); break
+                if re.search(r'보석을? *사용|확인버튼', mid or ''): sh('input tap 1268 1234'); time.sleep(1.5); log('shop free: gem confirm -> cancel'); break
+                got.append(lab or f'칸{dx}'); log('shop free claim', lab, t)
+                if im3 is not None and not re.search(r'일일 *무료|에너지', ocr(im3, 1470, 460, 300, 40) or ''): sh('input tap 1470 1500'); time.sleep(1.5)  # 획득 연출 창이면 아래 탭으로 닫기
+    sh('input tap 2876 200'); time.sleep(2)
+    im5 = shot(fresh=True)
+    if im5 is not None and not on_board(im5): sh('input keyevent 4'); time.sleep(1.5)
+    if got: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 블록 상점 일일 무료(영상 없음) 받기: {got}\n'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'상점 무료 받기 {got}\n')
+    return True
+
+
 DS_PKG = 'com.superplaystudios.disneysolitairedreams'
 def disney_turn():  # 코디 17:2x 승인: MC 에너지 20 미만 + 여유 500MB 이상일 때만 Disney 최대 20분(dbot, 결제 가드 유지) → MC am start(Disney am kill 금지)
     if os.path.exists(T + 'disney.off') or time.time() - getattr(main, 'ds_at', 0) < 600: return False
@@ -1179,6 +1213,7 @@ def main(dur):
         hm_ = time.strftime('%H:%M')
         if on_board(im) and (time.time() - getattr(main, 'mis_at', 0) > 3600 or (hm_ in ('23:30', '23:31', '23:50', '23:51') and time.time() - getattr(main, 'mis_at', 0) > 300)):
             main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
+        if on_board(im) and time.time() - getattr(main, 'shf_at', time.time() - 3000) > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
