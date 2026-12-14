@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korea Medical Tourism output",
+  "properties": {
+    "facilities": {
+      "type": "string",
+      "title": "Facilities",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

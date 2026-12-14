@@ -1,0 +1,4 @@
+{
+  "facility": { "eventTitle": "Facility result", "eventDescription": "One medical-tourism facility (list fields).", "eventPriceUsd": 0.002 },
+  "facility-with-details": { "eventTitle": "Facility with details", "eventDescription": "One facility with overview, homepage and medical details.", "eventPriceUsd": 0.005 }
+}

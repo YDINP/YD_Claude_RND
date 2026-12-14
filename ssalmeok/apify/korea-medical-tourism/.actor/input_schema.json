@@ -1,0 +1,128 @@
+{
+  "title": "Korea Medical Tourism API",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Your free key from data.go.kr ('Decoding' key). Apply for 'Korea Tourism Organization - Medical Tourism Information' (15143913). See README."
+    },
+    "mode": {
+      "title": "What to get",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "area",
+        "keyword",
+        "nearby"
+      ],
+      "enumTitles": [
+        "List by region",
+        "Keyword search",
+        "Nearby (GPS radius)"
+      ],
+      "default": "area",
+      "description": "area = all facilities, optionally filtered by region; keyword = search by name; nearby = around a GPS point."
+    },
+    "language": {
+      "title": "Language",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "en",
+        "ja",
+        "zh-CN",
+        "ru"
+      ],
+      "enumTitles": [
+        "English",
+        "Japanese",
+        "Chinese (Simplified)",
+        "Russian"
+      ],
+      "default": "en",
+      "description": "Language of names, addresses and descriptions."
+    },
+    "keyword": {
+      "title": "Keyword (mode = keyword)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "e.g. 'dermatology', 'plastic surgery', 'Gangnam'."
+    },
+    "regionCode": {
+      "title": "Region code (lDongRegnCd)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "e.g. 11 Seoul, 26 Busan, 50 Jeju, 41 Gyeonggi. See README."
+    },
+    "districtCode": {
+      "title": "District code (lDongSignguCd)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional, needs region code. e.g. 680 = Gangnam-gu (Seoul)."
+    },
+    "latitude": {
+      "title": "Latitude (mode = nearby)",
+      "type": "number",
+      "editor": "number",
+      "description": "e.g. 37.4979"
+    },
+    "longitude": {
+      "title": "Longitude (mode = nearby)",
+      "type": "number",
+      "editor": "number",
+      "description": "e.g. 127.0276"
+    },
+    "radiusMeters": {
+      "title": "Radius (m)",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 20000,
+      "default": 5000,
+      "description": "Search radius, max 20,000 m."
+    },
+    "sort": {
+      "title": "Sort",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "C",
+        "A",
+        "D",
+        "E"
+      ],
+      "enumTitles": [
+        "Recently modified",
+        "Name",
+        "Recently created",
+        "Distance (nearby only)"
+      ],
+      "default": "C",
+      "description": "Sort order."
+    },
+    "onlyWithImage": {
+      "title": "Only facilities with a photo",
+      "type": "boolean",
+      "default": false,
+      "description": "Return only facilities that have a photo."
+    },
+    "includeDetails": {
+      "title": "Include details",
+      "type": "boolean",
+      "default": false,
+      "description": "Adds overview, homepage and medical details (extra API calls per facility). Charged as 'facility-with-details'."
+    },
+    "maxItems": {
+      "title": "Max items",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 100,
+      "description": "Stop after this many results."
+    }
+  },
+  "required": []
+}

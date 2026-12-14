@@ -1,0 +1,83 @@
+{
+  "title": "Korea Tourism Visitor Statistics",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Your free key from data.go.kr ('Decoding' key). Apply for 'Korea Tourism Organization - Big data, visitors by region' (15101972). See README."
+    },
+    "level": {
+      "title": "Region level",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "province",
+        "district"
+      ],
+      "enumTitles": [
+        "Province / metropolitan city (17)",
+        "City / county / district (~250)"
+      ],
+      "default": "province",
+      "description": "Province = 17 top-level regions. District = cities, counties and districts."
+    },
+    "startDate": {
+      "title": "From date",
+      "type": "string",
+      "editor": "datepicker",
+      "description": "YYYY-MM-DD. Default: 7 days before the end date."
+    },
+    "endDate": {
+      "title": "Until date",
+      "type": "string",
+      "editor": "datepicker",
+      "description": "YYYY-MM-DD. Default: one week ago (data is published with a delay)."
+    },
+    "regions": {
+      "title": "Only these regions",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional. Korean or English names or codes, e.g. 'Jeju', 'Seoul', '강릉시'.",
+      "default": []
+    },
+    "visitorTypes": {
+      "title": "Visitor types",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "local_resident",
+          "domestic_visitor",
+          "foreign_visitor"
+        ],
+        "enumTitles": [
+          "Local residents",
+          "Domestic visitors (from other regions)",
+          "Foreign visitors"
+        ]
+      },
+      "description": "Optional. Leave empty for all three.",
+      "default": []
+    },
+    "monthlySummary": {
+      "title": "Monthly totals instead of daily rows",
+      "type": "boolean",
+      "default": false,
+      "description": "Sum visitors per month, region and visitor type, with daily average."
+    },
+    "maxItems": {
+      "title": "Max rows",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "default": 10000,
+      "description": "Stop after this many rows (you are charged per row)."
+    }
+  },
+  "required": []
+}

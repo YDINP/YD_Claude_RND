@@ -1,0 +1,104 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "month": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "level": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regionCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regionName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regionNameEn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "visitorTypeCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "visitorType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "visitorTypeName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dayOfWeekCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dayOfWeekName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "visitors": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "days": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "dailyAverage": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    }
+  }
+}

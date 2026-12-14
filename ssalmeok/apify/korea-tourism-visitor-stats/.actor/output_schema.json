@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korea visitor statistics output",
+  "properties": {
+    "rows": {
+      "type": "string",
+      "title": "Visitor statistics",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
