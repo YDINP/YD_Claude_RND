@@ -193,6 +193,10 @@ PCOUNT = {}
 GLV = {}
 GMBLK = {}  # (이름, 레벨) → 합치기 막힘 기한  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
 PROBED = {}
+try:  # 코디 16:0x: 재시작 뒤 생성기마다 정보 탭(probe) 반복 — 캐시(mc_gens.json)의 생성기는 이름·위치를 그대로 쓰고 1시간 다시 안 엶
+    for _g in json.load(open(T + 'mc_gens.json', encoding='utf-8')):
+        if isinstance(_g, list) and len(_g) == 3: GENS.add((_g[0], _g[1])); GNAME[(_g[0], _g[1])] = _g[2]; PROBED[(_g[0], _g[1])] = time.time() + 3600
+except Exception: pass
 
 
 def gen_badge(c, k=None):
@@ -268,7 +272,7 @@ def probe(k):
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
-    PROBED[k] = time.time() + (900 if k in GENS else 3600); log('probe', k, 'gen' if k in GENS else 'item', t[:30])
+    PROBED[k] = time.time() + 3600; log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
 
 def same(a, b):
