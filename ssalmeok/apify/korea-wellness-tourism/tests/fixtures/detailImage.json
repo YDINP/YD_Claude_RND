@@ -1,0 +1,1 @@
+{"response": {"header": {"resultCode": "0000", "resultMsg": "OK"}, "body": {"items": {"item": [{"contentId": "700001", "orgImage": "https://example.com/1.jpg", "cpyrhtDivCd": "Type1"}, {"contentId": "700001", "orgImage": "https://example.com/2.jpg", "cpyrhtDivCd": "Type3"}]}, "numOfRows": 10, "pageNo": 1, "totalCount": 2}}}

@@ -9,10 +9,12 @@
 | `korea-tourism-api` 한국관광공사 TourAPI (축제·관광지·음식점·숙박, 9개 언어) | https://apify.com/kapilab/korea-tourism-api (콘솔 ID Za85MXe3HmSbM3FOn) | **공개(무료)** 12/15 02:1x, 빌드 0.0.3. 스토어 검색 노출은 Apify 자동 점검 후(최대 3일) | 지금 무료. 지급 정보가 들어오면 pay-per-event `place` $0.001·`place-with-details` $0.003 적용(공개 뒤 가격 변경은 14일 뒤 효력) |
 | `korea-medical-tourism` 한국관광공사 의료관광정보 (외국인 환자 유치 병원·의원 약 270곳, 영·일·중·러, 진료과목·상담 언어·국제 코디네이터·온라인 예약·상담 채널) | https://apify.com/kapilab/korea-medical-tourism (ID 4gDDSppKtTYQ9ifJw) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `facility` $0.002·`facility-with-details` $0.005 |
 | `korea-tourism-visitor-stats` 한국관광공사 빅데이터 지역별 방문자수 (광역 16·기초 약 250, 현지인·외지인·외국인, 일별·월 합계, 영문 지역명) | https://apify.com/kapilab/korea-tourism-visitor-stats (ID R3JgODyk9yJblzmJT) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `stat-row` $0.0005 |
+| `korea-wellness-tourism` 한국관광공사 웰니스관광정보 (온천·스파·찜질방·한방·명상·뷰티 스파·숲 치유 약 170곳, 9개 언어, 이용 시간·휴무·주차·요금·사진) | https://apify.com/kapilab/korea-wellness-tourism (ID gFV8MBItyeEewddlJ) | **공개(무료)** 12/15 03:1x, 빌드 0.0.1 | 지급 정보 뒤 `place` $0.002·`place-with-details` $0.005 |
 
 공개 프로필: 사용자 이름 `kapilab`, 표시 이름 Kapi Lab, 영문 소개 1줄·README, 사진 없음, 연락 이메일 비공개 (12/15 사용자 위임 「웬만하면 알아서」). 옛 이름 sizeable_valleyfloor 는 버림.
 
 ### 사용자가 해야 할 것 (남은 하나) — 12/15 03:1x 재확인: 아직 미반영
+- 정확한 위치(12/15 화면 확인): Billing → Subscription 탭 아래 「Payment methods: No payment method found [Add new]」·「Billing details: Not set [Edit]」. Monetization 패널 문구 「Billing details and payment method not set」은 이 둘을 말함(지급 계좌가 아님). 「Set up monetization」 버튼은 그 전까지 비활성.
 - Apify 콘솔 → 액터 Publishing → Monetization → **Set up monetization**: 청구지·지급 수단(PayPal/Payoneer)·세금 양식. 본인 정보라 에이전트가 하지 않음. 지급은 PayPal 최소 $20, 은행 최소 $100, 매월 11일 정산. 끝나면 에이전트가 `korea-tourism-api/.actor/pay_per_event.json` 값으로 가격을 넣는다(14일 뒤 효력).
 
 ## 대상 고르기: 왜 TourAPI 인가
@@ -32,7 +34,7 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 
 - 2호 의료관광: data.go.kr 15143913 (MdclTursmService). 상세 기능 `detailMdclTursm` 의 진료과목·특화 시술·상담 언어·국제 코디네이터 상주·온라인 예약·상담 채널(LINE 등)을 영문 필드로 정리한 게 핵심 가치. 실데이터: 서울 20곳 상세 포함, 일본어 키워드 「江南」, 중국어 강남역 반경 1.5km 거리순 모두 정상. 언어별 약 270곳.
 - 3호 방문자수: data.go.kr 15101972 (DataLabService). 원천은 약 한 달 늦게 올라옴(12/15 기준 11/14 까지) → 날짜를 비우면 최근 날짜를 거꾸로 찾아 씀. 2026년 「전남광주통합특별시」(코드 12) 반영, 기초 지자체 행에는 광역 이름이 없어 코드 앞 두 자리로 붙임. 실데이터: 10~11월 외국인 월 합계(서울 10월 5,229,005명 등), 강릉시·서귀포시 외국인 일별.
-- 4호 후보: 웰니스관광정보 15144030 (WellnessTursmService, 활용신청 승인됨). 의료관광과 같은 구조라 빨리 만들 수 있음.
+- 4호 웰니스: 15144030 (WellnessTursmService). 테마 7종 필터, 상세(detailIntro·detailInfo·detailImage)를 영문 필드로(openingHours·closedDays·parking, 「시설이용료」 같은 한글 항목명은 영문으로 바꿈). 실데이터: 영문 온천 10곳 상세·사진, 일본어 「温泉」, 중국어 서울 반경 20km 거리순, 국문 숲 치유 모두 정상.
 - data.go.kr 활용신청 3건(의료관광·웰니스·방문자수)은 사용자 로그인 세션으로 에이전트가 신청, 모두 즉시 자동승인.
 
 ## 공개 프로필 정리

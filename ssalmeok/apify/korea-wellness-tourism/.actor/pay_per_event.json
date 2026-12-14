@@ -1,0 +1,12 @@
+{
+  "place": {
+    "eventTitle": "Wellness place",
+    "eventDescription": "One wellness place (list fields).",
+    "eventPriceUsd": 0.002
+  },
+  "place-with-details": {
+    "eventTitle": "Wellness place with details",
+    "eventDescription": "One place with overview, hours, fees and other facts.",
+    "eventPriceUsd": 0.005
+  }
+}

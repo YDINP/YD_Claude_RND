@@ -1,0 +1,170 @@
+{
+  "_note": "Real run 2026-12-15 (local apify run, WellnessTursmService ENG). Input: area, theme hot_spring_spa, includeDetails+includeImages, maxItems 10. Data: Korea Tourism Organization via data.go.kr.",
+  "count": 10,
+  "items": [
+    {
+      "contentId": "4219775",
+      "language": "en",
+      "name": "Spadium24 (스파디움24)",
+      "themeCode": "EX050100",
+      "theme": "hot_spring_spa",
+      "themeName": "Hot spring / sauna / spa",
+      "address": "20 Dasansunhwan-ro, Dasan-dong, Namyangju-si, Gyeonggi-do",
+      "addressDetail": "B1F, Building C, Dasan Hyundai Premier Campus",
+      "zipcode": "12248",
+      "latitude": 37.6134444241,
+      "longitude": 127.1528116094,
+      "distanceMeters": null,
+      "tel": null,
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/05/3385805_image2_1.JPG",
+      "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/05/3385805_image3_1.JPG",
+      "imageLicense": "Type3",
+      "regionCode": "41",
+      "districtCode": "360",
+      "createdAt": "2026-12-08T16:01:39+09:00",
+      "modifiedAt": "2026-12-10T09:06:33+09:00",
+      "overview": "Located in Dasan-dong, Namyangju-si, Gyeonggi-do, Spadium24 is a 24-hour sauna and spa facility where visitors can enjoy not only a Korean-style sauna (jjimjilbang) but also cultural facilities. The jjimjilbang houses a variety of facilities, including a book café, a lounge, and an active zone, allowing visitors to experience everything in one place. Designed to offer many different ways to rest for those seeking a quiet and comfortable retreat, it is a great place to visit for anyone who wants to escape everyday city life and enjoy rest and healing in nature.",
+      "homepage": "https://spadium24.co.kr/",
+      "visitInfo": {
+        "ageRange": "Open to elementary school students and older (ages 8 and up)",
+        "infoPhone": "+82-31-791-1911",
+        "parking": "Available",
+        "closedDays": "N/A (Open all year round)",
+        "openingHours": "Open 24 hr"
+      },
+      "facts": [
+        {
+          "name": "Facility fees",
+          "text": "[Daytime (07:00–22:00)]\n- Jjimjil Spa (up to 6 hours of use) Weekdays 23,000 won / Weekends and public holidays 25,000 won\n- Weekday Sauna (up to 3 hours of use) 13,000 won\n[Nighttime (22:00–07:00)]\n- Jjimjil Spa (up to 6 hours of use) Weekdays 26,000 won / Weekends and public holidays 28,000 won\n- Weekday Sauna (Weekdays / up to 3 hours of use) 14,000 won\n* Additional charge for exceeding the time limit: 5,000 won per hour"
+        },
+        {
+          "name": "Restrooms",
+          "text": "Available"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/17/3385817_image2_1.JPG",
+          "license": "Type3"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/19/3385819_image2_1.JPG",
+          "license": "Type3"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/20/3385820_image2_1.JPG",
+          "license": "Type3"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/32/3385832_image2_1.JPG",
+          "license": "Type3"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/33/3385833_image2_1.JPG",
+          "license": "Type3"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/35/3385835_image2_1.JPG",
+          "license": "Type3"
+        }
+      ]
+    },
+    {
+      "contentId": "4220253",
+      "language": "en",
+      "name": "Yulpo Seawater Green Tea Center (율포해수녹차센터)",
+      "themeCode": "EX050100",
+      "theme": "hot_spring_spa",
+      "themeName": "Hot spring / sauna / spa",
+      "address": "21 Uam-gil, Hoecheon-myeon, Boseong-gun, Jeonnam-Gwangju Special Metropolitan City",
+      "addressDetail": null,
+      "zipcode": "59471",
+      "latitude": 34.673993016,
+      "longitude": 127.0866187242,
+      "distanceMeters": null,
+      "tel": null,
+      "imageUrl": "https://tong.visitkorea.or.kr/cms/resource/39/4136539_image2_1.jpg",
+      "thumbnailUrl": "https://tong.visitkorea.or.kr/cms/resource/39/4136539_image3_1.jpg",
+      "imageLicense": "Type1",
+      "regionCode": "12",
+      "districtCode": "750",
+      "createdAt": "2026-12-08T16:02:25+09:00",
+      "modifiedAt": "2026-12-10T09:06:33+09:00",
+      "overview": "Run directly by Boseong-gun since it opened in 1998, Yulpo Seawater Green Tea Center is loved by countless tourists and visitors from all over the country. In particular, guests can enjoy a healthy bath using bedrock seawater pumped up from 120 meters underground and green tea water brewed from tea leaves grown on the tea plantations of Boseong-gun, Korea's main tea-growing region. Visitors can also take in views of white sand and green pines along with the quaint charm of the southern coastline.\n\n(Source: Boseong Culture & Tourism)",
+      "homepage": "https://www.boseong.go.kr/tour/theme/seawaterpool/yulposea_greentea",
+      "visitInfo": {
+        "infoPhone": "+82-61-850-8740\n+82-61-853-4566",
+        "parking": "Available",
+        "openingHours": "06:00–20:00 (last admission at 19:00)"
+      },
+      "facts": [
+        {
+          "name": "Facility fees",
+          "text": "[General]\n- Adults 8,000 won\n- Children 6,000 won\n- Seniors 6,000 won\n\n[Groups (20 Persons or More)]\n- Adults 7,000 won\n- Children 5,000 won\n- Seniors 5,000 won\n\n[Persons of National Merit, People with Disabilities]\n- Adults 6,000 won\n- Children 5,000 won\n\n[Clothing Rental Fee] 3,000 won"
+        },
+        {
+          "name": "Parking fees",
+          "text": "Free"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/40/4136540_image2_1.jpg",
+          "license": "Type1"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/41/4136541_image2_1.jpg",
+          "license": "Type1"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/42/4136542_image2_1.jpg",
+          "license": "Type1"
+        },
+        {
+          "url": "https://tong.visitkorea.or.kr/cms/resource/43/4136543_image2_1.jpg",
+          "license": "Type1"
+        }
+      ]
+    },
+    {
+      "contentId": "4224421",
+      "language": "en",
+      "name": "Nakcheontang (낙천탕)",
+      "themeCode": "EX050100",
+      "theme": "hot_spring_spa",
+      "themeName": "Hot spring / sauna / spa",
+      "address": "39-4 Oncheoncheonbyeon-gil, Suanbo-myeon, Chungju-si, Chungcheongbuk-do",
+      "addressDetail": null,
+      "zipcode": "27497",
+      "latitude": 36.8467860423,
+      "longitude": 127.9879805059,
+      "distanceMeters": null,
+      "tel": null,
+      "imageUrl": null,
+      "thumbnailUrl": null,
+      "imageLicense": null,
+      "regionCode": "43",
+      "districtCode": "130",
+      "createdAt": "2026-12-08T16:17:29+09:00",
+      "modifiedAt": "2026-12-10T09:06:33+09:00",
+      "overview": "Nakcheontang is a hot spring public bath located in the Suanbo Hot Springs District of Chungju-si, Chungcheongbuk-do. The entire building serves as a bathhouse, with family baths on the 1st floor, the women's bath on the 2nd floor, and the men's bath on the 3rd floor. The hot spring water of Nakcheontang is natural hot spring water that rises from a basin 250 meters underground. The water is colorless, odorless, and tasteless, and feels smooth on the skin. Prices are relatively affordable, so it is popular with local residents. The interior features warm wood-toned decor that creates a cozy and friendly atmosphere, and families can book a separate private room to spend time together comfortably. Visitors can also purchase and enjoy a variety of drinks at the convenience store.",
+      "homepage": null,
+      "visitInfo": {
+        "infoPhone": "+82-43-846-2905",
+        "parking": "AvailableFee (Free)",
+        "closedDays": "N/A (Open all year round)",
+        "openingHours": "06:00–21:00"
+      },
+      "facts": [
+        {
+          "name": "Admission fees",
+          "text": "- General admission 8,000 won\n- Children (ages 7 and under) 3,000 won\n- Family bath (2 hours) 40,000 won \n* Fees are subject to change, so please check the official website or inquire by phone."
+        },
+        {
+          "name": "Restrooms",
+          "text": "Available"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"response": {"header": {"resultCode": "0000", "resultMsg": "OK"}, "body": {"items": {"item": [{"contentId": "700001", "overview": "[MOCK] a<br />b", "homepage": "http://x"}]}, "numOfRows": 10, "pageNo": 1, "totalCount": 1}}}

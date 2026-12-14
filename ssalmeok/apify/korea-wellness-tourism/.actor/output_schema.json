@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korea Wellness Tourism output",
+  "properties": {
+    "places": {
+      "type": "string",
+      "title": "Wellness places",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

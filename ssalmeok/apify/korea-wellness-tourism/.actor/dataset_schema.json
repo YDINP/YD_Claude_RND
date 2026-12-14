@@ -1,0 +1,210 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "contentId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "themeCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "theme": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "themeName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "address": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "addressDetail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "zipcode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "latitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "longitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "distanceMeters": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "tel": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "imageUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "imageLicense": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "regionCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "modifiedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "overview": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "homepage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "visitInfo": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "facts": {
+        "type": [
+          "array",
+          "null"
+        ]
+      },
+      "images": {
+        "type": [
+          "array",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Wellness places",
+      "transformation": {
+        "fields": [
+          "imageUrl",
+          "name",
+          "themeName",
+          "address",
+          "latitude",
+          "longitude",
+          "modifiedAt"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "imageUrl": {
+            "label": "Image",
+            "format": "image"
+          },
+          "name": {
+            "label": "Name"
+          },
+          "themeName": {
+            "label": "Theme"
+          },
+          "address": {
+            "label": "Address"
+          },
+          "latitude": {
+            "label": "Lat",
+            "format": "number"
+          },
+          "longitude": {
+            "label": "Lng",
+            "format": "number"
+          },
+          "modifiedAt": {
+            "label": "Updated",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

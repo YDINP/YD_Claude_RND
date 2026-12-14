@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-wellness-tourism",
+  "title": "Korea Wellness Tourism API - Spas, Hot Springs & Healing",
+  "description": "Hot springs, spas, jjimjilbang, Korean-medicine experiences, meditation and forest-healing spots across South Korea from the official Korea Tourism Organization API, in 9 languages. Hours, fees, photos and GPS. Uses your free data.go.kr key.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "outputSchema": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}
