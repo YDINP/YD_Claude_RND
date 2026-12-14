@@ -218,6 +218,30 @@ def grandpa(im):  # 코디 05:4x: Lv7 '할아버지의 부탁' 출석 창 — �
     sh('input tap 1903 123'); time.sleep(2); return True
 
 
+def island_bubbles(im):  # 섬 '생산 완료' 말풍선 = 노란 아이콘 양옆 민트 반원 두 덩어리(카메라가 움직여 위치 고정 안 됨)
+    h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); m = cv2.inRange(h, (62, 60, 150), (90, 255, 255)); m[:120] = 0; m[1500:] = 0
+    bs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 3000 < cv2.contourArea(c) < 9000]
+    bs = [b for b in bs if 90 < b[3] < 150 and 50 < b[2] < 130]; out = []; used = set()
+    for i, a in enumerate(bs):
+        for j, b in enumerate(bs):
+            if i < j and i not in used and j not in used and abs(a[1] - b[1]) < 30 and 60 < abs(a[0] - b[0]) < 220:
+                used |= {i, j}; out.append(((min(a[0], b[0]) + max(a[0] + a[2], b[0] + b[2])) // 2, (a[1] + a[3] // 2 + b[1] + b[3] // 2) // 2))
+    return out
+
+
+def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완료' 말풍선 → '생산 보상' 왼쪽 '받기'(무료)만, '두 배 받기'(광고) 금지 → 판 복귀
+    sh('input tap 2840 1724'); time.sleep(3.5); n = 0
+    for _ in range(4):
+        im = shot(fresh=True)
+        if im is None: break
+        if not re.search(r'생산|보상', ocr(im, 1470, 566, 200, 40) or '') and red_x(im): time.sleep(2); continue  # 섬 들어갈 때 뜨는 유료 패키지 창은 X
+        bb = island_bubbles(im)
+        if not bb: break
+        sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); sh('input tap 1270 1120'); time.sleep(2.5); n += 1
+    sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
+    if n: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'섬 생산 보상 받기 {n}개(무료, 두 배=광고 안 누름)\n')
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
@@ -753,6 +777,7 @@ def main(dur):
             if time.time() - main.same_at > 180 and (not on_board(im) or im[1200, 300, 1] <= 140): (red_x(im) or stuck_fix(im)); main.same_at = time.time(); continue  # 22:2x 판 아닌 창에 3분 → 빨간 X 먼저  # 판이 평소 밝기면(에너지 대기 등) 손대지 않음
         else: main.hsh = hsh; main.same_at = time.time()
         if on_board(im) and build_check(im): continue
+        if on_board(im) and time.time() - getattr(main, 'isl_at', time.time() - 1500) > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
