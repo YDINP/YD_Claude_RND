@@ -195,6 +195,11 @@
 - 최종 10장: word_search_champion(밝음·어두움), large_print_proud, sudoku_break, solve_in_pen, one_more_puzzle, look_closer, morning_puzzle_crew, eraser_through_a_lot, puzzling_in_progress.
 - 작업 메모: CSV 업로드 버튼은 네이티브 파일 창을 띄워 ego가 잠시 멈췄지만 결과적으로 적용됐다. 업로드 타일 선택은 DOM click 이 아니라 마우스 클릭이어야 바뀐다.
 
+### 9-6. 2차 30개 로컬 준비 (12/15, 업로드는 1차 통과율 확인 뒤)
+- 추가 실측(`prod11-proto/adobe-motifs2-20261215.json`, Adobe 벡터 수): hishi 56 · bargello 61 · kanoko 90 · tatewaku 91 · ichimatsu 300 · dancheong 914 · kagome 1,174 · korean lattice 1,765 · zellige 1,707 · girih 3,055 · quatrefoil 5,347 · ogee 11,508 · trellis 47,602 (changsal 2 는 수요 근거 없음).
+- 만든 것(`prod11-proto/build_batch2.py` → `batch2/`, SVG 30개 15.7~18.7MP, `adobe_batch_2nd.csv` 키워드 34~39개·카테고리 8): tatewaku·hishi·kanoko·ichimatsu·bargello·kagome·한옥 띠살 문살·same komon·귀갑 꽃(hanabishi)·nanako × 3색.
+- 1차 렌더에서 고친 것: 썸네일에서 무늬가 잡음처럼 보여 반복 크기를 키움(kanoko 16→8칸, same komon 10→6, nanako 20→10 등) / kagome 사선 연장 끝이 모자라 이음새 → 연장 길이 수정 / 문살이 단순 격자로만 보여 띠살(촘촘한 세로살 + 가로 띠)로 다시 그리고 가장자리 띠 누락을 감싸기로 고침.
+
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.

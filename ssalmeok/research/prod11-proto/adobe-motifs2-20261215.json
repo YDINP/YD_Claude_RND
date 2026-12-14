@@ -1,0 +1,58 @@
+{
+ "kagome pattern": {
+  "vec": 1174,
+  "relTop30New": 30
+ },
+ "tatewaku pattern": {
+  "vec": 91,
+  "relTop30New": 26
+ },
+ "hishi pattern": {
+  "vec": 56,
+  "relTop30New": 23
+ },
+ "kanoko pattern": {
+  "vec": 90,
+  "relTop30New": 18
+ },
+ "ichimatsu pattern": {
+  "vec": 300,
+  "relTop30New": 30
+ },
+ "korean lattice pattern": {
+  "vec": 1765,
+  "relTop30New": 30
+ },
+ "changsal pattern": {
+  "vec": 2,
+  "relTop30New": 15
+ },
+ "dancheong pattern": {
+  "vec": 914,
+  "relTop30New": 28
+ },
+ "girih pattern": {
+  "vec": 3055,
+  "relTop30New": 27
+ },
+ "zellige seamless pattern": {
+  "vec": 1707,
+  "relTop30New": 30
+ },
+ "ogee seamless pattern": {
+  "vec": 11508,
+  "relTop30New": 26
+ },
+ "bargello seamless pattern": {
+  "vec": 61,
+  "relTop30New": 10
+ },
+ "quatrefoil seamless pattern": {
+  "vec": 5347,
+  "relTop30New": 30
+ },
+ "trellis seamless pattern": {
+  "vec": 47602,
+  "relTop30New": 30
+ }
+}
