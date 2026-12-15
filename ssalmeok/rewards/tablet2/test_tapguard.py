@@ -11,7 +11,9 @@ cv2.setNumThreads(1)
 ROOT = Path('D:/Temp/freecash-work/t2')
 # The first coordinate appears in wtbot.log, but screenshot time is unknown.
 CASES = [('wt_menu.png', 661, 453, True), ('wt_vault.png', 250, 882, False),
-         ('wt_cash.png', 425, 780, False), ('wt_offline.png', 400, 820, False)]
+         ('wt_cash.png', 425, 780, False), ('wt_offline.png', 400, 820, False),
+         ('wt_daily.png', 744, 208, True), ('wt_daily.png', 200, 500, True),
+         ('wt_vault.png', 680, 262, True)]
 
 def load(name):
     return cv2.imdecode(np.fromfile(str(ROOT / name), dtype=np.uint8), cv2.IMREAD_COLOR)

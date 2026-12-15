@@ -11,13 +11,16 @@ import numpy as np
 
 _COIN_PATH = Path(__file__).parent / 'ref' / 'tapguard_coin.png'
 _COIN = cv2.imdecode(np.fromfile(str(_COIN_PATH), dtype=np.uint8), cv2.IMREAD_COLOR)
+_CLOSE = cv2.imdecode(np.fromfile(str(Path(__file__).parent / 'ref' / 'tapguard_close.png'), dtype=np.uint8), cv2.IMREAD_COLOR)
+_BAD = re.compile(r'광고|영상|시청|보석|젬|다이아|₩|￦|KRW|\$|구매|결제|AD|INSTALL|OFFER|\d\s*원', re.I)
+_FREE = re.compile(r'^(받기|수령|확인|계속|좋아요)$')
 
 
 class TapGuard:
     def __init__(self, reader):
         self.reader = reader
-        if _COIN is None:
-            raise RuntimeError('missing coin reference')
+        if _COIN is None or _CLOSE is None:
+            raise RuntimeError('missing reference')
 
     def allow(self, image, x, y):
         """True only for a locally verified target; exceptions fail closed."""
@@ -35,6 +38,14 @@ class TapGuard:
         # WT's canonical window size: no guesses for arbitrary resolutions.
         if (w, h) != (850, 1417):
             return False
+        # Exact close icon template and its bounding box both contain the tap.
+        lx, ly = max(0, x-75), max(0, y-75)
+        local = image[ly:min(h, y+76), lx:min(w, x+76)]
+        if local.shape[0] >= _CLOSE.shape[0] and local.shape[1] >= _CLOSE.shape[1]:
+            scores = cv2.matchTemplate(local, _CLOSE, cv2.TM_CCOEFF_NORMED)
+            _, value, _, (px, py) = cv2.minMaxLoc(scores)
+            if value >= .97 and lx+px <= x < lx+px+_CLOSE.shape[1] and ly+py <= y < ly+py+_CLOSE.shape[0]:
+                return True
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         green = cv2.inRange(hsv, (42, 90, 150), (78, 255, 255))
         n, _, stats, _ = cv2.connectedComponentsWithStats(green)
@@ -46,6 +57,22 @@ class TapGuard:
             return False
         sx, sy, sw, sh = candidates[0]
         crop = image[sy:sy+sh, sx:sx+sw]
+        # Surrounding strip matters: a label on the button alone cannot rule
+        # out a nearby ad, diamond, or price. OCR failure never allows a tap.
+        around = image[max(0, sy-20):min(h, sy+sh+20), max(0, sx-20):min(w, sx+sw+20)]
+        ah = cv2.cvtColor(around, cv2.COLOR_BGR2HSV)
+        diamond = cv2.inRange(ah, (92, 130, 100), (160, 255, 255))
+        if np.count_nonzero(diamond) <= 10:
+            rows = self.reader.readtext(around, scale=2)
+            text = ' '.join(str(row[1]) for row in rows)
+            compact = re.sub(r'\s+', '', text)
+            if not _BAD.search(compact) and any(_FREE.fullmatch(str(row[1]).strip()) for row in rows):
+                # No free-action approval while a bright play-like triangle is present.
+                white = cv2.inRange(ah, (0, 0, 205), (180, 75, 255))
+                contours, _ = cv2.findContours(white, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                triangles = [c for c in contours if 12 <= cv2.contourArea(c) <= 900 and len(cv2.approxPolyDP(c, .04*cv2.arcLength(c, True), True)) == 3]
+                if not triangles:
+                    return True
         # Any blue area can be a gem; do not accept its vicinity.
         blue = cv2.inRange(cv2.cvtColor(crop, cv2.COLOR_BGR2HSV), (98, 120, 120), (125, 255, 255))
         if np.count_nonzero(blue) > 10:
