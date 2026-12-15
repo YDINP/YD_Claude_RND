@@ -1079,6 +1079,16 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f"MC {'건설 뒤' if BUILD.get('built') else '재시작 뒤'} 필요량 판독 {h_}/{m.group(2)}\n"); BUILD['built'] = False
     if m and int(m.group(2)) >= 100: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)]); open(T + 'mc_build_need_cur.txt', 'w').write(str(BUILD['need']))  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
+    mat_ = []  # 코디 14:5x: Lv11 건설 의뢰에 재료 칸(큰 목재 더미 Lv5 ×2·볼트&너트 버킷 Lv5 ×1) — 칸이 초록(다 모임)이 아니고 무늬 있으면 모자람
+    for i_ in (1, 2, 3):
+        if im2 is None: break
+        q_ = im2[690:710, 1080 + 150 * i_:1100 + 150 * i_].reshape(-1, 3).mean(0); g_ = cv2.cvtColor(im2[670:750, 1074 + 150 * i_:1194 + 150 * i_], cv2.COLOR_BGR2GRAY)
+        if cv2.Laplacian(g_, cv2.CV_64F).var() > 300 and not (q_[0] < 130 and q_[1] > 200): mat_.append(i_)
+    if mat_ != BUILD.get('mat_short'):
+        BUILD['mat_short'] = mat_; log('build materials short slots', mat_)
+        if mat_: [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]  # 공구 상자(건설재료 생산기)를 다시 찾게 칸 재조사
+        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f"MC 건설 재료 {'모자람 칸 ' + str(mat_) + ' → 공구 상자 생산 우선' if mat_ else '다 모임'}\n")
+    if mat_ and p[0] < 130 and p[1] > 200: BUILD['short'] = True; sh('input tap 1872 152'); log('build: coins ok, materials short', mat_); time.sleep(1.5); return True
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
         BUILD['short'] = False; sh('input tap 1780 726'); log('build: visit village', m.group(0) if m else ''); time.sleep(6); return True
     BUILD['short'] = True; sh('input tap 1872 152'); log('build: not yet', m.group(0) if m else '?'); time.sleep(1.5); return True
@@ -1545,7 +1555,7 @@ def main(dur):
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
-            pick = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if BUILD.get('mat_short') and coin_now() >= (BUILD.get('need') or 1e9) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
