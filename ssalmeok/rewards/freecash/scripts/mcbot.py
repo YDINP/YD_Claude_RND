@@ -393,6 +393,11 @@ def probe(k):
     if re.search(r'초콜', t) and not re.search(r'\(L\D{0,3}\d', t) and c0 is not None:  # 레벨을 못 읽은 초콜릿류('초콜렛 S(Lv.g)')는 판의 같은 그림 이름으로 — 같은 볼 2개가 다른 이름이라 안 합쳐짐
         sm_ = next((v_[0] for k_, v_ in NAMES.items() if k_ != k and v_[1] is not None and v_[0] in LVL and LVL[v_[0]] < 9 and same(v_[1], c0[2]) > 0.9), None)
         if sm_: NAMES[k] = (sm_, c0[2]); PROBED[k] = time.time() + 3600; log('probe', k, 'same picture ->', sm_, t[:14]); return
+    if re.search(r'보석을? *사용', t):  # 12/16 08:40: '보석을 사용해 획득' 방울 — 정보줄에 보석 버튼이 있어 더 안 건드리고 다른 물건으로 선택을 옮김(시간이 지나면 저절로 코인이 됨)
+        NAMES[k] = ('보석방울', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('gem bubble -> leave', k)
+        o_ = next((q for q in NAMES if q != k and q not in GENS and NAMES[q][0] != '보석방울' and '상자' not in NAMES[q][0]), None)
+        if o_: sh(f'input tap {XS[o_[0]]} {YS[o_[1]]}'); time.sleep(0.8)
+        return
     if re.search(r'레벨 *업 *해주는', t): main.lvup = k; NAMES[k] = ('레벨업블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('levelup block at', k); return
     if re.search(r'쪼개', t): NAMES[k] = ('가위블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; return
     m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
@@ -556,6 +561,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
         b = ocr(im, 1471, y, 260, 45)
         if OK.search(b) and not BAD.search(b):
             sh(f'input tap 1471 {y}'); log('popup OK', b[:20]); time.sleep(2); return True
+    if re.search(r'보석을? *사용', ocr(im, 700, 1725, 450, 45) or ''): return False
     h = cv2.cvtColor(im[900:1750, 1000:1950], cv2.COLOR_BGR2HSV)  # 17:5x: '게임 방법' 창 청록 '확인'(흰 글씨)을 OCR 이 못 읽어 17:31~ 20분 멈춤 → 청록 버튼 모양으로
     for c in cv2.findContours(cv2.inRange(h, (80, 120, 120), (100, 255, 255)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, w, hh = cv2.boundingRect(c)
@@ -1603,6 +1609,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
 
 
 SOLDX = {}
+SOLO = set()  # 묶음 합치기에서 안 된 짝 → 하나씩 다시
 
 
 
@@ -2097,7 +2104,7 @@ def main(dur):
         done = False  # 코디 17:2x: 짝은 정보줄 이름으로 찾음(잠긴 회색 아이템은 그림 유사도가 낮아 못 찾았음 — '잠겨있음!' 은 같은 이름 색 있는 쪽을 끌어다 놓아 풀기)
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
-        named = {}
+        named = {}; np_ = 0
         for k, v in bright:  # 글자보다 그림 먼저: 기준 그림과 같으면 바로 생산기로
             gp_ = gen_pic(v[2]) if k not in GENS and BADG.get(k, 0) < time.time() else None
             if gp_: GENS.add(k); GNAME[k] = gp_; GLV.setdefault(k, '?'); GPIC[k] = v[2]; NAMES.pop(k, None); PROBED[k] = time.time() + 3600; log('generator by picture', k, gp_)
@@ -2112,7 +2119,10 @@ def main(dur):
                 else: GPIC.setdefault(k, v[2]); continue
             if BADG.get(k, 0) > time.time(): continue
             n = name_of(k, v[2])
-            if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
+            if n is None and PROBED.get(k, 0) < time.time() + 3000:  # 12/16 08:34: 한 칸 읽을 때마다 판 전체를 다시 읽던 것 → 3칸까지 이어서
+                probe(k); done = True; np_ += 1
+                if np_ >= 3 or getattr(main, 'lvup', None): break
+                continue
             if n:  # 코디 21:2x: 같은 물건을 '흰 동가리'·'동가리', '초콜렛 불'·'초콜렛 S' 로 다르게 읽으면 안 합쳐짐 → 레벨이 계열 순번과 맞으면 계열 이름으로 묶음
                 c_ = canon(n); ch_0 = next((x for x in CHAINS if c_ in x), None)
                 if c_ != n and ch_0 and LVL.get(n) == ch_0.index(c_) + 1: LVL[c_] = LVL[n]; n = c_
@@ -2200,6 +2210,7 @@ def main(dur):
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
+        plan = []
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
             cn_ = canon(n); nxt = next((ch[ch.index(cn_) + 1] for ch in CHAINS if cn_ in ch and ch.index(cn_) + 1 < len(ch)), None)
             if len(lst) < 2: continue
@@ -2211,7 +2222,35 @@ def main(dur):
             pr_ = next(((a_, b_) for i_, a_ in enumerate(lst) for b_ in lst[i_ + 1:] if lock_(a_[0]) or lock_(b_[0]) or same(a_[1][2], b_[1][2]) > 0.88), None)  # 이름만 같고 그림이 다른 칸(나무판자 Lv1·Lv2)은 안 합침
             if not pr_: continue
             (ka, va), (kb, vb) = pr_
-            if tried.get((ka, kb), 0) > time.time(): continue
+            if tried.get((ka, kb), 0) > time.time() or {ka, kb} & {k_ for q_ in plan for k_ in (q_[1], q_[3])}: continue
+            if frozenset((ka, kb)) in SOLO: plan = [(n, ka, va, kb, vb)]; break
+            plan.append((n, ka, va, kb, vb))
+            if len(plan) >= 4: break
+        def merged(n, ka, kb, vb, moved, bad=True):
+            cn_ = canon(n)
+            if moved:
+                ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
+                for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
+                if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2)
+                if (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
+                main.nmerge = getattr(main, 'nmerge', 0) + 1; bump('merges')
+            elif bad: BADM[f'{kb}|{cn_}'] = time.time() + (300 if mat_lv(cn_) else 21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            log('merge', n, ka, '->', kb, 'ok' if moved else 'no' if bad else 'no -> solo', 'total', getattr(main, 'nmerge', 0))
+            if moved or bad: SOLO.discard(frozenset((ka, kb))); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
+        if len(plan) >= 2:  # 12/16 08:34: 짝 하나마다 판을 다시 읽어 8초 → 겹치지 않는 짝 4개까지 이어서 끌고 한 번만 확인. 안 된 짝은 하나씩(아래 길)
+            if os.path.exists(T + 'pk.win'): sh('input tap 300 1100'); time.sleep(0.3)
+            sh(' ; '.join(f'input swipe {XS[a_[0]]} {YS[a_[1]]} {XS[b_[0]]} {YS[b_[1]]} 700 ; sleep 0.35' for _, a_, _, b_, _ in plan)); time.sleep(2.2); im2 = shot(fresh=True)
+            if im2 is not None and on_board(im2) and not pk_touched(getattr(sh, 't', 0)):
+                c2 = cells(im2)
+                for n, ka, va, kb, vb in plan:
+                    mv_ = not c2[ka][1] and same(vb[2], c2[kb][2]) < 0.9
+                    if not mv_: SOLO.add(frozenset((ka, kb)))
+                    merged(n, ka, kb, vb, mv_, bad=False)
+            else:
+                for _, ka, _, kb, _ in plan: NAMES.pop(ka, None); NAMES.pop(kb, None)
+                log('merge batch: board hidden/peko -> recheck')
+            done = True
+        for n, ka, va, kb, vb in (plan if len(plan) == 1 else []):
             def ok_after(src, dst, vd):  # 17:58: 잠긴 블루베리 둘을 끌어 '원본 빔'만 보고 거짓 ok — 1.5초 더 기다려 원본 빔 + 대상 그림 바뀜 둘 다
                 time.sleep(1.5); im2 = shot()
                 if im2 is None: return False
@@ -2220,14 +2259,7 @@ def main(dur):
             drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
                 drag(kb, ka); moved = ok_after(kb, ka, va)
-            if moved:
-                cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
-                if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
-            if moved and (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
-            if not moved: BADM[f'{kb}|{cn_}'] = time.time() + (300 if mat_lv(cn_) else 21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
-            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
-            if moved:
-                for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
+            merged(n, ka, kb, vb, moved)
             done = True; break
         if not done:  # 코디 20:0x: 같은 이름·같은 레벨 생산기 둘이면 합쳐 상위 생산기(20:04 과일 채소 바구니 Lv3+Lv3→Lv4 확인)
             gl = [k for k, v in bright if k in GENS]  # 코디 17:3x: 캐시에서 온 생산기는 레벨 '?' → 같은 이름 짝이면 정보 탭으로 레벨부터 읽음(짝마다 30분 1회)
@@ -2349,8 +2381,15 @@ def main(dur):
             if FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: log('no change once -> reprobe', g); probe(g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
-            if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
-                for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
+            if ok and e0 and e1 and free >= 8 and e0 > 10 and time.time() > getattr(main, 'noburst', 0) and re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) and on_board(im_p) and not pk_touched(getattr(sh, 't', 0)):  # 12/16 08:34: 첫 탭이 먹힌 것을 본 뒤 4번까지 이어서 누르고 한 번만 판 읽기(빈칸 5 는 남김)
+                nb_ = min(4, f1 - 5, int(e1[0]) - 6)
+                if nb_ > 0:
+                    sh(' ; '.join([f'input tap {XS[g[0]]} {YS[g[1]]} ; sleep 0.5'] * nb_)); time.sleep(1.6); im_p = shot(fresh=True); priceguard._cache.clear(); e2 = en_ocr(im_p) if im_p is not None else []
+                    f2 = sum(1 for k_, v_ in cells(im_p).items() if v_[0] == 'open' and not v_[1]) if im_p is not None and on_board(im_p) else f1
+                    extra = max(0, min(nb_, f1 - f2)); e1 = e2 or e1
+                    if e2: main.en_last = int(e2[0])
+                    if extra < nb_ - 1: main.noburst = time.time() + 60
+                    log('burst', g, 'taps', nb_, 'made', extra, 'free', f1, '->', f2, 'energy', e1[:1])
             if ok: main.prod_t = time.time()
             main.psince = getattr(main, 'psince', 0) + (1 if ok else 0)
             if ok: main.msince = 0
