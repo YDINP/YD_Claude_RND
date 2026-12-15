@@ -1229,8 +1229,17 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         cur = coin_now() or pts[-1][1]; px = getattr(main, 'lvxp', None) or 0; out = []
         try: bts = [time.mktime(time.strptime(time.strftime('%Y/') + ' '.join(l.split()[:2]), '%Y/%m/%d %H:%M')) for l in open(T + 'mc_buildcost.log') if len(l.split()) >= 2]
         except (OSError, ValueError): bts = []
-        dif = [b - a for a, b in zip(bts, bts[1:]) if b > a][-3:]  # 코디 17:5x: 건설 1회 실측 소요(직전 건설~다음 건설, 재료 대기 포함)
-        per = max(sum(dif) / len(dif) if dif else 3 * 3600, need / rate * 3600)  # 실측 간격과 코인 모으는 시간 중 긴 쪽
+        slp = []  # 코디 18:2x: 절전 정지(<15% 화면 끔 ~ 충전 복귀) 구간은 건설 간격에서 뺌
+        try:
+            st_ = None
+            for l in open(T + 'power_save.log', encoding='utf-8'):
+                tm_ = time.mktime(time.strptime(time.strftime('%Y/%m/%d ') + l[:5], '%Y/%m/%d %H:%M'))
+                if '<15' in l: st_ = tm_
+                elif '화면 켬' in l and st_: slp.append((st_, tm_)); st_ = None
+        except (OSError, ValueError): pass
+        ov_ = lambda a, b: sum(max(0, min(b, y) - max(a, x)) for x, y in slp)
+        dif = [b - a - ov_(a, b) for a, b in zip(bts, bts[1:]) if b > a][-3:]  # 코디 17:5x: 건설 1회 실측 소요(직전 건설~다음 건설, 재료 대기 포함)
+        per = sum(dif) / len(dif) if dif else max(3 * 3600, need / rate * 3600)  # 코디 18:2x: 실측 간격 우선(코인 속도는 재료 대기·정지로 왜곡) — 실측 없을 때만 코인 시간
         el = now - bts[-1] if bts else 0
         for t in (15, 21, 37):
             nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring)
@@ -1595,7 +1604,13 @@ def main(dur):
             if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
                 gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
                 if not gs: stall += 1; time.sleep(1); continue
-            pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else [])  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(재료 대기 중에도 다음 건설 코인 확보) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            if en_now >= 80: main.hi_en = True  # 코디 18:2x: 에너지 ≥80 이면 ≤40 까지 코인 카드 생산기 우선(상한 100 에서 회복분 버림 방지)
+            elif en_now <= 40: main.hi_en = False
+            if getattr(main, 'hi_en', False):
+                hp_ = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or [k for k in gs if gcat(k) in ('과일', '스낵', '산호초')] or [k for k in gs if not re.search(r'공구|추억|억상자|역상자', GNAME.get(k, ''))]
+                if hp_ and time.time() - getattr(main, 'hi_log', 0) > 300: main.hi_log = time.time(); log('energy high', en_now, '-> card gens', [(k, GNAME.get(k)) for k in hp_[:2]])
+            else: hp_ = []
+            pick = hp_ or ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else [])  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(재료 대기 중에도 다음 건설 코인 확보) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
