@@ -1,6 +1,6 @@
 # memo.py - 머지 캠프 '만디와 짝 맞추기'(무료 뒤집기 표로 에너지·상자) 자동 풀이. 창이 열린 상태에서 실행.
 # 표가 2장 미만이면 멈춤(표 구매 창 안 염). 결제·광고 버튼은 누르지 않음 — 누르는 곳은 카드·'받기'(청록)뿐.
-import re, subprocess, sys, time
+import os, re, subprocess, sys, time
 import cv2, numpy as np
 import priceguard
 
@@ -32,7 +32,7 @@ def backs(im):  # 뒷면(주황 별무늬) 카드 위치
     out = []
     for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, w, hh = cv2.boundingRect(c)
-        if 150 < w < 300 and 200 < hh < 340: out.append((1000 + x + w // 2, 700 + y + hh // 2))
+        if 150 < w < 300 and 200 < hh < 340 and (m[y + 30:y + 60, x + 30:x + 60] > 0).mean() > 0.5 and (m[y + hh - 60:y + hh - 30, x + w - 60:x + w - 30] > 0).mean() > 0.5: out.append((1000 + x + w // 2, 700 + y + hh // 2))  # 안쪽 모서리도 주황이어야 뒷면(에너지 카드는 테두리만 주황, 안은 연두)
     return sorted(out, key=lambda p: (p[1] // 50, p[0]))
 
 def face(im, p):
@@ -40,9 +40,21 @@ def face(im, p):
 
 def same(a, b): return float(cv2.matchTemplate(a, b[20:120, 20:120], cv2.TM_CCOEFF_NORMED).max()) > 0.8
 
+LIVE = 'D:/Temp/freecash-work/live/last.jpg'
+def live_after(t_tap):  # 코디 18:1x: 전체 해상도 screencap 연속 호출이 adb 끊김 원인 추정 → 탭 뒤 새 스트림 프레임(1472x920 → 2배)
+    t0 = time.time()
+    while time.time() - t0 < 3:
+        try:
+            if os.path.getmtime(LIVE) > t_tap + 0.5:
+                im = cv2.imread(LIVE)
+                if im is not None: return cv2.resize(im, (2944, 1840))
+        except OSError: pass
+        time.sleep(0.15)
+    return shot()
+
 def flip(p):
     main.tk = (getattr(main, 'tk', 99) or 99) - 1
-    sh(f'input tap {p[0]} {p[1]}'); time.sleep(0.6); im = shot(); return im, face(im, p)
+    t_ = time.time(); sh(f'input tap {p[0]} {p[1]}'); im = live_after(t_); return im, face(im, p)
 
 def claim(im):  # 보상 창 청록 '받기'
     g = im[1520:1610, 1300:1640].reshape(-1, 3).mean(0)
@@ -82,7 +94,7 @@ def main():
                     k2 = k
                 if k2 is not None: done |= {cand[0], k2}; log('match', cand[0], k2)
                 time.sleep(1.4)
-            if claim(shot() if im is None else im): break
+            if claim(live_after(time.time() - 1) if im is None else im): break
             if getattr(main, 'tk', 0) < 1: log('tokens 0 -> stop'); return
         stages += 1; time.sleep(2)
         im = shot()
