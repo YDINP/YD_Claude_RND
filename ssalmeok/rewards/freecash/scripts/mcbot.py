@@ -239,6 +239,7 @@ GENS = set()
 GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
 PCOUNT = {}
 GLV = {}
+GPIC = {}  # 생산기 칸 → 그림
 GMBLK = {}
 try: GMBLK.update({(a_, b_): c_ for a_, b_, c_ in json.load(open('D:/Temp/freecash-work/t1/mc_gmblk.json', encoding='utf-8'))})  # 재시작해도 가짜 짝 막음 유지
 except Exception: pass  # (이름, 레벨) → 합치기 막힘 기한  # 생산기 칸 → 레벨  # 생산기 이름별 생산 수  # 생산 블록 칸 — 아이템을 한 번 탭해 아래 정보줄에 '생산'이 나오면 등록(배지는 손가락·선택 테두리에 가려 불안정)
@@ -435,6 +436,20 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
 
 
 
+def dim_ok(im):  # 코디 20:2x: 판을 덮은 창에 초록/청록 '확인' 하나만 있으면 종류 불문 누름(가위 안내 창에 3분 멈춤). ₩·보석·구매·광고 글자나 버튼 안 숫자가 있으면 안 누름
+    h = cv2.cvtColor(im[850:1800, 900:2050], cv2.COLOR_BGR2HSV); out = []
+    for c in cv2.findContours(cv2.inRange(h, (35, 110, 130), (100, 255, 255)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, hh = cv2.boundingRect(c)
+        if 12000 < cv2.contourArea(c) < 90000 and w > 1.5 * hh and cv2.contourArea(c) > 0.7 * w * hh and w < 480: out.append((900 + x, 850 + y, w, hh))
+    if len(out) != 1 or abs(out[0][0] + out[0][2] // 2 - 1470) > 130: return False
+    x, y, w, hh = out[0]; mx = x + w // 2; priceguard._cache.clear()
+    t = (ocr(im, 1470, 700, 520, 500) or '') + (ocr(im, 1470, 1250, 520, 350) or ''); b = ocr(im, x + w // 2, y + hh // 2, w // 2 + 10, hh // 2 + 8) or ''
+    rd = cv2.inRange(cv2.cvtColor(im[60:900, 1700:2944], cv2.COLOR_BGR2HSV), (0, 150, 190), (9, 255, 255)); red = any(2500 < cv2.contourArea(c) < 14000 and 0.75 < cv2.boundingRect(c)[2] / cv2.boundingRect(c)[3] < 1.33 for c in cv2.findContours(rd, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0])
+    if red or re.search(r'상점|상경|상검|상결|이동|생산지', t + b): return False  # 빨간 X 가 있는 창(의뢰·상점)은 여기서 안 다룸 — '상점으로 이동' 버튼을 확인으로 누르지 않게
+    if GEM_BAD.search(t + b) or BAD.search(b) or re.search(r'보석|젬|영상|무료', t + b) or num_ocr(im, mx - 105, y + 5, mx + 105, y + hh - 5, white=True) is not None: log('dim window: price/gem text -> no tap', (t + b)[:40]); return False
+    cv2.imwrite(T + 'mc_dim_ok.jpg', cv2.resize(im, (1472, 920))); sh(f'input tap {x + w // 2} {y + hh // 2}'); log('dim window 확인', t[:30], b[:8]); time.sleep(2); return True
+
+
 def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G 100 vs 평소 180) → 위 말풍선(흰색)이면 말풍선 탭, 아래 청록 안내 버튼(재활용·되돌리기)이 밝으면 그것 탭. 평소엔 아무것도 안 함
     if im[1200, 300, 1] > 140 or im[45:70, 1290:1320].mean() > 180: return False  # 코디 01:3x: 밤 조명(12/15 0시~)으로 풀밭 G 124 → 튜토리얼로 오판, 청록 반복 → 위 에너지 칸(흰색 225)이 밝으면 덮개 없음
     hb = cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV)
@@ -465,6 +480,70 @@ def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 �
     h, w = b.shape; pad = np.full((400, 1400), 255, np.uint8); pad[80:80 + h, 80:80 + w] = b; priceguard._cache.clear()
     t = ocr(cv2.cvtColor(pad, cv2.COLOR_GRAY2BGR), 80 + w // 2, 80 + h // 2, w // 2 + 40, h // 2 + 30) or ''
     return re.search(r'(\d)\s*[/!|]\s*(\d)', t.replace('이', '0/').replace('O', '0'))
+
+
+BANK = re.compile(r'저금통|[배베][터더]리|보석 *상자')  # 에너지 안 드는 무료 생산통(코인·에너지·보석)
+
+
+def bank_pick(items, stuck=()):  # 같은 (종류, 레벨) 두 칸. items = {칸: (종류, 레벨)}
+    seen = {}
+    for k, v in sorted(items.items()):
+        if v in stuck: continue
+        if v in seen: return seen[v], k
+        seen[v] = k
+    return None
+
+
+def bank_turn(named):  # 코디 20:1x 발견: 판의 '돼지 저금통'(탭 해서 코인 생산, 6개)·배터리·보석 상자를 한 번도 안 씀. 실측 골드 Lv1 = 1, Lv2 = 4 → 끝까지 합친 뒤 받기. 에너지·보석·결제 안 씀
+    banks = [k for k in GENS if BANK.search(GNAME.get(k) or '') and BANKX.get(k, 0) < time.time()]
+    if not banks: return False
+    c0 = coin_now(); items = {}; pic = {}; stuck = set(); sel = None; n = 0; got = []
+    def tap(k): sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2)
+    def read(k):  # 정보 줄 '골드(Lv.1)'
+        tap(k); im_ = shot(fresh=True); t = ocr(im_, 700, 1725, 450, 45) if im_ is not None else ''
+        m_ = re.match(r'\s*(골드|에너지|보석)\s*\(L\D{0,3}(\d)', t or ''); return (m_.group(1), int(m_.group(2))) if m_ else None
+    def take(k):
+        tap(k); tap(k); got.append(items.pop(k)); NAMES.pop(k, None)
+    for nm, l_ in named.items():
+        if re.match(r'골드|에너지|보석', nm) and not BANK.search(nm):
+            for k, v in l_:
+                r_ = read(k)
+                if r_: items[k] = r_; pic[r_] = v[2]
+    while n < 60:
+        n += 1; im = shot()
+        if im is None: break
+        if not on_board(im): log('bank: not board -> stop'); break
+        cs = cells(im); pr = bank_pick(items, stuck)
+        if pr:
+            a, b = pr; v = items[a]; drag(a, b); time.sleep(1.5); im = shot(fresh=True); sel = None
+            if im is not None and not cells(im)[a][1]: items.pop(a); items[b] = (v[0], v[1] + 1); pic.setdefault(items[b], cells(im)[b][2]); log('bank merge', v, '->', items[b])
+            else: stuck.add(v); log('bank merge stuck', v)
+            continue
+        banks = [k for k in banks if BANKX.get(k, 0) < time.time()]
+        if not banks: break
+        if not any(v[0] == 'open' and not v[1] for v in cs.values()):
+            if not items: break
+            take(min(items, key=lambda k: items[k][1])); sel = None; continue
+        g = banks[0]
+        if sel != g: tap(g); sel = g
+        tap(g); im = shot(fresh=True); c2 = cells(im) if im is not None else cs
+        new = [k for k in c2 if c2[k][1] and not cs[k][1]]
+        if not c2[g][1]: GENS.discard(g); GNAME.pop(g, None); PROBED.pop(g, None); BANKX[g] = time.time() + 60; log('bank empty', g)
+        elif not new: BANKX[g] = time.time() + 3600; log('bank no output -> rest 1h', g)
+        for k in new:
+            r_ = next((v for v, c in pic.items() if same(c, c2[k][2]) > 0.93), None)
+            if not r_: r_ = read(k); sel = None
+            if r_: items[k] = r_; pic.setdefault(r_, c2[k][2]); log('bank out', g, '->', k, r_)
+    for k in list(items): take(k)
+    time.sleep(1); im = shot(fresh=True); c1 = num_ocr(im, 1640, 35, 1740, 75) if im is not None else None
+    txt = f'무료 생산통(저금통·배터리·보석 상자): 받은 것 {" ".join(f"{a}Lv{b}" for a, b in got) or "없음"} · 코인 {c0} → {c1}'
+    log(txt)
+    if got:
+        open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '골드 아이템 수령 ' + txt + '\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
+    return bool(got)
+
+
+BANKX = {}
 
 
 def mat_lv(n):  # 코디 19:5x: 건설 재료 이름 → (계열 0 목재 / 1 볼트, 레벨). 재료 아니면 None
@@ -1568,6 +1647,12 @@ def main(dur):
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
             main.offb = getattr(main, 'offb', 0) or time.time()
+            if time.time() - main.offb > 5 and dim_ok(im): continue
+            if time.time() - main.offb > 120 and getattr(main, 'offb_warn', 0) != main.offb:  # 코디 20:2x: '판 아님' 2분 → 화면 저장 + 경보
+                main.offb_warn = main.offb; f_ = T + time.strftime('offboard_%m%d_%H%M.jpg'); cv2.imwrite(f_, cv2.resize(im, (1472, 920))); w_ = f'판이 2분째 가려짐 — 화면 {f_}'; log(w_)
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC ' + w_ + '\n')
+                try: subprocess.Popen(['bash', T + 'gem_notify.sh', w_, 't1 MC 판 가림 경보'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                except Exception as e: log('notify fail', e)
             if time.time() - main.offb > 20 and time.time() - getattr(main, 'offb_back', 0) > 30:
                 main.offb_back = time.time(); sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
         else: main.offb = 0
@@ -1589,7 +1674,7 @@ def main(dur):
         if not hasattr(main, 'isl_at'): main.isl_at = time.time() - 1500  # 기동 5분 뒤 첫 섬 수령(10:3x 이후 같은 버그로 한 번도 안 돌았음)
         if on_board(im) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
-        if on_board(im) and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
+        if on_board(im) and getattr(main, 'free_last', 0) >= 6 and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
         if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
@@ -1625,12 +1710,16 @@ def main(dur):
         if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
         named = {}
         for k, v in bright:
-            if k in GENS or BADG.get(k, 0) > time.time(): continue
+            if k in GENS:  # 코디 20:2x: 생산통이 다 써서 사라진 자리에 다른 물건이 오면(코인을 공구 상자로 봄) 다시 조사
+                if k in GPIC and same(GPIC[k], v[2]) < 0.55: log('generator cell changed -> reprobe', k, GNAME.get(k)); GENS.discard(k); GNAME.pop(k, None); GPIC.pop(k); PROBED.pop(k, None); NAMES.pop(k, None)
+                else: GPIC.setdefault(k, v[2]); continue
+            if BADG.get(k, 0) > time.time(): continue
             n = name_of(k, v[2])
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
+        if any(BANK.search(GNAME.get(k) or '') and BANKX.get(k, 0) < time.time() for k in GENS) and sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1]) >= 3 and bank_turn(named): continue
         cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
         def lock_(k):  # 코디 19:0x: 돌무더기에 잠긴 회색 칸((6,7) 오렌지)은 납품에 못 씀 → 보유로 안 셈(합치기 대상으로는 그대로). 실측: 잠긴 16칸 돌 ≥0.34·채도 ≤0.04, 열린 44칸 돌 ≤0.23
             x_, y_ = XS[k[0]], YS[k[1]]; rb = cv2.inRange(cv2.cvtColor(im[y_ + 28:y_ + 56, x_ - 50:x_ + 50], cv2.COLOR_BGR2HSV), (10, 70, 150), (22, 150, 245)).mean() / 255
@@ -1642,6 +1731,7 @@ def main(dur):
             tt_ = [t for t in getattr(main, 'mtaps', []) if time.time() - t < 900]; main.mtaps = tt_; gap_ = (time.time() - tt_[0]) / len(tt_) if len(tt_) >= 4 else 40  # 탭 1회 간격(실측, 없으면 40초)
             BUILD['mat_eta'] = round(main.matleft / 1.4 * gap_ / 3600, 1)  # 탭 1회 ≈ Lv1 1.4개 근사
         main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and n_.strip() != '나무' and not re.search(r'공구', n_)) + f' 남은양{getattr(main, "matleft", "?")} 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
+        ORDER['ens'] = [0 if i < len(ORDER.get('cards') or []) and any(o in CHAINS[-1] for o in ORDER['cards'][i]) else e for i, e in enumerate(ORDER.get('ens') or [])]  # 코디 20:1x: 이야기 카드 '+1 상자 +1 보석' 을 ⚡ 로 읽어 에너지 20 미만 때 집중이 넘어감
         have_ = {}
         for n_, l_ in own_.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
