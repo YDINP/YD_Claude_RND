@@ -712,6 +712,10 @@ def box_turn(named, free):  # 잠긴 상자는 '열기'(무료, 보석 건너뛰
         if not r or r[2] != left - 1: log('box: count not -1, stop', r, 'was', left); return True
         left = r[2]
     if left != 1: BOXAT[k] = time.time() + 90; return True  # 빈칸이 나면 이어서
+    if (coin_now() or 0) >= (BUILD.get('need') or 1e9):  # 코디 03:37: 코인이 남으면 팔지 않고 마지막 1개도 꺼냄(보석이 나올 수 있음)
+        if free > 3: tap(); NAMES.pop(k, None); PROBED.pop(k, None); BOXAT.pop(k, None); log('box: last item taken, no sale', n)
+        else: BOXAT[k] = time.time() + 90
+        return True
     if r[3] != BOXP[n]: log('box: price mismatch', r); return True
     sh('input tap 2260 1724'); time.sleep(1.8); im = shot(None); priceguard._cache.clear(); d = ocr(im, 1470, 960, 420, 140) or '' if im is not None else ''
     if '판매' in d and not re.search(r'₩|보석|젬', d): sh('input tap 1672 1234'); time.sleep(2.5)
