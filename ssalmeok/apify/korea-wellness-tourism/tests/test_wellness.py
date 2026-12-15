@@ -50,3 +50,11 @@ def test_build_params():
         build_params({"mode": "area", "theme": "sauna"})
     with pytest.raises(ValueError):
         build_params({"mode": "keyword"})
+
+
+def test_sample_data_is_bundled():
+    import json
+    from pathlib import Path
+
+    rows = json.loads((Path(__file__).parent.parent / "my_actor" / "sample_data.json").read_text(encoding="utf-8"))
+    assert len(rows) == 5 and all(isinstance(r, dict) for r in rows)

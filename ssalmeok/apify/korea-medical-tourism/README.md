@@ -1,4 +1,25 @@
-# Korea Medical Tourism API - Hospitals & Clinics for Foreign Patients
+# Korean Medical Tourism Hospitals & Clinics Scraper
+
+**Try it in one click:** press **Start** with no key and you get 5 real sample records (Seoul clinics with specialties and languages). Add your free data.go.kr key to get all ~270 facilities.
+
+Example: *every clinic in Gangnam that has English-speaking staff and an international coordinator* — for medical-tourism agencies, insurers and B2B lead lists.
+
+Output (one real record, shortened):
+
+```json
+{
+  "contentId": "3562726",
+  "language": "en",
+  "name": "CM Hospital (CM병원)",
+  "address": "CM Chungmu Hospital, 13 Yeongdeungpo-ro 36-gil, Yeongdeungpo-gu, Seoul",
+  "zipcode": "07301",
+  "latitude": 37.5188612288,
+  "longitude": 126.903934718,
+  "regionCode": "11",
+  "districtCode": "560",
+  "createdAt": "2025-11-06T14:45:27+09:00"
+}
+```
 
 Get the **official list of hospitals, clinics and medical-tourism facilities in South Korea that welcome foreign patients**, straight from the **Korea Tourism Organization (KTO) Medical Tourism API**, in **English, Japanese, Chinese or Russian**.
 

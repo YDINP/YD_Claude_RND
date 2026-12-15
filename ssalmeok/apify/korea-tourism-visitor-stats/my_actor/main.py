@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+from pathlib import Path
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -117,12 +119,27 @@ def make_client(key: str) -> KtoClient:
     return KtoClient(key, SERVICE)
 
 
+
+SAMPLE_FILE = Path(__file__).with_name("sample_data.json")
+
+
+async def push_samples(reason: str) -> None:
+    rows = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
+    await Actor.push_data({
+        "type": "info",
+        "message": (f"Sample mode: {reason} The next {len(rows)} rows are real records from a 2026-12-15 snapshot "
+                    "of the official API, so you can see the output format. Add your free data.go.kr key "
+                    "(serviceKey input, see README) to get live, complete data."),
+    })
+    await Actor.push_data([{**r, "_sample": True} for r in rows])
+    await Actor.set_status_message(f"Sample mode: returned {len(rows)} sample records. Add a free data.go.kr key for live data.")
+
 async def main() -> None:
     async with Actor:
         inp = await Actor.get_input() or {}
         key = inp.get("serviceKey") or os.environ.get("DATA_GO_KR_KEY")
         if not key:
-            await Actor.fail(status_message=KEY_HELP)
+            await push_samples(f"no data.go.kr service key was given. {KEY_HELP}")
             return
         level = inp.get("level", "province")
         if level not in OPERATIONS:
@@ -135,7 +152,8 @@ async def main() -> None:
         except (ValueError, KtoApiError) as e:
             msg = str(e)
             if "SERVICE_KEY" in msg:
-                msg = f"{msg}. {KEY_HELP}"
+                await push_samples(f"the data.go.kr key was rejected ({msg.split(':', 1)[-1].strip()}).")
+                return
             await Actor.fail(status_message=msg)
             return
         monthly = bool(inp.get("monthlySummary"))
@@ -150,7 +168,8 @@ async def main() -> None:
         except KtoApiError as e:
             msg = str(e)
             if "SERVICE_KEY" in msg:
-                msg = f"{msg}. {KEY_HELP}"
+                await push_samples(f"the data.go.kr key was rejected ({msg.split(':', 1)[-1].strip()}).")
+                return
             await Actor.fail(status_message=msg)
             return
         out = aggregate_monthly(rows) if monthly else rows

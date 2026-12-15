@@ -8,7 +8,7 @@
       "type": "string",
       "editor": "textfield",
       "isSecret": true,
-      "description": "Your free key from data.go.kr ('Decoding' key). Apply for 'Korea Tourism Organization - Big data, visitors by region' (15101972). See README."
+      "description": "Optional. Leave empty to get 5 free sample records. For live data paste your free data.go.kr key ('Decoding' key) — see README, takes ~5 minutes."
     },
     "level": {
       "title": "Region level",
@@ -23,7 +23,8 @@
         "City / county / district (~250)"
       ],
       "default": "province",
-      "description": "Province = 16 top-level regions (2026 map). District = cities, counties and districts."
+      "description": "Province = 16 top-level regions (2026 map). District = cities, counties and districts.",
+      "prefill": "province"
     },
     "startDate": {
       "title": "From date",
@@ -62,13 +63,17 @@
         ]
       },
       "description": "Optional. Leave empty for all three.",
-      "default": []
+      "default": [],
+      "prefill": [
+        "foreign_visitor"
+      ]
     },
     "monthlySummary": {
       "title": "Monthly totals instead of daily rows",
       "type": "boolean",
       "default": false,
-      "description": "Sum visitors per month, region and visitor type, with daily average."
+      "description": "Sum visitors per month, region and visitor type, with daily average.",
+      "prefill": true
     },
     "maxItems": {
       "title": "Max rows",
@@ -76,7 +81,8 @@
       "minimum": 1,
       "maximum": 1000000,
       "default": 10000,
-      "description": "Stop after this many rows (you are charged per row)."
+      "description": "Stop after this many rows (you are charged per row).",
+      "prefill": 100
     }
   },
   "required": []

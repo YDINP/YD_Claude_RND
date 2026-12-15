@@ -1,4 +1,25 @@
-# Korea Wellness Tourism API - Spas, Hot Springs & Healing
+# Korea Spa & Wellness Scraper - K-beauty Spa, Hot Springs
+
+**Try it in one click:** press **Start** with no key and you get 5 real sample records (spas and hot springs with hours and fees). Add your free data.go.kr key for all ~170 places.
+
+Example: *hot springs and jjimjilbang near Seoul with opening hours and fees, in Japanese* — for travel apps, spa tour agencies and K-wellness research.
+
+Output (one real record, shortened):
+
+```json
+{
+  "contentId": "4219370",
+  "language": "en",
+  "name": "Changwon Cypress Healing Forest (창원 편백 치유의 숲)",
+  "themeCode": "EX050600",
+  "theme": "other_wellness",
+  "themeName": "Other wellness",
+  "address": "47 Jangboksan-gil, Jinhae-gu, Changwon-si, Gyeongsangnam-do",
+  "zipcode": "51578",
+  "latitude": 35.172148163,
+  "longitude": 128.6587194642
+}
+```
 
 Get South Korea's **official list of wellness-tourism places**: hot springs, spas, **jjimjilbang** bathhouses, **Korean traditional medicine** experiences, temple-style healing and meditation, beauty spas and **forest-therapy** spots. The data comes straight from the **Korea Tourism Organization (KTO) Wellness Tourism API**, in **9 languages**.
 

@@ -158,6 +158,26 @@
           "array",
           "null"
         ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "'info' for the guidance row in sample mode"
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true for sample records returned when no key is given"
       }
     }
   },

@@ -1,13 +1,19 @@
 {
   "actorSpecification": 1,
   "name": "korea-medical-tourism",
-  "title": "Korea Medical Tourism API - Clinics for Foreign Patients",
-  "description": "Hospitals, clinics and medical-tourism facilities in South Korea that serve foreign patients, from the official Korea Tourism Organization API. English, Japanese, Chinese and Russian. GPS, contacts, specialties and details. Uses your free data.go.kr key.",
+  "title": "Korean Medical Tourism Hospitals & Clinics Scraper",
+  "description": "Korean medical tourism data: hospitals, plastic surgery, dermatology and K-beauty clinics in Seoul (Gangnam) and Korea that serve foreign patients. Specialties, languages spoken, international coordinators, booking contacts. Official KTO data. Try free with 5 samples.",
   "version": "0.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "outputSchema": "./output_schema.json",
   "dockerfile": "../Dockerfile",
-  "readme": "../README.md"
+  "readme": "../README.md",
+  "categories": [
+    "TRAVEL",
+    "LEAD_GENERATION"
+  ]
 }

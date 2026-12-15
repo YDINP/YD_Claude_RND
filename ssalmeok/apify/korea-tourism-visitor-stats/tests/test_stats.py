@@ -56,3 +56,11 @@ def test_district_row_gets_province():
     r = normalize({"signguCode": "51150", "signguNm": "강릉시", "touDivCd": "3", "touNum": "5", "baseYmd": "20261110"}, "district")
     assert r["regionCode"] == "51" and r["regionNameEn"] == "Gangwon" and r["districtName"] == "강릉시"
     assert r["visitorType"] == "foreign_visitor"
+
+
+def test_sample_data_is_bundled():
+    import json
+    from pathlib import Path
+
+    rows = json.loads((Path(__file__).parent.parent / "my_actor" / "sample_data.json").read_text(encoding="utf-8"))
+    assert len(rows) == 5 and all(isinstance(r, dict) for r in rows)

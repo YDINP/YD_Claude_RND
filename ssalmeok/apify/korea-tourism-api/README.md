@@ -1,4 +1,25 @@
-# Korea Tourism & Festivals API (Official VisitKorea TourAPI)
+# Korea Tourism API (KTO TourAPI) Scraper - Festivals & Hotels
+
+**Try it in one click:** press **Start** with no key and you get 5 real sample records (current Korean festivals in English). Add your free data.go.kr key to get live data for all of Korea.
+
+Example: *all festivals in Korea in the next 2 months, in English, with GPS and photos* — for a travel app, an AI trip planner or an events calendar.
+
+Output (one real record, shortened):
+
+```json
+{
+  "contentId": "1117592",
+  "contentTypeId": "85",
+  "contentType": "festival",
+  "language": "en",
+  "title": "Jumunjin Sunrise & Goblin Fireworks Festival (정미년 해맞이 행사 with 주문진 도깨비 불꽃 축제)",
+  "address": "515 Gyeongpo-ro, Gangneung-si, Gangwon-do",
+  "zipcode": "25460",
+  "latitude": 37.8052239456,
+  "longitude": 128.9067457491,
+  "tel": "+82-33-640-5130"
+}
+```
 
 Get **festivals, events, attractions, restaurants, hotels and travel courses across South Korea** as clean JSON, straight from the **official Korea Tourism Organization (KTO) TourAPI 4.0**, the same data behind VisitKorea.
 

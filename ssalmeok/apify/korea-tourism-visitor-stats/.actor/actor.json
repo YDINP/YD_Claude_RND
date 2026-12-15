@@ -1,13 +1,18 @@
 {
   "actorSpecification": 1,
   "name": "korea-tourism-visitor-stats",
-  "title": "Korea Tourism Visitor Statistics - Daily Visitors by Region",
-  "description": "Daily visitor counts for every Korean province and city/county, split into local residents, domestic visitors and foreign visitors, from the Korea Tourism Organization's big-data API. English region names and optional monthly totals for tourism research.",
+  "title": "Korea Tourist Statistics - Visitors by Region (KTO Data)",
+  "description": "Korea tourism statistics: daily and monthly visitor numbers for every province and city in South Korea, split into local, domestic and foreign tourists. Seoul, Busan, Jeju, Gangwon. Official KTO big data with English region names. Try free with 5 samples.",
   "version": "0.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "outputSchema": "./output_schema.json",
   "dockerfile": "../Dockerfile",
-  "readme": "../README.md"
+  "readme": "../README.md",
+  "categories": [
+    "TRAVEL"
+  ]
 }

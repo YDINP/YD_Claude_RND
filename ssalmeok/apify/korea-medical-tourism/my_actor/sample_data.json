@@ -1,0 +1,219 @@
+[
+ {
+  "contentId": "3562726",
+  "language": "en",
+  "name": "CM Hospital (CM병원)",
+  "address": "CM Chungmu Hospital, 13 Yeongdeungpo-ro 36-gil, Yeongdeungpo-gu, Seoul",
+  "addressDetail": null,
+  "zipcode": "07301",
+  "latitude": 37.5188612288,
+  "longitude": 126.903934718,
+  "distanceMeters": null,
+  "tel": null,
+  "imageUrl": null,
+  "thumbnailUrl": null,
+  "imageLicense": null,
+  "regionCode": "11",
+  "districtCode": "560",
+  "createdAt": "2025-11-06T14:45:27+09:00",
+  "modifiedAt": "2026-01-02T16:18:08+09:00",
+  "overview": "Founded in 1949, this general hospital specializes in orthopedics and joint care. It is a nationally certified general hospital and a government-designated joint specialty hospital. As a third-generation institution, it is now led by Director Lee Sang-hoon, who has been appointed as the Chairman of the Medical Committee of the Korean Sport &amp; Olympic Committee (KSOC) and is recognized as a pioneer in sports medicine in Korea. He is also the first IOC-certified specialist in Korea and serves as a Vice Chairman of the Olympic Council of Asia (OCA).",
+  "homepage": null,
+  "telName": null,
+  "medical": {
+   "facilityCategory": "Medical Institution",
+   "institutionType": "General Hospital",
+   "mainSpecialties": [
+    "Integrated Internal Medical",
+    "Physical Examination Center",
+    "Orthopedics",
+    "Obstetrics and Gynecology",
+    "Surgery (general)"
+   ],
+   "specialTreatments": "Diabetes management\nHypertension treatment\nComprehensive health checkups",
+   "languagesSupported": [
+    "English",
+    "Japanese",
+    "Chinese",
+    "Kazakh",
+    "Vietnamese",
+    "Mongolian"
+   ],
+   "onlineBooking": false,
+   "internationalCoordinator": false,
+   "foreignPatientFacilities": "Hotel booking (recommendation) service\nOffers PR materials in foreign languages",
+   "website": "https://www.cmhospital.co.kr/en/index.php",
+   "socialMedia": "https://www.youtube.com/channel/UC5OkFR3L6rwZuL-qUd-Ps3w"
+  },
+  "intro": {
+   "infocenter": "+82-1600-8082"
+  }
+ },
+ {
+  "contentId": "3364714",
+  "language": "en",
+  "name": "21 Century Hospital (서울21세기병원)",
+  "address": "39 Seochojungang-ro, Seocho-gu, Seoul",
+  "addressDetail": null,
+  "zipcode": "06654",
+  "latitude": 37.4853310133,
+  "longitude": 127.0157254829,
+  "distanceMeters": null,
+  "tel": null,
+  "imageUrl": null,
+  "thumbnailUrl": null,
+  "imageLicense": null,
+  "regionCode": "11",
+  "districtCode": "650",
+  "createdAt": "2024-09-10T20:18:45+09:00",
+  "modifiedAt": "2026-01-02T16:03:06+09:00",
+  "overview": "Opened in 1999, 21st Century Hospital has a long-standing medical staff, most of whom have worked for the hospital for many years.\nThis safety has attracted many patients to our hospital.",
+  "homepage": null,
+  "telName": null,
+  "medical": {
+   "facilityCategory": "Medical Institution",
+   "institutionType": "Hospital",
+   "mainSpecialties": [
+    "Orthopedics",
+    "Neurosurgery"
+   ],
+   "specialTreatments": "Non surgical and surgical treatments for herniated discs in the back and neck, as well as shoulder and knee issues",
+   "languagesSupported": [
+    "English",
+    "Chinese",
+    "Kazakh",
+    "Mongolian"
+   ],
+   "onlineBooking": false,
+   "internationalCoordinator": false,
+   "foreignPatientFacilities": "Offers PR materials in foreign languages\nAirport pickup & send-off services\nHotel booking (recommendation) service\nExclusive lounge and consultation room for international visitors",
+   "website": "http://spine21.co.kr/default/",
+   "socialMedia": "www.facebook.com/21disc8275",
+   "history": "1999: Opened 21st Century Neurosurgery Clinic\n2003: Expanded and relocated to a new hospital / Received the Minister of Health and Welfare Award\n2005: Selected as a pilot institution for a Ministry of Health and Welfare certified spine specialty hospital\n2008: Received a commendation from the Seoul Metropolitan Government (for contributions to spinal health checkups and surgeries for Seoul taxi union members from 2004-2007) / Selected as the second pilot institution designated as a spine specialty hospital by the Ministry of Health, Welfare, and Family\n2010: Selected as one of Korea’s outstanding medical institutions for attracting international patients (by the Ministry of Health, Welfare, and Family and the Korea Health Industry Development Institute) / Signed an MOU with Changchun Central Hospital in China (sister hospital and medical exchange agreement)\n2013: Designated as a certified medical institution by the Ministry of Health and Welfare / Signed an MOU with SPINE Hospital in Saint Petersburg, Russia\n2016: Designated as an institution providing integrated nursing care services\n2018: Received a certificate of appreciation from the Chief of Seoul Seocho Police Station / Received a commendation from the Mayor of Seoul"
+  },
+  "intro": {
+   "infocenter": "+82-2-3477-0880"
+  }
+ },
+ {
+  "contentId": "3591234",
+  "language": "en",
+  "name": "Chamin Plastic Surgery (차민성형외과의원)",
+  "address": "4th–6th Floors, Cheongha Building, 503 Gangnam-daero, Seocho-gu, Seoul",
+  "addressDetail": null,
+  "zipcode": "06536",
+  "latitude": 37.5069064137,
+  "longitude": 127.0228270043,
+  "distanceMeters": null,
+  "tel": null,
+  "imageUrl": null,
+  "thumbnailUrl": null,
+  "imageLicense": null,
+  "regionCode": "11",
+  "districtCode": "650",
+  "createdAt": "2026-01-02T15:17:42+09:00",
+  "modifiedAt": "2026-01-02T15:21:27+09:00",
+  "overview": "ChamIn Plastic Surgery specializes in a wide range of procedures, including revision rhinoplasty, primary rhinoplasty, facelift and mini facelift, forehead lift and forehead reduction, double-chin contouring, eyelid surgery, and various skin treatments such as fillers, Botox, and skin boosters.\n\nAll consultations, evaluations, procedures, and follow-up care are provided directly by our medical specialists on a one-to-one basis.\nThe clinic is structured into a streamlined system with a Treatment Center on the 4th floor, an Operating Center on the 5th floor, and a Consultation Center on the 6th floor.\n\nAt ChamIn Medical Center, a gastroenterology specialist provides endoscopy, ultrasound, health check-ups, fecal microbiota transplantation (FMT), and other internal medicine services.\n\nChamIn Plastic Surgery values trust and professional expertise, offering personalized treatment plans tailored to each individual.",
+  "homepage": null,
+  "telName": null,
+  "medical": {
+   "facilityCategory": "Medical Institution",
+   "institutionType": "Clinic",
+   "mainSpecialties": [
+    "Physical Examination Center",
+    "Plastic Surgery"
+   ],
+   "specialTreatments": "Revision Rhinoplasty\nFacelift\nEye Plastic Surgery",
+   "languagesSupported": [
+    "English",
+    "Japanese",
+    "Chinese"
+   ],
+   "onlineBooking": true,
+   "internationalCoordinator": true,
+   "foreignPatientFacilities": "Exclusive lounge and consultation room for international visitors",
+   "consultationContact": "https://wa.me/message/CUK5O3RIPAFJP1",
+   "website": "http://en.chaminst.com/"
+  },
+  "intro": {
+   "infocenter": "+82-10-7496-9229"
+  }
+ },
+ {
+  "contentId": "3580474",
+  "language": "en",
+  "name": "Jivaka Beauty (지바카 뷰티)",
+  "address": "6th Floor, 16 Gangnam-daero 102-gil, Gangnam-gu, Seoul",
+  "addressDetail": null,
+  "zipcode": "06128",
+  "latitude": 37.5021598208,
+  "longitude": 127.0271961857,
+  "distanceMeters": null,
+  "tel": null,
+  "imageUrl": null,
+  "thumbnailUrl": null,
+  "imageLicense": null,
+  "regionCode": "11",
+  "districtCode": "680",
+  "createdAt": "2025-12-09T17:03:15+09:00",
+  "modifiedAt": "2025-12-10T11:26:20+09:00",
+  "overview": "JIVAKA BEAUTY is a trusted and convenient total care solution provider specializing in K-Beauty and K-Health services. We collaborate with a wide range of medical institutions and wellness spas to offer comprehensive care that enhances both the health and beauty of our clients. Leveraging Korea&rsquo;s advanced medical technology, we have continued to develop customized medical and wellness programs tailored for international visitors. With extensive hands-on experience and proven expertise, we remain committed to delivering exceptional service and ensuring high satisfaction for clients visiting Korea.",
+  "homepage": null,
+  "telName": null,
+  "medical": {
+   "facilityCategory": "Medical Tourism Agency",
+   "languagesSupported": [
+    "English"
+   ],
+   "onlineBooking": true,
+   "internationalCoordinator": false,
+   "consultationContact": "https://jivaka.kr/",
+   "website": "https://jivaka.kr/",
+   "partnerHospitals": "Wonjin Plastic Surgery\nBIOFACE\n365mc\nLe: dental clinic\nTHE CLIM (The Women Care Medical Group)",
+   "treatmentPackages": "Skin care_plastic surgery (including hair loss treatment)\nObstetrics and gynecology (infertility_in vitro fertilization)\nDentistry (orthodontics)"
+  },
+  "intro": {
+   "infocenter": "+82-10-3477-3012"
+  }
+ },
+ {
+  "contentId": "3580254",
+  "language": "en",
+  "name": "Saengki Korean Medicine Clinic (생기한의원 강남역)",
+  "address": "14th Floor, Ara Tower, 3 Seocho-daero 77-gil, Seocho-gu, Seoul",
+  "addressDetail": null,
+  "zipcode": "06615",
+  "latitude": 37.4981130564,
+  "longitude": 127.0265213615,
+  "distanceMeters": null,
+  "tel": null,
+  "imageUrl": null,
+  "thumbnailUrl": null,
+  "imageLicense": null,
+  "regionCode": "11",
+  "districtCode": "650",
+  "createdAt": "2025-12-09T15:12:01+09:00",
+  "modifiedAt": "2025-12-10T11:14:31+09:00",
+  "overview": "Give treatment of skin diseases such as atopic dermatitis, psoriasis, eczema, hives, seborrheic dermatitis, warts, and pompholyx(dyshidrotic eczema)\n\nMicrographic skin diagnosis for the first time in Korea\nDevelopment of the stilled medicinal wet dressing\nPatent moxibustion for warts and condyloma\nPresentation of papers at the World Conference\n\nTreatment method:&nbsp;\nherbal medicine and pills tailored to one's constitution / pharmacopuncture, acupuncture, moxibustion, light treatment according to symptoms / lifestyle guidance suitable for one's personal tendency",
+  "homepage": null,
+  "telName": null,
+  "medical": {
+   "facilityCategory": "Medical Institution",
+   "institutionType": "Clinic",
+   "mainSpecialties": [
+    "Dermatology",
+    "Traditional Korean Medicine"
+   ],
+   "specialTreatments": "Herbal medicine\nPharmacopuncture\nLight therapy",
+   "languagesSupported": [
+    "English"
+   ],
+   "onlineBooking": false,
+   "internationalCoordinator": true,
+   "website": "https://www.saengki.com/"
+  },
+  "intro": {
+   "infocenter": "+82-10-3058-8110"
+  }
+ }
+]

@@ -1,4 +1,25 @@
-# Korea Tourism Visitor Statistics - Daily Visitors by Region (Official)
+# Korea Tourist Statistics - Visitors by Region (KTO Data)
+
+**Try it in one click:** press **Start** with no key and you get 5 real sample rows (foreign visitors by province). Add your free data.go.kr key for every day, region and visitor type.
+
+Example: *monthly foreign visitors to Seoul, Busan and Jeju for 2026* — for tourism market research, hotel site selection and destination dashboards.
+
+Output (one real record, shortened):
+
+```json
+{
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "11",
+  "regionName": "서울특별시",
+  "regionNameEn": "Seoul",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일"
+}
+```
 
 **How many people visited each Korean province and city on each day, and how many were foreigners?** This Actor pulls the **Korea Tourism Organization's big-data visitor counts** (built from mobile-carrier data) and returns clean rows with **English region names**, ready for spreadsheets, BI tools and models.
 

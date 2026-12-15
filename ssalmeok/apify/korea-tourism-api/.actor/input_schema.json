@@ -6,7 +6,7 @@
     "serviceKey": {
       "title": "data.go.kr service key",
       "type": "string",
-      "description": "Your free key from data.go.kr (use the 'Decoding' key). Apply for 'Korea Tourism Organization - TourAPI' Korean (15101578) and/or English (15101753) service. See README for step-by-step instructions.",
+      "description": "Optional. Leave empty to get 5 free sample records. For live data paste your free data.go.kr key ('Decoding' key) — see README, takes ~5 minutes.",
       "editor": "textfield",
       "isSecret": true
     },
@@ -29,7 +29,8 @@
         "Nearby (GPS radius)",
         "Accommodation"
       ],
-      "default": "festivals"
+      "default": "festivals",
+      "prefill": "festivals"
     },
     "language": {
       "title": "Language",
@@ -58,7 +59,8 @@
         "Russian"
       ],
       "default": "ko",
-      "description": "Output language. Korean has the most records; each language is a separate data.go.kr service you apply for once."
+      "description": "Output language. Korean has the most records; each language is a separate data.go.kr service you apply for once.",
+      "prefill": "en"
     },
     "eventStartDate": {
       "title": "Festivals: from date",
@@ -165,7 +167,8 @@
       "title": "Include details (overview, homepage, hours, fees)",
       "type": "boolean",
       "description": "Adds 2 extra API calls per place. Charged as 'place-with-details'.",
-      "default": false
+      "default": false,
+      "prefill": true
     },
     "maxItems": {
       "title": "Max items",
@@ -173,7 +176,8 @@
       "minimum": 1,
       "maximum": 50000,
       "default": 100,
-      "description": "Stop after this many results (you are charged per result)."
+      "description": "Stop after this many results (you are charged per result).",
+      "prefill": 20
     }
   },
   "required": []

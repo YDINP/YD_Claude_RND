@@ -1,0 +1,67 @@
+[
+ {
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "11",
+  "regionName": "서울특별시",
+  "regionNameEn": "Seoul",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일",
+  "visitors": 205468.36
+ },
+ {
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "12",
+  "regionName": "전남광주통합특별시",
+  "regionNameEn": "Jeonnam-Gwangju",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일",
+  "visitors": 23963.06
+ },
+ {
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "26",
+  "regionName": "부산광역시",
+  "regionNameEn": "Busan",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일",
+  "visitors": 69600.02
+ },
+ {
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "27",
+  "regionName": "대구광역시",
+  "regionNameEn": "Daegu",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일",
+  "visitors": 7753.33
+ },
+ {
+  "date": "2026-11-14",
+  "level": "province",
+  "regionCode": "28",
+  "regionName": "인천광역시",
+  "regionNameEn": "Incheon",
+  "visitorTypeCode": "3",
+  "visitorType": "foreign_visitor",
+  "visitorTypeName": "외국인(c)",
+  "dayOfWeekCode": "6",
+  "dayOfWeekName": "토요일",
+  "visitors": 104941.79
+ }
+]

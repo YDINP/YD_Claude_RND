@@ -3,55 +3,247 @@
   "fields": {
     "type": "object",
     "properties": {
-      "contentId": { "type": "string" },
-      "contentTypeId": { "type": ["string", "null"] },
-      "contentType": { "type": ["string", "null"] },
-      "language": { "type": "string" },
-      "title": { "type": ["string", "null"] },
-      "address": { "type": ["string", "null"] },
-      "addressDetail": { "type": ["string", "null"] },
-      "zipcode": { "type": ["string", "null"] },
-      "latitude": { "type": ["number", "null"] },
-      "longitude": { "type": ["number", "null"] },
-      "distanceMeters": { "type": ["number", "null"] },
-      "tel": { "type": ["string", "null"] },
-      "imageUrl": { "type": ["string", "null"] },
-      "thumbnailUrl": { "type": ["string", "null"] },
-      "imageLicense": { "type": ["string", "null"], "description": "Type1 = KOGL type 1 (commercial use OK with attribution), Type3 = KOGL type 3 (no modification)" },
-      "regionCode": { "type": ["string", "null"] },
-      "districtCode": { "type": ["string", "null"] },
-      "category1": { "type": ["string", "null"] },
-      "category2": { "type": ["string", "null"] },
-      "category3": { "type": ["string", "null"] },
-      "eventStartDate": { "type": ["string", "null"] },
-      "eventEndDate": { "type": ["string", "null"] },
-      "createdAt": { "type": ["string", "null"] },
-      "modifiedAt": { "type": ["string", "null"] },
-      "overview": { "type": ["string", "null"] },
-      "homepage": { "type": ["string", "null"] },
-      "telName": { "type": ["string", "null"] },
-      "intro": { "type": ["object", "null"] }
+      "contentId": {
+        "type": "string"
+      },
+      "contentTypeId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contentType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "language": {
+        "type": "string"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "address": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "addressDetail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "zipcode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "latitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "longitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "distanceMeters": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "tel": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "imageUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "thumbnailUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "imageLicense": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Type1 = KOGL type 1 (commercial use OK with attribution), Type3 = KOGL type 3 (no modification)"
+      },
+      "regionCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "category1": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "category2": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "category3": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "eventStartDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "eventEndDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "modifiedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "overview": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "homepage": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "telName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "intro": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "'info' for the guidance row in sample mode"
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "true for sample records returned when no key is given"
+      }
     }
   },
   "views": {
     "overview": {
       "title": "Places",
       "transformation": {
-        "fields": ["title", "contentType", "eventStartDate", "eventEndDate", "address", "latitude", "longitude", "tel", "imageUrl", "modifiedAt"]
+        "fields": [
+          "title",
+          "contentType",
+          "eventStartDate",
+          "eventEndDate",
+          "address",
+          "latitude",
+          "longitude",
+          "tel",
+          "imageUrl",
+          "modifiedAt"
+        ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "imageUrl": { "label": "Image", "format": "image" },
-          "title": { "label": "Title" },
-          "contentType": { "label": "Type" },
-          "eventStartDate": { "label": "Starts", "format": "date" },
-          "eventEndDate": { "label": "Ends", "format": "date" },
-          "address": { "label": "Address" },
-          "latitude": { "label": "Lat", "format": "number" },
-          "longitude": { "label": "Lng", "format": "number" },
-          "tel": { "label": "Phone" },
-          "modifiedAt": { "label": "Updated", "format": "date" }
+          "imageUrl": {
+            "label": "Image",
+            "format": "image"
+          },
+          "title": {
+            "label": "Title"
+          },
+          "contentType": {
+            "label": "Type"
+          },
+          "eventStartDate": {
+            "label": "Starts",
+            "format": "date"
+          },
+          "eventEndDate": {
+            "label": "Ends",
+            "format": "date"
+          },
+          "address": {
+            "label": "Address"
+          },
+          "latitude": {
+            "label": "Lat",
+            "format": "number"
+          },
+          "longitude": {
+            "label": "Lng",
+            "format": "number"
+          },
+          "tel": {
+            "label": "Phone"
+          },
+          "modifiedAt": {
+            "label": "Updated",
+            "format": "date"
+          }
         }
       }
     }

@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "korea-tourism-api",
-  "title": "Korea Tourism & Festivals API (Official VisitKorea TourAPI)",
-  "description": "Festivals, events, attractions, restaurants and hotels across South Korea from the official Korea Tourism Organization TourAPI, in 9 languages. Clean English JSON with GPS, dates, images and details. Uses your free data.go.kr key - no scraping, no blocking.",
+  "title": "Korea Tourism API (KTO TourAPI) Scraper - Festivals & Hotels",
+  "description": "Scrape Korea travel data from the official VisitKorea TourAPI: festivals and events by date, attractions, restaurants, hotels in Seoul, Busan, Jeju and all of South Korea. 9 languages, GPS, photos, hours. Try free with 5 sample records, no key needed.",
   "version": "0.1",
   "buildTag": "latest",
   "input": "./input_schema.json",
@@ -12,8 +12,7 @@
   "dockerfile": "../Dockerfile",
   "readme": "../README.md",
   "categories": [
-    "TRAVEL",
-    "OPEN_SOURCE"
+    "TRAVEL"
   ],
   "outputSchema": "./output_schema.json"
 }
