@@ -3,6 +3,7 @@
 import os, re, subprocess, sys, time
 import cv2, numpy as np
 import priceguard
+os.environ.setdefault('ANDROID_SERIAL', '100.84.16.7:45045')  # 에뮬레이터가 같이 붙어 있어도 태블릿1 고정
 
 def sh(c): subprocess.run(['adb', 'shell', c], timeout=30)
 

@@ -3,6 +3,11 @@
 # 합칠 쌍이 없으면 생산 블록(번개 배지) 탭, 손님 주문 '팔기'(노란 버튼) 탭, 레벨업·보상 팝업은 OCR 로 무료 버튼만. 가격·광고 글자 근처는 priceguard 가 막음.
 import json, subprocess, time, sys, os, re, math
 import cv2, numpy as np
+os.environ.setdefault('ANDROID_SERIAL', '100.84.16.7:45045')  # 에뮬레이터가 같이 붙어 있어도 태블릿1 고정
+if os.name == 'nt':  # 코디 19:0x: 봇을 띄운 세션의 콘솔이 닫히면(18:57 세션 재시작) 자식 adb 가 시작 못 해 빈 출력 → 'adb offline' 무한 반복. 자식마다 따로 숨은 콘솔(CREATE_NO_WINDOW)을 줌
+    _pinit0 = subprocess.Popen.__init__
+    def _pinit(self, *a, **k): k['creationflags'] = k.get('creationflags', 0) | subprocess.CREATE_NO_WINDOW; _pinit0(self, *a, **k)
+    subprocess.Popen.__init__ = _pinit
 import priceguard
 priceguard.FAST = True  # 코디 16:1x: 상주 OCR(winocr_server.ps1) — OCR 1회 2.6초 → 0.02초, 루프 11초의 절반 이상이 OCR 시작 비용
 
@@ -24,10 +29,26 @@ def sh(c):
     sh.t = time.time()
 
 
+def self_restart():  # 새 프로세스를 같은 인자·다음 로그 번호로 띄우고 자신은 끝냄(pid 잠금을 먼저 풀어 중복 실행 없음)
+    f = T + 'mc_selfrestart.txt'
+    try:
+        if time.time() - os.path.getmtime(f) < 600: return
+    except OSError: pass
+    open(f, 'w').write(time.strftime('%m/%d %H:%M:%S'))
+    W_ = os.path.dirname(os.path.dirname(T)) + '/'; ns = [int(m.group(1)) for m in (re.match(r'mc_r(\d+)\.log$', x) for x in os.listdir(W_)) if m]; lg = W_ + f'mc_r{max(ns or [0]) + 1}'
+    log('adb offline > 2min -> self restart', lg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ mcbot adb offline 2분 넘음 → 스스로 재기동({os.path.basename(lg)})\n')
+    try: os.remove(W_ + 'mcbot.pid')
+    except OSError: pass
+    subprocess.Popen([sys.executable, os.path.abspath(__file__)] + sys.argv[1:], stdin=subprocess.DEVNULL, stdout=open(lg + '.log', 'a'), stderr=open(lg + '.err', 'a'), cwd=os.path.dirname(os.path.abspath(__file__)), creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    os._exit(0)
+
+
 def adb_ok():  # 코디 12:0x: 태블릿 adb 끊기면 'bring MC front' 헛반복 → 끊긴 동안은 30초마다 adb connect 만
     try: st = subprocess.run([ADB, 'get-state'], capture_output=True, text=True, timeout=15).stdout.strip()
     except subprocess.TimeoutExpired: st = ''
-    if st == 'device': return True
+    if st == 'device': adb_ok.bad = 0; return True
+    adb_ok.bad = getattr(adb_ok, 'bad', 0) or time.time()
+    if time.time() - adb_ok.bad > 120: self_restart()  # 코디 19:0x: 2분 넘게 끊기면 스스로 재기동(10분에 1번까지)
     if time.time() - getattr(adb_ok, 'at', 0) > 30:
         adb_ok.at = time.time()
         try: r = subprocess.run([ADB, 'connect', os.environ.get('ANDROID_SERIAL', '100.84.16.7:45045')], capture_output=True, text=True, timeout=20).stdout.strip()
@@ -574,7 +595,10 @@ def order_x(im):  # 의뢰 창 오른쪽 위 빨간 X 의 y(띠 x 1790~1900, y 8
 
 
 def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 오른쪽 위 빨간 X(흰 X 든 빨간 원)
-    return bar_y0(im) is not None and order_x(im) is not None
+    ox = order_x(im)
+    if ox is None or bar_y0(im) is None: return False
+    b, g, r = im[max(0, ox - 20):ox + 20, 1080:1250].reshape(-1, 3).mean(0)  # 코디 19:1x: 저녁 조명에서 분홍 토끼를 빨간 X 로 착각해 맨 판을 '창 열림'으로 봄 → X 높이의 왼쪽이 갈색 제목 띠(77,105,155)여야 함(오판 화면은 하늘 215,130,100)
+    return bool(b < 115 and 75 < g < 135 and 120 < r < 190)
 
 
 def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
@@ -860,6 +884,20 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 g_ = im0[500:514, out_[-1][1]:sg[0]]; red_ = ((g_[..., 2] > 170) & (g_[..., 1] < 110)).mean() if g_.size else 0
                 if (sg[0] - out_[-1][1] < 60 and red_ > 0.05) or sg[0] - out_[-1][1] < 12: out_[-1][1] = sg[1]; continue
             out_.append(sg)
+        tb_ = np.median(im0[389:395, 200:2600].astype(int), axis=0); tops_ = []  # 코디 19:2x: 카드 위쪽 여백(품목 칸보다 위·배지 안 닿음)이 스트림 잡음에도 안 끊김 — 크림색(보통)·청록(이야기 카드). 아래 띠 방식은 예비
+        for mk_ in ((tb_[:, 0] > 205) & (tb_[:, 1] > 220) & (tb_[:, 2] > 225), (tb_[:, 0] > 195) & (tb_[:, 1] > 195) & (tb_[:, 2] < 170) & (abs(tb_[:, 0] - tb_[:, 1]) < 25)):
+            st = None; rs_ = []
+            for i, v in enumerate(list(mk_) + [False]):
+                if v and st is None: st = i
+                if not v and st is not None:
+                    if rs_ and 200 + st - rs_[-1][1] < 8: rs_[-1][1] = 200 + i
+                    else: rs_.append([200 + st, 200 + i])
+                    st = None
+            tops_ += [r_ for r_ in rs_ if r_[1] - r_[0] > 180]
+        if len(tops_) >= 2: out_ = sorted(tops_)
+        for sg in out_:  # 코디 19:1x: 빨간 배지가 카드 오른쪽 끝이면 흰 띠가 배지 앞에서 끊겨 폭 177 → 180 미만으로 카드째 버려짐(오렌지+가지·대파+푸딩 누락) → 배지만큼 오른쪽으로 넓힘
+            r_ = im0[492:506, sg[1]:sg[1] + 60]
+            if len(tops_) < 2 and r_.size and ((r_[..., 2] > 170) & (r_[..., 1] < 110)).mean() > 0.3: sg[1] += 62
         for a0, b0 in out_:
             if b0 - a0 > 180: xs += [a0 + (b0 - a0) * f // 10 for f in (5, 3, 7, 2, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((a0, b0))  # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
     coins = []; ens = []
@@ -1314,7 +1352,10 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
             sh(f'input tap {cx} {cy}'); log('story card -> 이야기 시작', cx, cy); time.sleep(5); story_run()
             sell.what = '이야기 카드'; ORDER['spans'] = []; return True
         if re.search(r'팔|파기|기[!1lI]|열기|열 기', bt_):  # 01:3x '팔기!'를 '파기!'·'팔기1' 로 읽음  # 22:1x '출석 임무' 카드는 '열기'(무료 에너지)
-            sell.what = next(('+'.join(ORDER.get('cards', [])[k]) for k, (a, b) in enumerate(ORDER.get('spans', [])) if a - 40 <= cx <= b + 40 and k < len(ORDER.get('cards', []))), None) or ORDER.get('name') or '?'  # 코디 01:5x: 납품 기록에 그 카드 품목(01:51 'None')
+            cn_ = re.findall(r'\d+', ocr(im, cx + 20, 362, 120, 26) or ''); cn_ = int(cn_[-1]) if cn_ else None  # 코디 19:2x: 납품 가능한 카드는 맨 앞으로 옮겨 와 위치로 이름을 붙이면 틀림(가지+오징어 → '초콜릿') → 머리줄 코인이 같은 카드 중 모자란 것 가장 적은 것
+            cd_ = ORDER.get('cards') or []; co_ = ORDER.get('coins') or []; ms_ = getattr(main, 'cm0', [])
+            hit_ = sorted([k for k in range(len(cd_)) if cd_[k] and cn_ and k < len(co_) and co_[k] == cn_], key=lambda k: len(ms_[k]) if k < len(ms_) else 9)
+            sell.what = ('+'.join(cd_[hit_[0]]) if hit_ else '?') + (f' (+{cn_})' if cn_ else '')
             sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); ORDER['spans'] = []; time.sleep(2.5); return True  # 코디 04:2x: 납품 뒤 카드가 당겨져 옛 위치로 이름을 붙이면 틀림(04:24) — 다시 읽기 전까진 이름 모름
     return False
 
@@ -1392,7 +1433,7 @@ def main(dur):
         bt = '' if calm else ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
         if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200 and time.time() - getattr(main, 'vb_at', 0) > 60):  # 14:4x: 건설 연출의 초록 잔디를 버튼으로 오인해 6회 — 색만으로는 1분에 1번  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
-            main.vb_at = time.time(); main.built_at = time.time(); (time.time() - getattr(main, 'bc_at', 0) > 1200) and (setattr(main, 'bc_at', time.time()) or open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {BUILD.get("need") or "?"}\n')); main.lvx_at = time.time() - 540; BUILD['reread'] = BUILD['coin_wait'] = True; sh('input tap 1470 1570'); log('village build');  # 건설 직후 1분 뒤 링 % 재측정 re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue
+            main.vb_at = time.time(); main.built_at = time.time(); (time.time() - getattr(main, 'bc_at', 0) > 1200) and (setattr(main, 'bc_at', time.time()) or open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {BUILD.get("need") or "?"}\n')); main.lvx_at = time.time() - 540; BUILD['reread'] = BUILD['coin_wait'] = True; sh('input tap 1470 1570'); log('village build'); re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue  # 건설 직후 1분 뒤 링 % 재측정
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
@@ -1476,11 +1517,16 @@ def main(dur):
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
-        onb = {cn_(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
+        def lock_(k):  # 코디 19:0x: 돌무더기에 잠긴 회색 칸((6,7) 오렌지)은 납품에 못 씀 → 보유로 안 셈(합치기 대상으로는 그대로). 실측: 잠긴 16칸 돌 ≥0.34·채도 ≤0.04, 열린 44칸 돌 ≤0.23
+            x_, y_ = XS[k[0]], YS[k[1]]; rb = cv2.inRange(cv2.cvtColor(im[y_ + 28:y_ + 56, x_ - 50:x_ + 50], cv2.COLOR_BGR2HSV), (10, 70, 150), (22, 150, 245)).mean() / 255
+            return rb > 0.28 and (cv2.cvtColor(im[y_ - 45:y_ + 20, x_ - 45:x_ + 45], cv2.COLOR_BGR2HSV)[..., 1] > 110).mean() < 0.06
+        own_ = {n: [1 for k, _ in l_ if not lock_(k)] for n, l_ in named.items()}
+        onb = {cn_(n) for n in named if own_[n]}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
         main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and n_.strip() != '나무' and not re.search(r'공구', n_)) + f' 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
         have_ = {}
-        for n_, l_ in named.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
+        for n_, l_ in own_.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
+        main.cm0 = cmiss0
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
             cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
@@ -1620,7 +1666,7 @@ def main(dur):
                 hp_ = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or [k for k in gs if gcat(k) in ('과일', '스낵', '산호초')] or [k for k in gs if not re.search(r'공구|추억|억상자|역상자', GNAME.get(k, ''))]
                 if hp_ and time.time() - getattr(main, 'hi_log', 0) > 300: main.hi_log = time.time(); log('energy high', en_now, '-> card gens', [(k, GNAME.get(k)) for k in hp_[:2]])
             else: hp_ = []
-            pick = hp_ or ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else [])  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(재료 대기 중에도 다음 건설 코인 확보) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            pick = hp_ or ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(19:0x: 이 주석이 줄 가운데 들어가 뒤 코드가 주석 처리됐던 것 복구)
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
