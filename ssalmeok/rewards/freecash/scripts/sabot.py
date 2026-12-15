@@ -76,7 +76,13 @@ def energy(im):  # 위 '98/100' 의 앞 숫자(세 번 이어 붙여 읽기)
 def guard(im):  # 광고·스토어·결제 화면이면 손 안 대고 뒤로(광고는 끝날 때까지 기다림)
     t = top()
     if re.search(r'vending', t): sh('input keyevent 4'); log('guard: Play store -> BACK'); time.sleep(2); return True
-    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource|mbridge|bytedance', t, re.I): log('guard: ad on top -> wait'); time.sleep(5); return True
+    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource|mbridge|bytedance', t, re.I):
+        guard.ad_at = getattr(guard, 'ad_at', 0) or time.time()
+        if time.time() - guard.ad_at > 30:  # 코디 13:5x: 광고 끝 카드(검은 배경+앱 카드+오른쪽 위 'Reward granted ✕')에서 158초 정지 → 오른쪽 위 ✕ 만(설치·열기 버튼 금지)
+            tr = ocr(im, 1980, 158, 260, 60)
+            if re.search(r'Reward|granted|보상|닫기|Close', tr, re.I): sh('input tap 2130 158'); log('guard: ad end card -> X', tr[:20]); time.sleep(3); return True
+        log('guard: ad on top -> wait'); time.sleep(5); return True
+    guard.ad_at = 0
     if PKG not in t: sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); log('guard: SA not front -> start'); time.sleep(8); return True
     return False
 
@@ -133,10 +139,10 @@ def main(secs):
         open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M:%S ') + f'running merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')  # 코디 10:3x: 살아 있음 신호(mcbot 이 2분 안 갱신이면 턴 취소)
         im = shot()
         if im is None: time.sleep(2); continue
-        if guard(im) or dialogs(im): continue
         prog = n_m + n_p + n_d
         if prog != getattr(main, 'prog', -1): main.prog = prog; main.prog_at = time.time()
-        if time.time() - main.prog_at > 180: log('no progress 3min -> end'); break  # 코디 12:5x: 어느 분기든 합치기·생산·납품 합이 3분 그대로면 턴 끝
+        if time.time() - main.prog_at > 180: log('no progress 3min -> end'); break  # 코디 12:5x·13:5x: 광고·판 아닌 화면 포함 어느 분기든 합치기·생산·납품 합이 3분 그대로면 턴 끝
+        if guard(im) or dialogs(im): continue
         if not on_board(im):  # 가게 화면·우편 등 → 계산대 아이콘으로 판 들어가기, 2번 안 되면 뒤로
             fr = im[700:900, 1062:1072].reshape(-1, 3).mean(0)
             g = cv2.inRange(cv2.cvtColor(im[1550:1610, 1930:2010], cv2.COLOR_BGR2HSV), (40, 120, 120), (80, 255, 255)).mean() / 255
@@ -173,10 +179,15 @@ def main(secs):
             gens = [g for g in gens if ks.get(g) != 'empty']
         if e_last == 0: log('energy 0 -> end'); break
         if gens and free > 0:
-            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.5)
+            gcool = getattr(main, 'gcool', {}); main.gcool = gcool; gs_ = [x for x in gens if gcool.get(x, 0) < time.time()]
+            if not gs_: stuck_since = stuck_since or time.time(); log('gens cooling', len(gens)); time.sleep(5); continue  # 코디 13:5x: 대기 중 생산기를 연달아 누르면 보상형 광고(MISTPLAY)가 뜸 → 효과 없던 생산기는 3분 안 누름
+            g = gs_[n_p % len(gs_)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.5)
             im3 = shot(); e3 = energy(im3) if im3 is not None else None
-            if e3 is not None and e_last is not None and e3 < e_last: n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, '->', e3, 'free', free)  # 에너지가 줄었을 때만 생산으로 셈(판이 차면 탭해도 안 나옴)
-            else: log('produce tap no effect', g, 'free', free); stuck_since = stuck_since or time.time()
+            if e3 is not None and e_last is not None and e3 < e_last: n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, '->', e3, 'free', free); getattr(main, 'gnf', {}).pop(g, None)  # 에너지가 줄었을 때만 생산으로 셈(판이 차면 탭해도 안 나옴)
+            else:
+                log('produce tap no effect', g, 'free', free); stuck_since = stuck_since or time.time()
+                main.gnf = getattr(main, 'gnf', {}); main.gnf[g] = main.gnf.get(g, 0) + 1
+                if main.gnf[g] >= 2: main.gcool[g] = time.time() + 180; main.gnf[g] = 0; log('gen', g, 'no effect x2 -> cool 3min (ad risk)')  # 코디 13:5x: 연달아 두 번 헛탭 뒤 셋째 탭에 광고
             e_last = e3 if e3 is not None else e_last
             if time.time() - getattr(main, 'oi_at', 0) > 300 and im3 is not None:
                 main.oi_at = time.time(); oi = order_icon(im3); hits = [(i, j) for i in range(7) for j in range(9) if kind(cell(im3, i, j)) == 'item' and sim(cell(im3, i, j), oi) > 0.7]
