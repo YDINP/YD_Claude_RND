@@ -1,0 +1,7 @@
+{
+  "forecast-row": {
+    "eventTitle": "Forecast row",
+    "eventDescription": "One location x one forecast hour.",
+    "eventPriceUsd": 0.0005
+  }
+}

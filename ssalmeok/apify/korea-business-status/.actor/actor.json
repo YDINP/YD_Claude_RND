@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-business-status",
+  "title": "Korea Business Registration Number Check (NTS) - Bulk KYB",
+  "description": "Verify Korean business registration numbers (사업자등록번호) in bulk with the official National Tax Service API: active, suspended or closed, VAT tax type and closure date. Checksum validation included. For KYB, onboarding and fraud checks. Try free with 5 samples.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "outputSchema": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}

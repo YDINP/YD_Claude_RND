@@ -1,0 +1,60 @@
+{
+  "title": "Korean Public Holidays API - South Korea Holiday Calendar",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Leave empty to get 5 free sample records. For live data paste your free data.go.kr key ('Decoding' key) - see README, takes ~5 minutes."
+    },
+    "years": {
+      "title": "Years",
+      "type": "array",
+      "editor": "json",
+      "description": "e.g. [2026, 2027]. Default: this year and next year.",
+      "prefill": [
+        2026,
+        2027
+      ]
+    },
+    "kinds": {
+      "title": "What to include",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "public_holidays",
+          "national_days",
+          "anniversaries",
+          "solar_terms",
+          "sundry_days"
+        ],
+        "enumTitles": [
+          "Public holidays (days off, incl. substitute & election days)",
+          "National days (incl. non-holiday ones)",
+          "Anniversaries / commemorative days",
+          "24 solar terms",
+          "Traditional seasonal days (Hansik, Dano, Boknal...)"
+        ]
+      },
+      "description": "Default: public holidays only.",
+      "default": [
+        "public_holidays"
+      ],
+      "prefill": [
+        "public_holidays"
+      ]
+    },
+    "onlyDaysOff": {
+      "title": "Only days off",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only dates where isHoliday = true."
+    }
+  },
+  "required": []
+}

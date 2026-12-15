@@ -1,0 +1,166 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "input": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "businessNumber": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "businessNumberFormatted": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "checksumValid": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "registered": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "status": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "statusCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "statusKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "taxType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "taxTypeCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "taxTypeKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "closedOn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "taxTypeChangedOn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "eInvoiceAppliedOn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "isUnitTaxation": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "previousTaxTypeKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Checks",
+      "transformation": {
+        "fields": [
+          "businessNumberFormatted",
+          "status",
+          "taxType",
+          "closedOn",
+          "checksumValid",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "businessNumberFormatted": {
+            "label": "businessNumberFormatted"
+          },
+          "status": {
+            "label": "status"
+          },
+          "taxType": {
+            "label": "taxType"
+          },
+          "closedOn": {
+            "label": "closedOn"
+          },
+          "checksumValid": {
+            "label": "checksumValid"
+          },
+          "error": {
+            "label": "error"
+          }
+        }
+      }
+    }
+  }
+}

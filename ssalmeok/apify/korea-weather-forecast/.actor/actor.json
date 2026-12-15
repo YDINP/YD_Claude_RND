@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-weather-forecast",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "outputSchema": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "title": "Korea Weather Forecast API - KMA Hourly Forecast by City",
+  "description": "Official Korea Meteorological Administration (KMA) forecast for Seoul, Busan, Jeju and any GPS point in South Korea: hourly temperature, rain and snow, sky, humidity and wind for 3 days, plus live observations. English fields. Try free with 5 samples.",
+  "categories": [
+    "TRAVEL"
+  ]
+}

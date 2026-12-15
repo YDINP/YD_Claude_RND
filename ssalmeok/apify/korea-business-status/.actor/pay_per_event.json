@@ -1,0 +1,7 @@
+{
+  "check": {
+    "eventTitle": "Number checked",
+    "eventDescription": "One business registration number checked.",
+    "eventPriceUsd": 0.002
+  }
+}

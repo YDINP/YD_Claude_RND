@@ -1,0 +1,57 @@
+{
+  "title": "Korea Weather Forecast API - KMA Hourly Forecast by City",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Leave empty to get 5 free sample records. For live data paste your free data.go.kr key ('Decoding' key) - see README, takes ~5 minutes."
+    },
+    "mode": {
+      "title": "Forecast type",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "forecast",
+        "ultra_short",
+        "now"
+      ],
+      "enumTitles": [
+        "Short-term forecast (hourly, ~3 days)",
+        "Ultra-short forecast (next 6 hours)",
+        "Current observations (now)"
+      ],
+      "default": "forecast",
+      "prefill": "forecast",
+      "description": "Which KMA product to fetch. The latest issue time is picked automatically."
+    },
+    "cities": {
+      "title": "Cities",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Seoul, Busan, Incheon, Daegu, Daejeon, Gwangju, Ulsan, Sejong, Suwon, Jeju, Seogwipo, Gangneung, Sokcho, Chuncheon, Jeonju, Gyeongju, Pohang, Yeosu, Andong, Pyeongchang.",
+      "prefill": [
+        "Seoul",
+        "Busan",
+        "Jeju"
+      ]
+    },
+    "points": {
+      "title": "Custom points",
+      "type": "array",
+      "editor": "json",
+      "description": "Optional list of {\"name\", \"latitude\", \"longitude\"} anywhere in South Korea (hotel, event venue, farm, construction site).",
+      "prefill": [
+        {
+          "name": "Lotte World Tower",
+          "latitude": 37.5126,
+          "longitude": 127.1025
+        }
+      ]
+    }
+  },
+  "required": []
+}

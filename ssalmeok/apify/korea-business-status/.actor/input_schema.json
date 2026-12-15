@@ -1,0 +1,32 @@
+{
+  "title": "Korea Business Registration Number Check",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Leave empty to get 5 free sample results. For live checks paste your free data.go.kr key ('Decoding' key) - see README, takes ~5 minutes."
+    },
+    "businessNumbers": {
+      "title": "Business registration numbers",
+      "type": "array",
+      "editor": "stringList",
+      "description": "10-digit Korean business registration numbers, with or without dashes (e.g. 124-81-00998). Up to thousands per run; checked 100 at a time.",
+      "prefill": [
+        "124-81-00998",
+        "220-81-62517",
+        "120-81-47521"
+      ]
+    },
+    "skipChecksum": {
+      "title": "Skip check-digit validation",
+      "type": "boolean",
+      "default": false,
+      "description": "By default numbers with a wrong check digit are flagged as typos without calling the API."
+    }
+  },
+  "required": []
+}

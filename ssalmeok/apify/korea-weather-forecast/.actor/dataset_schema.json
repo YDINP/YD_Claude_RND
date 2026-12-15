@@ -1,0 +1,238 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "latitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "longitude": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "gridX": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "gridY": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "time": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "issuedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "mode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "temperatureC": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "minTemperatureC": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "maxTemperatureC": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "sky": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "skyCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "precipitationType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "precipitationTypeCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "precipitationProbabilityPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "precipitationMm": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "precipitationText": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "snowCm": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "snowText": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "humidityPct": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "windSpeedMs": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "windDirectionDeg": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "windEastWestMs": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "windNorthSouthMs": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "waveHeightM": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "lightningKa": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Forecast",
+      "transformation": {
+        "fields": [
+          "location",
+          "time",
+          "temperatureC",
+          "sky",
+          "precipitationType",
+          "precipitationProbabilityPct",
+          "precipitationMm",
+          "humidityPct",
+          "windSpeedMs"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "location": {
+            "label": "location"
+          },
+          "time": {
+            "label": "time"
+          },
+          "temperatureC": {
+            "label": "temperatureC"
+          },
+          "sky": {
+            "label": "sky"
+          },
+          "precipitationType": {
+            "label": "precipitationType"
+          },
+          "precipitationProbabilityPct": {
+            "label": "precipitationProbabilityPct"
+          },
+          "precipitationMm": {
+            "label": "precipitationMm"
+          },
+          "humidityPct": {
+            "label": "humidityPct"
+          },
+          "windSpeedMs": {
+            "label": "windSpeedMs"
+          }
+        }
+      }
+    }
+  }
+}

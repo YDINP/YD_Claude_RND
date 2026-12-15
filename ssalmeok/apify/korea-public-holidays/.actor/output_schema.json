@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korean holidays output",
+  "properties": {
+    "rows": {
+      "type": "string",
+      "title": "Days",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

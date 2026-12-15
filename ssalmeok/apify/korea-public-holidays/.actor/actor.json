@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-public-holidays",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "outputSchema": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "title": "Korean Public Holidays API - South Korea Holiday Calendar",
+  "description": "Official South Korea public holidays, substitute holidays, election days, national days and 24 solar terms for any year, from the Korea Astronomy and Space Science Institute. English names, weekday, KR country code. For HR, payroll and logistics apps. Try free.",
+  "categories": [
+    "DEVELOPER_TOOLS"
+  ]
+}

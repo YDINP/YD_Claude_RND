@@ -1,0 +1,134 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "year": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "month": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "weekday": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "nameKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "nameEn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "kind": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "isHoliday": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "isWeekend": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "isSubstitute": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "countryCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Days",
+      "transformation": {
+        "fields": [
+          "date",
+          "weekday",
+          "nameEn",
+          "nameKo",
+          "isHoliday",
+          "isSubstitute",
+          "kind"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "date": {
+            "label": "date"
+          },
+          "weekday": {
+            "label": "weekday"
+          },
+          "nameEn": {
+            "label": "nameEn"
+          },
+          "nameKo": {
+            "label": "nameKo"
+          },
+          "isHoliday": {
+            "label": "isHoliday"
+          },
+          "isSubstitute": {
+            "label": "isSubstitute"
+          },
+          "kind": {
+            "label": "kind"
+          }
+        }
+      }
+    }
+  }
+}
