@@ -460,7 +460,30 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
 
 
 RCY = []
-MATR = re.compile(r'못|너트|나사|볼트|버킷|목재|판자|만자|나무|통나무|각목|널빤지|공구')  # 코디 15:0x: 건설 재료 계열(공구 상자 산출: 못·너트·나사 …) 판매·재활용 금지
+def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 테두리): 흑백 3배. '0/1' 은 '이1' 로 읽힘(실측)
+    g = cv2.resize(cv2.cvtColor(im[755:797, x - 36:x + 40], cv2.COLOR_BGR2GRAY), None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC); b = np.where(g > 205, 0, 255).astype(np.uint8)
+    h, w = b.shape; pad = np.full((400, 1400), 255, np.uint8); pad[80:80 + h, 80:80 + w] = b; priceguard._cache.clear()
+    t = ocr(cv2.cvtColor(pad, cv2.COLOR_GRAY2BGR), 80 + w // 2, 80 + h // 2, w // 2 + 40, h // 2 + 30) or ''
+    return re.search(r'(\d)\s*[/!|]\s*(\d)', t.replace('이', '0/').replace('O', '0'))
+
+
+def mat_lv(n):  # 코디 19:5x: 건설 재료 이름 → (계열 0 목재 / 1 볼트, 레벨). 재료 아니면 None
+    n = n or ''
+    if re.search(r'사탕|사방|공구|상자', n): return None
+    for p_, r_ in ((r'버킷', (1, 5)), (r'볼트', (1, 4)), (r'나사', (1, 3)), (r'못', (1, 2)), (r'너트', (1, 1)), (r'큰 *목재', (0, 5)), (r'목재 *더미', (0, 4)), (r'목재', (0, 3)), (r'판자|만자', (0, 2)), (r'나무 *조각', (0, 1))):
+        if re.search(p_, n): return r_
+    return None
+
+
+def mat_left(mats, named):  # 남은 재료량(Lv1 환산): 모자란 Lv5 하나 = 16, 판에 있는 같은 계열은 뺌. mats = {계열: 모자란 Lv5 개수}
+    have = {0: 0, 1: 0}
+    for n, l_ in named.items():
+        r_ = mat_lv(n)
+        if r_: have[r_[0]] += 2 ** (r_[1] - 1) * len(l_)
+    return {c: max(0, 16 * k - have[c]) for c, k in mats.items()}
+
+
+MATR = re.compile(r'못|너트|나사(?! *사)|볼트|버킷|목재|판자|만자|나무|통나무|각목|널빤지|공구')  # 코디 15:0x: 건설 재료 계열(공구 상자 산출: 못·너트·나사 …) 판매·재활용 금지
 PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '키위', '귀일', '라임')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
 
 
@@ -490,7 +513,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '새우 초밥', '연어 초밥', '연어 알 초밥', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
-CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 추억4', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
+CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 영화 표', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
     _o = json.load(open(T + 'mc_order.json', encoding='utf-8'))
@@ -528,6 +551,9 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
     if n.strip() == '파': return '대파'
     if re.match(r'[제세체]리 .*스틱', n): return '체리 캔디 스틱'
     if '놀이공원' in n: return '마리의 놀이공원'
+    if '머리핀' in n: return '마리의 머리핀'  # 코디 20:0x: 실제 이름 '마리의 토끼 머리핀/귀여운 팔찌/영화 표'가 계열에 안 붙어 남은 에너지 계산에서 빠짐
+    if '팔찌' in n: return '마리의 팔찌'
+    if re.search(r'영화', n): return '마리의 영화 표'
     if re.search(r'새우 *[튀위]', n): return '새우 튀김'  # 코디 22:4x: 이야기 7단계 '마리의 놀이공원 …'
     if re.search(r'오래|리의', n):  # 코디 15:5x: 이야기 품목 OCR 깨짐('의 오래된 턴케'·'121 오래된 민케') — 끝 글자로 사진/틴케이스
         if re.search(r'케|이스', n): return '마리의 오래된 틴케이스'
@@ -911,7 +937,9 @@ def mission_claim():  # 코디 23:2x 승인: '오늘의 임무' 무료 받기만
 
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
-    im0 = shot()
+    if time.time() - getattr(main, 'lastq', 0) < 8: time.sleep(5)  # 코디 19:5x: 납품 직후 카드 줄이 밀리는 중에 읽어 품목·코인이 한 칸 어긋남(초콜릿 +80 이 오렌지+가지로) → 멈춘 뒤 읽기
+    if getattr(main, 'lastq', 0) > getattr(read_order, 'skq', 0): SKIPCARD.clear(); read_order.skq = time.time()  # 자리가 바뀌었으니 건너뛰기 표시도 지움
+    im0 = shot(None)
     xs = []; cid = []; ncard = 0; cards = {}; spans = []
     if im0 is not None:  # 20:3x Lv4 에서 카드 위치가 바뀜(왼쪽에 보상 상자) → 카드 아래 흰 띠(y≈504)로 카드 찾고, 카드마다 왼쪽·오른쪽 1/3 지점 탭(2품목 카드)
         med = np.median(im0[502:511, 200:2600].mean(axis=2) > 225, axis=0) > 0.5; seg = []; st = None  # 코디 07:5x: Lv11 이벤트 칸이 생겨 카드가 오른쪽(x 2,100 까지)으로 밀림 → 띠를 화면 폭 전체로, 9줄 중앙값으로 카드 사이 테두리에서 끊고
@@ -1170,7 +1198,8 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
     except Exception: pass
     sale = min(sale, gain); rate = gain / hrs; cur = coin_now() or pts[-1][1]; need = BUILD.get('need') or 0
     eta = 0 if cur >= need else (round((need - cur) / rate, 1) if rate > 0 else '∞')
-    return f'coin {cur}/{need} coin/h {int(rate)} (납품 {int((gain - sale) / hrs)}·판매 {int(sale / hrs)}) build_eta {eta}h'
+    me_ = BUILD.get('mat_eta', 0) if BUILD.get('mat_short') else 0  # 코디 19:5x: 재료 완성 예상과 코인 예상 중 늦은 쪽
+    return f'coin {cur}/{need} coin/h {int(rate)} (납품 {int((gain - sale) / hrs)}·판매 {int(sale / hrs)}) build_eta {eta if eta == "∞" else max(eta, me_)}h (코인 {eta}h·재료 {me_}h)'
 
 
 def need_ok(have, need, coin):  # 코디 19:3x: 건설 필요량 검증 — 건설 직후에만 새 값 인정, 3배 넘거나 1/3 미만이면 버림('335/490' 을 '335/4490'·'4/334' 로 읽음). 건설 전 다른 값은 세 번 연속 같고 보유 코인도 맞을 때만
@@ -1213,7 +1242,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if time.time() - BUILD['at'] < (45 if near else 120): return False  # 코디 16:4x: 건설 코인 가까우면 45초마다 확인(즉시 건설)
     BUILD['at'] = time.time()
     if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
-    if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread'): return False  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
+    if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread') and not (BUILD.get('mat_short') and (BUILD.get('mat_chk') or time.time() - BUILD.get('mat_at', 0) > 1800)): return False  # 코디 19:5x: 재료 Lv5 를 만들었거나 30분 지나면 코인이 모자라도 창을 열어 재료 칸 다시 읽기  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
     if m and not need_ok(int(m.group(1)), int(m.group(2)), int(c[0]) if c else None): log('build need misread, ignored', m.group(0), 'last', BUILD.get('last_need'), 'built', BUILD.get('built')); m = None
@@ -1228,6 +1257,13 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if im2 is None: break
         q_ = im2[690:710, 1080 + 150 * i_:1100 + 150 * i_].reshape(-1, 3).mean(0); g_ = cv2.cvtColor(im2[670:750, 1074 + 150 * i_:1194 + 150 * i_], cv2.COLOR_BGR2GRAY)
         if cv2.Laplacian(g_, cv2.CV_64F).var() > 300 and not (q_[0] < 130 and q_[1] > 200): mat_.append(i_)
+    if im2 is not None:  # 코디 19:5x: 칸별 '보유/필요'(0/1·1/2)와 계열(파란 공구통 = 볼트, 아니면 목재)
+        mats_ = {}
+        for i_ in mat_:
+            mt_ = slot_count(im2, 1132 + 150 * i_)
+            hs_ = cv2.cvtColor(im2[664:750, 1074 + 150 * i_:1194 + 150 * i_], cv2.COLOR_BGR2HSV); ch_ = int(((hs_[..., 0] > 95) & (hs_[..., 0] < 125) & (hs_[..., 1] > 90)).mean() > 0.1)
+            mats_[ch_] = mats_.get(ch_, 0) + (max(1, int(mt_.group(2)) - int(mt_.group(1))) if mt_ else 1)
+        BUILD['mats'] = mats_; BUILD['mat_at'] = time.time(); BUILD['mat_chk'] = False; log('build mats missing', {('목재더미Lv5', '볼트버킷Lv5')[k]: v for k, v in mats_.items()})
     if mat_ != BUILD.get('mat_short'):
         BUILD['mat_short'] = mat_; log('build materials short slots', mat_)
         if mat_ and getattr(main, 'built_at', 0) and time.time() - main.built_at < 1800: cv2.imwrite(T + 'mc_next_req.jpg', cv2.resize(im2, (1472, 920))); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 다음 건설 의뢰: 코인 {m.group(0) if m else "?"} + 재료 칸 {len(mat_)}개 모자람(화면 t1/mc_next_req.jpg)\n'); main.built_at = 0
@@ -1433,7 +1469,7 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
             cn_ = re.findall(r'\d+', ocr(im, cx + 20, 362, 120, 26) or ''); cn_ = int(cn_[-1]) if cn_ else None  # 코디 19:2x: 납품 가능한 카드는 맨 앞으로 옮겨 와 위치로 이름을 붙이면 틀림(가지+오징어 → '초콜릿') → 머리줄 코인이 같은 카드 중 모자란 것 가장 적은 것
             cd_ = ORDER.get('cards') or []; co_ = ORDER.get('coins') or []; ms_ = getattr(main, 'cm0', [])
             hit_ = sorted([k for k in range(len(cd_)) if cd_[k] and cn_ and k < len(co_) and co_[k] == cn_], key=lambda k: len(ms_[k]) if k < len(ms_) else 9)
-            sell.what = ('+'.join(cd_[hit_[0]]) if hit_ else '?') + (f' (+{cn_})' if cn_ else '')
+            sell.what = ('+'.join(cd_[hit_[0]]) if hit_ else '+'.join(cd_[0]) + '(추정)' if cd_ and cd_[0] else '?') + (f' (+{cn_})' if cn_ else '')
             sh(f'input tap {cx} {cy}'); log('sell', cx, cy, sell.what); ORDER['spans'] = []; time.sleep(2.5); return True  # 코디 04:2x: 납품 뒤 카드가 당겨져 옛 위치로 이름을 붙이면 틀림(04:24) — 다시 읽기 전까진 이름 모름
     return False
 
@@ -1601,7 +1637,11 @@ def main(dur):
             return rb > 0.28 and (cv2.cvtColor(im[y_ - 45:y_ + 20, x_ - 45:x_ + 45], cv2.COLOR_BGR2HSV)[..., 1] > 110).mean() < 0.06
         own_ = {n: [1 for k, _ in l_ if not lock_(k)] for n, l_ in named.items()}
         onb = {cn_(n) for n in named if own_[n]}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
-        main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and n_.strip() != '나무' and not re.search(r'공구', n_)) + f' 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
+        if BUILD.get('mats') and BUILD.get('mat_short'):
+            lf_ = mat_left(BUILD['mats'], named); main.matleft = sum(lf_.values())
+            tt_ = [t for t in getattr(main, 'mtaps', []) if time.time() - t < 900]; main.mtaps = tt_; gap_ = (time.time() - tt_[0]) / len(tt_) if len(tt_) >= 4 else 40  # 탭 1회 간격(실측, 없으면 40초)
+            BUILD['mat_eta'] = round(main.matleft / 1.4 * gap_ / 3600, 1)  # 탭 1회 ≈ Lv1 1.4개 근사
+        main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and n_.strip() != '나무' and not re.search(r'공구', n_)) + f' 남은양{getattr(main, "matleft", "?")} 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
         have_ = {}
         for n_, l_ in own_.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
@@ -1631,7 +1671,7 @@ def main(dur):
                     if o not in cmiss0[i]: h_[o] = h_.get(o, 0) - 1
                 return remain_cost(cmiss0[i], {k_: max(0, v_) for k_, v_ in h_.items()})
             co2_ = ORDER.get('coins') or []; en2_ = ORDER.get('ens') or []
-            sc_ = lambda i: ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
+            sc_ = lambda i: 1 / ecost_(i) if any(o in CHAINS[-1] for o in (ORDER.get('cards') or [[]] * 9)[i]) else ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
             best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]  # 코디 14:1x: 코인÷남은 에너지 최고 카드 집중(에너지가 병목) — 예: 오징어×3(Lv3) 180/12=15, 가지(Lv4) 29/8, 초콜릿(Lv9) 80/256
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
@@ -1671,6 +1711,7 @@ def main(dur):
             if moved:
                 cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
                 if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
+            if moved and (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
             main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
@@ -1726,7 +1767,7 @@ def main(dur):
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now <= 2 and near1 and sa_turn(): continue  # 코디 10:0x: 에너지 0~2 면 near1 이어도 생산 불가 → SA 턴
-        matg_ = bool(BUILD.get('mat_short')) and coin_now() >= (BUILD.get('need') or 1e9)  # 코디 15:3x: 건설 재료 생산(공구 상자)은 에너지 안 씀 → 에너지 낮아도
+        matg_ = bool(BUILD.get('mat_short')) and (free >= 4 or coin_now() >= (BUILD.get('need') or 1e9))  # 코디 19:5x: 공구 상자는 에너지를 안 쓰므로 코인을 기다리는 동안 미리 만듦(빈칸 4 이상)  # 코디 15:3x: 건설 재료 생산(공구 상자)은 에너지 안 씀 → 에너지 낮아도
         th_ = 5 if (getattr(main, 'fscore', 0) >= 10 or os.path.exists(T + 'sa.off') or time.time() < getattr(main, 'sa_next', 0)) else 20  # 코디 15:0x: SA 턴 불가(sa.off·쿨다운)면 완충 둘 이유 없음  # 코디 14:5x 결정: 집중 카드 점수 ≥10 이면 완충 20→5(바로 생산, SA 턴은 5 미만에서)
         if en_now is not None and en_now < th_ and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
@@ -1795,6 +1836,7 @@ def main(dur):
             if ok: main.msince = 0
             main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
             if ok: gn = GNAME.get(g, '?').replace(' ', ''); PCOUNT[gn] = PCOUNT.get(gn, 0) + 1 + extra; bump('produce', 1 + extra, gn)
+            if '공구' in (GNAME.get(g) or ''): main.mtaps = getattr(main, 'mtaps', []) + [time.time()]
             log('produce', g, 'ok' if ok else 'no-energy-change', 'free', free, 'energy', e0, '->', e1[:1]); stall = 0; continue
         stall += 1
         if en and int(en[0]) < 10 and stall >= 2 and not os.path.exists(T + 'hwbot.hold'):  # 코디 13:5x: 헌터W 중지(hwbot.hold) 중엔 양보 안 함(MC 60분 공회전 방지)  # 코디 08:5x: 0 → 10 미만  # 코디 19:2x: 에너지 0·합칠 짝 없음 → 헌터W 라운드 당겨 요청하고 에너지 ≥30(약 2분/1) 찰 때까지 화면 양보
