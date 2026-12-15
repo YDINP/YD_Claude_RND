@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Korea apartment deals output",
+  "properties": {
+    "rows": {
+      "type": "string",
+      "title": "Deals",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

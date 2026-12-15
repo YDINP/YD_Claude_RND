@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "korea-apartment-prices",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "outputSchema": "./output_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "title": "Korea Apartment Prices API - Seoul Real Estate Transactions",
+  "description": "Official South Korea apartment sale prices from the MOLIT real transaction registry: Seoul, Busan, Gyeonggi and 110+ districts by month. Price in KRW, price per m2 and pyeong, area, floor, build year, cancelled deals. For proptech, investors and analysts. Try free.",
+  "categories": [
+    "DEVELOPER_TOOLS"
+  ]
+}

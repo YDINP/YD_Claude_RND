@@ -119,7 +119,7 @@ async def push_samples(reason: str) -> None:
     await Actor.push_data({
         "type": "info",
         "message": (f"Sample mode: {reason} The next {len(rows)} rows are real results from a 2026-12-15 snapshot "
-                    "of the official API for well-known listed companies, so you can see the output format. Add your "
+                    "of the official API (active, closed and unregistered numbers), so you can see the output format. Add your "
                     "free data.go.kr key (serviceKey input, see README) to check your own numbers."),
     })
     await Actor.push_data([{**r, "_sample": True} for r in rows])

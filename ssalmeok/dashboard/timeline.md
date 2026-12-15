@@ -203,3 +203,4 @@
 - 12/15 **[platforms]** Adobe 재확인: 승인 15 · In review 45(1차 남은 15 + 2차 30, 앞선 '0'은 목록 로딩 전 읽은 값) · 거절 0, 컬렉션 «Japanese traditional patterns» 10개 생성(한국 문양은 승인 0이라 보류)
 - 12/15 11:3x **[platforms]** LINE Creators 정산 정보 등록(사용자)
 - 12/15 **[platforms]** AI 표기 전환: Adobe 60개(승인 15·심사 45) AI 표기 추가 지원 문의 ADB-48555928-C1G7, Freepik 신청서 소개 문구 «AI 코드 생성·AI 표기»로 고쳐 다시 채움(Send 사용자)
+- 12/15 **[platforms]** Apify 5호 korea-public-holidays 공개(특일정보, 경쟁 0) + 공개 Task 2개(2026~27 공휴일·24절기). 6호 기상예보는 빌드 완료했지만 Apify «하루 공개 5회» 한도(429 daily-publication-limit-exceeded)에 걸려 내일 공개, 7호 사업자 상태 실데이터 시험 통과

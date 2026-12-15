@@ -1,1 +1,67 @@
-[]
+[
+ {
+  "date": "2027-01-01",
+  "year": 2027,
+  "month": 1,
+  "weekday": "Friday",
+  "nameKo": "1월1일",
+  "nameEn": "New Year's Day",
+  "kind": "public_holidays",
+  "isHoliday": true,
+  "isWeekend": false,
+  "isSubstitute": false,
+  "countryCode": "KR"
+ },
+ {
+  "date": "2027-02-06",
+  "year": 2027,
+  "month": 2,
+  "weekday": "Saturday",
+  "nameKo": "설날",
+  "nameEn": "Seollal (Lunar New Year)",
+  "kind": "public_holidays",
+  "isHoliday": true,
+  "isWeekend": true,
+  "isSubstitute": false,
+  "countryCode": "KR"
+ },
+ {
+  "date": "2027-02-07",
+  "year": 2027,
+  "month": 2,
+  "weekday": "Sunday",
+  "nameKo": "설날",
+  "nameEn": "Seollal (Lunar New Year)",
+  "kind": "public_holidays",
+  "isHoliday": true,
+  "isWeekend": true,
+  "isSubstitute": false,
+  "countryCode": "KR"
+ },
+ {
+  "date": "2027-02-08",
+  "year": 2027,
+  "month": 2,
+  "weekday": "Monday",
+  "nameKo": "설날",
+  "nameEn": "Seollal (Lunar New Year)",
+  "kind": "public_holidays",
+  "isHoliday": true,
+  "isWeekend": false,
+  "isSubstitute": false,
+  "countryCode": "KR"
+ },
+ {
+  "date": "2027-02-09",
+  "year": 2027,
+  "month": 2,
+  "weekday": "Tuesday",
+  "nameKo": "대체공휴일(설날)",
+  "nameEn": "Substitute holiday",
+  "kind": "public_holidays",
+  "isHoliday": true,
+  "isWeekend": false,
+  "isSubstitute": true,
+  "countryCode": "KR"
+ }
+]

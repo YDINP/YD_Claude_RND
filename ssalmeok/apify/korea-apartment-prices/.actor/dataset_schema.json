@@ -1,0 +1,232 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "dealDate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dealYearMonth": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtCode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtName": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "districtNameKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "neighborhoodKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "apartmentNameKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "buildingNo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "lotNumber": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "areaM2": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "areaPyeong": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "floor": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "builtYear": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "priceKrw": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "priceManWon": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "pricePerM2Krw": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "pricePerPyeongManWon": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "dealMethod": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "buyerType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sellerType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "agentLocationKo": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "registeredOn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cancelled": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "cancelledOn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "landLeasehold": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "currency": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "_sample": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Deals",
+      "transformation": {
+        "fields": [
+          "dealDate",
+          "districtName",
+          "neighborhoodKo",
+          "apartmentNameKo",
+          "areaM2",
+          "floor",
+          "priceManWon",
+          "pricePerPyeongManWon",
+          "builtYear"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "dealDate": {
+            "label": "dealDate"
+          },
+          "districtName": {
+            "label": "districtName"
+          },
+          "neighborhoodKo": {
+            "label": "neighborhoodKo"
+          },
+          "apartmentNameKo": {
+            "label": "apartmentNameKo"
+          },
+          "areaM2": {
+            "label": "areaM2"
+          },
+          "floor": {
+            "label": "floor"
+          },
+          "priceManWon": {
+            "label": "priceManWon"
+          },
+          "pricePerPyeongManWon": {
+            "label": "pricePerPyeongManWon"
+          },
+          "builtYear": {
+            "label": "builtYear"
+          }
+        }
+      }
+    }
+  }
+}

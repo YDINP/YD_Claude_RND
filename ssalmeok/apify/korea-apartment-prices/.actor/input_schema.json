@@ -1,0 +1,90 @@
+{
+  "title": "Korea Apartment Prices API - Seoul Real Estate Transactions",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "serviceKey": {
+      "title": "data.go.kr service key",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Optional. Leave empty to get 5 free sample records. For live data paste your free data.go.kr key ('Decoding' key) - see README, takes ~5 minutes."
+    },
+    "districts": {
+      "title": "Districts",
+      "type": "array",
+      "editor": "stringList",
+      "description": "District names like 'Seoul Gangnam-gu', 'Songpa', 'Seongnam Bundang-gu', '해운대구', or any 5-digit LAWD code (e.g. 11680). See README for the full list.",
+      "prefill": [
+        "Seoul Gangnam-gu",
+        "Seoul Songpa-gu"
+      ],
+      "default": [
+        "Seoul Gangnam-gu"
+      ]
+    },
+    "startMonth": {
+      "title": "From month",
+      "type": "string",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}$",
+      "description": "YYYY-MM, deal month. Default: 2 months before endMonth.",
+      "prefill": "2026-10"
+    },
+    "endMonth": {
+      "title": "To month",
+      "type": "string",
+      "editor": "textfield",
+      "pattern": "^\\d{4}-\\d{2}$",
+      "description": "YYYY-MM. Default: this month. Up to 60 months per run; data starts 2006-01.",
+      "prefill": "2026-11"
+    },
+    "apartmentNameContains": {
+      "title": "Apartment name contains",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Korean complex name filter, e.g. 은마 or 래미안."
+    },
+    "minAreaM2": {
+      "title": "Min area (m²)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Exclusive-use area. 84 m² ≈ 34 pyeong (the classic 'family' size)."
+    },
+    "maxAreaM2": {
+      "title": "Max area (m²)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0
+    },
+    "minPriceManWon": {
+      "title": "Min price (10,000 KRW)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "In man-won (10,000 KRW), as used in Korea. 100000 = 1 billion KRW."
+    },
+    "maxPriceManWon": {
+      "title": "Max price (10,000 KRW)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0
+    },
+    "includeCancelled": {
+      "title": "Include cancelled deals",
+      "type": "boolean",
+      "default": false,
+      "description": "Deals reported then cancelled are flagged cancelled=true. Off by default."
+    },
+    "maxItems": {
+      "title": "Max deals",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 10000,
+      "description": "Stop after this many deals (you pay per deal)."
+    }
+  },
+  "required": []
+}
