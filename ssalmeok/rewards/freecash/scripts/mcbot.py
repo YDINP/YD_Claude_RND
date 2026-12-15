@@ -1451,6 +1451,7 @@ def main(dur):
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
             if fk_ and time.time() - getattr(main, 'fc_t', 0) < 600 and any(key_(i) == fk_ for i in pool): best = [i for i in pool if key_(i) == fk_]  # 코디 05:0x: 한 카드에 최소 10분 고정(대파↔나사 사탕 왕복 금지)
             elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
+            main.fscore = sc_(best[0]) if best else 0
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
                 main.cardlog_at = time.time(); co_ = ORDER.get('coins') or []
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{' 잠김' if i < len(ORDER.get('locked') or []) and ORDER['locked'][i] else ''}{f' 점수{sc_(i):.1f}' if i in pool else ''}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
@@ -1531,13 +1532,14 @@ def main(dur):
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now <= 2 and near1 and sa_turn(): continue  # 코디 10:0x: 에너지 0~2 면 near1 이어도 생산 불가 → SA 턴
-        if en_now is not None and en_now < 20 and not near1:
+        th_ = 5 if getattr(main, 'fscore', 0) >= 10 else 20  # 코디 14:5x 결정: 집중 카드 점수 ≥10 이면 완충 20→5(바로 생산, SA 턴은 5 미만에서)
+        if en_now is not None and en_now < th_ and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if gem_energy(): continue  # 코디 23:5x: 회복 대기면 무료 보석 10 → 에너지 100 먼저
             if sa_turn(): continue  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 구간 = SA 턴(복귀 기준 MC 40)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
-        if gens and free > 0 and en_now is not None and (en_now >= 20 or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
+        if gens and free > 0 and en_now is not None and (en_now >= th_ or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
