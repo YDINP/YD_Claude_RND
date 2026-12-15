@@ -347,6 +347,21 @@ def name_of(k, crop):
     return None
 
 
+def by_pic(named):  # 12/16 08:20: 재시작 뒤 같은 물건이 '불루베리/블루베리'·'Tß/게' 로 갈려 빈칸 2 에서 합치기가 멈춤 → 그림이 같으면(실측 같은 것 0.97↑, 다른 것 0.84↓) 한 이름으로 묶음
+    cl = []
+    for n, l_ in named.items():
+        for k, v in l_:
+            c = next((c for c in cl if c[0][1][2].std() > 15 and v[2].std() > 15 and min(same(c[0][1][2], v[2]), same(v[2], c[0][1][2])) > 0.95), None)
+            (c.append((k, v, n)) if c else cl.append([(k, v, n)]))
+    out = {}
+    for c in cl:
+        ns = [n for _, _, n in c]; ch_ = [canon(n) for n in ns if any(canon(n) in x for x in CHAINS) and (' ' in canon(n) or ' ' not in n.strip())]
+        nm = max(set(ch_), key=ch_.count) if len(set(ns)) > 1 and ch_ else max(set(ns), key=lambda n: (bool(re.search('[가-힣]', n)), ns.count(n)))
+        if nm in ch_: LVL.setdefault(nm, next(x.index(nm) + 1 for x in CHAINS if nm in x))
+        out.setdefault(nm, []).extend((k, v) for k, v, _ in c)
+    return out
+
+
 def held(n):  # 코디 20:4x: 보류 목록(t1/mc_holditems.txt, 한 줄에 이름 일부) — 결정 대기 중인 물건은 봇이 열기·판매·재활용 안 함
     try: return any(w.strip() and w.strip() in re.sub(r'랜[멈엄]', '랜덤', n or '') for w in open(T + 'mc_holditems.txt', encoding='utf-8'))
     except OSError: return False
@@ -2103,6 +2118,7 @@ def main(dur):
                 if c_ != n and ch_0 and LVL.get(n) == ch_0.index(c_) + 1: LVL[c_] = LVL[n]; n = c_
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
+        named = by_pic(named)
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         side_ = (getattr(main, 'en_last', 0) or 0) < (60 if getattr(main, 'side_off', False) else 80); main.side_off = not side_  # 코디 22:3x: 에너지 80 이상이면 생산·합치기 먼저, 60 아래로 내려가면 다시 허용
         if side_ and on_board(im) and box_turn(named, sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1])): continue
@@ -2192,7 +2208,9 @@ def main(dur):
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             lst = [kv for kv in lst if BADM.get(f'{kv[0]}|{cn_}', 0) < time.time()]  # 00:2x: 돌 위 칸(마른 나무)을 그루터기로 잘못 이름 붙여 재시작마다 같은 실패 → 6시간 제외(파일에 남김)
             if len(lst) < 2: continue
-            (ka, va), (kb, vb) = lst[0], lst[1]
+            pr_ = next(((a_, b_) for i_, a_ in enumerate(lst) for b_ in lst[i_ + 1:] if lock_(a_[0]) or lock_(b_[0]) or same(a_[1][2], b_[1][2]) > 0.88), None)  # 이름만 같고 그림이 다른 칸(나무판자 Lv1·Lv2)은 안 합침
+            if not pr_: continue
+            (ka, va), (kb, vb) = pr_
             if tried.get((ka, kb), 0) > time.time(): continue
             def ok_after(src, dst, vd):  # 17:58: 잠긴 블루베리 둘을 끌어 '원본 빔'만 보고 거짓 ok — 1.5초 더 기다려 원본 빔 + 대상 그림 바뀜 둘 다
                 time.sleep(1.5); im2 = shot()
