@@ -51,6 +51,16 @@ def window():  # 페코 작은 창이 제자리에 보이나. MC 재시작(메�
     return any('mergepeko' in l and f'bounds=[{X0},{Y0}][{X1},{Y1}]' in l and 'visible=true' in l for l in t.splitlines() if 'taskId=' in l)
 
 
+def mc_busy():  # MC 봇 로그 마지막 60초 안에 납품·건설 진행 줄이 있나
+    W = os.path.dirname(os.path.dirname(T)) + '/'; f = [x for x in os.listdir(W) if re.fullmatch(r'mc_r\d+\.log', x)]
+    if not f: return False
+    now = time.localtime(); now = now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec
+    for l in open(W + max(f, key=lambda x: int(x[4:-4])), encoding='utf-8', errors='ignore').read().splitlines()[-40:]:
+        t = re.match(r'(\d\d):(\d\d):(\d\d) (.*)', l)
+        if t and (now - int(t[1]) * 3600 - int(t[2]) * 60 - int(t[3])) % 86400 < 60 and re.match(r'sell |build', t[4]) and 'short' not in t[4] and 'missing' not in t[4]: return True
+    return False
+
+
 def ensure_window():  # 숨었으면 작은 창으로 다시 띄움(여유 메모리 800MB 이상일 때만)
     if window(): return True
     m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
@@ -196,6 +206,11 @@ def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자�
 
 
 def turn(dur):
+    for _ in range(6):  # 코디 03:48: MC 건설·납품 중이면 최대 2분 기다림
+        if not mc_busy(): break
+        time.sleep(20)
+    m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
+    if free < 700: log('turn end', f'여유 {free}MB < 700 → 건너뜀'); return {}
     if not ensure_window(): log('turn end', 'no window'); return {}
     end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
