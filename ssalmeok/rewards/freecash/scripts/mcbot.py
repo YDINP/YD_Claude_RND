@@ -21,6 +21,15 @@ OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|�
 BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}|두\s*배|영상|시청|설치|다운로드|Install|Play|MISTPLAY')  # 코디 05:2x: 광고 끝 화면 '지금 설치' 청록 버튼을 누른 사고  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
+def pk_touched(t):  # t 이후 페코 봇이 화면을 만졌나(탭·읽기 결과를 믿을 수 없음)
+    try: return max(os.path.getmtime(T + f) for f in ('pk.busy', 'pk.edge') if os.path.exists(T + f)) > t - 0.3
+    except ValueError: return False
+
+
+def pk_edge():  # 12/16 08:0x: 페코 차례 시작·끝 5초는 MC 탭·판독을 쉼(포커스가 넘어가며 헛탭·옛 글자 오독)
+    while os.path.exists(T + 'pk.edge') and time.time() - os.path.getmtime(T + 'pk.edge') < 5: time.sleep(0.3)
+
+
 def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.busy) MC 탭을 미룸 — 포커스를 서로 뺏으면 첫 탭이 헛누름. 20초 넘은 잠금은 무시
     t0 = time.time()
     while time.time() - t0 < 20:
@@ -31,7 +40,7 @@ def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.b
 
 
 def sh(c):
-    if c.startswith('input'): pk_wait()
+    if c.startswith('input'): pk_edge(); pk_wait()
     if c == 'input keyevent 4' and not locked():
         top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
         if 'mergepeko' in top_: subprocess.run([ADB, 'shell', 'input tap 300 1100; sleep 0.4'], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
@@ -264,6 +273,7 @@ GENS = set()
 GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
 PCOUNT = {}
 GLV = {}
+LOSTG = {}  # 목록에서 빠진 생산기 칸 → 마지막 재확인 시각
 GPIC = {}  # 생산기 칸 → 그림
 GMBLK = {}
 try: GMBLK.update({(a_, b_): c_ for a_, b_, c_ in json.load(open('D:/Temp/freecash-work/t1/mc_gmblk.json', encoding='utf-8'))})  # 재시작해도 가짜 짝 막음 유지
@@ -335,12 +345,18 @@ def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    if (k in GPIC or k in GENS) and pk_touched(getattr(sh, 't', 0)) and '생산' not in (t or ''): log('probe during peko turn -> ignore', k); GENS.add(k); PROBED[k] = time.time() + 15; return
     lp_ = getattr(probe, 'last', None)  # 04:38: 중계가 늦어 앞 칸 정보('나무')를 다른 칸 이름으로 붙여 판이 막힘 → 다른 칸·다른 그림인데 글자가 같으면 포커스 주고 다시 눌러 원본 화면으로 읽음
     if t and lp_ and lp_[0] != k and lp_[1] == t and c0 is not None and lp_[2] is not None and same(lp_[2], c0[2]) < 0.8:
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
         probe.same = getattr(probe, 'same', 0) + 1 if t2_ == t else 0; log('probe text same as last cell -> retake', k, (t or '')[:12], '->', (t2_ or '')[:12])
         if probe.same >= 3: probe.same = 0; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 정보 창이 3칸 연속 그대로 — 탭이 안 먹는지 확인\n')
         if t2_ == t: PROBED[k] = time.time() + 60; return
+        t = t2_
+    if '생산' not in (t or '') and c0 is not None and k in GPIC and same(GPIC[k], c0[2]) > 0.85:  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
+        sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+        log('generator read as item -> retake', k, GNAME.get(k), (t or '')[:12], '->', (t2_ or '')[:12])
+        if '생산' not in (t2_ or ''): GENS.add(k); PROBED[k] = time.time() + 60; return
         t = t2_
     probe.last = (k, t, c0[2] if c0 is not None else None)
     t = re.sub(r'\((L[vVⅥ.\s]*)([Su])\)', lambda q: f"({q.group(1)}{dict(S=5, u=4)[q.group(2)]})", t or '')  # 코디 20:5x: '(Lv.u)'=4·'(Lv.S)'=5
@@ -2042,6 +2058,8 @@ def main(dur):
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
         named = {}
+        for k, v in bright:  # 전에 생산기였고 그림도 그대로인데 목록에서 빠진 칸 → 1분 안에 다시 눌러 확인
+            if k not in GENS and k in GPIC and same(GPIC[k], v[2]) > 0.85 and BADG.get(k, 0) < time.time() and time.time() - LOSTG.get(k, 0) > 60: LOSTG[k] = time.time(); NAMES.pop(k, None); PROBED.pop(k, None); log('lost generator -> recheck', k, GNAME.get(k))
         for k, v in bright:
             if k in GENS:  # 코디 20:2x: 생산통이 다 써서 사라진 자리에 다른 물건이 오면(코인을 공구 상자로 봄) 다시 조사
                 if k in GPIC and same(GPIC[k], v[2]) < 0.55: log('generator cell changed -> reprobe', k, GNAME.get(k)); GENS.discard(k); GNAME.pop(k, None); GPIC.pop(k); PROBED.pop(k, None); NAMES.pop(k, None)
@@ -2238,7 +2256,7 @@ def main(dur):
             if en_now >= 80: main.hi_en = True  # 코디 18:2x: 에너지 ≥80 이면 ≤40 까지 코인 카드 생산기 우선(상한 100 에서 회복분 버림 방지)
             elif en_now <= 40: main.hi_en = False
             if getattr(main, 'hi_en', False):
-                hp_ = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or [k for k in gs if gcat(k) in ('과일', '스낵', '산호초')] or [k for k in gs if not re.search(r'공구|추억|억상자|역상자', GNAME.get(k, ''))]
+                hp_ = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or (([k for k in gs if gcat(k) in allw] or [k for k in gs if gcat(k) in ('과일', '스낵', '산호초')] or [k for k in gs if not re.search(r'공구|추억|억상자|역상자', GNAME.get(k, ''))]) if en_now >= 97 or want == [None] else [])
                 if hp_ and time.time() - getattr(main, 'hi_log', 0) > 300: main.hi_log = time.time(); log('energy high', en_now, '-> card gens', [(k, GNAME.get(k)) for k in hp_[:2]])
             else: hp_ = []
             tb1_ = [k for k in gs if '공구' in (GNAME.get(k) or '')] if BUILD.get('mat_short') and free >= 2 else []  # 02:3x: 에너지가 높으면 주문 생산만 하고 공구 상자를 안 열던 것 → 판에 있으면 에너지와 상관없이 먼저
@@ -2259,7 +2277,7 @@ def main(dur):
                         main.abs_at = time.time(); log('wanted gen absent', absent, '-> produce other', [(k, GNAME.get(k)) for k in pick[:2]])
                         open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 필요한 생산기 {absent} 가 판에 없음(소진·창고) → 다른 생산기로 생산 {[GNAME.get(k) for k in pick[:2]]}\n')
             else: main.absent_since = 0
-            if not pick and en_now >= 90:  # 코디 22:5x: 에너지 90 이상(상한 100 직전)이면 회복분 버리지 않게 대기 없이 생산 — 의뢰 계열 → 그 밖(스낵·산호초 등 판매가 높은 쪽)
+            if not pick and en_now >= 97:  # 코디 22:5x: 에너지 90 이상(상한 100 직전)이면 회복분 버리지 않게 대기 없이 생산 — 의뢰 계열 → 그 밖(스낵·산호초 등 판매가 높은 쪽)
                 pick = [k for k in gs if gcat(k) in {gen_for(o) for o in ORDER.get('all') or []}] or [k for k in gs if gcat(k) != '추억'] or gs
                 if pick and time.time() - getattr(main, 'cap_at', 0) > 300: main.cap_at = time.time(); log('energy near cap', en_now, '-> produce anyway', [(k, GNAME.get(k)) for k in pick[:2]])
             if not pick: stall += 1; time.sleep(1); continue
@@ -2277,8 +2295,9 @@ def main(dur):
                 if sec or re.search(r'(^|\D)0\s*개', rt): COOL[g] = time.time() + (sec or 600); log('gen cooldown', g, GNAME.get(g), repr(rt), sec)
             if e1: main.en_last = int(e1[0])  # 18:2x: 탭 뒤 판독값도 마지막 값에 반영
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
+            if not ok and pk_touched(getattr(sh, 't', 0)): log('produce during peko turn -> ignore', g); continue
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
-            if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            if FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: GENS.discard(g); PROBED.pop(g, None); NAMES.pop(g, None); log('no change once -> reprobe', g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더

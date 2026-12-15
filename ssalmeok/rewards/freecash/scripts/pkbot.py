@@ -41,8 +41,11 @@ def act(cmds, gap=0.9):  # cmds: ('t', x, y) / ('d', x, y, x2, y2) 창 안 좌�
         time.sleep(0.5)
 
 
+def edge(): open(T + 'pk.edge', 'w').close()  # mcbot 이 이 시각부터 5초 쉼
+
+
 def release():
-    adb('shell', 'input tap 300 1100')
+    edge(); adb('shell', 'input tap 300 1100')
     if os.path.exists(T + 'pk.busy'): os.remove(T + 'pk.busy')
 
 
@@ -277,6 +280,7 @@ def turn(dur):
         time.sleep(20)
     m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
     if free < 700: log('turn end', f'여유 {free}MB < 700 → 건너뜀'); return {}
+    edge()
     if not ensure_window(): log('turn end', 'no window'); return {}
     end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
@@ -293,7 +297,7 @@ def turn(dur):
             g = [q for q in coins(w) if q[0] <= (gold or 0)]
             if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
             if not coins(w) and (gold or 0) >= 900 and time.time() > getattr(coins, 'up', 0): coins.up = time.time() + 90; act([('d', 454, 520, 454, 1180)], 1.5); log('town scroll up'); continue  # 아래로 밀려 새 층 값표가 안 보일 때
-            cv2.imwrite(T + 'pk_town_last.png', w); log('town: no buy', coins(w), 'gold', gold)
+            cv2.imwrite(T + 'pk_town_last.png', w); open(T + 'pk_town.txt', 'w').write(f"{time.time():.0f} {min([q[0] for q in coins(w)] or [0])}"); log('town: no buy', coins(w), 'gold', gold)
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
             if not window(): log('stop: window hidden'); break
@@ -306,7 +310,7 @@ def turn(dur):
             act([('t', 65, 1404) if unk == 3 else ('t', 454, 1430)], 1.5); continue  # 세 번째는 왼쪽 아래 뒤로 화살표
         unk = 0; g = greens(w)
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
-        if hammer(w) and time.time() - deco_at > 60: deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
+        if hammer(w) and time.time() - deco_at > 60 and town_due(nums(w)[1]): deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
         if not lvup and float((cv2.inRange(hsv(w[22:50, 84:112]), (0, 150, 200), (10, 255, 255)) > 0).mean()) > 0.4: lvup = True; act([('t', 55, 75)], 2.5); log('level badge'); continue  # 레벨 원의 빨간 숫자 = 받을 레벨업 보상
         z_ = zone(w)
         if z_ and time.time() > getattr(zone, 'next', 0): zone.next = time.time() + 30; act([('t', *z_)], 2.5); log('zone open', z_); continue
@@ -326,8 +330,16 @@ def turn(dur):
         if gs and (nums(w)[0] or 0) < 5 and energy_shop(): continue
         if not gs and not idle: idle = 1; time.sleep(2); continue  # 물건이 날아가는 중이면 생산기가 가려짐 → 한 번 더
         if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
-        last = sig; k = gs[0]; m = min(free - 1, 14); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
+        last = sig; k = gs[0]; m = min(free - 1, 20); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
+    w = cap()
+    if w is not None: cv2.imwrite(T + time.strftime('pk_end_%H%M.png'), w)
     release(); log('turn end', n); return n
+
+
+def town_due(gold):  # 12/16 08:0x: 골드가 값표보다 모자란데 차례마다 마을을 들러 30초씩 버림 → 살 수 있거나 30분 지났을 때만
+    try: t, price = map(float, open(T + 'pk_town.txt').read().split())
+    except Exception: return True
+    return time.time() - t > 1800 or not price or (gold or 0) >= price
 
 
 def zero_guard(n):  # 코디 06:02: 헛차례(아무것도 못 함) 2번 이어지면 스스로 멈추고 기록
