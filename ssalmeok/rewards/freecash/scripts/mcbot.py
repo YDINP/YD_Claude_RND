@@ -1037,6 +1037,11 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
     imc = shot(None)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
     c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
+    if c:  # 코디 13:2x: 377 을 3771 로(끝자리 노이즈) → 직전 값 대비 +600 넘게 뛰면 끝자리 떼서 범위 맞으면 채택, 아니면 버림(5분 최댓값 오염 방지)
+        v_ = int(c[0]); pv_ = (COINS[-1][1] if COINS else None) or (BUILD.get('need') or 0)
+        if pv_ and v_ > pv_ + 600:
+            v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
+        c = [str(v_)] if v_ is not None else []
     if c and int(c[0]) < 100000:
         COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
         if BUILD.get('coin_wait'): BUILD['coin_wait'] = False; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 코인 판독 재개: {c[0]}\n')  # 코디 00:2x: 건설 뒤 coin '?' 확인용
@@ -1049,7 +1054,9 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
     if m and BUILD.get('reread') and int(m.group(2)) >= 100:  # 00:41 '47/290' 을 '7/29' 로 읽음 — 레벨 9+ 필요량은 세 자리, 두 자리면 다시 읽기  # 건설 직후 첫 판독: 이전 필요량(last_need) 하한 없이 새 값으로
-        BUILD['reread'] = False; BUILD['needs'] = [int(m.group(2))]; BUILD['last_need'] = int(m.group(2)); open(T + 'mc_build_need.txt', 'w').write(m.group(2)); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 새 필요량 판독 {m.group(0)}\n')
+        BUILD['reread'] = False; BUILD['needs'] = [int(m.group(2))]; BUILD['last_need'] = int(m.group(2)); open(T + 'mc_build_need.txt', 'w').write(m.group(2))
+        h_ = int(m.group(1)); h_ = h_ // 10 if h_ > int(m.group(2)) + 600 else h_  # 코디 13:2x: '3771/490' 끝자리 노이즈
+        open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f"MC {'건설 뒤' if BUILD.get('built') else '재시작 뒤'} 필요량 판독 {h_}/{m.group(2)}\n"); BUILD['built'] = False
     if m and int(m.group(2)) >= 100: BUILD.setdefault('needs', []).append(int(m.group(2))); del BUILD['needs'][:-5]; BUILD['need'] = max(BUILD['needs'] + [BUILD.get('last_need', 0)]); open(T + 'mc_build_need_cur.txt', 'w').write(str(BUILD['need']))  # 18:0x: 380 을 280 으로 번갈아 읽고, 옛 코드는 세 자리를 끝 두 자리(80)로 잘랐음 → 세 자리 허용·최근 5회 최댓값
     p = im2[690:710, 1080:1100].reshape(-1, 3).mean(0) if im2 is not None else (0, 0, 0)
     if p[0] < 130 and p[1] > 200 and p[1] > p[0] + 100:  # 20:0x: 다 모인 칸은 초록+체크(93,240,203). '방문' 글자는 흰 글씨라 OCR 불가 → 칸 색으로
@@ -1307,7 +1314,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {m.group(2)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = BUILD['built'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {m.group(2)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
