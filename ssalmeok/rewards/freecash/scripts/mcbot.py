@@ -1614,8 +1614,8 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if pv_ and v_ > pv_ + 600:
             v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
         if v_ is not None and COINS and v_ < 0.3 * COINS[-1][1]:  # 코디 20:4x: 458 → '45' 오독이 이력에 들어가 coin/h 545. 건설 탭 때는 COINS 를 비우므로, 이력이 있는데 70% 넘게 줄면 오독(같은 값이 6번 이어질 때만 인정)
-            build_check.low = (build_check.low + [v_])[-6:] if hasattr(build_check, 'low') else [v_]
-            if build_check.low != [v_] * 6: log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
+            build_check.low = (build_check.low + [v_])[-3:] if hasattr(build_check, 'low') else [v_]
+            if build_check.low != [v_] * 3: log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
         else: build_check.low = []
         c = [str(v_)] if v_ is not None else []
     if c and int(c[0]) < 100000 and (not COINS or time.time() - COINS[-1][0] > 60 or COINS[-1][1] != int(c[0])):  # 코디 14:0x: 5~10초마다 쌓여 200개=20분뿐 → 1분 간격(값 바뀌면 즉시), 600개≈10h
