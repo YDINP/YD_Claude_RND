@@ -199,3 +199,4 @@
 - 12/15 **[platforms]** Adobe 1차 승인 15·심사 중 15·거절 0 → 2차 30개 업로드·메타데이터·제출(CAPTCHA 사용자), Freepik 기여자 신청서 작성(Send 사용자)
 - 12/15 10:5x **[platforms]** ySense 확정 $0.38, 12/14 PureSpectrum $4.50 은 적립 안 됨(대기 내역 없음)
 - 12/15 11:1x **[platforms]** 판매처 재체크: LINE 3세트 Waiting→**In Review**(정산 PayPal 빈칸), KDP 스도쿠 KDP $6.99 반영됐으나 아마존 아직 $9.99, P1vP2 Live $8.99, 판매·KENP 0, Adobe 게시 15·심사/신규/거절 탭 0(2차 30개 행방 확인 필요), Apify 4개 Public·사용자 1(본인)·검색 100위 밖·Monetization 미설정, Merch 대기(메일 없음)
+- 12/15 **[platforms]** LINE 태그 확인: 3세트 In Review라 편집 불가, 승인 직후 입력할 72장 태그 후보표 line-stickers/TAGS.md 작성

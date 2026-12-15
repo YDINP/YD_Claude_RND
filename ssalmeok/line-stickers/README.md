@@ -55,4 +55,4 @@
 
 1. **정산 정보(Transfer Information) 등록** — Account Settings > Transfer Information. 심사 요청은 막히지 않았지만 수익을 받으려면 필요
 2. 심사 결과는 메일·Message Center로 옴(공지상 심사 지연 중). 반려 사유가 오면 이 폴더에서 고쳐 재제출
-3. (선택) Tag Settings — 비워 둠
+3. **승인 직후 Tag Settings 입력** — 심사 중에는 편집 불가, 승인 나면 `TAGS.md` 표대로(목록 선택식·스티커당 9개, 반영 24시간). 자동 태그는 볼 수도 고칠 수도 없으니 직접 넣을 것
