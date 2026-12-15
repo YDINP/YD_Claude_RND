@@ -50,7 +50,7 @@ def cell(im, i, j):
 def kind(c):  # 빈칸(완전 평평) / 상자(갈색 잠금 상자, 무늬 약함) / 생산기(번개 상자) / 물건
     g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); lap = cv2.Laplacian(g, cv2.CV_64F).var()
     if lap < 50: return 'empty'
-    if float(cv2.matchTemplate(c, GEN, cv2.TM_CCOEFF_NORMED).max()) > 0.8: return 'gen'  # 생산기 왼쪽 위 1/4(손가락 안내가 가리지 않는 부분)
+    if float(cv2.matchTemplate(c, GEN, cv2.TM_CCOEFF_NORMED).max()) > 0.65: return 'gen'  # 반짝임 연출 중엔 0.72 까지 떨어짐(11:1x)  # 생산기 왼쪽 위 1/4(손가락 안내가 가리지 않는 부분)
     if lap < 1400 and cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean() < 100: return 'crate'
     return 'item'
 
@@ -122,15 +122,21 @@ def main(secs):
         items = [k for k, v in ks.items() if v == 'item']; done = False
         for a_i, a in enumerate(items):  # 같은 그림 두 칸 → 끌어 합치기(30분 안에 실패한 쌍은 건너뜀)
             for b in items[a_i + 1:]:
-                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.85: continue
+                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.8: continue  # 먼지 낀 같은 물건(0.83)도 짝
                 drag(a, b); time.sleep(1.5); im2 = shot()
                 ok = im2 is not None and kind(cell(im2, *a)) == 'empty'
+                if not ok and im2 is not None:  # 먼지 낀 칸은 깨끗한 쪽을 그 위로 끌어야 함 → 반대 방향도
+                    drag(b, a); time.sleep(1.5); im2 = shot(); ok = im2 is not None and kind(cell(im2, *b)) == 'empty'
                 tried[(a, b)] = time.time() + (5 if ok else 1800); n_m += ok; log('merge', a, '->', b, 'ok' if ok else 'no'); done = True; break
             if done: break
         if done: stuck_since = None; continue
         e = energy(im); e_last = e if e is not None else e_last
-        free = sum(1 for v in ks.values() if v == 'empty'); gens = [k for k, v in ks.items() if v == 'gen'] or getattr(main, 'gens', [])
-        main.gens = gens  # 생산 연출·손가락 안내가 생산기를 가리면 직전 위치 사용
+        free = sum(1 for v in ks.values() if v == 'empty'); gens = [k for k, v in ks.items() if v == 'gen']
+        if gens: open(T + 'sa_gens.txt', 'w').write(' '.join(f'{i},{j}' for i, j in gens))
+        else:  # 생산 연출·손가락 안내가 생산기를 가리면 마지막으로 본 위치(파일, 턴 사이에도 유지)
+            try: gens = [tuple(int(v) for v in t.split(',')) for t in open(T + 'sa_gens.txt').read().split()]
+            except (OSError, ValueError): gens = []
+            gens = [g for g in gens if ks.get(g) != 'empty']
         if e_last == 0: log('energy 0 -> end'); break
         if gens and free > 0:
             g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, 'free', free); time.sleep(1.5); continue
