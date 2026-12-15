@@ -94,7 +94,7 @@ BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__fi
 
 GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen2.png'), np.uint8), 1)
 
-GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png', 'pk_ebox.png', 'pk_bolt.png', 'pk_gemitem.png')]  # 탭하면 골드가 되는 물건(무료)
+GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png', 'pk_ebox.png', 'pk_bolt.png')]  # 탭하면 골드가 되는 물건(무료)
 
 
 def box(p): return same(BOX, p) > 0.7
