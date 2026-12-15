@@ -292,6 +292,7 @@ def turn(dur):
             if bo: bolts.next = time.time() + 120; act([('t', x, y) for x, y in bo], 1.2); log('town bolt (free energy)', bo, en); continue
             g = [q for q in coins(w) if q[0] <= (gold or 0)]
             if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
+            if not coins(w) and (gold or 0) >= 900 and time.time() > getattr(coins, 'up', 0): coins.up = time.time() + 90; act([('d', 454, 520, 454, 1180)], 1.5); log('town scroll up'); continue  # 아래로 밀려 새 층 값표가 안 보일 때
             cv2.imwrite(T + 'pk_town_last.png', w); log('town: no buy', coins(w), 'gold', gold)
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
