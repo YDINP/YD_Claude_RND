@@ -94,6 +94,15 @@ def on_board(im):  # 판 화면 = 아래 밝은 정보 줄 + 판 왼쪽 주황 �
     return bool((bar > 190).all() and fr[0] > 150 and fr[2] < 120)  # 판 바깥 진한 파랑
 
 
+def finger(im):  # 튜토리얼 손가락 = 빨간 손톱 + 오른쪽 아래 살색 → 손톱 끝(왼쪽 위) 좌표
+    h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); m = cv2.inRange(h, (0, 170, 150), (8, 255, 255)) | cv2.inRange(h, (172, 170, 150), (180, 255, 255)); m[1650:] = 0
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        if 150 < cv2.contourArea(c) < 1200:
+            x, y, w, hh = cv2.boundingRect(c)
+            if cv2.inRange(h[y:y + 120, x:x + 120], (5, 40, 170), (25, 160, 255)).mean() / 255 > 0.4: return x + w // 2 - 15, y + hh // 2 - 15
+    return None
+
+
 def deliver(im):  # 손님 머리 위 초록 납품 버튼(손님 줄 y 150~340, x 740~1700 — 오른쪽 위 우편·설정 아이콘 제외)
     h = cv2.cvtColor(im[150:340, 740:1700], cv2.COLOR_BGR2HSV); m = cv2.inRange(h, (45, 120, 120), (75, 255, 255))
     cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 1500 < cv2.contourArea(c) < 20000]
@@ -131,6 +140,9 @@ def main(secs):
             g = cv2.inRange(cv2.cvtColor(im[1550:1610, 1930:2010], cv2.COLOR_BGR2HSV), (40, 120, 120), (80, 255, 255)).mean() / 255
             if fr[0] > 60 and fr[0] > fr[2] * 1.5 and g > 0.3:  # 어두운 판 + 튜토리얼 손가락이 '무료' 새로고침(생산기 대기 넘기기) 가리킴 → 누르기(12:5x 10분 갇힘)
                 sh('input tap 1970 1580'); log('tutorial free refresh tap', round(g, 2)); time.sleep(3); continue
+            fp = finger(im)
+            if fp and getattr(main, 'fg', 0) < 6:  # 판 아님 + 튜토리얼 손가락(납품 뒤 리모델링 안내 등) → 손톱 끝 누르기, 6번까지
+                main.fg = getattr(main, 'fg', 0) + 1; sh(f'input tap {fp[0]} {fp[1]}'); log('tutorial finger tap', fp); time.sleep(3); continue
             nb = getattr(main, 'nb', 0) + 1; main.nb = nb
             if nb % 3 == 0: sh('input keyevent 4'); log('not board -> BACK')
             else: sh('input tap 2124 1556'); log('not board -> register icon')
@@ -139,15 +151,16 @@ def main(secs):
         if deliver(im): n_d += 1; continue
         ks = {(i, j): kind(cell(im, i, j)) for i in range(7) for j in range(9)}
         items = [k for k, v in ks.items() if v == 'item']; done = False
-        for a_i, a in enumerate(items):  # 같은 그림 두 칸 → 끌어 합치기(30분 안에 실패한 쌍은 건너뜀)
-            for b in items[a_i + 1:]:
-                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.8: continue  # 먼지 낀 같은 물건(0.83)도 짝
-                drag(a, b); time.sleep(1.5); im2 = shot()
-                ok = im2 is not None and kind(cell(im2, *a)) == 'empty'
-                if not ok and im2 is not None:  # 먼지 낀 칸은 깨끗한 쪽을 그 위로 끌어야 함 → 반대 방향도
-                    drag(b, a); time.sleep(1.5); im2 = shot(); ok = im2 is not None and kind(cell(im2, *b)) == 'empty'
-                tried[(a, b)] = time.time() + (5 if ok else 1800); n_m += ok; log('merge', a, '->', b, 'ok' if ok else 'no'); done = True; break
-            if done: break
+        cs = {k: cell(im, *k) for k in items}
+        prs = [(sim(cs[a], cs[b]), a, b) for a_i, a in enumerate(items) for b in items[a_i + 1:] if tried.get((a, b), 0) <= time.time()]
+        prs = [p for p in prs if p[0] >= 0.7]
+        prs.sort(key=lambda p: (p[0] >= 0.8, -p[0]))  # 코디 12:5x: 먼지 풀기 1순위 — 깨끗한 것↔먼지 낀 같은 물건은 0.7~0.8(대형 스낵백 0.78)이라 이 구간을 일반 합치기보다 먼저
+        for sv, a, b in prs:  # 같은 그림 두 칸 → 끌어 합치기(30분 안에 실패한 쌍은 건너뜀)
+            drag(a, b); time.sleep(1.5); im2 = shot()
+            ok = im2 is not None and kind(cell(im2, *a)) == 'empty'
+            if not ok and im2 is not None:  # 먼지 낀 칸은 깨끗한 쪽을 그 위로 끌어야 함 → 반대 방향도
+                drag(b, a); time.sleep(1.5); im2 = shot(); ok = im2 is not None and kind(cell(im2, *b)) == 'empty'
+            tried[(a, b)] = time.time() + (5 if ok else 1800); n_m += ok; log('merge', a, '->', b, round(sv, 2), 'ok' if ok else 'no'); done = True; break
         if done: stuck_since = None; continue
         e = energy(im); e_last = e if e is not None else e_last
         free = sum(1 for v in ks.values() if v == 'empty'); gens = [k for k, v in ks.items() if v == 'gen']
