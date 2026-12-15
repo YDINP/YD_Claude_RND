@@ -1201,7 +1201,7 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         if not str(lv).isdigit(): return '?'
         now = time.time(); pts = [(t, v) for t, v in COINS if now - t <= 3 * 3600]  # 코디 14:0x: 레벨 예상은 3시간 창(1시간 납품 0 구간에 '?' 되던 것)
         if len(pts) < 2: return '?'
-        gain = sum(max(0, b[1] - a[1]) for a, b in zip(pts, pts[1:]) if b[1] - a[1] < 500); rate = gain / max((pts[-1][0] - pts[0][0]) / 3600, 0.25)
+        gain = sum(max(0, b[1] - a[1]) for a, b in zip(pts, pts[1:]) if b[1] - a[1] < 500); rate = gain / max(sum(min(b[0] - a[0], 600) for a, b in zip(pts, pts[1:])) / 3600, 0.25)  # 코디 17:5x: 절전 정지 구간(10분 넘는 빈틈)은 시간에서 뺌
         if rate <= 0: return '? (coin/h 0)'
         try: ds = [int(m_.group(1)) for m_ in re.finditer(r'건설 1회 링 \+(\d+)%', open(T + 'mc_lvxp.log').read()) if 5 <= int(m_.group(1)) <= 60][-5:]
         except OSError: ds = []
@@ -1217,7 +1217,8 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         el = now - bts[-1] if bts else 0
         for t in (15, 21, 37):
             nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring)
-            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + max(0, per - el) + max(0, nb - 1) * per)))
+            first = max(0, (sum(dif) / len(dif) if dif else 3 * 3600) - el, (need - cur) / rate * 3600)  # 이번 건설: 실측 간격 남은 시간과 모자란 코인 시간 중 긴 쪽(코인 이미 충분하면 재료 시간만)
+            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + first + max(0, nb - 1) * per)))
         return ' '.join(out) + f' ({per * 100 / ring / 3600:.1f}h/Lv, 건설 1회 {per / 3600:.1f}h{"(실측 " + str(len(dif)) + ")" if dif else "(추정)"}·링 {ring:.0f}%/회·coin/h {int(rate)})'
     except Exception as e: return f'? ({e})'
 
