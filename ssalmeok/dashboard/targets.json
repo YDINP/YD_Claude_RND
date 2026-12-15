@@ -1,5 +1,5 @@
 {
- "updated": "12/15 11:40",
+ "updated": "12/16 01:20",
  "balances": [
   {
    "name": "Freecash",
@@ -10,7 +10,7 @@
   },
   {
    "name": "TimeBucks",
-   "now": 1.06,
+   "now": 1.101,
    "unit": "$",
    "goal": 3.0,
    "goal_label": "$3 이상 평일 자동 지급"
@@ -151,25 +151,43 @@
    "game": "머지 캠프",
    "wall": "Freecash",
    "tone": "go",
-   "now": "Lv11 25% · 에너지 병목(36/h)·보석 충전 종료 · 코인 133/490",
-   "next": "L15 ₩200 예상 12/17",
-   "later": "L21 ≤₩10,000 예상 12/20 · L37 포기(5일 불가)"
+   "now": "Lv13 41% · 코인 788/700 충족 · 건설 재료(공구 상자) 대기",
+   "next": "L15 ₩200 예상 12/17~18 (마감 12/19)",
+   "later": "L21 ≤₩10,000 12/26 빠듯 · 12/20에 L17 미만이면 포기 판단"
+  },
+  {
+   "tablet": "태블릿2",
+   "game": "황무지 거래",
+   "wall": "Freecash",
+   "tone": "go",
+   "now": "4구역 · 첫 보상 ₩133 적립 · 봇 인식 속도 개선",
+   "next": "7구역 ₩253 예상 12/17~19 (마감 12/22)",
+   "later": "8구역 ₩506 · ₩760 2개는 불확실"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "머지 페코",
+   "wall": "Freecash",
+   "tone": "go",
+   "now": "12/16 설치 · 초반 진행, 머지 캠프와 번갈아",
+   "next": "L5 ₩53 → L10 ₩106 → L20 ₩213",
+   "later": "L40 ≤₩33,333 (30일) 속도 재서 판단"
   },
   {
    "tablet": "태블릿1",
    "game": "Supermarket Affairs",
    "wall": "Freecash",
-   "tone": "go",
-   "now": "12/15 설치 · MC 에너지 대기 시간에 턴 · 봇 생산 인식 수정",
-   "next": "L3 ₩66 → 한정 L15 ₩7,200(12/20)",
-   "later": "화끈 L22 ₩16,000(12/22)"
+   "tone": "stop",
+   "now": "12/15 중단",
+   "next": "—",
+   "later": ""
   },
   {
    "tablet": "태블릿1",
    "game": "Disney Solitaire",
    "wall": "Freecash",
-   "tone": "low",
-   "now": "하루 1회 출석 턴만",
+   "tone": "stop",
+   "now": "12/15 중단(머지 캠프 우선)",
    "next": "일일 플레이 ₩40~240",
    "later": "화끈 장면 9~15 포기"
   },
@@ -187,7 +205,7 @@
    "game": "고블린 광부",
    "wall": "TimeBucks",
    "tone": "go",
-   "now": "고용 상한 11/11 → 업그레이드 모드, 수입 9.27T/분",
+   "now": "황무지 옆 창에서 4~6분마다 90초씩",
    "next": "L45까지 소액",
    "later": "L50 $11.54 45일 — 레벨당 시간 ×2.8로 어려움"
   },
@@ -196,8 +214,8 @@
    "game": "Solitaire Grand Harvest",
    "wall": "Freecash",
    "tone": "go",
-   "now": "레벨 8+ · 코인 4.7만 · 화면 꺼짐 해결",
-   "next": "7일 실측",
+   "now": "레벨 20+ · 1시간마다 무료 수확",
+   "next": "베이컨 농장 ₩3,866 (180일)",
    "later": ""
   },
   {
@@ -257,6 +275,11 @@
  ],
  "todo": [
   {
+   "what": "AI 알바 — Welo Data 2건 중 지원할 것 고르기",
+   "why": "아래 «재택 AI 알바» 표 참고 · 이력서 주시면 지원서 초안 작성",
+   "due": ""
+  },
+  {
    "what": "엠브레인 설문 직접 응답",
    "why": "텔레그램 알림 오면 바로(마감 빠름) · AI 대리 응답 금지",
    "due": ""
@@ -295,6 +318,16 @@
    "what": "Freecash 출금 KYC",
    "why": "₩25,000 도달 시",
    "due": ""
+  },
+  {
+   "what": "레스틸렌 이벤트(12/27) 직접 제출했는지 답",
+   "why": "안 했으면 다시 작성해 제출",
+   "due": ""
+  },
+  {
+   "what": "SNS 이벤트 8건·유튜브 구독 2건 진행할지 답",
+   "why": "계정 활동이 필요해 승인 대기",
+   "due": ""
   }
  ],
  "deadlines": [
@@ -310,7 +343,7 @@
   },
   {
    "date": "2026-12-19",
-   "what": "머지 캠프 L15 ₩200 · L37 ₩10,000 (7일)",
+   "what": "머지 캠프 L15 ₩200",
    "kind": "go"
   },
   {
@@ -356,5 +389,65 @@
    "name": "생활 채널",
    "why": "12/12 사용자 중지"
   }
- ]
+ ],
+ "aijobs": {
+  "checked": "12/16 01시대 공식 공고 조회",
+  "note": "본인이 직접 하는 일이라 AI가 대신할 수 없음. 시급은 합격하고 일감이 있을 때 금액. 한국 거주자의 실제 수령 후기는 찾지 못함. 자세히: ssalmeok/research/25-ai-remote-jobs.md",
+  "rows": [
+   {
+    "name": "Welo Data · AI 검색 오류 찾기",
+    "tag": "go",
+    "label": "지원 추천",
+    "claim": "7.1~8만 원",
+    "real": "$50.75~57.75(글과 일치). 주 20시간, 한국 거주, 학사 선호. 단순 검색 평가보다 어려움",
+    "act": "열려 있음",
+    "url": "https://jobs.lever.co/weloglobal/5ba63377-eea4-43b6-8546-8c7fc0f50e48"
+   },
+   {
+    "name": "Welo Data · AI 코딩 평가",
+    "tag": "go",
+    "label": "개발 경험 있으면 1순위",
+    "claim": "글에 없음",
+    "real": "$65~81(약 9.1~11.3만 원). 개발 과제 설명을 영어→한국어로 옮기는 단기 일",
+    "act": "열려 있음",
+    "url": "https://jobs.lever.co/weloglobal/7103ab7c-7fdd-4deb-a789-73417b49e964"
+   },
+   {
+    "name": "Outlier",
+    "tag": "wait",
+    "label": "가입 이어서",
+    "claim": "최대 4.3만 원",
+    "real": "공식 최대 $31, 주급. 이유 모를 계정 정지·미지급 후기 여럿",
+    "act": "휴대폰 인증에서 멈춤(12/8 기록)",
+    "url": "https://outlier.ai/languages/ko-kr"
+   },
+   {
+    "name": "Meridial",
+    "tag": "wait",
+    "label": "코딩·번역만",
+    "claim": "1.1~9.1만 원",
+    "real": "$8~65 범위만 공개, 평가 뒤 확정. 본인 확인·면접, 3~6주",
+    "act": "열려 있음",
+    "url": "https://job-boards.eu.greenhouse.io/agency/jobs/4606971101"
+   },
+   {
+    "name": "Mercor",
+    "tag": "stop",
+    "label": "닫힌 공고",
+    "claim": "4.5~5.2만 원",
+    "real": "글과 맞는 이미지·영상 평가 공고($32~37)는 접수 종료로 나옴",
+    "act": "새 한국어 공고 대기",
+    "url": "https://work.mercor.com/jobs/list_AAABmcrH8gGrjukEHPxPuIyx/korean-language-consultant"
+   },
+   {
+    "name": "RWS",
+    "tag": "stop",
+    "label": "예비",
+    "claim": "약 1.4만 원",
+    "real": "$10. 주 10시간 이상, 영어 B2 이상 필요",
+    "act": "열려 있음",
+    "url": "https://jobs.lever.co/rws/d70afa3f-68d0-495b-b0b3-d0a2ec891b67"
+   }
+  ]
+ }
 }

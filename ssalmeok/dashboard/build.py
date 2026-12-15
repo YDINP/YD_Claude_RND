@@ -337,6 +337,17 @@ def build():
         a("<li><span></span><span></span><span class='flat'>남은 마감 없음</span></li>")
     a("</ul></div></div></div>")
 
+    # ai jobs
+    jobs = t.get("aijobs")
+    if jobs:
+        a(f"<h2>재택 AI 알바 <small>{len(jobs['rows'])}건 · {html.escape(jobs['checked'])}</small></h2><div class='panel games'><table>"
+          "<tr><th>곳</th><th>판정</th><th>글의 시급</th><th>확인한 내용</th><th>상태</th></tr>")
+        for j in jobs["rows"]:
+            a(f"<tr><td class='name'><a href='{html.escape(j['url'])}' target='_blank' rel='noopener' style='color:inherit'>{html.escape(j['name'])}</a></td>"
+              f"<td><span class='tag {j['tag']}'>{html.escape(j['label'])}</span></td><td style='white-space:nowrap'>{html.escape(j['claim'])}</td>"
+              f"<td class='sub'>{html.escape(j['real'])}</td><td class='sub'>{html.escape(j['act'])}</td></tr>")
+        a(f"</table><div class='sub' style='padding:10px 16px;color:var(--ink2);font-size:13px'>{html.escape(jobs['note'])}</div></div>")
+
     # platforms
     plats = sorted(t.get("platforms", []), key=lambda p: STATE_ORDER.get(p.get("state"), 9))
     counts = {k: sum(1 for p in plats if p.get("state") == k) for k in ("go", "wait", "user")}
