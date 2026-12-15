@@ -297,10 +297,23 @@ def name_of(k, crop):
     return None
 
 
+def held(n):  # 코디 20:4x: 보류 목록(t1/mc_holditems.txt, 한 줄에 이름 일부) — 결정 대기 중인 물건은 봇이 열기·판매·재활용 안 함
+    try: return any(w.strip() and w.strip() in re.sub(r'랜[멈엄]', '랜덤', n or '') for w in open(T + 'mc_holditems.txt', encoding='utf-8'))
+    except OSError: return False
+
+
+def HOLD_ADD(n):
+    if n and not held(n): open(T + 'mc_holditems.txt', 'a', encoding='utf-8').write(n + '\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보류 목록에 추가: {n} (고르는 상자 — 결정 필요)\n')
+
+
 def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    t = re.sub(r'\((L[vVⅥ.\s]*)([Su])\)', lambda q: f"({q.group(1)}{dict(S=5, u=4)[q.group(2)]})", t or '')  # 코디 20:5x: '(Lv.u)'=4·'(Lv.S)'=5
+    if re.search(r'초콜', t) and not re.search(r'\(L\D{0,3}\d', t) and c0 is not None:  # 레벨을 못 읽은 초콜릿류('초콜렛 S(Lv.g)')는 판의 같은 그림 이름으로 — 같은 볼 2개가 다른 이름이라 안 합쳐짐
+        sm_ = next((v_[0] for k_, v_ in NAMES.items() if k_ != k and v_[1] is not None and v_[0] in LVL and LVL[v_[0]] < 9 and same(v_[1], c0[2]) > 0.9), None)
+        if sm_: NAMES[k] = (sm_, c0[2]); PROBED[k] = time.time() + 3600; log('probe', k, 'same picture ->', sm_, t[:14]); return
     m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m and lv:  # 코디 22:5x: 정보줄 이름이 깨져도('초콜렛 g') 계열+레벨로 이름표 이름에 맞춤
@@ -320,9 +333,10 @@ def probe(k):
             if ORDER.get('name') == old_: ORDER['name'] = nm
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
-    if re.search(r'내용물', t or '') and '생산' not in (t or '') and getattr(main, 'free_last', 0) >= 2:  # 코디 21:3x 허용: 랜덤 상자 = 무료 두 번째 탭으로 열기(빈칸 2 이상일 때만), 가격·보석·₩ 보이면 닫기
+    if re.search(r'내용물', t or '') and not held(m.group(1) if m else t) and '생산' not in (t or '') and getattr(main, 'free_last', 0) >= 2:  # 코디 21:3x 허용: 랜덤 상자 = 무료 두 번째 탭으로 열기(빈칸 2 이상일 때만), 가격·보석·₩ 보이면 닫기
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(2.0); imb = shot(None); tb = ocr(imb, 1470, 920, 700, 500) if imb is not None and not on_board(imb) else ''  # 창이 떴을 때만 가격 글자 검사
-        if re.search(r'₩|원|보석|젬|구매|KRW|\d+,\d{3}', tb or ''): sh('input keyevent 4'); log('box open: price text -> back', (tb or '')[:30]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 상자 열기 중 가격 글자 → 뒤로: {(tb or "")[:40]}\n')
+        if '선택' in (tb or ''): sh('input tap 1816 994'); HOLD_ADD(m.group(1) if m else t[:8]); log('choice box -> X, hold'); time.sleep(1.5)  # 코디 20:4x: 고르는 상자는 자동으로 안 고름
+        elif re.search(r'₩|원(?!하는)|보석|젬|구매|KRW|\d+,\d{3}', tb or ''): sh('input keyevent 4'); log('box open: price text -> back', (tb or '')[:30]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 상자 열기 중 가격 글자 → 뒤로: {(tb or "")[:40]}\n')
         else: log('box open', k, t[:20]); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'상자 열기 {k} (무료)\n')
         NAMES.pop(k, None); PROBED.pop(k, None); return
     if re.search(r'[엔앤]드리스|무제한', t or '') and '생산' not in (t or ''):  # 코디 18:5x: 엔드리스볼(10초 에너지 무제한, 짝 맞추기 보상) — 선택된 상태에서 '사용' → 카드 생산기 연타
@@ -422,6 +436,10 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if BAD.search(t) and (im[1200, 300, 1] <= 140 or not on_board(im)):  # 19:46 밝은 판 위 OCR 잡글('6원')로 BACK → 섬 지도로 빠짐. 진짜 팝업은 판을 어둡게 덮음
         popup.bad = getattr(popup, 'bad', 0) + 1
         if popup.bad >= 2 and red_x(im): popup.bad = 0; log('popup BAD -> red X', t[:40]); time.sleep(2); return True  # 코디 06:0x: '오늘의 임무'(패스 구매 문구) 창은 BACK 으로 안 닫혀 20분 반복 → 두 번째부터 빨간 X
+        if popup.bad >= 3 and not re.search(r'₩|KRW|구매|결제|\d,\d{3}|패키지', t):  # 코디 21:1x: 마을 관리소 안내(배경 '세일중' 글자)에 BACK 1분 반복 → 손가락이 가리키는 곳 탭, 손가락 없으면 말풍선 탭
+            popup.bad = 0
+            if hand_tap(im): log('popup BAD x3 -> follow guide hand'); time.sleep(2); return True
+            sh('input tap 1472 800'); log('popup BAD x3 -> bubble tap', t[:30]); time.sleep(2); return True
         sh('input keyevent 4'); log('popup BAD -> back', t[:40]); time.sleep(2); return True
     for y in (1450, 1350, 1250, 1550):
         b = ocr(im, 1471, y, 260, 45)
@@ -430,23 +448,34 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     h = cv2.cvtColor(im[900:1750, 1000:1950], cv2.COLOR_BGR2HSV)  # 17:5x: '게임 방법' 창 청록 '확인'(흰 글씨)을 OCR 이 못 읽어 17:31~ 20분 멈춤 → 청록 버튼 모양으로
     for c in cv2.findContours(cv2.inRange(h, (80, 120, 120), (100, 255, 255)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, w, hh = cv2.boundingRect(c)
+        if 900 + y + hh // 2 > 1640 and on_board(im): continue  # 코디 20:4x: 판 아래 정보 줄의 '열기'·'판매 취소' 버튼을 확인 창 버튼으로 눌러 상자를 열던 것
         if 15000 < cv2.contourArea(c) < 60000 and w > 1.6 * hh and not BAD.search(ocr(im, 1000 + x + w // 2, 900 + y + hh // 2, w // 2 + 20, hh // 2 + 10)):
             sh(f'input tap {1000 + x + w // 2} {900 + y + hh // 2}'); log('popup teal button', t[:20]); time.sleep(2); return True
     return False
 
 
 
+def tap_text(im):  # 코디 21:0x: '탭 해서 인사하기'(새 친구 연출) 같은 문구가 있으면 그 자리 탭. ₩·보석·광고 글자 있으면 안 누름
+    priceguard._cache.clear(); g = ocr(im, 1470, 1520, 260, 45) or ''; h = cv2.cvtColor(im[1490:1555, 1290:1650], cv2.COLOR_BGR2HSV); yl = cv2.inRange(h, (18, 90, 190), (35, 255, 255)).mean() / 255
+    for y in (1520, 1250, 1400, 1650):
+        t = g if y == 1520 else (ocr(im, 1470, y, 400, 60) or '')
+        if re.search(r'탭 *(해서|하여)|눌러서? *계속|인사하기|화면을 *(탭|터치)', t) and not re.search(r'획득|생산|확인하세요|내용물', t):
+            if GEM_BAD.search(ocr(im, 1470, 920, 900, 800) or ''): return False
+            sh(f'input tap 1470 {y}'); log('tap text', t[:24]); time.sleep(2.5); return True
+    return False
+
+
 def dim_ok(im):  # 코디 20:2x: 판을 덮은 창에 초록/청록 '확인' 하나만 있으면 종류 불문 누름(가위 안내 창에 3분 멈춤). ₩·보석·구매·광고 글자나 버튼 안 숫자가 있으면 안 누름
-    h = cv2.cvtColor(im[850:1800, 900:2050], cv2.COLOR_BGR2HSV); out = []
+    h = cv2.cvtColor(im[700:1800, 900:2050], cv2.COLOR_BGR2HSV); out = []
     for c in cv2.findContours(cv2.inRange(h, (35, 110, 130), (100, 255, 255)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, w, hh = cv2.boundingRect(c)
-        if 12000 < cv2.contourArea(c) < 90000 and w > 1.5 * hh and cv2.contourArea(c) > 0.7 * w * hh and w < 480: out.append((900 + x, 850 + y, w, hh))
+        if 12000 < cv2.contourArea(c) < 90000 and w > 1.5 * hh and cv2.contourArea(c) > 0.7 * w * hh and w < 480: out.append((900 + x, 700 + y, w, hh))
     if len(out) != 1 or abs(out[0][0] + out[0][2] // 2 - 1470) > 130: return False
     x, y, w, hh = out[0]; mx = x + w // 2; priceguard._cache.clear()
     t = (ocr(im, 1470, 700, 520, 500) or '') + (ocr(im, 1470, 1250, 520, 350) or ''); b = ocr(im, x + w // 2, y + hh // 2, w // 2 + 10, hh // 2 + 8) or ''
     rd = cv2.inRange(cv2.cvtColor(im[60:900, 1700:2944], cv2.COLOR_BGR2HSV), (0, 150, 190), (9, 255, 255)); red = any(2500 < cv2.contourArea(c) < 14000 and 0.75 < cv2.boundingRect(c)[2] / cv2.boundingRect(c)[3] < 1.33 for c in cv2.findContours(rd, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0])
     if red or re.search(r'상점|상경|상검|상결|이동|생산지', t + b): return False  # 빨간 X 가 있는 창(의뢰·상점)은 여기서 안 다룸 — '상점으로 이동' 버튼을 확인으로 누르지 않게
-    if GEM_BAD.search(t + b) or BAD.search(b) or re.search(r'보석|젬|영상|무료', t + b) or num_ocr(im, mx - 105, y + 5, mx + 105, y + hh - 5, white=True) is not None: log('dim window: price/gem text -> no tap', (t + b)[:40]); return False
+    if GEM_BAD.search(t + b) or BAD.search(b) or re.search(r'보석|젬|영상|무료', t + b) or num_ocr(im, mx - 105, y + hh // 2 - 40, mx + 105, y + hh // 2 + 40, white=True) is not None: log('dim window: price/gem text -> no tap', (t + b)[:40]); return False
     cv2.imwrite(T + 'mc_dim_ok.jpg', cv2.resize(im, (1472, 920))); sh(f'input tap {x + w // 2} {y + hh // 2}'); log('dim window 확인', t[:30], b[:8]); time.sleep(2); return True
 
 
@@ -573,7 +602,7 @@ def rocky(c):  # 돌 위 잠긴 아이템은 회색(채도 38~59), 보통 아이
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
     now = time.time(); RCY[:] = [t for t in RCY if now - t < 3600]
     if len(RCY) >= 6 or os.path.exists(T + 'mc_recycle.hold'): return False
-    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not MATR.search(n) and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS) and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
+    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not held(n) and not MATR.search(n) and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS) and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
     if not cand: return False
     k, v = cand[0]
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -787,7 +816,7 @@ def mc_recycle(force=False, early=False):  # 코디 13:5x 사용자 승인: MC P
 
 try: EN100 = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_en100.png'), np.uint8), 1)
 except Exception: EN100 = None
-GEM_BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|Google|Play')  # 코디 04:0x: ₩·원·$·구매·결제·패키지 하나라도 있으면 취소
+GEM_BAD = re.compile(r'₩|원(?!하는)|KRW|\$|구매|결제|패키지|광고|Google|Play')  # 코디 04:0x: ₩·원·$·구매·결제·패키지 하나라도 있으면 취소
 def gem_energy(plan=None):  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
     gem_energy.why = 'skip'; gem_energy.price = None  # plan = {'price': 정확히 이 가격일 때만, 'emax': 에너지 상한} — 코디 19:4x 예약 구매(mc_gem.hold 는 그대로 두고 이 호출만 허용)
     if EN100 is None or (os.path.exists(T + 'mc_gem.hold') and not plan) or (time.time() < getattr(gem_energy, 'next', 0) and not plan): return False
@@ -1209,7 +1238,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) <= 2 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
@@ -1310,6 +1339,10 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         v_ = int(c[0]); pv_ = (COINS[-1][1] if COINS else None) or (BUILD.get('need') or 0)
         if pv_ and v_ > pv_ + 600:
             v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
+        if v_ is not None and COINS and v_ < 0.3 * COINS[-1][1]:  # 코디 20:4x: 458 → '45' 오독이 이력에 들어가 coin/h 545. 건설 탭 때는 COINS 를 비우므로, 이력이 있는데 70% 넘게 줄면 오독(같은 값이 6번 이어질 때만 인정)
+            build_check.low = (build_check.low + [v_])[-6:] if hasattr(build_check, 'low') else [v_]
+            if build_check.low != [v_] * 6: log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
+        else: build_check.low = []
         c = [str(v_)] if v_ is not None else []
     if c and int(c[0]) < 100000 and (not COINS or time.time() - COINS[-1][0] > 60 or COINS[-1][1] != int(c[0])):  # 코디 14:0x: 5~10초마다 쌓여 200개=20분뿐 → 1분 간격(값 바뀌면 즉시), 600개≈10h
         COINS.append((time.time(), int(c[0]))); del COINS[:-600]  # 코디 18:0x: coin/h·건설 ETA
@@ -1484,9 +1517,9 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         def eta_(t, r, g, inc_):
             need_pct = max(0, (t - int(lv)) * 100 - px); nb = math.ceil(need_pct / g)
             return time.strftime('%m/%d_%H', time.localtime(now + max(0, sum(need + inc_ * ((px + k_ * g) // 100) for k_ in range(nb)) - cur) / r * 3600))
-        rmx, rmn = (max(ds), min(ds)) if ds else (32, 25)  # 링 실측 12/15: +25, +32
+        rmx = rmn = ring if ds else 33  # 코디 21:1x: Lv11 = 건설 3회(25·32·43%) 로 딱 채우고 Lv12 가 0% 에서 시작 → 레벨당 약 3회, 평균으로
         for t in (15, 21): out.append(f'L{t}~' + eta_(t, (hi_ + lo_) / 2, (rmx + rmn) / 2, 45) + f'시(낙관 {eta_(t, hi_, rmx, 0)}·보수 {eta_(t, lo_, rmn, 45)})')
-        return ' '.join(out) + f' (건설 간격 {per / 3600:.1f}h 실측 {len(dif)}·링 {rmn}~{rmx}%/회·코인 벌이 {int(lo_)}~{int(hi_)}/h)'
+        return ' '.join(out) + f' (건설 간격 {per / 3600:.1f}h 실측 {len(dif)}·링 평균 {rmx:.0f}%/회·코인 벌이 {int(lo_)}~{int(hi_)}/h)'
     except Exception as e: return f'? ({e})'
 
 
@@ -1647,14 +1680,19 @@ def main(dur):
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
             main.offb = getattr(main, 'offb', 0) or time.time()
-            if time.time() - main.offb > 5 and dim_ok(im): continue
+            if time.time() - main.offb > 5 and (tap_text(im) or dim_ok(im)): continue
             if time.time() - main.offb > 120 and getattr(main, 'offb_warn', 0) != main.offb:  # 코디 20:2x: '판 아님' 2분 → 화면 저장 + 경보
                 main.offb_warn = main.offb; f_ = T + time.strftime('offboard_%m%d_%H%M.jpg'); cv2.imwrite(f_, cv2.resize(im, (1472, 920))); w_ = f'판이 2분째 가려짐 — 화면 {f_}'; log(w_)
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC ' + w_ + '\n')
                 try: subprocess.Popen(['bash', T + 'gem_notify.sh', w_, 't1 MC 판 가림 경보'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 except Exception as e: log('notify fail', e)
             if time.time() - main.offb > 20 and time.time() - getattr(main, 'offb_back', 0) > 30:
-                main.offb_back = time.time(); sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
+                main.offb_back = time.time()
+                g_ = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int); same_ = getattr(main, 'offb_img', None) is not None and np.abs(g_ - main.offb_img).mean() < 12; main.offb_img = g_; main.offb_n = getattr(main, 'offb_n', 0) + 1 if same_ else 0
+                if main.offb_n and main.offb_n % 3 == 2:  # 코디 21:0x: BACK 2회에도 같은 화면 → 가운데 탭 1회(₩·보석·광고 글자 없을 때만)
+                    priceguard._cache.clear(); t_ = ocr(im, 1470, 920, 900, 800) or ''
+                    if not (GEM_BAD.search(t_) or re.search(r'보석|젬|영상', t_)): sh('input tap 1470 920'); log('same screen after BACK x2 -> center tap', t_[:30]); time.sleep(2); continue
+                sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
         else: main.offb = 0
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
         if getattr(main, 'hsh', None) is not None and np.abs(hsh - main.hsh).mean() < 3:
