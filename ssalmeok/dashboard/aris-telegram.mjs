@@ -118,14 +118,18 @@ function summaryBlocks(r) {
     '', '💰 <b>적립 (전날 대비)</b>', ...r.balances.map(balanceLine),
     ...(r.highlights.length ? ['', '⭐ <b>오늘 주요</b>', ...r.highlights.map((h) => `· ${esc(h)}`)] : []),
     '', '🎮 <b>게임 진행</b>', ...r.games.map((g) => `· ${esc(g)}`),
+    ...(r.contest ? ['', `🏆 <b>${esc(r.contest.name)}</b>`, ...r.contest.lines.map(contestLine)] : []),
     '', '⚠️ <b>사용자 할 일</b>', ...r.todo.map((t) => `· ${esc(t)}`),
   ];
 }
+
+const contestLine = (l) => (/^[▓░]+ \d+%/.test(l) ? l.replace(/^([▓░]+ \d+%)(.*)$/, (_, b, rest) => `<code>${b}</code>${esc(rest)}`) : /^📅 발표 예정$/.test(l) ? `<i>${esc(l)}</i>` : /^(D-|🎉|✖)/.test(l) ? hl(esc(l)).replace(/^(🎉 입상:|✖ 탈락:)/, '<b>$1</b>') : `· ${hl(esc(l))}`);
 
 function morningBlocks(r) {
   const out = [`🌅 <b>${esc(r.title)}</b>`, `<i>한 줄 총평:</i> ${hl(esc(r.headline))}`];
   for (const sec of r.sections) {
     out.push('', `${sec.icon} <b>${esc(sec.name)}</b>`);
+    if (sec.icon === '🏆') { out.push(...sec.lines.map(contestLine)); continue; }
     sec.lines.forEach((l, i) => {
       const b = sec.bars?.[i];
       const name = b?.name && l.startsWith(b.name) ? b.name : '';
@@ -162,6 +166,6 @@ if (args.includes('--test')) {
 } else if (args.includes('--morning')) {
   const v = args[args.indexOf('--morning') + 1];
   const day = v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : (() => { const y = new Date(Date.now() - 86400000); return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`; })();
-  await send(morningReport(day, { screenshot: !dryRun }));
+  await send(morningReport(day, { screenshot: !dryRun, commit: false }));
 } else if (args.includes('--summary')) await send(dailySummary(new Date(), { screenshot: !dryRun }));
 else await run({ send, state: STATE, loop, dryRun });

@@ -208,7 +208,7 @@ export function dailySummary(now = new Date(), { screenshot = true } = {}) {
     balances: balanceRows(prevDay ? snaps[prevDay] : {}, false),
     stats: [`오늘 응모 약 ${entries}건`, `보고 ${today.length}줄`, ...group(today).map((s) => `${s.icon} ${s.name} ${s.items.length}`)],
     highlights: today.filter((x) => x.highlight).map((x) => `[${x.lane || '기타'}] ${x.short}`).slice(-8),
-    games, todo, sections: [],
+    games, todo, sections: [], contest: contestResults(ymd(now), ymd(now)),
     images: shot ? [{ path: shot, caption: `${mmdd(now)} 현황판` }] : [],
   };
 }
@@ -225,7 +225,7 @@ export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, 
     if (!dryRun) writeState(stateFile, st);
     if (now.getHours() >= morningHour && st.morning !== ymd(now)) {
       const y = ymd(new Date(now.getTime() - 86400000));
-      await send(morningReport(y, { screenshot: !dryRun }));
+      await send(morningReport(y, { screenshot: !dryRun, commit: !dryRun }));
       st.morning = ymd(now);
       if (!dryRun) writeState(stateFile, st);
     }
@@ -272,7 +272,7 @@ function decisionLines(md) {
   return out;
 }
 
-export function morningReport(day /* YYYY-MM-DD */, { screenshot = true } = {}) {
+export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit = false } = {}) {
   const d = new Date(`${day}T12:00:00`);
   const md = mmdd(d);
   const next = new Date(d.getTime() + 86400000);
@@ -341,9 +341,10 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true } = {}) 
     { icon: '🎮', name: '태블릿', lines: tablet },
     { icon: '📦', name: '생산 판매처', lines: (secs.sell?.rows || []).map(rowText).concat(secs.sell?.more ? [`… 외 ${secs.sell.more}건`] : []) },
     { icon: '📝', name: '공모/이벤트', lines: events },
+    contestResults(day, nd, { commit }),
     { icon: '📅', name: `오늘(${mmdd(next)}) 할 일`, lines: todayTodo },
     { icon: '⚠️', name: '사용자 결정 대기', lines: user },
-  ].map((s) => ({ ...s, lines: s.lines.map(clean) })).filter((s) => s.lines.length);
+  ].filter(Boolean).map((s) => ({ ...s, lines: s.lines.map(clean) })).filter((s) => s.lines.length);
   return { kind: 'morning', day, title: `${md} 하루 정리 (아침 리포트)`, headline, sections, images: shot ? [{ path: shot, caption: `${md} 마감 기준 현황판` }] : [] };
 }
 const money_ = (v, u) => money(v, u);
@@ -360,4 +361,78 @@ export function morningMarkdown(r) {
     out.push('');
   }
   return out.join('\n');
+}
+
+// ── 🏆 응모 결과: reports/공모전/results.json (contests 워커가 만든다). 없으면 null → 섹션 생략 ──
+export const RESULTS = process.env.ARIS_RESULTS || path.join(REPO, 'reports', '공모전', 'results.json');
+const RESULTS_PREV = path.join(HERE, '.aris-results-prev.json');
+const pick = (o, ...ks) => { for (const k of ks) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; };
+const normStatus = (s) => {
+  s = String(s ?? '');
+  if (/입상|당첨|수상|선정|won|win|prize|award/i.test(s)) return 'won';
+  if (/탈락|낙선|미선정|lost|lose|fail|reject/i.test(s)) return 'lost';
+  if (/미확인|확인 필요|unknown|unchecked|unclear/i.test(s)) return 'unknown';
+  return 'waiting';
+};
+const normDate = (v, year) => {
+  if (!v) return null;
+  const s = String(v);
+  let m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  m = s.match(/(\d{1,2})\/(\d{1,2})/);
+  return m ? `${year}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : null;
+};
+
+// day: 결과 변화를 볼 날(YYYY-MM-DD), ref: D-day 기준일. commit 이면 상태 스냅샷을 갱신(중복 알림 방지).
+export function contestResults(day, ref, { commit = false } = {}) {
+  let j;
+  try { j = JSON.parse(fs.readFileSync(RESULTS, 'utf8')); } catch { return null; }
+  const year = +day.slice(0, 4);
+  const list = (Array.isArray(j) ? j : pick(j, 'items', 'entries', 'results', 'list')) || [];
+  const items = list.map((x, i) => ({
+    key: String(pick(x, 'id', 'no', '번호') ?? pick(x, 'name', 'title', '이름', '공모명') ?? i),
+    name: clean(String(pick(x, 'name', 'title', '이름', '공모명', 'contest') ?? '이름 없음')),
+    status: normStatus(pick(x, 'status', 'state', 'result', '상태', '결과')),
+    prize: pick(x, 'prize', 'reward', '경품', '상금', 'award'),
+    announce: normDate(pick(x, 'announce', 'announce_date', 'announceDate', 'announced_on', 'result_due', '발표', '발표일'), year),
+    decided: normDate(pick(x, 'result_date', 'resultDate', 'decided', 'decided_at', 'checked', 'checked_at', 'updated', 'updated_at', '결과일'), year),
+  }));
+  const s = pick(j, 'summary', '요약') || {};
+  const cnt = (st) => items.filter((x) => x.status === st).length;
+  const n = {
+    total: items.length || +pick(s, 'total', '총', '총응모') || 0,
+    waiting: items.length ? cnt('waiting') : +pick(s, 'waiting', 'pending', '대기') || 0,
+    won: items.length ? cnt('won') : +pick(s, 'won', 'win', '입상') || 0,
+    lost: items.length ? cnt('lost') : +pick(s, 'lost', '탈락') || 0,
+    unknown: items.length ? cnt('unknown') : +pick(s, 'unknown', '미확인') || 0,
+  };
+  const prizeTotal = pick(s, 'prize_total', 'prizeTotal', '경품합계', '경품 합계');
+
+  // 바뀐 결과: 결과일이 그날인 것 + 지난 스냅샷 대비 상태가 바뀐 것
+  let prev = {};
+  try { prev = JSON.parse(fs.readFileSync(RESULTS_PREV, 'utf8')); } catch {}
+  const changed = new Map();
+  for (const x of items) {
+    if (x.status === 'waiting' || x.status === 'unknown') continue;
+    const was = prev.statuses?.[x.key];
+    if (x.decided === day || (prev.statuses && was !== undefined && was !== x.status)) changed.set(x.key, x);
+  }
+  if (commit && prev.date !== ref) {
+    fs.writeFileSync(RESULTS_PREV, JSON.stringify({ date: ref, statuses: Object.fromEntries(items.map((x) => [x.key, x.status])) }, null, 1));
+  }
+
+  const decidedN = n.won + n.lost;
+  const rate = decidedN ? (n.won / decidedN) * 100 : 0;
+  const dd = (d) => Math.round((new Date(`${d}T12:00:00`) - new Date(`${ref}T12:00:00`)) / 86400000);
+  const soon = items.filter((x) => x.status === 'waiting' && x.announce && dd(x.announce) >= 0 && dd(x.announce) <= 7)
+    .sort((a, b) => a.announce.localeCompare(b.announce)).slice(0, 5)
+    .map((x) => `${dd(x.announce) ? `D-${dd(x.announce)}` : 'D-DAY'} ${x.announce.slice(5).replace('-', '/')} ${x.name}`);
+  const lines = [
+    `총 ${n.total}건 · 대기 ${n.waiting} · 입상 ${n.won} · 탈락 ${n.lost} · 미확인 ${n.unknown}${prizeTotal ? ` · 경품 ${prizeTotal}` : ''}`,
+    `${bar(rate)} 입상률 (결과 나온 ${decidedN}건 중 ${n.won})`,
+    ...[...changed.values()].sort((a, b) => (a.status === 'won' ? 0 : 1) - (b.status === 'won' ? 0 : 1)).map((x) => (x.status === 'won' ? `🎉 입상: ${x.name}${x.prize ? ` — ${x.prize}` : ''}` : `✖ 탈락: ${x.name}`)),
+    ...(changed.size ? [] : ['새로 나온 결과 없음']),
+    ...(soon.length ? ['📅 발표 예정', ...soon] : []),
+  ].map(clean);
+  return { icon: '🏆', name: '응모 결과', lines, counts: n };
 }
