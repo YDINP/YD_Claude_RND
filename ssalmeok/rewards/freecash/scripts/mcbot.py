@@ -1544,6 +1544,7 @@ def main(dur):
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now <= 2 and near1 and sa_turn(): continue  # 코디 10:0x: 에너지 0~2 면 near1 이어도 생산 불가 → SA 턴
+        matg_ = bool(BUILD.get('mat_short')) and coin_now() >= (BUILD.get('need') or 1e9)  # 코디 15:3x: 건설 재료 생산(공구 상자)은 에너지 안 씀 → 에너지 낮아도
         th_ = 5 if (getattr(main, 'fscore', 0) >= 10 or os.path.exists(T + 'sa.off') or time.time() < getattr(main, 'sa_next', 0)) else 20  # 코디 15:0x: SA 턴 불가(sa.off·쿨다운)면 완충 둘 이유 없음  # 코디 14:5x 결정: 집중 카드 점수 ≥10 이면 완충 20→5(바로 생산, SA 턴은 5 미만에서)
         if en_now is not None and en_now < th_ and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
@@ -1551,12 +1552,15 @@ def main(dur):
             if sa_turn(): continue  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 구간 = SA 턴(복귀 기준 MC 40)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
-        if gens and free > 0 and en_now is not None and (en_now >= th_ or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
+        if gens and free > 0 and en_now is not None and (en_now >= th_ or (near1 and en_now > 0) or matg_):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
+            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k, '')) for k in GENS) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
+                main.tbox_at = time.time(); sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
+            if matg_ and en_now < th_: gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]  # 에너지 부족 구간엔 공구 상자만
             pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if BUILD.get('mat_short') and coin_now() >= (BUILD.get('need') or 1e9) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
