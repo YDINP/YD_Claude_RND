@@ -29,7 +29,9 @@
 1. **Apify 유료화 (12/15 확인)**: console.apify.com → 왼쪽 **Billing** → 위 탭 **Subscription** 맨 아래에 「Payment methods — No payment method found [Add new]」와 「Billing details — Not set [Edit]」가 있음. 이 둘(결제 카드 등록 + 청구지 주소·이름)을 채워야 액터 Publishing > Monetization 의 「Set up monetization」 버튼이 열림. 지급 계좌(PayPal 등)는 그 다음 단계에서 묻는 것으로 보임 — 아직 화면에 없음. 무료 플랜은 그대로 둘 것(Upgrade 누르지 않기), 카드 등록 뒤 Billing > Limits 에서 월 사용 한도 확인.
 2. 끝나면 코디에 「Apify 카드·청구지 입력함」이라고만 알려 주면 에이전트가 액터 4종에 가격(14일 뒤 효력)을 넣음.
 3. **Adobe Stock 2차 30개 제출 마무리**: ego 작업 공간 «adobe batch2 1215» 에 «Verify you are a human» 고양이 그림 CAPTCHA 가 떠 있음 → 고르고 Verify (약관 두 칸은 이미 체크). 1차는 승인 15·심사 중 15·거절 0.
-4. **Freepik(Magnific) 기여자 신청**: ego 작업 공간 «freepik apply 1215» 에 신청서가 채워져 있음(이름·포트폴리오 https://stock.adobe.com/contributor/213810704/yongjin ·소개 448자). 약관 체크 후 **Send application** 만 누르면 됨. 소개 문구: «Independent vector designer from South Korea. I make seamless traditional pattern series: Japanese and Korean motifs (shippo, seigaiha, asanoha, kikko, bojagi, hishi, kagome, Korean window lattice) plus art deco and mid-century designs. Every pattern is drawn with my own code as clean, fully editable vector geometry; no generative AI is used. Each tile repeats perfectly at 16+ MP. Portfolio: https://stock.adobe.com/contributor/213810704/yongjin»
+4. **Freepik(Magnific) 기여자 신청**: ego 작업 공간 «adobe ai label 1215» 에 신청서가 다시 채워져 있음(12/15 AI 표기 결정 반영: «No AI» 문구를 «AI 코딩 도우미로 짠 코드로 생성, AI-generated 로 표기» 로 고침, 482자). 약관 체크 후 **Send application** 만 누르면 됨.
+
+> **12/15 사용자 결정 — AI 표기**: 에이전트가 짠 코드로 만든 그림·벡터는 모든 판매처에서 «AI 생성»으로 표기한다(Adobe «Created using generative AI tools» 체크, Freepik AI 태그, LINE «Use of AI»). Adobe 는 제목에 «generative AI» 같은 말을 넣지 말라는 규칙이라 제목은 그대로 둔다. 이미 올린 60개는 지원 문의 ADB-48555928-C1G7 로 표기 추가 요청 중.
 
 ## 사용자 결정 대기 (게이트)
 
