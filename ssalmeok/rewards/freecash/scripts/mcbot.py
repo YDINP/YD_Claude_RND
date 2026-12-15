@@ -941,6 +941,7 @@ def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스�
 
 def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 단계부터 1순위, 그 밖은 낮은 레벨부터
     o = ORDER['name']
+    if BUILD.get('mat_short') and MATR.search(n or ''): return (-1, LVL.get(n, 0))  # 코디 15:0x: 건설 재료(목재·볼트 Lv5) 합치기가 카드보다 먼저(건설=경험치)
     for ch in CHAINS:
         if o in ch and canon(n) in ch and ch.index(canon(n)) < ch.index(o): return (0, -ch.index(canon(n)))
     return (1, LVL.get(n, 9))
@@ -1543,7 +1544,7 @@ def main(dur):
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
         if en_now is not None and en_now <= 2 and near1 and sa_turn(): continue  # 코디 10:0x: 에너지 0~2 면 near1 이어도 생산 불가 → SA 턴
-        th_ = 5 if getattr(main, 'fscore', 0) >= 10 else 20  # 코디 14:5x 결정: 집중 카드 점수 ≥10 이면 완충 20→5(바로 생산, SA 턴은 5 미만에서)
+        th_ = 5 if (getattr(main, 'fscore', 0) >= 10 or os.path.exists(T + 'sa.off') or time.time() < getattr(main, 'sa_next', 0)) else 20  # 코디 15:0x: SA 턴 불가(sa.off·쿨다운)면 완충 둘 이유 없음  # 코디 14:5x 결정: 집중 카드 점수 ≥10 이면 완충 20→5(바로 생산, SA 턴은 5 미만에서)
         if en_now is not None and en_now < th_ and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if gem_energy(): continue  # 코디 23:5x: 회복 대기면 무료 보석 10 → 에너지 100 먼저
