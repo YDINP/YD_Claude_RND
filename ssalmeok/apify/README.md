@@ -28,6 +28,15 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 
 약점: 구매자가 data.go.kr 키를 직접 받아야 한다(BYO 키). 해외 구매자에게는 이게 진입 장벽이다. README 에 영문 발급 절차를 넣었다. «키 없이 바로 쓰기»(우리 키 공유)는 개발계정 일 1,000건 한도와 재배포 조건을 확인한 뒤 2차로 검토(코디 결정 12/15).
 
+## 12/15 노출 개선 (코디 체크: 4종 모두 공개지만 검색 상위 50 밖·사용자 0·1호 첫 실행 Failed)
+
+- **키 없이 실행해도 성공(Succeeded)**: 키가 없거나 거부되면 안내 1건(`type: info`, 키 받는 법) + 실데이터 샘플 5건(`_sample: true`, 12/15 스냅샷 `my_actor/sample_data.json`)을 내고 정상 종료. 실패율이 품질 점수를 깎기 때문. 샘플은 무과금(이벤트 없음).
+- **제목·설명(SEO)**: 영어 검색어 위주로 바꿈 — 「Korea Tourism API (KTO TourAPI) Scraper - Festivals & Hotels」, 「Korean Medical Tourism Hospitals & Clinics Scraper」, 「Korea Tourist Statistics - Visitors by Region (KTO Data)」, 「Korea Spa & Wellness Scraper - K-beauty Spa, Hot Springs」. 설명에 Korea travel·Seoul·Busan·Jeju·K-beauty·plastic surgery·festivals·hotels 등. 카테고리는 actor.json 에 TRAVEL(+LEAD_GENERATION) 넣었으나 공개 API 상 아직 빈 값(Apify 자동 배정 대기).
+- **Prefill**: 입력 화면 기본값을 바로 의미 있는 예시로(영문 축제+상세, 서울 의료기관+상세, 외국인 월 합계, 온천+상세). 키 칸 설명은 「비워 두면 샘플 5건」.
+- **README 첫 문단**: 「Try it in one click」 + 사용 예 한 줄 + 실제 출력 1건.
+- **성공 Run 기록**: 4종 모두 콘솔에서 키 없이 1회 실행 → 「Actor succeeded with 6 results」(12/15 10:3x~10:5x). 빌드: tourism 0.0.4, medical 0.0.4, stats 0.0.4, wellness 0.0.2.
+- 배포 함정 추가: Web IDE 에서 Ctrl+A 가 편집기에 안 먹으면 붙여넣기가 기존 글 뒤에 이어 붙는다(빌드 실패). `editor.focus()+setSelection(전체)` 후 붙여넣고 값 일치까지 확인, 저장 전 2.5초 대기.
+
 ## 2·3호 (12/15 코디 지시 「첫 달 기다리지 말고 액터 수를 늘려라」)
 
 선정 조건: 공공누리·이용허락범위 제한 없음 + Apify 스토어에 같은 대상이 없거나 사용자 1~2명 + 해외 구매자 수요(영문 데이터 또는 B2B 리서치). 스토어 검색 「korea medical tourism / medical tourism / korea hospital」에 한국 의료관광 액터 0, 「korea tourism statistics / korea visitors」에 0. (캠핑장 `ovelu/korea-camping-sites`, 두루누비 `ovelu/korea-walking-trails` 는 이미 있어 제외.)
