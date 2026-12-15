@@ -150,6 +150,7 @@
 
 ## 태블릿1 메모리·앱 종료 규칙 (12/14 13:5x 사용자 승인)
 - `am kill` 허용: 백그라운드일 때 Chrome·토이(일일 뒤)·설정 앱·apkpure·Play 스토어·Mistplay·헌터W, 그리고 머지 캠프(MC). force-stop 은 전부 금지.
+- 슈퍼마켓 어페어(SA, `com.potatoplay.supermarketaffairs`) `am kill` 허용(2026-12-15 코디 결정): 홈으로 보내 백그라운드가 된 뒤 `am kill` → `am start`(또는 monkey 실행). 광고·결제 화면 중엔 금지, force-stop·데이터 삭제 금지. 튜토리얼 정지(어둡게 덮이고 탭 무반응) 풀기용 — 1회 시도로 안 풀리면 아이콘 주변 크롭 저장하고 SA 하루 쉬기(`t1/sa.off`).
 - Play 스토어처럼 화면(task)이 남아 `am kill` 이 안 먹으면 최근 앱에서 그 task 만 제거(`dumpsys activity recents` 로 id → `am stack remove <id>`) 뒤 `am kill`. MC task 는 제거하지 않음.
 - MC 재시작: mcbot `mc_recycle()` — MC PSS 2GB 넘으면(최소 1시간 간격, 10분마다 잼) 판 화면에서 HOME → `am kill` MC → `am start` MC → 판 복귀 확인. 전후 MC PSS·여유 MB 를 decision.log 에 남김. 즉시 1회는 `t1/mc.recycle_now` 파일.
 - 헌터W 는 12/14 13:41 부터 MC L37 마감(12/19)까지 중지: `t1/hwbot.hold`·`noah_reset.hold`·`dungeon_daily.hold`. 이 동안 mcbot 은 에너지 0 이어도 헌터W 로 양보하지 않음.

@@ -96,11 +96,13 @@ def on_board(im):  # 판 화면 = 아래 밝은 정보 줄 + 판 왼쪽 주황 �
 
 def finger(im):  # 튜토리얼 손가락 = 빨간 손톱 + 오른쪽 아래 살색 → 손톱 끝(왼쪽 위) 좌표
     h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); m = cv2.inRange(h, (0, 170, 150), (8, 255, 255)) | cv2.inRange(h, (172, 170, 150), (180, 255, 255)); m[1650:] = 0
+    best = None
     for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
-        if 150 < cv2.contourArea(c) < 1200:
+        a = cv2.contourArea(c)
+        if 150 < a < 1200:
             x, y, w, hh = cv2.boundingRect(c)
-            if cv2.inRange(h[y:y + 120, x:x + 120], (5, 40, 170), (25, 160, 255)).mean() / 255 > 0.4: return x + w // 2 - 15, y + hh // 2 - 15
-    return None
+            if cv2.inRange(h[y:y + 120, x:x + 120], (5, 40, 170), (25, 160, 255)).mean() / 255 > 0.25 and (best is None or a > best[0]): best = (a, x + w // 2 - 15, y + hh // 2 - 15)  # 어두운 화면에선 살색 0.33
+    return best[1:] if best else None
 
 
 def deliver(im):  # 손님 머리 위 초록 납품 버튼(손님 줄 y 150~340, x 740~1700 — 오른쪽 위 우편·설정 아이콘 제외)
