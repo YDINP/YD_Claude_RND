@@ -1,0 +1,142 @@
+# Supermarket Affairs – Merge(com.potatoplay.supermarketaffairs) — 코디 12/15 08:3x: MC 에너지 고갈 구간 턴용.
+# 세로 게임이 가로 화면 가운데(x 736~2208). 판 7x9, 칸 중심 (1126+114i, 504+115.2j). 아래 배너 광고(y>1650)는 절대 안 누름.
+# 한 루프: 가드(광고·스토어·결제) → 창(권한 Deny·계속) → 납품(손님 초록 버튼) → 같은 그림 합치기 → 생산기 탭(에너지 있을 때).
+# 끝: 에너지 0·시간 초과·sa.stop 파일. 끌기는 motionevent 만 먹음.
+import os, re, subprocess, sys, time
+import cv2, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import priceguard
+
+ADB = 'adb'; PKG = 'com.potatoplay.supermarketaffairs'
+T = 'D:/Temp/freecash-work/t1/'; REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
+XS = [1126 + 114 * i for i in range(7)]; YS = [504 + int(115.2 * j) for j in range(9)]
+BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|설치|다운로드|Install|Play')
+
+
+def log(*a):
+    print(time.strftime('%H:%M:%S'), *a, flush=True)
+
+
+def sh(c):
+    subprocess.run([ADB, 'shell', c], timeout=30)
+
+
+def top():
+    return subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout
+
+
+def shot():
+    b = subprocess.run([ADB, 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+    im = cv2.imdecode(np.frombuffer(b, np.uint8), 1) if b else None
+    return im if im is not None and im.shape[:2] == (1840, 2944) else None
+
+
+def ocr(im, x, y, rx, ry):
+    priceguard._cache.clear()
+    return priceguard.price_near(x, y, rx, ry, img=im, log=lambda *a: None, pat=re.compile(r'.+')) or ''
+
+
+def ref(name):
+    return cv2.imdecode(np.fromfile(os.path.join(REF, name), np.uint8), 1)
+
+
+GEN = ref('sa_gen.png')
+
+
+def cell(im, i, j):
+    return im[YS[j] - 40:YS[j] + 40, XS[i] - 40:XS[i] + 40]
+
+
+def kind(c):  # 빈칸(완전 평평) / 상자(갈색 잠금 상자, 무늬 약함) / 생산기(번개 상자) / 물건
+    g = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY); lap = cv2.Laplacian(g, cv2.CV_64F).var()
+    if lap < 50: return 'empty'
+    if float(cv2.matchTemplate(c, GEN, cv2.TM_CCOEFF_NORMED).max()) > 0.8: return 'gen'  # 생산기 왼쪽 위 1/4(손가락 안내가 가리지 않는 부분)
+    if lap < 1400 and cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean() < 100: return 'crate'
+    return 'item'
+
+
+def sim(a, b):
+    return float(cv2.matchTemplate(a, b[12:68, 12:68], cv2.TM_CCOEFF_NORMED).max())
+
+
+def drag(a, b):
+    (x1, y1), (x2, y2) = (XS[a[0]], YS[a[1]]), (XS[b[0]], YS[b[1]])
+    cmd = f'input motionevent DOWN {x1} {y1}; sleep 0.4'
+    for k in range(1, 7): cmd += f'; input motionevent MOVE {x1 + (x2 - x1) * k // 6} {y1 + (y2 - y1) * k // 6}; sleep 0.08'
+    sh(cmd + f'; sleep 0.5; input motionevent UP {x2} {y2}')
+
+
+def energy(im):  # 위 '98/100' 의 앞 숫자(세 번 이어 붙여 읽기)
+    c = cv2.resize(im[25:70, 1000:1140], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC); row = np.hstack([c, c, c])
+    pad = np.full((300, 1400, 3), int(im[27, 1002].mean()), np.uint8); h, w = row.shape[:2]; pad[80:80 + h, 80:80 + w] = row
+    v = re.findall(r'(\d+)\s*/\s*100', ocr(pad, 80 + w // 2, 80 + h // 2, w // 2 + 30, h // 2 + 20))
+    return int(max(set(v), key=v.count)) if v else None
+
+
+def guard(im):  # 광고·스토어·결제 화면이면 손 안 대고 뒤로(광고는 끝날 때까지 기다림)
+    t = top()
+    if re.search(r'vending', t): sh('input keyevent 4'); log('guard: Play store -> BACK'); time.sleep(2); return True
+    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource|mbridge|bytedance', t, re.I): log('guard: ad on top -> wait'); time.sleep(5); return True
+    if PKG not in t: sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); log('guard: SA not front -> start'); time.sleep(8); return True
+    return False
+
+
+def dialogs(im):
+    t = ocr(im, 1472, 900, 520, 300)
+    if re.search(r'installed|TryingRead|Allow', t): sh('input tap 1258 1128'); log('dialog: read installed apps -> Deny'); time.sleep(1.5); return True  # 선택 권한은 거부
+    if BAD.search(t): sh('input keyevent 4'); log('dialog: price/ad text -> BACK', t[:30]); time.sleep(1.5); return True
+    if re.search(r'계속하려면|클릭하세요|Tap', t): sh('input tap 1472 1130'); log('dialog: continue'); time.sleep(1.5); return True
+    return False
+
+
+def on_board(im):  # 판 화면 = 아래 밝은 정보 줄 + 판 왼쪽 주황 테두리(가게 화면엔 없음)
+    bar = im[1540:1580, 1300:1700].reshape(-1, 3).mean(0); fr = im[700:900, 1062:1072].reshape(-1, 3).mean(0)
+    return bool((bar > 190).all() and fr[0] > 150 and fr[2] < 120)  # 판 바깥 진한 파랑
+
+
+def deliver(im):  # 손님 머리 위 초록 납품 버튼(손님 줄 y 150~340, x 740~1700 — 오른쪽 위 우편·설정 아이콘 제외)
+    h = cv2.cvtColor(im[150:340, 740:1700], cv2.COLOR_BGR2HSV); m = cv2.inRange(h, (45, 120, 120), (75, 255, 255))
+    cs = [cv2.boundingRect(c) for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 1500 < cv2.contourArea(c) < 20000]
+    for x, y, w, hh in cs:
+        if 1.1 < w / hh < 3.5:
+            if BAD.search(ocr(im, 740 + x + w // 2, 150 + y + hh // 2, w // 2 + 20, hh // 2 + 10)): continue
+            sh(f'input tap {740 + x + w // 2} {150 + y + hh // 2}'); log('deliver', 740 + x + w // 2, 150 + y + hh // 2); time.sleep(2.5); return True
+    return False
+
+
+def main(secs):
+    t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None
+    while time.time() - t0 < secs and not os.path.exists(T + 'sa.stop'):
+        im = shot()
+        if im is None: time.sleep(2); continue
+        if guard(im) or dialogs(im): continue
+        if not on_board(im):  # 가게 화면·우편 등 → 계산대 아이콘으로 판 들어가기, 2번 안 되면 뒤로
+            nb = getattr(main, 'nb', 0) + 1; main.nb = nb
+            if nb % 3 == 0: sh('input keyevent 4'); log('not board -> BACK')
+            else: sh('input tap 2124 1556'); log('not board -> register icon')
+            time.sleep(3); continue
+        main.nb = 0
+        if deliver(im): n_d += 1; continue
+        ks = {(i, j): kind(cell(im, i, j)) for i in range(7) for j in range(9)}
+        items = [k for k, v in ks.items() if v == 'item']; done = False
+        for a_i, a in enumerate(items):  # 같은 그림 두 칸 → 끌어 합치기(30분 안에 실패한 쌍은 건너뜀)
+            for b in items[a_i + 1:]:
+                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.88: continue
+                drag(a, b); time.sleep(1.5); im2 = shot()
+                ok = im2 is not None and kind(cell(im2, *a)) == 'empty'
+                tried[(a, b)] = time.time() + (5 if ok else 1800); n_m += ok; log('merge', a, '->', b, 'ok' if ok else 'no'); done = True; break
+            if done: break
+        if done: continue
+        e = energy(im); e_last = e if e is not None else e_last
+        free = sum(1 for v in ks.values() if v == 'empty'); gens = [k for k, v in ks.items() if v == 'gen'] or getattr(main, 'gens', [])
+        main.gens = gens  # 생산 연출·손가락 안내가 생산기를 가리면 직전 위치 사용
+        if e_last == 0: log('energy 0 -> end'); break
+        if gens and free > 0:
+            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); n_p += 1; log('produce', g, 'energy', e_last, 'free', free); time.sleep(1.5); continue
+        log('idle: free', free, 'gens', len(gens), 'energy', e_last); time.sleep(5)
+    log('end merges', n_m, 'produce', n_p, 'deliver', n_d, 'energy', e_last)
+    open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')
+
+
+if __name__ == '__main__':
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 1200)
