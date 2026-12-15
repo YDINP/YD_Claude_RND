@@ -683,27 +683,28 @@ def mc_recycle(force=False, early=False):  # 코디 13:5x 사용자 승인: MC P
 try: EN100 = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_en100.png'), np.uint8), 1)
 except Exception: EN100 = None
 GEM_BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|Google|Play')  # 코디 04:0x: ₩·원·$·구매·결제·패키지 하나라도 있으면 취소
-def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
-    if EN100 is None or os.path.exists(T + 'mc_gem.hold') or time.time() < getattr(gem_energy, 'next', 0): return False
+def gem_energy(plan=None):  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
+    gem_energy.why = 'skip'; gem_energy.price = None  # plan = {'price': 정확히 이 가격일 때만, 'emax': 에너지 상한} — 코디 19:4x 예약 구매(mc_gem.hold 는 그대로 두고 이 호출만 허용)
+    if EN100 is None or (os.path.exists(T + 'mc_gem.hold') and not plan) or (time.time() < getattr(gem_energy, 'next', 0) and not plan): return False
     gem_energy.next = time.time() + 300
     rd = lambda im_, x: ((en_ocr(im_) if x == 1240 else re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '')) or [None])[0]
     im = shot(None)  # 코디 03:3x: 스트림 프레임에선 에너지 '19' 판독 실패(read fail 61 None) → 원본 screencap
     if im is None or not on_board(im): return False
     priceguard._cache.clear(); e0 = rd(im, 1240) or (str(main.en_last) if getattr(main, 'en_last', None) is not None else None)
     g0 = num_ocr(im, 1415, 35, 1520, 75)  # 06:1x: 화면에서 직접(세 번 이어 붙여 OCR)
-    if g0 is None:
+    if g0 is None and not plan:
         try: g0 = int(open(T + 'mc_gems.txt').read().split()[0])
         except Exception: g0 = None
     if g0 is None or e0 is None: log('gem energy: read fail', g0, e0); return False
     if int(g0) < 10: open(T + 'mc_gem.hold', 'w').write(f'gems {g0}'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 {g0} < 10 → 보석 충전 중단(mc_gem.hold)\n'); return False
-    if int(e0) >= 20: return False
+    if int(e0) >= (plan['emax'] if plan else 20): return False
     def close(why):
         s_ = shot(fresh=True); s_ is not None and cv2.imwrite(T + 'mc_gem_last.jpg', cv2.resize(s_, (1472, 920)))
         if s_ is not None and re.search(r'사용 *확인|확인버튼', ocr(s_, 1470, 760, 420, 80) or ''): sh('input tap 1268 1234'); time.sleep(1.5)  # 코디 04:1x: 확인 창은 BACK 으로 안 닫힘(03:58~04:10 갇힘) → 빨간 '취소'
         sh('input keyevent 4'); time.sleep(1.5)
         im3 = shot(fresh=True)
         if im3 is not None and not on_board(im3): sh('input tap 2876 200'); time.sleep(1.5)
-        log('gem energy:', why)
+        log('gem energy:', why); gem_energy.why = why
     sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); hit = None
     for _ in range(5):
         im2 = shot(fresh=True)
@@ -716,6 +717,11 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     priceguard._cache.clear(); lab = ocr(im2, hit[0] + 140, hit[1] + 252, 140, 30) or ''; btn = ocr(im2, hit[0] + 140, hit[1] + 345, 120, 40) or ''
     if '에너' not in lab or GEM_BAD.search(btn): close(f'label/button check fail {lab!r} {btn!r}'); return False
     price = num_ocr(im2, hit[0] + 130, hit[1] + 315, hit[0] + 220, hit[1] + 375, white=True)
+    gem_energy.price = price
+    if plan:
+        cv2.imwrite(T + time.strftime('gem_%m%d_%H%M_before.png'), im2)
+        if price != plan['price'] or price > g0: close(f'plan: price {price} != {plan["price"]} or > gems {g0}'); return False
+        plan['tap']()  # 탭 전에 시도 기록(중간에 죽어도 다시 안 삼)
     if price is None or price > g0:  # 코디 06:0x: 다음 가격이 보유 보석보다 크면 중단(가격 못 읽으면 안 누름)
         close(f'price {price} > gems {g0} -> stop'); open(T + 'mc_gem.hold', 'w').write(f'price {price} gems {g0}')
         open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보석 충전 중단: 에너지 100개 가격 {price} > 보유 보석 {g0} (mc_gem.hold)\n'); return False
@@ -728,6 +734,7 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
         sh('input tap 1672 1234'); time.sleep(3); im4 = shot(None); priceguard._cache.clear()
         e1 = rd(im4, 1240) if im4 is not None else None; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
         if im4 is not None: cv2.imwrite(T + 'mc_gem_after2.jpg', cv2.resize(im4, (1472, 920)))
+    if plan and im4 is not None: cv2.imwrite(T + time.strftime('gem_%m%d_%H%M_after.png'), im4)
     ok = e1 is not None and int(e1) >= int(e0) + 90
     if not ok and GEM_BAD.search(mid or ''):
         close('price/ad text -> close'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 보석 충전 중 결제·광고 글자 → 닫음: {(mid or "")[:40]}\n'); open(T + 'mc_gem.hold', 'w').write('price'); return False
@@ -741,7 +748,36 @@ def gem_energy():  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 �
     g1 = (num_ocr(im5, 1415, 35, 1520, 75) if im5 is not None else None) or g1
     msg = f'MC 보석→에너지 충전: 보석 {g0}→{g1}(가격 {price}), 에너지 {e0}→{e2 or e1}'
     log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + msg + '\n')
-    main.en_last = int(e2 or e1 or e0); main.en_t = time.time(); return True
+    gem_energy.why = msg; main.en_last = int(e2 or e1 or e0); main.en_t = time.time(); return True
+
+
+def gem_step(st, day, hm, energy):  # 예약 구매 다음 단계(순수 함수): 살 가격·에너지 상한 또는 None. 12/16 은 10 → 20(에너지 60 미만) 두 번(보석 30), 그 뒤는 매일 초기화가 확인됐을 때만 하루 10 한 번
+    if hm < '00:05' or day < '12/16' or st.get('stop') == day: return None
+    n = len(st['tries']) if st.get('day') == day else 0
+    if day == '12/16': return (10, 999) if n == 0 else (20, 60) if n == 1 and energy is not None and energy < 60 else None
+    return (10, 60) if n == 0 and st.get('reset_ok') and energy is not None and energy < 60 else None
+
+
+def gem_plan():  # 코디 19:4x 승인: 자정 뒤 '에너지 100개' 예약 구매 — 봇이 혼자 실행, 결과는 decision.log + 코디 메시지
+    day = time.strftime('%m/%d')
+    if time.time() < getattr(gem_plan, 'next', 0): return False
+    try: st = json.load(open(T + 'mc_gemplan.json', encoding='utf-8'))
+    except FileNotFoundError: st = {}
+    step = gem_step(st, day, time.strftime('%H:%M'), getattr(main, 'en_last', None))
+    if not step: return False
+    if st.get('day') != day: st.update(day=day, tries=[], miss=0)
+    save = lambda: json.dump(st, open(T + 'mc_gemplan.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    def tap(): st['tries'].append(step[0]); st.update(reset_ok=True); save()
+    gem_plan.next = time.time() + 300; ok = gem_energy({'price': step[0], 'emax': step[1], 'tap': tap}); why, pr = gem_energy.why, gem_energy.price
+    if not ok and why == 'skip': return False  # 판이 아니거나 화면 숫자 판독 실패 — 상점을 안 열었음, 5분 뒤 다시
+    if not ok and pr is None and (st['miss'] + 1) < 3: st['miss'] += 1; save(); return True  # 가격을 못 읽음 → 안 삼, 5분 뒤 다시(3번까지)
+    if not ok: st['stop'] = day
+    if not ok and pr not in (None, 10) and not st['tries']: st['reset_ok'] = False
+    save(); txt = f'에너지 100개 예약 구매 {day} {len(st["tries"])}회째 가격 {pr}: ' + (why if ok else f'안 삼/실패({why}) → 오늘 중단') + f' · 화면 t1/gem_{time.strftime("%m%d")}_*.png'
+    log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
+    try: subprocess.Popen(['bash', T + 'gem_notify.sh', txt], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e: log('gem notify fail', e)
+    return True
 
 
 def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에서 영상 아이콘 없는 '무료!'(낡은 랜덤 상자 등)만 받기 — 영상(광고)·₩·가격 칸은 안 누름
@@ -1490,6 +1526,7 @@ def main(dur):
             main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
         if on_board(im) and time.strftime('%H') == '23' and disney_turn(): continue  # 코디 08:0x: 그날 Disney 출석 턴을 못 했으면 23시에 1회
         if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
+        if on_board(im) and gem_plan(): continue
         if on_board(im) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
