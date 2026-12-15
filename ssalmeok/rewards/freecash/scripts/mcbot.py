@@ -1458,6 +1458,7 @@ def main(dur):
         if en_now is not None and en_now < 20 and gem_energy(): continue  # 코디 06:0x: 1개 남은 카드(near1)가 있어도 에너지 20 미만이면 보석 충전 먼저
         near1 = bool(ORDER.get('cards')) and any(len([o for o in c if o in miss]) == 1 for c in ORDER.get('cards') or []) and len(miss) >= 1  # 코디 21:5x: 1개만 모자란 카드가 있으면 에너지 20 미만이어도 그 품목 생산에 집중
         if near1 and en_now is not None and 0 < en_now < 20: miss = [min((o for c in ORDER['cards'] for o in c if o in miss and len([x for x in c if x in miss]) == 1), key=lambda o: (gen_for(o) in ('추억', None), olv(o)))]  # 이야기(추억) 품목은 뒤로
+        if en_now is not None and en_now <= 2 and near1 and sa_turn(): continue  # 코디 10:0x: 에너지 0~2 면 near1 이어도 생산 불가 → SA 턴
         if en_now is not None and en_now < 20 and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if gem_energy(): continue  # 코디 23:5x: 회복 대기면 무료 보석 10 → 에너지 100 먼저
