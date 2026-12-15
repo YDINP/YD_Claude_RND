@@ -782,7 +782,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '새우 초밥', '연어 초밥', '연어 알 초밥', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 영화 표', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
@@ -1506,8 +1506,8 @@ def alike_order(n):  # 코디 19:3x: 이름이 조금 깨져 canon 이 놓쳐도
 def remain_cost(miss, have):  # 코디 19:3x: 품목 Lv n = 2^(n-1), 판에 있는(안 잠긴) 같은 계열 낮은 레벨만큼 뺀 '남은' 에너지. have = {이름: 개수}, 높은 품목부터 재료를 소모
     left = dict(have); tot = 0
     for o in sorted(miss, key=lambda o: -olv(o)):
-        ch = next((c for c in CHAINS if canon(o) in c), None); need = 2 ** (min(olv(o), 9) - 1) if gen_for(o) else 256
-        for i in range(min(olv(o), 9) - 2, -1, -1) if ch else ():
+        ch = next((c for c in CHAINS if canon(o) in c), None); need = 2 ** (min(olv(o), 10) - 1) if gen_for(o) else 256
+        for i in range(min(olv(o), 10) - 2, -1, -1) if ch else ():
             use = min(left.get(ch[i], 0), need // 2 ** i)
             left[ch[i]] = left.get(ch[i], 0) - use; need -= use * 2 ** i
         tot += need
@@ -1625,8 +1625,9 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if pv_ and v_ > pv_ + 600:
             v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
         if v_ is not None and COINS and v_ < 0.3 * COINS[-1][1]:  # 코디 20:4x: 458 → '45' 오독이 이력에 들어가 coin/h 545. 건설 탭 때는 COINS 를 비우므로, 이력이 있는데 70% 넘게 줄면 오독(같은 값이 6번 이어질 때만 인정)
+            cut_ = 0 <= COINS[-1][1] // 10 - v_ <= 1  # 06:13: 460 의 끝자리가 빠진 45 를 3번 읽고 받아들임 → 자릿수만 준 꼴은 건설 직후가 아니면 거부
             build_check.low = (build_check.low + [v_])[-3:] if hasattr(build_check, 'low') else [v_]
-            if build_check.low != [v_] * 3: log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
+            if build_check.low != [v_] * 3 or (cut_ and not BUILD.get('built')): log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
         else: build_check.low = []
         c = [str(v_)] if v_ is not None else []
     if c and int(c[0]) < 100000 and (not COINS or time.time() - COINS[-1][0] > 60 or COINS[-1][1] != int(c[0])):  # 코디 14:0x: 5~10초마다 쌓여 200개=20분뿐 → 1분 간격(값 바뀌면 즉시), 600개≈10h
@@ -2113,7 +2114,7 @@ def main(dur):
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
             tb_ = [i for i in (ORDER.get('tool') or []) if i in pool] if ORDER.get('spans') else []  # 04:47: 대기줄 공구 상자가 빠지면 카드가 156px 밀려 지금 화면·옛 자리로는 새우 튀김 카드를 놓치고 키위 3개로 감 → 카드 읽은 순간의 판정 사용
-            if ORDER.get('spans') and (coin_now() or 0) < (BUILD.get('need') or 0): tb_ = big_cards(tb_, pool, ORDER.get('coins') or [])  # 코디 05:07: 코인이 모자라면 코인 100+ 카드도 공구 상자 카드와 같은 순위, 필요량 적은 것부터
+            if ORDER.get('spans') and (coin_now() or 0) < (BUILD.get('need') or 0): tb_ = [i for i in big_cards(tb_, pool, ORDER.get('coins') or []) if ecost_(i) <= 150]  # 코디 05:07: 코인이 모자라면 코인 100+ 카드도 공구 상자 카드와 같은 순위, 필요량 적은 것부터
             if tb_:
                 pool = tb_; best = sorted(pool, key=lambda i: ecost_(i))[:1]
                 if time.time() - getattr(main, 'tblog_at', 0) > 600: main.tblog_at = time.time(); log('toolbox card first', [cards_[i] for i in tb_]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 공구 상자 주문 최우선: {[cards_[i] for i in tb_]}\n')
