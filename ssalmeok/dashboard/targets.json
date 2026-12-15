@@ -4,7 +4,7 @@
     {"name": "Freecash", "now": 14680, "unit": "원", "goal": 25000, "goal_label": "첫 출금 ₩25,000"},
     {"name": "TimeBucks", "now": 1.06, "unit": "$", "goal": 3.0, "goal_label": "$3 이상 평일 자동 지급"},
     {"name": "네이버 포인트", "now": 1444, "unit": "원", "goal": 0, "goal_label": "바로 사용 가능"},
-    {"name": "ySense", "now": 4.5, "unit": "$", "goal": 5.8, "goal_label": "PayPal €5 ($5.80)", "pending": true},
+    {"name": "ySense", "now": 0.38, "unit": "$", "goal": 5.8, "goal_label": "PayPal €5 ($5.80)", "pending": true},
     {"name": "PrizeRebel", "now": 0.15, "unit": "$", "goal": 10, "goal_label": "브론즈 최소 $10"},
     {"name": "패널나우", "now": 37, "unit": "원", "goal": 2000, "goal_label": "현금 2,000P"}
   ],
@@ -37,7 +37,7 @@
      "now": "가입 신청, 글자 티셔츠 시제품 준비",
      "next": "정산·세금 정보 입력은 사용자"},
     {"name": "ySense", "kind": "설문", "state": "wait", "balance": "ySense",
-     "now": "PureSpectrum $4.50 적립 대기(확정 전)",
+     "now": "확정 $0.38 — 12/14 PureSpectrum $4.50 은 적립 안 됨(거래 내역 없음)",
      "next": "첫 출금까지 $1.30 — 추가 설문은 사용자 응답"},
     {"name": "엠브레인 패널파워", "kind": "설문 패널", "state": "user",
      "now": "메일 설문 4건 도착, 약관상 AI 대리 응답 금지",

@@ -1,19 +1,19 @@
 {
- "date": "2026-12-14T17:09:36.263Z",
+ "date": "2026-12-15T01:47:07.199Z",
  "books": {
   "B0HBWD17BX": {
    "name": "sudoku-adults (TEST $6.99)",
    "ok": true,
    "bsr": null,
    "reviews": 0,
-   "price_shown": "KRW 13,197"
+   "price_shown": "$9.99"
   },
   "B0HBY697PK": {
    "name": "ws-bible (TEST $7.49)",
    "ok": true,
    "bsr": null,
    "reviews": 0,
-   "price_shown": "$10.99"
+   "price_shown": "KRW 9,895"
   },
   "B0HBW8YFGS": {
    "name": "sudoku-seniors (ctrl $9.99)",
@@ -41,18 +41,18 @@
    "ok": true,
    "bsr": null,
    "reviews": 0,
-   "price_shown": ""
+   "price_shown": "KRW 11,876"
   }
  },
  "queries": {
   "Clear Print Puzzles": {
    "organic_seen": 32,
    "ours": {
-    "B0HBW8YFGS": 5,
+    "B0HBY697PK": 5,
+    "B0HBW8YFGS": 6,
     "B0HBWD17BX": 7,
-    "B0HBYR6C3V": 8,
-    "B0HBXWW4ZV": 9,
-    "B0HBY697PK": 10
+    "B0HBYR6C3V": 9,
+    "B0HBXWW4ZV": 10
    }
   },
   "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
@@ -97,10 +97,10 @@
    "plain_puzzle": 7,
    "plain_titles": [
     "Grandma's Off-Duty Puzzle Book: A Fun Gift of 100 Large-Print Brain Games, Word Searches, Crosswords, and More to Keep the Mind Sharp and the Feet Up",
-    "Easy Jumbo Word Search for Seniors: Eye - Friendly Puzzles for Relaxation & Fun | Gentle Word Finds with 36-Point Extra Large Print, No Backward Solving and Full-Page Solutions (Easy–To–See Series)",
-    "America's National Treasures Word Search: 100 Large Print Puzzles of Mindful Exploration (America's Word Search)",
-    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
     "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "Easy Jumbo Word Search for Seniors: Eye - Friendly Puzzles for Relaxation & Fun | Gentle Word Finds with 36-Point Extra Large Print, No Backward Solving and Full-Page Solutions (Easy–To–See Series)",
+    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
+    "America's National Treasures Word Search: 100 Large Print Puzzles of Mindful Exploration (America's Word Search)",
     "Everyday Memory Puzzles for Seniors: 150 Large Print Brain Games, Word Searches, Picture Puzzles & Memory Activities | To Keep Your Mind Active",
     "Daily Memory Activities: 100 Large-Print Activities: Word Search, Sudoku, Mazes & Memory Lane Journal Prompts for Adults & Seniors"
    ]
