@@ -1433,7 +1433,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 if runs > 1: cl_[k] = cl_[k][:1] * runs
         ORDER['cards'] = cl_; ORDER['spans'] = spans
         if im0 is not None:
-            tl_ = tool_cards(im0, spans)
+            tl_ = ORDER['tool'] = tool_cards(im0, spans)
             for k in range(ncard):
                 if k in kn_ or not cl_[k]: continue
                 card_learn(im0, *spans[k], cl_[k]); open(T + 'mc_cards.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f"새 카드 {'+'.join(cl_[k])} 코인{coins[k]} 에너지{ens[k]} 공구상자{int(k in tl_)}\n")  # 카드 몇 장당 공구 상자 1개인지 실측
@@ -2109,7 +2109,7 @@ def main(dur):
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
-            tb_ = [i for i in tool_cards(im, ORDER.get('spans') or []) if i in pool] if on_board(im) else []
+            tb_ = [i for i in (ORDER.get('tool') or []) if i in pool] if ORDER.get('spans') else []  # 04:47: 대기줄 공구 상자가 빠지면 카드가 156px 밀려 지금 화면·옛 자리로는 새우 튀김 카드를 놓치고 키위 3개로 감 → 카드 읽은 순간의 판정 사용
             if tb_:
                 pool = tb_; best = sorted(pool, key=lambda i: ecost_(i))[:1]
                 if time.time() - getattr(main, 'tblog_at', 0) > 600: main.tblog_at = time.time(); log('toolbox card first', [cards_[i] for i in tb_]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 공구 상자 주문 최우선: {[cards_[i] for i in tb_]}\n')
