@@ -371,6 +371,13 @@ def HOLD_ADD(n):
     if n and not held(n): open(T + 'mc_holditems.txt', 'a', encoding='utf-8').write(n + '\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 보류 목록에 추가: {n} (고르는 상자 — 결정 필요)\n')
 
 
+def bubble_teal(im):  # 방울 정보줄의 청록 버튼(터뜨려 코인 +1) 가운데 x. 광고 버튼이 있고 없고에 따라 자리가 다름. 초록(보석·광고)은 안 봄
+    if im is None: return None
+    m_ = cv2.morphologyEx(cv2.inRange(cv2.cvtColor(im[1670:1780, 1250:2750], cv2.COLOR_BGR2HSV), (76, 100, 130), (100, 255, 255)), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    b_ = [cv2.boundingRect(c) for c in cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]]; b_ = [b for b in b_ if b[2] > 350 and b[3] > 80]
+    return 1250 + b_[0][0] + b_[0][2] // 2 if len(b_) == 1 else None
+
+
 def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
@@ -393,11 +400,10 @@ def probe(k):
     if re.search(r'초콜', t) and not re.search(r'\(L\D{0,3}\d', t) and c0 is not None:  # 레벨을 못 읽은 초콜릿류('초콜렛 S(Lv.g)')는 판의 같은 그림 이름으로 — 같은 볼 2개가 다른 이름이라 안 합쳐짐
         sm_ = next((v_[0] for k_, v_ in NAMES.items() if k_ != k and v_[1] is not None and v_[0] in LVL and LVL[v_[0]] < 9 and same(v_[1], c0[2]) > 0.9), None)
         if sm_: NAMES[k] = (sm_, c0[2]); PROBED[k] = time.time() + 3600; log('probe', k, 'same picture ->', sm_, t[:14]); return
-    if re.search(r'보석을? *사용', t):  # 12/16 08:40: '보석을 사용해 획득' 방울 — 정보줄에 보석 버튼이 있어 더 안 건드리고 다른 물건으로 선택을 옮김(시간이 지나면 저절로 코인이 됨)
-        NAMES[k] = ('보석방울', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('gem bubble -> leave', k)
-        o_ = next((q for q in NAMES if q != k and q not in GENS and NAMES[q][0] != '보석방울' and '상자' not in NAMES[q][0]), None)
-        if o_: sh(f'input tap {XS[o_[0]]} {YS[o_[1]]}'); time.sleep(0.8)
-        return
+    if re.search(r'보석을? *사용', t):  # 12/16 08:46: '보석을 사용해 획득' 방울
+        bx_ = bubble_teal(im)
+        if bx_: sh(f'input tap {bx_} 1724'); time.sleep(1.2); NAMES.pop(k, None); PROBED.pop(k, None); log('bubble pop (+1 coin, free)', k); return  # 왼쪽 청록 = 터뜨려 코인 +1(무료). 가운데 초록 = 보석 5, 오른쪽 초록 = 광고 → 안 누름
+        NAMES[k] = ('보석방울', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('gem bubble -> leave', k); return
     if re.search(r'레벨 *업 *해주는', t): main.lvup = k; NAMES[k] = ('레벨업블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('levelup block at', k); return
     if re.search(r'쪼개', t): NAMES[k] = ('가위블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; return
     m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
@@ -418,6 +424,7 @@ def probe(k):
             ORDER['cards'] = [[nm if x == old_ else x for x in c] for c in ORDER.get('cards') or []]
             if ORDER.get('name') == old_: ORDER['name'] = nm
     if m: NAMES[k] = (m.group(1), c0[2] if c0 else None)
+    if m and re.search(r'최대 *레벨', t): MAXED.add(canon(m.group(1)))
     if m and c0 and c0[1] and '바구니' not in m.group(1) and '생산' not in t: hc_add(c0[2], m.group(1))  # 17:1x: 블루베리·검은 열매가 그림 유사도 0.89 로 같게 잡혀 합치기 헛시도
     if re.search(r'내용물', t or '') and not held(m.group(1) if m else t) and '생산' not in (t or '') and getattr(main, 'free_last', 0) >= 2:  # 코디 21:3x 허용: 랜덤 상자 = 무료 두 번째 탭으로 열기(빈칸 2 이상일 때만), 가격·보석·₩ 보이면 닫기
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(2.0); imb = shot(None); tb = ocr(imb, 1470, 920, 700, 500) if imb is not None and not on_board(imb) else ''  # 창이 떴을 때만 가격 글자 검사
@@ -1609,6 +1616,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
 
 
 SOLDX = {}
+MAXED = set()  # 정보줄에 '최대 레벨' 이라 나온 물건(합치기 헛끌기 방지)
 SOLO = set()  # 묶음 합치기에서 안 된 짝 → 하나씩 다시
 
 
@@ -2213,7 +2221,7 @@ def main(dur):
         plan = []
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
             cn_ = canon(n); nxt = next((ch[ch.index(cn_) + 1] for ch in CHAINS if cn_ in ch and ch.index(cn_) + 1 < len(ch)), None)
-            if len(lst) < 2: continue
+            if len(lst) < 2 or cn_ in MAXED: continue
             if (cn_ == ORDER['name'] or cn_ in (ORDER.get('all') or [])) and not (len(lst) >= 3 or nxt in miss): continue  # 의뢰 품목 자체는 납품용으로 둠 — 코디 02:3x: 3개 이상이면 둘 합쳐도 1개 남고, 다음 단계가 모자란 의뢰(소다 2→체리)면 합침(교착)
             if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
