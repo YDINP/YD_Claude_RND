@@ -46,6 +46,23 @@ def release():
     if os.path.exists(T + 'pk.busy'): os.remove(T + 'pk.busy')
 
 
+def window():  # 페코 작은 창이 제자리에 보이나. MC 재시작(메모리 정리) 뒤엔 창이 뒤로 숨어 MC 화면을 눌렀음(12/16 03:43)
+    t = adb('shell', 'am stack list').decode('utf-8', 'ignore')
+    return any('mergepeko' in l and f'bounds=[{X0},{Y0}][{X1},{Y1}]' in l and 'visible=true' in l for l in t.splitlines() if 'taskId=' in l)
+
+
+def ensure_window():  # 숨었으면 작은 창으로 다시 띄움(여유 메모리 800MB 이상일 때만)
+    if window(): return True
+    m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
+    if free < 800: log('window hidden, free', free, 'MB -> skip'); return False
+    adb('shell', 'am start --windowingMode 5 -n com.spcomes.mergepeko/com.unity3d.player.UnityPlayerActivity'); log('window reopen, free', free, 'MB')
+    for _ in range(8):
+        time.sleep(5)
+        w = cap() if window() else None
+        if w is not None and scene(w) != 'dim': return True
+    log('window ok' if window() else 'window not back'); return window()
+
+
 def hsv(p): return cv2.cvtColor(p, cv2.COLOR_BGR2HSV)
 
 
@@ -179,6 +196,7 @@ def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자�
 
 
 def turn(dur):
+    if not ensure_window(): log('turn end', 'no window'); return {}
     end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
@@ -194,6 +212,7 @@ def turn(dur):
             cv2.imwrite(T + 'pk_town_last.png', w); log('town: no buy', coins(w), 'gold', gold)
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
+            if not window(): log('stop: window hidden'); break
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
