@@ -166,6 +166,21 @@ def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → [(값, �
 PILE = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_pile.png'), np.uint8), 1)
 
 
+TBOLT = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_townbolt.png'), np.uint8), 1)
+
+
+def bolts(w):  # 마을 건물 옆 흰 테 번개 = 6시간마다 무료 에너지(12/16 07:40 손으로 확인, 광고 아님)
+    r = []
+    for k in (0.94, 1.0, 1.06):
+        f = cv2.matchTemplate(w[150:1300, 560:880], cv2.resize(TBOLT, None, fx=k, fy=k), cv2.TM_CCOEFF_NORMED)
+        for _ in range(3):
+            _, v, _, (x, y) = cv2.minMaxLoc(f)
+            if v < 0.72: break
+            q = (560 + x + int(38 * k), 150 + y + int(40 * k)); f[max(0, y - 50):y + 50, max(0, x - 50):x + 50] = 0
+            if all(abs(q[0] - a) + abs(q[1] - b) > 60 for a, b in r): r.append(q)
+    return r
+
+
 def piles(w):  # 매니저 앞 골드 더미(무료) 가운데
     f = cv2.matchTemplate(w[150:1230], PILE, cv2.TM_CCOEFF_NORMED); r = []
     for _ in range(3):
@@ -273,6 +288,8 @@ def turn(dur):
             en, gold = nums(w)
             pl = piles(w)
             if pl and stuck < 2: act([('t', x, y) for x, y in pl[:3]], 1.2); stuck += 1; log('manager gold', pl, en, gold); continue
+            bo = bolts(w) if time.time() > getattr(bolts, 'next', 0) else []
+            if bo: bolts.next = time.time() + 120; act([('t', x, y) for x, y in bo], 1.2); log('town bolt (free energy)', bo, en); continue
             g = [q for q in coins(w) if q[0] <= (gold or 0)]
             if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
             cv2.imwrite(T + 'pk_town_last.png', w); log('town: no buy', coins(w), 'gold', gold)
@@ -280,11 +297,12 @@ def turn(dur):
         if s == 'dim':
             if not window(): log('stop: window hidden'); break
             if re.search(r'평가|리뷰', (mc.ocr(w, 454, 352, 130, 35) or '') + (mc.ocr(w, 454, 500, 200, 35) or '')): act([('t', 766, 438)], 1.5); unk += 1; log('review window -> X'); continue  # 리뷰는 남기지 않음(05:19 이 창에 네 차례 막힘)
+            if '패스' in (mc.ocr(w, 454, 215, 180, 45) or '') and unk < 8: unk += 1; act([('t', 454, 1102)], 2.5); log('pass intro -> start'); continue  # 레벨 보상 안내(가격 없음)
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
             if unk >= 4: log('stop: unknown x4'); break
-            act([('t', 454, 1430)], 1.5); continue
+            act([('t', 65, 1404) if unk == 3 else ('t', 454, 1430)], 1.5); continue  # 세 번째는 왼쪽 아래 뒤로 화살표
         unk = 0; g = greens(w)
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
         if hammer(w) and time.time() - deco_at > 60: deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
