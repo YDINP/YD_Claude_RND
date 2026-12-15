@@ -420,6 +420,11 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
             tutorial.teal.append(now_); sh('input tap 2260 1724'); log('tutorial teal button'); time.sleep(2.5); return True
     if hand_tap(im): time.sleep(2.5); return True  # 19:4x 손가락 안내(보상 아이콘·버튼 가리킴)
     if im[300:320, 1300:1800].mean() > 225:
+        tutorial.nb = getattr(tutorial, 'nb', 0) + 1 if time.time() - getattr(tutorial, 'nb_at', 0) < 60 else 1; tutorial.nb_at = time.time()
+        if tutorial.nb >= 4:  # 코디 16:0x: '최대 레벨 건설 재료는 인벤토리에 보관' 말풍선 + 초록 '확인'(y≈544) — 말풍선 탭만 반복하던 것
+            for yb in (544, 1240, 1400):
+                g_ = im[yb - 30:yb + 30, 1360:1580].reshape(-1, 3).mean(0)
+                if g_[1] > 170 and g_[1] > g_[2] + 50 and g_[1] > g_[0] + 50: sh(f'input tap 1470 {yb}'); log('tutorial confirm button', yb); time.sleep(2); tutorial.nb = 0; return True
         sh('input tap 1470 380'); log('tutorial bubble'); time.sleep(2); return True
     return False
 
@@ -941,7 +946,7 @@ def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스�
 
 def prio(n):  # 의뢰 품목 계열에서 의뢰보다 낮은 단계는 높은 단계부터 1순위, 그 밖은 낮은 레벨부터
     o = ORDER['name']
-    if BUILD.get('mat_short') and MATR.search(n or ''): return (-1, LVL.get(n, 0))  # 코디 15:0x: 건설 재료(목재·볼트 Lv5) 합치기가 카드보다 먼저(건설=경험치)
+    if BUILD.get('mat_short') and MATR.search(n or '') and (n or '').strip() != '나무': return (-1, LVL.get(n, 0))  # 코디 15:0x: 건설 재료(목재·볼트 Lv5) 합치기가 카드보다 먼저(건설=경험치)
     for ch in CHAINS:
         if o in ch and canon(n) in ch and ch.index(canon(n)) < ch.index(o): return (0, -ch.index(canon(n)))
     return (1, LVL.get(n, 9))
@@ -1429,7 +1434,7 @@ def main(dur):
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
         onb = {cn_(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
-        main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and not re.search(r'공구', n_)) + f' 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
+        main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and n_.strip() != '나무' and not re.search(r'공구', n_)) + f' 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
         have_ = {}
         for n_, l_ in named.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
