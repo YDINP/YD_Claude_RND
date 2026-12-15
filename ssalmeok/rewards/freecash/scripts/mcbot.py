@@ -521,6 +521,12 @@ def edist(a, b):
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
     n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플'}.get(n, n)
     if not n: return n
+    if re.match(r'초콜[릿렛뎃럿릇]', n):  # 코디 19:3x: '초콜렛 집'(=초콜릿 칩 쿠키 Lv3)이 계열 밖으로 빠져 판매됨 → 초콜릿으로 시작하면 레벨로, 레벨 모르면 끝 글자로
+        lv = LVL.get(n)
+        if lv and lv <= 5: return CHAINS[2][lv - 1]
+        if re.search(r'초콜. *[집칩짐침]', n): return '초콜릿 칩 쿠키'
+    if n.strip() == '파': return '대파'
+    if re.match(r'[제세체]리 .*스틱', n): return '체리 캔디 스틱'
     if '놀이공원' in n: return '마리의 놀이공원'
     if re.search(r'새우 *[튀위]', n): return '새우 튀김'  # 코디 22:4x: 이야기 7단계 '마리의 놀이공원 …'
     if re.search(r'오래|리의', n):  # 코디 15:5x: 이야기 품목 OCR 깨짐('의 오래된 턴케'·'121 오래된 민케') — 끝 글자로 사진/틴케이스
@@ -1034,12 +1040,33 @@ def rare_dialog(im):  # 코디 17:5x: '특별한/희귀한 아이템입니다! �
     sh('input tap 1270 1232'); time.sleep(1.5); log('rare sell dialog -> 아니요', t[:30]); return True
 
 
+def alike_order(n):  # 코디 19:3x: 이름이 조금 깨져 canon 이 놓쳐도 의뢰 계열 이름과 비슷하면(앞 두 글자 같음 또는 자모 편집거리 50% 이하) 판매 금지
+    a = jamo(n)
+    if len(a) < 4: return False
+    for ch in CHAINS:
+        if not any(o in ch for o in ORDER.get('all') or []): continue
+        for x in ch:
+            if n[:2] == x[:2] or edist(a, jamo(x)) < 0.5 * min(len(a), len(jamo(x))): return True
+    return False
+
+
+def remain_cost(miss, have):  # 코디 19:3x: 품목 Lv n = 2^(n-1), 판에 있는(안 잠긴) 같은 계열 낮은 레벨만큼 뺀 '남은' 에너지. have = {이름: 개수}, 높은 품목부터 재료를 소모
+    left = dict(have); tot = 0
+    for o in sorted(miss, key=lambda o: -olv(o)):
+        ch = next((c for c in CHAINS if canon(o) in c), None); need = 2 ** (min(olv(o), 9) - 1) if gen_for(o) else 256
+        for i in range(min(olv(o), 9) - 2, -1, -1) if ch else ():
+            use = min(left.get(ch[i], 0), need // 2 ** i)
+            left[ch[i]] = left.get(ch[i], 0) - use; need -= use * 2 ** i
+        tot += need
+    return max(1, tot)
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) <= 2 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
@@ -1110,6 +1137,15 @@ def coin_stats():  # 코디 18:0x: 최근 1시간 코인 증가(납품·판매 �
     return f'coin {cur}/{need} coin/h {int(rate)} (납품 {int((gain - sale) / hrs)}·판매 {int(sale / hrs)}) build_eta {eta}h'
 
 
+def need_ok(have, need, coin):  # 코디 19:3x: 건설 필요량 검증 — 건설 직후에만 새 값 인정, 3배 넘거나 1/3 미만이면 버림('335/490' 을 '335/4490'·'4/334' 로 읽음). 건설 전 다른 값은 세 번 연속 같고 보유 코인도 맞을 때만
+    prev = BUILD.get('last_need') or 0
+    if prev < 100 or need == prev: BUILD['alt'] = []; return True
+    if need > 3 * prev or 3 * need < prev or need == have: return False
+    if BUILD.get('built'): return coin is None or have == coin or have == 0
+    BUILD['alt'] = (BUILD.get('alt') or [])[-2:] + [need]
+    return have == coin and BUILD['alt'] == [need] * 3
+
+
 def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, 이전 건설 필요량보다 작으면 의심 → 원본 크기 판독과 비교해 큰 쪽
     c = cv2.resize(im2[742:802, 1042:1222], None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
     pad = np.full((600, 1200, 3), 255, np.uint8); pad[:180, :540] = c
@@ -1144,7 +1180,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread'): return False  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
-    if m and (int(m.group(2)) == int(m.group(1)) or int(m.group(2)) < BUILD.get('last_need', 0)) and not BUILD.get('built'): log('build need misread, ignored', m.group(0), 'last', BUILD.get('last_need')); m = None  # 코디 19:3x: '334/490' 을 '334/334' 로 읽어 필요량 334 가 됨 → 건설 전엔 필요량이 줄지 않음
+    if m and not need_ok(int(m.group(1)), int(m.group(2)), int(c[0]) if c else None): log('build need misread, ignored', m.group(0), 'last', BUILD.get('last_need'), 'built', BUILD.get('built')); m = None
     if m and BUILD.get('reread') and int(m.group(2)) >= 100:  # 00:41 '47/290' 을 '7/29' 로 읽음 — 레벨 9+ 필요량은 세 자리, 두 자리면 다시 읽기  # 건설 직후 첫 판독: 이전 필요량(last_need) 하한 없이 새 값으로
         BUILD['reread'] = False; BUILD['needs'] = [int(m.group(2))]; BUILD['last_need'] = int(m.group(2)); open(T + 'mc_build_need.txt', 'w').write(m.group(2))
         h_ = int(m.group(1)); h_ = h_ // 10 if h_ > int(m.group(2)) + 600 else h_  # 코디 13:2x: '3771/490' 끝자리 노이즈
@@ -1290,11 +1326,16 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         dif = [b - a - ov_(a, b) for a, b in zip(bts, bts[1:]) if b > a][-3:]  # 코디 17:5x: 건설 1회 실측 소요(직전 건설~다음 건설, 재료 대기 포함)
         per = sum(dif) / len(dif) if dif else max(3 * 3600, need / rate * 3600)  # 코디 18:2x: 실측 간격 우선(코인 속도는 재료 대기·정지로 왜곡) — 실측 없을 때만 코인 시간
         el = now - bts[-1] if bts else 0
-        for t in (15, 21, 37):
-            nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring)
-            first = max(0, (sum(dif) / len(dif) if dif else 3 * 3600) - el, (need - cur) / rate * 3600)  # 이번 건설: 실측 간격 남은 시간과 모자란 코인 시간 중 긴 쪽(코인 이미 충분하면 재료 시간만)
-            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + first + max(0, nb - 1) * per)))
-        return ' '.join(out) + f' ({per * 100 / ring / 3600:.1f}h/Lv, 건설 1회 {per / 3600:.1f}h{"(실측 " + str(len(dif)) + ")" if dif else "(추정)"}·링 {ring:.0f}%/회·coin/h {int(rate)})'
+        # 코디 19:3x: 건설 기록(비용 포함)으로 코인 벌이를 재고 낙관/중간/보수 — 낙관: 기록 벌이·비용 그대로·큰 링, 보수: 최근 3h 벌이(낮은 쪽)·비용 레벨당 +45·작은 링
+        rec = [(b, int(l.split()[-1]) if l.split()[-1].isdigit() else 0) for b, l in zip(bts, [l for l in open(T + 'mc_buildcost.log') if len(l.split()) >= 2])][-4:]
+        earn = (sum(c for _, c in rec[1:]) + cur) / max(1, (now - rec[0][0] - ov_(rec[0][0], now)) / 3600) if len(rec) > 1 else rate
+        hi_, lo_ = max(earn, rate), min(earn, rate)
+        def eta_(t, r, g, inc_):
+            need_pct = max(0, (t - int(lv)) * 100 - px); nb = math.ceil(need_pct / g)
+            return time.strftime('%m/%d_%H', time.localtime(now + max(0, sum(need + inc_ * ((px + k_ * g) // 100) for k_ in range(nb)) - cur) / r * 3600))
+        rmx, rmn = (max(ds), min(ds)) if ds else (32, 25)  # 링 실측 12/15: +25, +32
+        for t in (15, 21): out.append(f'L{t}~' + eta_(t, (hi_ + lo_) / 2, (rmx + rmn) / 2, 45) + f'시(낙관 {eta_(t, hi_, rmx, 0)}·보수 {eta_(t, lo_, rmn, 45)})')
+        return ' '.join(out) + f' (건설 간격 {per / 3600:.1f}h 실측 {len(dif)}·링 {rmn}~{rmx}%/회·코인 벌이 {int(lo_)}~{int(hi_)}/h)'
     except Exception as e: return f'? ({e})'
 
 
@@ -1547,14 +1588,20 @@ def main(dur):
             try: fx_ = open(T + 'mc_focus.txt', encoding='utf-8').read().strip()  # 코디 03:1x: 카드 판독이 꼬일 때 손으로 집중 품목 지정(파일 지우면 해제)
             except Exception: fx_ = ''
             if fx_ and [i for i, c in enumerate(cmiss0) if fx_ in (ORDER.get('cards') or [[]] * 9)[i]]: pool = [i for i, c in enumerate(cmiss0) if c and fx_ in ORDER['cards'][i]] or pool
-            ecost_ = lambda i: sum(2 ** (min(olv(o), 9) - 1) if gen_for(o) else 256 for o in cmiss0[i]) or 1  # 코디 14:1x: 모자란 품목 Lv n = 생산기 탭 2^(n-1) 근사(에너지)
+            def ecost_(i):  # 이 카드가 이미 갖춘 품목은 남겨 두고(다른 품목 재료로 안 셈) 남은 에너지 계산
+                h_ = dict(have_)
+                for o in (ORDER.get('cards') or [[]] * 9)[i]:
+                    if o not in cmiss0[i]: h_[o] = h_.get(o, 0) - 1
+                return remain_cost(cmiss0[i], {k_: max(0, v_) for k_, v_ in h_.items()})
             co2_ = ORDER.get('coins') or []; en2_ = ORDER.get('ens') or []
             sc_ = lambda i: ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
             best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]  # 코디 14:1x: 코인÷남은 에너지 최고 카드 집중(에너지가 병목) — 예: 오징어×3(Lv3) 180/12=15, 가지(Lv4) 29/8, 초콜릿(Lv9) 80/256
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
             dem_ = getattr(main, 'demote', {})
-            if fk_ and time.time() - max(getattr(main, 'fc_t', 0), getattr(main, 'lastq', 0)) > 1800:  # 코디 10:5x: 한 카드 30분 넘게 납품 0 → 그 카드 1시간 뒤로, 남은 재료 적은 다른 카드로
+            fi_ = next((i for i in pool if key_(i) == fk_), None)
+            if fi_ is not None and (getattr(main, 'fc_rem', (None, 0))[0] != fk_ or ecost_(fi_) <= main.fc_rem[1] - 4): main.fc_rem = (fk_, ecost_(fi_)); main.fc_prog = time.time()  # 코디 19:3x: 남은 에너지가 줄고 있으면 긴 카드(Lv9)도 계속 집중
+            if fk_ and time.time() - max(getattr(main, 'fc_t', 0), getattr(main, 'lastq', 0), getattr(main, 'fc_prog', 0)) > 1800:  # 코디 10:5x: 한 카드 30분 넘게 납품 0 → 그 카드 1시간 뒤로, 남은 재료 적은 다른 카드로
                 dem_[fk_] = time.time() + 3600; main.demote = dem_; main.fc_key = fk_ = None; log('focus card 30min no delivery -> demote')
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
