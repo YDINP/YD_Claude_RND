@@ -739,7 +739,7 @@ def box_left(im):  # 'N개 남음' 의 N: 한 자리('2개')가 '27B 남으' 로
 
 
 def box_read(im):  # 선택된 상자의 (이름, 상태, 남은 개수, 판매 코인). 상태: 'timer' 여는 중 / 'locked' 열기 전 / 'open'
-    priceguard._cache.clear(); t = re.sub(r'랜[멈엄멉]', '랜덤', ocr(im, 700, 1725, 450, 45) or ''); n = next((x for x in BOXP if x in t), None)
+    priceguard._cache.clear(); t = re.sub(r'랜[멈엄멉]', '랜덤', ocr(im, 700, 1725, 450, 45) or '').replace('남은 랜덤', '낡은 랜덤'); n = next((x for x in BOXP if x in t), None)
     if n is None: return None
     st = 'timer' if re.search(r'후 *상자|\d+ *[분초]', t) else 'locked' if re.search(r'열기|해금', t) else 'open'
     left = box_left(im)
@@ -748,7 +748,7 @@ def box_read(im):  # 선택된 상자의 (이름, 상태, 남은 개수, 판매 
 
 
 def box_turn(named, free):  # 잠긴 상자는 '열기'(무료, 보석 건너뛰기 금지), 열린 상자는 내용물 1개 남기고 꺼낸 뒤 판매
-    ks = [k for n, l_ in named.items() if '상자' in n and any(x in re.sub(r'랜[멈엄멉]', '랜덤', n) for x in BOXP) for k, _ in l_ if BOXAT.get(k, 0) < time.time()]
+    ks = [k for n, l_ in named.items() if '상자' in n and any(x in re.sub(r'^남은', '낡은', re.sub(r'랜[멈엄멉]', '랜덤', n)) for x in BOXP) for k, _ in l_ if BOXAT.get(k, 0) < time.time()]
     if not ks: return False
     k = ks[0]; tap = lambda: (sh(f'input tap {XS[k[0]]} {YS[k[1]]}'), time.sleep(1.4)); BOXAT[k] = time.time() + 600
     sh('input tap 1180 1800'); time.sleep(0.4); tap(); im = shot(None); r = box_read(im) if im is not None else None
