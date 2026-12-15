@@ -1144,6 +1144,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread'): return False  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
+    if m and (int(m.group(2)) == int(m.group(1)) or int(m.group(2)) < BUILD.get('last_need', 0)) and not BUILD.get('built'): log('build need misread, ignored', m.group(0), 'last', BUILD.get('last_need')); m = None  # 코디 19:3x: '334/490' 을 '334/334' 로 읽어 필요량 334 가 됨 → 건설 전엔 필요량이 줄지 않음
     if m and BUILD.get('reread') and int(m.group(2)) >= 100:  # 00:41 '47/290' 을 '7/29' 로 읽음 — 레벨 9+ 필요량은 세 자리, 두 자리면 다시 읽기  # 건설 직후 첫 판독: 이전 필요량(last_need) 하한 없이 새 값으로
         BUILD['reread'] = False; BUILD['needs'] = [int(m.group(2))]; BUILD['last_need'] = int(m.group(2)); open(T + 'mc_build_need.txt', 'w').write(m.group(2))
         h_ = int(m.group(1)); h_ = h_ // 10 if h_ > int(m.group(2)) + 600 else h_  # 코디 13:2x: '3771/490' 끝자리 노이즈
