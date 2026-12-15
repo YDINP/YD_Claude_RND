@@ -1625,6 +1625,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if BUILD.get('coin_wait'): BUILD['coin_wait'] = False; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 코인 판독 재개: {c[0]}\n')  # 코디 00:2x: 건설 뒤 coin '?' 확인용
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
     near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
+    if BUILD.get('mat_short') and imc is not None and reddot(imc, 172, 374): BUILD['mat_chk'] = True; log('build icon red dot -> check')  # 04:01: 재료가 다 모여 집 아이콘에 빨간 점이 떴는데 10분 간격 때문에 못 지음
     if BUILD.get('mat_short') and not BUILD.get('mat_chk') and not BUILD.get('built') and time.time() - BUILD.get('mat_at', 0) < 600: return False  # 23:5x: 코인은 찼고 재료만 모자라면 45초마다 창을 열어 생산이 1분에 1번으로 떨어짐 → Lv5 재료를 만들었을 때나 10분마다만
     if time.time() - BUILD['at'] < (45 if near else 120): return False  # 코디 16:4x: 건설 코인 가까우면 45초마다 확인(즉시 건설)
     BUILD['at'] = time.time()
