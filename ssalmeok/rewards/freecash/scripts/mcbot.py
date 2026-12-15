@@ -2088,6 +2088,7 @@ def main(dur):
                 if fill_:
                     pool = fill_; cc = co_
                     if time.time() - getattr(main, 'bfill_at', 0) > 300: main.bfill_at = time.time(); log('build fill', cn0_, '/', need_, 'gap', gap_, 'cards', [(cmiss0[i], co_[i]) for i in fill_])
+            pool = [i for i in pool if (i < len(co_) and (co_[i] or 0) > 5) or i in (ORDER.get('tool') or []) or any((ORDER.get('ens') or [])[i:i + 1])] or pool  # 코디 07:51: 코인 5 이하(공구 상자·에너지 보상 없음) 카드는 다른 카드가 있으면 집중 안 함 — 와플+도넛이 30분 납품 0 으로 밀리자 1코인 이야기 카드로 감
             try: fx_ = open(T + 'mc_focus.txt', encoding='utf-8').read().strip()  # 코디 03:1x: 카드 판독이 꼬일 때 손으로 집중 품목 지정(파일 지우면 해제)
             except Exception: fx_ = ''
             if fx_ and [i for i, c in enumerate(cmiss0) if fx_ in (ORDER.get('cards') or [[]] * 9)[i]]: pool = [i for i, c in enumerate(cmiss0) if c and fx_ in ORDER['cards'][i]] or pool
