@@ -459,7 +459,7 @@ CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 �
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
     _o = json.load(open(T + 'mc_order.json', encoding='utf-8'))
-    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), coins=_o.get('coins') or [], ens=_o.get('ens') or [], at=time.time(), cached=True)  # 코디 13:3x: 재시작 뒤 카드 코인 '?' → 코인·⚡ 도 캐시
+    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), coins=_o.get('coins') or [], ens=_o.get('ens') or [], locked=_o.get('locked') or [], at=time.time(), cached=True)  # 코디 13:3x: 재시작 뒤 카드 코인 '?' → 코인·⚡ 도 캐시
 except Exception: pass
 try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
     for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
@@ -829,6 +829,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         coins.append(int(nums[-1]) if nums else 0)
         ens.append(int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= 30 else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
     ORDER['coins'] = coins; ORDER['ens'] = ens
+    lk_ = []
+    for (a_, b_) in spans:  # 코디 14:1x: '잠겨있음!' 카드(오렌지+가지) — 흰 글씨 진갈색 테두리 비율(잠김 0.15, 보통 ≤0.01)
+        r_ = im0[450:495, a_:b_].astype(int) if im0 is not None else None
+        lk_.append(bool(r_ is not None and ((r_.max(2) < 90) & (r_[..., 2] > r_[..., 0])).mean() > 0.06))
+    ORDER['locked'] = lk_
     unread = 0; nonord = {}
     for ci, cx in list(zip(cid, xs))[:25]:  # 코디 12:2x: 카드 5장(탭 5회씩)이면 넷째 카드(오징어×3)가 15회 제한에 잘림
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
@@ -910,7 +915,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         ORDER['name'] = min(names, key=olv)  # 필요 레벨 낮은(빨리 끝나는) 카드 품목을 합치기 1순위로
         log('orders', names, '-> focus', ORDER['name'])
         if not unread and ORDER.get('hash') is not None:
-            json.dump({'name': ORDER['name'], 'all': ORDER['all'], 'cards': ORDER.get('cards') or [], 'spans': ORDER.get('spans') or [], 'coins': ORDER.get('coins') or [], 'ens': ORDER.get('ens') or [], 'hash': ORDER['hash'].tolist()}, open(T + 'mc_order.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            json.dump({'name': ORDER['name'], 'all': ORDER['all'], 'cards': ORDER.get('cards') or [], 'spans': ORDER.get('spans') or [], 'coins': ORDER.get('coins') or [], 'ens': ORDER.get('ens') or [], 'locked': ORDER.get('locked') or [], 'hash': ORDER['hash'].tolist()}, open(T + 'mc_order.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 
 SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱|캔디')
@@ -1395,14 +1400,16 @@ def main(dur):
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
-        onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
+        cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
+        onb = {cn_(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
         have_ = {}
-        for n_, l_ in named.items(): have_[canon(n_)] = have_.get(canon(n_), 0) + len(l_)
+        for n_, l_ in named.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
             cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
             pool = [i for i, c in enumerate(cmiss0) if c and cv_(i) > 0] or [i for i, c in enumerate(cmiss0) if c]
+            lk2_ = ORDER.get('locked') or []; pool = [i for i in pool if not (i < len(lk2_) and lk2_[i])] or pool  # 잠긴 카드는 집중 안 함
             def can_make(o):  # 코디 22:2x: 모자란 품목의 생산기가 판에 있고 막힘(BADG)·쿨다운이 아니어야 그 카드에 집중
                 g_ = gen_for(o); now_ = time.time()
                 if g_ == '람스터' and not any(re.search(r'람스터|랍스터', GNAME.get(k2, '')) for k2 in GENS): g_ = '산호초'  # 코디 03:1x: 랍스터 생산기 소진 → 산호초 탭 → 게+게 = 랍스터(생산기) 경로(게임 '아이템 획득 경로' 창 확인)
@@ -1418,7 +1425,8 @@ def main(dur):
             except Exception: fx_ = ''
             if fx_ and [i for i, c in enumerate(cmiss0) if fx_ in (ORDER.get('cards') or [[]] * 9)[i]]: pool = [i for i, c in enumerate(cmiss0) if c and fx_ in ORDER['cards'][i]] or pool
             ecost_ = lambda i: sum(2 ** (min(olv(o), 9) - 1) if gen_for(o) else 256 for o in cmiss0[i]) or 1  # 코디 14:1x: 모자란 품목 Lv n = 생산기 탭 2^(n-1) 근사(에너지)
-            sc_ = lambda i: cv_(i) / ecost_(i)
+            co2_ = ORDER.get('coins') or []; en2_ = ORDER.get('ens') or []
+            sc_ = lambda i: ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
             best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]  # 코디 14:1x: 코인÷남은 에너지 최고 카드 집중(에너지가 병목) — 예: 오징어×3(Lv3) 180/12=15, 가지(Lv4) 29/8, 초콜릿(Lv9) 80/256
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
@@ -1432,7 +1440,7 @@ def main(dur):
             elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
                 main.cardlog_at = time.time(); co_ = ORDER.get('coins') or []
-                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{f' 점수{sc_(i):.1f}' if i in pool else ''}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{' 잠김' if i < len(ORDER.get('locked') or []) and ORDER['locked'][i] else ''}{f' 점수{sc_(i):.1f}' if i in pool else ''}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
