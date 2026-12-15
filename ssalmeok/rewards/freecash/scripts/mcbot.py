@@ -21,8 +21,24 @@ OK = re.compile(r'받기|수령|확인|계속|닫기|좋아|다음|완료|Tap|�
 BAD = re.compile(r'광고|AD|₩|KRW|\d\s*원|구매|SALE|세일|다이아|패키지|\d,\d{3}|두\s*배|영상|시청|설치|다운로드|Install|Play|MISTPLAY')  # 코디 05:2x: 광고 끝 화면 '지금 설치' 청록 버튼을 누른 사고  # 18:50 OCR 깨진 글자 속 '원' 한 글자로 BACK 오작동 → 숫자+원만
 
 
+def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.busy) MC 탭을 미룸 — 포커스를 서로 뺏으면 첫 탭이 헛누름. 20초 넘은 잠금은 무시
+    t0 = time.time()
+    while time.time() - t0 < 20:
+        try:
+            if time.time() - os.path.getmtime(T + 'pk.busy') > 20: return
+        except OSError: return
+        time.sleep(0.15)
+
+
 def sh(c):
-    if c.startswith('input') and (locked() or (c == 'input keyevent 4' and PKG not in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout)):
+    if c.startswith('input'): pk_wait()
+    if c == 'input keyevent 4' and not locked():
+        top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
+        if 'mergepeko' in top_: subprocess.run([ADB, 'shell', 'input tap 300 1100; sleep 0.4'], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
+        elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
+    tp_ = re.match(r'input (?:tap|swipe) (\d+) (\d+)', c)
+    if tp_ and PKW[0] <= int(tp_.group(1)) < PKW[2] and PKW[1] <= int(tp_.group(2)) < PKW[3] and os.path.exists(T + 'pk.win'): log('skip tap inside side window', c[:24]); return
+    if c.startswith('input') and locked():
         log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 코디 13:3x: 헌터W 라운드가 앞에 올라온 순간 MC 봇의 BACK·탭이 헌터W 로 가서 '종료하시겠습니까' 창
     try: subprocess.run([ADB, 'shell', c], timeout=30)
     except subprocess.TimeoutExpired: log('adb timeout', c[:30])  # 코디 12:0x: 11:55 adb 탭 30초 초과로 r91 이 죽음 → 이번 탭만 건너뜀
@@ -75,7 +91,16 @@ def readlive():  # 코디 23:2x: ffmpeg 가 쓰는 중인 반쪽 JPEG('Corrupt J
     except OSError: return None
 
 
+PKW = (1901, 184, 2810, 1656)  # 00:5x: 옆 작은 창(머지 페코) 자리. t1/pk.win 파일이 있으면 화면에서 회색으로 가리고 그 안 탭을 막음(페코 '건너뛰기' 노란 버튼을 '팔기' 로 눌렀음)
+
+
 def shot(fresh=False):
+    im = shot_raw(fresh)
+    if im is not None and os.path.exists(T + 'pk.win'): im[PKW[1]:PKW[3], PKW[0]:PKW[2]] = 120
+    return im
+
+
+def shot_raw(fresh=False):
     if getattr(readlive, 'bad', 0) >= 5: fresh = None  # 깨진 프레임 연속 5장 → 이번엔 screencap
     if fresh:  # 22:3x 태블릿 메모리 압박(스왑 2.1GB)으로 screencap 18초 → 원본 캡처 대신 탭 이후 새 스트림 프레임을 최대 3초 기다림
         t0 = time.time()
@@ -853,7 +878,12 @@ def order_open(im):  # 의뢰 창이 열려 있음 = 갈색 제목 띠 + 오른�
 
 
 def card_hash(im):  # 의뢰 카드 줄(손님 그림·품목) 축소 회색 — 카드 바뀜 감지
-    return None if im is None else cv2.resize(cv2.cvtColor(im[300:500, 200:2160], cv2.COLOR_BGR2GRAY), (88, 8)).astype(np.float32)
+    return None if im is None else cv2.resize(cv2.cvtColor(im[400:490, 200:1880], cv2.COLOR_BGR2GRAY), (210, 9)).astype(np.float32)  # 00:3x: 손님 움직임·오른쪽 작은 창 빼고 품목 칸 줄만
+
+
+def card_diff(a, b):  # 00:3x: 오른쪽 작은 창(x≥1900)과 왼쪽 공구함 칸(있으면 카드 줄이 156px 밀림) 때문에 같은 카드를 2~5분씩 다시 읽음 → 창 자리를 빼고 ±224px 밀어 가장 비슷한 값
+    if a.shape != b.shape: return 99.0
+    n = a.shape[1]; return min(float(np.abs(a[:, max(0, -d):n - max(0, d)] - b[:, max(0, -d) + d:n - max(0, d) + d]).mean()) for d in range(-28, 29))
 
 
 LVT = {int(f[10:-4]): np.load(T + f) for f in os.listdir(T) if f.startswith('mc_lvbadge') and f.endswith('.npy')} if os.path.isdir(T) else {}
@@ -1156,6 +1186,32 @@ def mission_claim():  # 코디 23:2x 승인: '오늘의 임무' 무료 받기만
     return n
 
 
+try: CARDC = [(w_, np.array(i_, np.int16), n_) for w_, i_, n_ in json.load(open(T + 'mc_cardcache.json', encoding='utf-8'))]
+except Exception: CARDC = []
+
+
+def card_pic(im, a, b): return cv2.resize(im[400:490, a + 8:b - 8], (56, 12), interpolation=cv2.INTER_AREA).astype(np.int16)
+
+
+def card_tiles(im, a, b):  # 카드 안 품목 칸 수(흰 틈으로 나뉨)
+    runs = ln = 0
+    for v in list(im[395:500, a:b].mean(axis=(0, 2))) + [255]:
+        if v < 228: ln += 1
+        else: runs += ln > 50; ln = 0
+    return runs
+
+
+def card_known(im, a, b):  # 00:5x: 카드마다 창을 5번씩 열어 2~5분 걸리던 판독 → 한 번 읽은 카드 그림이면 그 품목 목록을 그대로 씀
+    d_ = [(float(np.abs(card_pic(im, a + o_, b + o_) - i_).mean()), n_) for w_, i_, n_ in CARDC if abs(w_ - (b - a)) < 16 for o_ in range(-8, 9, 2)]  # 4px 만 어긋나도 값이 두 배라 좌우로 맞춰 봄
+    return next((list(n_) for v, n_ in [min(d_, key=lambda t: t[0])] if v < 10), None) if d_ else None
+
+
+def card_learn(im, a, b, items):
+    if not items or card_known(im, a, b) is not None or card_tiles(im, a, b) != len(items): return
+    CARDC.append((b - a, card_pic(im, a, b), list(items))); del CARDC[:-60]
+    json.dump([[w_, i_.tolist(), n_] for w_, i_, n_ in CARDC], open(T + 'mc_cardcache.json', 'w', encoding='utf-8'), ensure_ascii=False)
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     if time.time() - getattr(main, 'lastq', 0) < 8: time.sleep(5)  # 코디 19:5x: 납품 직후 카드 줄이 밀리는 중에 읽어 품목·코인이 한 칸 어긋남(초콜릿 +80 이 오렌지+가지로) → 멈춘 뒤 읽기
@@ -1205,10 +1261,14 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         r_ = im0[450:495, a_:b_].astype(int) if im0 is not None else None
         lk_.append(bool(r_ is not None and ((r_.max(2) < 90) & (r_[..., 2] > r_[..., 0])).mean() > 0.06))
     ORDER['locked'] = lk_
-    unread = 0; nonord = {}
+    unread = 0; nonord = {}; kn_ = {}
+    for i_, (a_, b_) in enumerate(spans):
+        k_ = card_known(im0, a_, b_)
+        if k_: kn_[i_] = k_; cards[i_] = k_; names += [n_ for n_ in dict.fromkeys(k_) if n_ not in names]
+    log('cards known', len(kn_), 'of', len(spans))
     for ci, cx in list(zip(cid, xs))[:25]:  # 코디 12:2x: 카드 5장(탭 5회씩)이면 넷째 카드(오징어×3)가 15회 제한에 잘림
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
-        if nonord.get(ci, 0) >= 2 or SKIPCARD.get(spans[ci][0] // 60, 0) > time.time(): continue  # 코디 13:3x: 카드 탭이 재료 정보 창만 열면 그 카드 건너뜀(10분)  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
+        if ci in kn_ or nonord.get(ci, 0) >= 2 or SKIPCARD.get(spans[ci][0] // 60, 0) > time.time(): continue  # 코디 13:3x: 카드 탭이 재료 정보 창만 열면 그 카드 건너뜀(10분)  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
         if im is not None and not order_open(im): time.sleep(1.2); im = shot(fresh=True)
         if im is not None and not order_open(im): time.sleep(1.5); im = shot(None)  # 코디 10:5x: 3줄짜리 큰 의뢰 창(초콜릿 Lv9)은 늦게 열려 '정보 창만'으로 건너뛰던 것 — 원본 캡처로 한 번 더  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
@@ -1275,6 +1335,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                     else: runs += ln > 50; ln = 0
                 if runs > 1: cl_[k] = cl_[k][:1] * runs
         ORDER['cards'] = cl_; ORDER['spans'] = spans
+        if im0 is not None: [card_learn(im0, *spans[k], cl_[k]) for k in range(ncard) if k not in kn_]
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
     if unread and not names: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지) — 12/14: 새로 읽힌 게 하나라도 있으면 옛 품목(납품한 와플·롤리팝) 안 붙임
@@ -1843,10 +1904,10 @@ def main(dur):
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
         if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
-            ch_ = ORDER.get('hash') is not None and float(np.abs(card_hash(im) - ORDER['hash']).mean()) > 12
+            ch_ = ORDER.get('hash') is not None and card_diff(card_hash(im), ORDER['hash']) > 20
             if ORDER.get('cached'):
                 ORDER['cached'] = False
-                if ch_: ORDER['at'] = 0; log('cached orders: cards changed -> read')
+                if ch_ or CARDC: ORDER['at'] = 0; log('cached orders -> quick read')  # 카드 그림 기억이 있으면 1~2초라 재시작마다 코인·보상 줄까지 새로 읽음
                 else: log('orders from cache', ORDER.get('all'), '-> focus', ORDER.get('name'))
             if time.time() - ORDER['at'] > 3600 or (ch_ and time.time() - ORDER['at'] > 90):  # 코디 12:1x: 판독은 재시작 직후 1회·납품 직후·카드 줄 그림 변화 때만(10분 주기 재판독 → 1시간 안전 주기)
                 if ch_: log('order cards changed -> reread')
@@ -2047,7 +2108,7 @@ def main(dur):
             if sa_turn(): continue  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 구간 = SA 턴(복귀 기준 MC 40)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
-        if free <= 2 and not (BUILD.get('mat_short') and free > 0):  # 코디 21:3x: 빈칸 2 이하면 생산 금지(스스로 판을 막음) — 합치기·판매만
+        if free <= 2 and not (BUILD.get('mat_short') and free > 0 and any('공구' in (GNAME.get(k_) or '') for k_ in gens)):  # 코디 21:3x: 빈칸 2 이하면 생산 금지(스스로 판을 막음) — 합치기·판매만
             if time.time() - getattr(main, 'full_at', 0) > 120: main.full_at = time.time(); log('free', free, '<=2 -> no production')
             stall += 1; time.sleep(1); continue
         if gens and free > 0 and en_now is not None and (en_now >= th_ or (near1 and en_now > 0) or matg_):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
@@ -2104,6 +2165,7 @@ def main(dur):
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: GENS.discard(g); PROBED.pop(g, None); NAMES.pop(g, None); log('no change once -> reprobe', g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1

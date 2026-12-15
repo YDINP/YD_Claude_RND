@@ -1,0 +1,171 @@
+# 머지 페코(com.spcomes.mergepeko) 작은 창 봇 — MC 옆 창(1901,184)-(2810,1656). 한 번 실행 = 한 차례(기본 180초).
+# 결제·광고·보석 사용 없음: 누르는 곳은 판 칸, 초록 '완료!', 노란 '건너뛰기', 망치·재생 버튼, 꾸미기 골드 500 동그라미뿐.
+# 탭하는 동안 t1/pk.busy 를 만들어 mcbot 탭을 기다리게 하고, 끝나면 MC 빈 풀밭을 눌러 포커스를 돌려준다.
+import sys, os, re, time, subprocess
+import cv2, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcbot as mc  # 숫자 읽기(num_ocr)만 씀
+
+T = 'D:/Temp/freecash-work/t1/'
+X0, Y0, X1, Y1 = 1901, 184, 2810, 1656
+CX = [int(116 + 112.6 * i) for i in range(7)]
+CY = {j: int(593 + 112.5 * j) for j in range(-2, 6)}
+NEUTRAL = (454, 1290)  # 판 아래 빈 안내 줄
+ENV = dict(os.environ, ANDROID_SERIAL='100.84.16.7:45045')
+
+
+def log(*a):
+    s = time.strftime('%H:%M:%S ') + ' '.join(map(str, a)); print(s, flush=True)
+    open(T + 'pkbot.log', 'a', encoding='utf-8').write(s + '\n')
+
+
+def adb(*a, t=40): return subprocess.run(['adb', *a], capture_output=True, timeout=t, env=ENV).stdout
+
+
+def cap():
+    for _ in range(3):
+        im = cv2.imdecode(np.frombuffer(adb('exec-out', 'screencap', '-p'), np.uint8), 1)
+        if im is not None and im.shape[:2] == (1840, 2944): return im[Y0:Y1, X0:X1].copy()
+    return None
+
+
+def act(cmds, gap=0.9):  # cmds: ('t', x, y) / ('d', x, y, x2, y2) 창 안 좌표
+    open(T + 'pk.busy', 'w').close(); time.sleep(0.5)
+    c = f'input tap {X0 + NEUTRAL[0]} {Y0 + NEUTRAL[1]}; sleep 0.5; '
+    for k, *p in cmds:
+        if k == 'h': c += f'input swipe {X0 + p[0]} {Y0 + p[1]} {X0 + p[0]} {Y0 + p[1]} {p[2]}; sleep {gap}; '; continue
+        q = [p[i] + (X0 if i % 2 == 0 else Y0) for i in range(len(p))]
+        c += (f'input tap {q[0]} {q[1]}' if k == 't' else f'input swipe {q[0]} {q[1]} {q[2]} {q[3]} 600') + f'; sleep {gap}; '
+    try: adb('shell', c, t=60)
+    finally:
+        time.sleep(0.5)
+
+
+def release():
+    adb('shell', 'input tap 300 1100')
+    if os.path.exists(T + 'pk.busy'): os.remove(T + 'pk.busy')
+
+
+def hsv(p): return cv2.cvtColor(p, cv2.COLOR_BGR2HSV)
+
+
+def yellow(p): h = hsv(p); return float((cv2.inRange(h, (18, 140, 200), (32, 255, 255)) > 0).mean())
+
+
+def scene(w):
+    if yellow(w[45:105, 45:75]) > 0.6 and yellow(w[45:105, 230:258]) > 0.6: return 'story'
+    if yellow(w[1290:1400, 725:750]) > 0.5 and yellow(w[1420:1428, 740:840]) < 0.9 and w[1150:1250, 400:600].std() < 25 and w[1250, 450, 0] > w[1250, 450, 2]: return 'town'
+    b = w[1270:1310, 100:800].reshape(-1, 3).mean(0)
+    if b.min() > 185 and abs(float(b[0]) - float(b[2])) < 30: return 'board'
+    return 'dim'
+
+
+def feat(w, i, j): return w[CY[j] - 44:CY[j] + 6, CX[i] - 40:CX[i] + 40]
+
+
+BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_box.png'), np.uint8), 1)
+
+GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen.png'), np.uint8), 1)
+
+
+def box(p): return same(BOX, p) > 0.7
+
+
+def web(w, i, j):  # 잠긴 칸: 아래 양쪽 모서리에 거미줄
+    a = cv2.cvtColor(w[CY[j] + 30:CY[j] + 54, CX[i] - 55:CX[i] - 42], cv2.COLOR_BGR2GRAY); b = cv2.cvtColor(w[CY[j] + 30:CY[j] + 54, CX[i] + 42:CX[i] + 55], cv2.COLOR_BGR2GRAY)
+    return min(a.std(), b.std()) > 10
+
+
+def same(a, b):
+    s = cv2.matchTemplate(cv2.copyMakeBorder(a, 5, 5, 5, 5, cv2.BORDER_REPLICATE), b, cv2.TM_CCOEFF_NORMED).max()
+    return float(s) if np.abs(a.reshape(-1, 3).mean(0) - b.reshape(-1, 3).mean(0)).max() < 40 else 0.0
+
+
+def battery(w, i, j):  # 생산기: 오른쪽 아래 빨간 배터리
+    h = hsv(w[CY[j] + 5:CY[j] + 55, CX[i] + 22:CX[i] + 62]); return float((cv2.inRange(h, (0, 130, 130), (8, 255, 255)) > 0).mean()) > 0.15
+
+
+def board(w):
+    c = {}
+    for j in CY:
+        for i in range(7):
+            p = w[CY[j] - 44:CY[j] + 44, CX[i] - 44:CX[i] + 44]; e = w[CY[j] - 50:CY[j] - 46, CX[i] - 30:CX[i] + 30].reshape(-1, 3).mean(0)
+            if e[2] - e[0] > 25 and e[2] > 235: c[i, j] = ('panel', None)  # 레벨로 열리는 크림색 구역
+            elif box(feat(w, i, j)): c[i, j] = ('box', None)
+            elif cv2.cvtColor(p, cv2.COLOR_BGR2GRAY).std() < 8: c[i, j] = ('empty', None)
+            elif battery(w, i, j) or same(GEN, feat(w, i, j)) > 0.75: c[i, j] = ('gen', feat(w, i, j))
+            else: c[i, j] = ('web' if web(w, i, j) else 'item', feat(w, i, j))
+    return c
+
+
+def pairs(c):  # 자유 물건 + 같은 잠긴 물건 먼저, 다음 자유끼리. 한 칸은 한 번만
+    used, out = set(), []
+    free = [k for k, v in c.items() if v[0] == 'item']
+    for kind in ('web', 'item'):
+        for k in free:
+            if k in used: continue
+            cand = [(same(c[k][1], c[q][1]), q) for q, v in c.items() if v[0] == kind and q != k and q not in used]
+            if cand and max(cand)[0] > 0.72: q = max(cand)[1]; used |= {k, q}; out.append((k, q, round(max(cand)[0], 2)))
+    return out
+
+
+def greens(w):  # 주문 '완료!' 초록 버튼 가운데
+    h = hsv(w[222:290, :]); m = cv2.inRange(h, (38, 110, 120), (55, 255, 255)); r = []
+    for k in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, a, b = cv2.boundingRect(k)
+        if a > 140 and b > 30: r.append((x + a // 2, 222 + y + b // 2))
+    return sorted(r)
+
+
+def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → 그 위 동그라미 가운데
+    m = cv2.inRange(hsv(w[150:1150, :]), (172, 90, 200), (180, 190, 255)) | cv2.inRange(hsv(w[150:1150, :]), (0, 90, 200), (3, 190, 255)); r = []
+    for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, a, b = cv2.boundingRect(k)
+        if 70 < a < 110 and 24 < b < 42: r.append((x + a // 2, 150 + y - 35))
+    return r
+
+
+def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215), (25, 255, 255)) > 0).mean()) > 0.6  # 골드가 꾸미기 값만큼 모이면 왼쪽 위에 뜨는 망치 칸
+
+
+def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자만 이어 붙임
+    z = cv2.copyMakeBorder(cv2.resize(w[30:72, 612:728], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
+    v = [re.sub(r'\D', '', mc.ocr(*a) or '') for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))]; v = [int(x) for x in v if x]
+    return mc.num_ocr(w, 440, 33, 525, 70), max(v) if v else None
+
+
+def turn(dur):
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0
+    while time.time() < end and not os.path.exists(T + 'pk.stop'):
+        w = cap()
+        if w is None: log('cap fail'); break
+        s = scene(w)
+        if s == 'story': act([('t', 150, 73)], 1.5); unk = 0; continue
+        if s == 'town':
+            en, gold = nums(w)
+            if hsv(w[600:690, 145:235])[..., 1].mean() > 120 and stuck == 0: act([('t', 190, 660)] + ([('t', 714, 307)] if (en or 99) < 90 else []), 1.2); stuck = 1; log('manager gold', en, gold); continue  # 매니저 앞 골드 더미(무료)
+            g = [k for k in coins(w) if k[1] > 420] or coins(w)
+            if g and (gold or 0) >= 500 and stuck < 4: act([('t', *g[0])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0]); continue
+            stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
+        if s == 'dim':
+            unk += 1; cv2.imwrite(T + f'pk_unk{unk}.png', w); log('unknown screen', unk)
+            if unk >= 4: log('stop: unknown x4'); break
+            act([('t', 454, 1430)], 1.5); continue
+        unk = 0; g = greens(w)
+        if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
+        if hammer(w) and time.time() - deco_at > 60: act([('t', 88, 218)], 2.5); log('to town'); continue
+        c = board(w); ps = [p for p in pairs(c) if tried.get(p[:2], 0) < time.time()]
+        if ps:
+            b0 = {k: v[0] for k, v in c.items()}; act([('d', CX[a[0]], CY[a[1]], CX[b[0]], CY[b[1]]) for a, b, _ in ps[:6]], 1.0); n['merge'] += len(ps[:6]); log('merge', ps[:6])
+            w2 = cap(); c2 = board(w2) if w2 is not None and scene(w2) == 'board' else {}
+            for a, b, _ in ps[:6]:
+                if c2 and c2.get(a, ('?',))[0] == 'item' and same(c[a][1], c2[a][1]) > 0.95: tried[a, b] = time.time() + 600; n['merge'] -= 1; log('merge no', a, b)
+            continue
+        free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
+        sig = (free, round(float(w[40:65, 455:530].mean()), 1))
+        if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
+        last = sig; k = gs[0]; m = min(free - 1, 14); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
+    release(); log('turn end', n); return n
+
+
+if __name__ == '__main__': turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180)
