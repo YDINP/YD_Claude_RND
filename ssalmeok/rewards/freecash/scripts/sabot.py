@@ -117,13 +117,20 @@ def order_icon(im):  # 첫 손님 말풍선 그림(주문 품목) — 판에 같
 
 
 def main(secs):
-    t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None; stuck_since = None
+    t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None; stuck_since = None; main.prog = -1; main.prog_at = time.time()
     while time.time() - t0 < secs and not os.path.exists(T + 'sa.stop'):
         open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M:%S ') + f'running merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')  # 코디 10:3x: 살아 있음 신호(mcbot 이 2분 안 갱신이면 턴 취소)
         im = shot()
         if im is None: time.sleep(2); continue
         if guard(im) or dialogs(im): continue
+        prog = n_m + n_p + n_d
+        if prog != getattr(main, 'prog', -1): main.prog = prog; main.prog_at = time.time()
+        if time.time() - main.prog_at > 180: log('no progress 3min -> end'); break  # 코디 12:5x: 어느 분기든 합치기·생산·납품 합이 3분 그대로면 턴 끝
         if not on_board(im):  # 가게 화면·우편 등 → 계산대 아이콘으로 판 들어가기, 2번 안 되면 뒤로
+            fr = im[700:900, 1062:1072].reshape(-1, 3).mean(0)
+            g = cv2.inRange(cv2.cvtColor(im[1550:1610, 1930:2010], cv2.COLOR_BGR2HSV), (40, 120, 120), (80, 255, 255)).mean() / 255
+            if fr[0] > 60 and fr[0] > fr[2] * 1.5 and g > 0.3:  # 어두운 판 + 튜토리얼 손가락이 '무료' 새로고침(생산기 대기 넘기기) 가리킴 → 누르기(12:5x 10분 갇힘)
+                sh('input tap 1970 1580'); log('tutorial free refresh tap', round(g, 2)); time.sleep(3); continue
             nb = getattr(main, 'nb', 0) + 1; main.nb = nb
             if nb % 3 == 0: sh('input keyevent 4'); log('not board -> BACK')
             else: sh('input tap 2124 1556'); log('not board -> register icon')
