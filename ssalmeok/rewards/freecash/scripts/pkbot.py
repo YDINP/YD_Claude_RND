@@ -153,8 +153,8 @@ def greens(w):  # 주문 '완료!' 초록 버튼 가운데
 
 
 def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → [(값, 동그라미 가운데 x, y)] 싼 것부터
-    h = hsv(w[150:1200, :]); m = cv2.inRange(h, (172, 90, 200), (180, 190, 255)) | cv2.inRange(h, (0, 90, 200), (3, 190, 255)); r = []; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 1), np.uint8))  # 값표에 붙은 가는 층 경계선(높이 1~4px) 떼기
-    for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+    h = hsv(w[150:1200, :]); m = cv2.inRange(h, (172, 90, 200), (180, 190, 255)) | cv2.inRange(h, (0, 90, 200), (3, 190, 255)); r = []; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 1), np.uint8))  # 값표에 붙은 가는 층 경계선(높이 1~4px) 떼기
+    for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, a, b = cv2.boundingRect(k)
         if 70 < a < 130 and 24 < b < 44:
             q = [mc.num_ocr(w, x + 4, 150 + y, x + a - 4, 150 + y + b, white=True) or 0] + [int(z) for z in re.findall(r'\d+', mc.ocr(w, x + a // 2, 150 + y + b // 2, a // 2 + 10, b // 2 + 10) or '')]
@@ -202,13 +202,17 @@ def zone(w):  # 레벨이 돼서 열 수 있는 크림색 구역의 노란 '열�
 def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215), (25, 255, 255)) > 0).mean()) > 0.6  # 골드가 꾸미기 값만큼 모이면 왼쪽 위에 뜨는 망치 칸
 
 
-def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자만 이어 붙임
-    z = cv2.copyMakeBorder(cv2.resize(w[30:72, 612:728], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
-    sc = lambda t: 3 if re.fullmatch(r'\d{1,3}(,\d{3})+', t) else 2 if re.fullmatch(r'\d{1,3}', t) else 1 if re.fullmatch(r'\d{4,}', t) else 0  # 쉼표까지 맞게 읽은 것 > 3자리 이하 > 쉼표 빠진 4자리 > 글자 섞임
-    v = [t for t in ((mc.ocr(*a) or '').strip(" '.\"") for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))) if re.search(r'\d', t)]
-    b_ = max(map(sc, v), default=0); g = min((int(re.sub(r'\D', '', t)) for t in v if sc(t) == b_), default=None)
-    if len(v) == 2 and b_ == 2 and sorted(map(sc, v)) == [1, 2] and (q := sorted((re.sub(r'\D', '', t) for t in v), key=len)) and q[1].endswith(q[0]): g = int(q[1])  # 2506 / 506
-    log('gold reads', v, g) if len({re.sub(r'\D', '', t) for t in v}) > 1 else None
+def nums(w):  # (에너지, 골드). 골드는 크기 3가지 × 원본·흑백으로 읽어 다수결(2,512 → 512 처럼 앞자리를 놓치거나 끝에 헛자리가 붙음)
+    v = []
+    for k in (2, 3, 4):
+        for bw in (0, 1):
+            c = cv2.resize(w[30:72, 612:728], None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+            if bw: c = cv2.cvtColor(((cv2.cvtColor(c, cv2.COLOR_BGR2GRAY) > 150) * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+            z = cv2.copyMakeBorder(c, 80, 80, 80, 80, cv2.BORDER_CONSTANT if bw else cv2.BORDER_REPLICATE, value=(255, 255, 255)); mc.priceguard._cache.clear()
+            t = (mc.ocr(z, 80 + 58 * k, 80 + 21 * k, 58 * k + 14, 21 * k + 8) or '').strip()
+            if re.fullmatch(r'\d{1,3}(,\d{3})*', t): v.append(int(t.replace(',', '')))
+    g = max(set(v), key=v.count) if v else None
+    if len(set(v)) > 1: log('gold reads', v, g)
     return mc.num_ocr(w, 440, 33, 525, 70), g
 
 
