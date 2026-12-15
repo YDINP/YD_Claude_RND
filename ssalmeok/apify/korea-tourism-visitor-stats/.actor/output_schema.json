@@ -5,7 +5,7 @@
     "rows": {
       "type": "string",
       "title": "Visitor statistics",
-      "template": "{{links.apiDefaultDatasetUrl}}/items"
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
     }
   }
 }

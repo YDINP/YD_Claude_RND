@@ -28,6 +28,21 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 
 약점: 구매자가 data.go.kr 키를 직접 받아야 한다(BYO 키). 해외 구매자에게는 이게 진입 장벽이다. README 에 영문 발급 절차를 넣었다. «키 없이 바로 쓰기»(우리 키 공유)는 개발계정 일 1,000건 한도와 재배포 조건을 확인한 뒤 2차로 검토(코디 결정 12/15).
 
+## 12/15 공개 Task 예시 11개 (Apify 메일 「Publish task example to boost your Actor」)
+
+각 액터 페이지 아래 examples 로 노출되는 공개 Task. 모두 키 없이도 샘플 모드로 성공하는 입력. 명세는 `public-tasks.json`(+ 첫 번째 「Seoul festivals this month (English)」).
+
+| 액터 | 공개 Task (apify.com/kapilab/<액터>/examples/…) |
+|---|---|
+| korea-tourism-api | seoul-festivals-this-month-english · busan-hotels-and-stays-english · jeju-attractions-with-photos-japanese |
+| korea-medical-tourism | gangnam-clinics-for-foreign-patients-chinese · korean-dermatology-clinics-english · busan-hospitals-for-foreign-patients-russian |
+| korea-tourism-visitor-stats | monthly-foreign-visitors-by-korean-province-2026 · seoul-and-jeju-daily-visitors-latest-week |
+| korea-wellness-tourism | jeju-wellness-and-spa-places-english · korean-hot-springs-and-spas-japanese · korean-jjimjilbang-list-english |
+
+- 콘솔 절차: 액터 Input → 「Save as a new task」(제목) → Task 입력 JSON 저장 → Task 「Publishing」 탭: Page details(설명·SEO 제목 60자·SEO 설명 160자) 저장 → Input 「Select all」 저장 → Dataset schema 선택 저장 → Publish task → 확인. 11개 모두 공개 URL 200 확인.
+- 함정: Task 공개에는 dataset schema 의 **views** 가 있어야 한다(「Your dataset schema isn't defined yet」). 방문자수 액터에 table view 를 넣고 0.0.5 로 다시 빌드해 해결.
+- 「Copy input from the Code tab」 은 액터에 저장된 입력을 복사할 뿐이라 Task 만든 뒤 Task 화면에서 입력을 따로 저장해야 한다.
+
 ## 12/15 노출 개선 (코디 체크: 4종 모두 공개지만 검색 상위 50 밖·사용자 0·1호 첫 실행 Failed)
 
 - **키 없이 실행해도 성공(Succeeded)**: 키가 없거나 거부되면 안내 1건(`type: info`, 키 받는 법) + 실데이터 샘플 5건(`_sample: true`, 12/15 스냅샷 `my_actor/sample_data.json`)을 내고 정상 종료. 실패율이 품질 점수를 깎기 때문. 샘플은 무과금(이벤트 없음).

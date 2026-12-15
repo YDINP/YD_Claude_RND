@@ -120,5 +120,54 @@
         "description": "true for sample records returned when no key is given"
       }
     }
+  },
+  "views": {
+    "overview": {
+      "title": "Visitor statistics",
+      "transformation": {
+        "fields": [
+          "date",
+          "month",
+          "regionNameEn",
+          "regionName",
+          "districtName",
+          "visitorType",
+          "visitors",
+          "dailyAverage"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "date": {
+            "label": "Date",
+            "format": "date"
+          },
+          "month": {
+            "label": "Month"
+          },
+          "regionNameEn": {
+            "label": "Region"
+          },
+          "regionName": {
+            "label": "Region (Korean)"
+          },
+          "districtName": {
+            "label": "District"
+          },
+          "visitorType": {
+            "label": "Visitor type"
+          },
+          "visitors": {
+            "label": "Visitors",
+            "format": "number"
+          },
+          "dailyAverage": {
+            "label": "Daily average",
+            "format": "number"
+          }
+        }
+      }
+    }
   }
 }
