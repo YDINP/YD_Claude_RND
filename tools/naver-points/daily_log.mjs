@@ -14,7 +14,7 @@ async function clickAll(ctx, u, re, out, tag, max = 20) {
   const pg = await ctx.newPage(); pg.on('dialog', d => d.dismiss().catch(()=>{}));
   try {
     await pg.goto(u, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(5000);
-    const cands = await pg.locator('a,button').evaluateAll((es, s) => { const r = new RegExp(s); return es.map((e,i)=>[i,(e.innerText||'').replace(/\s+/g,' ').trim()]).filter(([i,t]) => r.test(t) && t.length < 90 && !/동의|알림|가입|개설|구매확정|오른쪽|쇼핑하고/.test(t)); }, re.source);
+    const cands = await pg.locator('a,button').evaluateAll((es, s) => { const r = new RegExp(s); return es.map((e,i)=>[i,(e.innerText||'').replace(/\s+/g,' ').trim()]).filter(([i,t]) => r.test(t) && t.length < 90 && !/DB손해보험|DB손보|동의|알림|가입|개설|구매확정|오른쪽|쇼핑하고/.test(t)); }, re.source);
     out.push(tag + ' cands ' + cands.length);
     for (const [i, t] of cands.slice(0, max)) {
       try {

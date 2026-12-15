@@ -23,11 +23,15 @@ def note(x, y):   # 탭·끌기 모두 «우리 손» 시각 기록(motionevent 
     _last[0] = (x, y); _last[2] = time.time()
 
 
+def note_back():   # 12/12 15:4x 코디: 우리 BACK 뒤 20초 안 Chrome 이 뜬 것도 광고 이탈(15:40 봇이 사용자 앱으로 보고 멈춤) — 좌표 없음이라 금지 목록엔 안 넣음
+    _last[0] = "BACK"; _last[2] = time.time()
+
+
 def check(x, y, sleep=time.sleep):
     if any(abs(x - ex) < 25 and abs(y - ey) < 25 for ex, ey in EXEMPT):
         return
     p = _last[0]
-    near = p and abs(p[0] - x) < 25 and abs(p[1] - y) < 25 and time.time() - _last[2] < 30   # 30초 넘게 띄엄띄엄 누르는 건 정상(예: 집 업그레이드)
+    near = isinstance(p, tuple) and abs(p[0] - x) < 25 and abs(p[1] - y) < 25 and time.time() - _last[2] < 30   # 30초 넘게 띄엄띄엄 누르는 건 정상(예: 집 업그레이드)
     _last[1] = _last[1] + 1 if near else 1
     _last[0] = (x, y); _last[2] = time.time()
     if _last[1] >= 10:
@@ -40,27 +44,40 @@ _pay = [0.0, False]
 OURS = (b"com.goblins.idle.merge.game", b"games.midnite.isa")
 
 
+def _snap(run, tag):   # 12/14 17:2x 코디: 창 이동·Play 열림 순간 화면 저장(17:12 코인 155T 소실 원인 추적)
+    try:
+        os.makedirs("D:/Temp/freecash-work/t2/evt", exist_ok=True)
+        open("D:/Temp/freecash-work/t2/evt/%s_%s.png" % (time.strftime("%m%d_%H%M%S"), tag), "wb").write(run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout or b"")
+    except Exception:
+        pass
+
+
 def paywall(run, sleep=time.sleep):
     """탭 직전 호출. 앞에 Play 스토어/결제 시트(com.android.vending)가 떠 있으면 True — 탭을 건너뛰고 뒤로가기 후 STALL.
     3초 안에 다시 부르면 지난 결과를 씀(adb 부담 줄이기)."""
-    if time.time() - _pay[0] < 3:
+    if time.time() - _pay[0] < 12:   # 12/13 17:4x 3→12초(adb 지연)
         return _pay[1]
     _pay[0] = time.time()
     out = run(["adb", "shell", "dumpsys activity activities | grep topResumedActivity"], capture_output=True).stdout
     foc = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""   # 12:4x 코디: 뒤에 남은 작업 말고 지금 입력받는 창(포커스) 기준
     top = foc.strip() if foc.strip() and not any(k in foc for k in OURS) and b"launcher" not in foc and b"null" not in foc else b""
     if top and b"NotificationShade" not in top and _last[0] and time.time() - _last[2] <= 20:   # 12/11 23:0x 코디: 우리 탭 뒤 20초 안 외부 앱 = 광고 이탈(사용자 아님) → 좌표 금지 기록, 뒤로, 고블린 복귀
-        open(BAD, "a").write("%d %d %d %s\n" % (_last[0][0], _last[0][1], time.time(), time.strftime("%m-%d_%H:%M:%S")))
+        if isinstance(_last[0], tuple) and tuple(_last[0]) not in ((300, 236), (300, 271), (300, 246)):   # 12/12 12:44 창 윗막대(포커스) 탭이 금지되면 게임이 멈춤 → 포커스 자리는 금지 목록에 안 넣음
+            open(BAD, "a").write("%d %d %d %s\n" % (_last[0][0], _last[0][1], time.time(), time.strftime("%m-%d_%H:%M:%S")))
         print(time.strftime("%H:%M:%S"), "AD EXIT after our tap", _last[0], "-> bad zone, back:", top.decode("utf-8", "replace").strip()[-70:], flush=True)
-        _last[0] = None
+        _last[0] = None; _snap(run, "adexit")
         run(["adb", "shell", "input keyevent 4; sleep 1.5"], capture_output=True)
         f2 = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""
         if not any(k in f2 for k in OURS):
             run(["adb", "shell", "am start --windowingMode 5 -n com.goblins.idle.merge.game/com.unity3d.player.UnityPlayerActivity"], capture_output=True)
         sleep(2); _pay[1] = True; return True
+    if b"launcher" in foc and time.time() - _last[2] <= 60:   # 12/12 15:4x 우리 동작(BACK 등) 뒤 런처로 빠지면 사람 손 없이 고블린 복귀
+        print(time.strftime("%H:%M:%S"), "LAUNCHER after our action -> am start goblin", flush=True)
+        run(["adb", "shell", "am start --windowingMode 5 -n com.goblins.idle.merge.game/com.unity3d.player.UnityPlayerActivity"], capture_output=True)
+        _last[2] = time.time(); sleep(3); _pay[1] = True; return True
     if top and time.time() - _last[2] > 20:   # 12/11 12:3x 코디: 맨 앞이 우리 게임이 아니고 직전 3초 안 우리 탭도 없으면 = 사용자가 연 앱 → 뒤로 금지, 우리 게임이 2분 연속 맨 앞일 때까지 자동 정지
         print(time.strftime("%H:%M:%S"), "screen locked -> wait (no wake)" if b"NotificationShade" in top else "USER app on top -> auto pause (no back):", top.decode("utf-8", "replace").strip()[-90:], flush=True)
-        ok_since = 0
+        ok_since = 0; _snap(run, "userapp")
         while True:
             f2 = run(["adb", "shell", "dumpsys window | grep mCurrentFocus"], capture_output=True).stdout or b""
             if f2.strip() and any(k in f2 for k in OURS):
@@ -83,6 +100,7 @@ def paywall(run, sleep=time.sleep):
             sleep(2); _pay[1] = True; return True
     _pay[1] = hit
     if hit:
+        _snap(run, "store")
         run(["adb", "shell", "input", "keyevent", "4"], capture_output=True)
         print(time.strftime("%H:%M:%S"), "STALL paywall/store on top -> back, tap skipped", flush=True)
         sleep(3)
@@ -106,7 +124,7 @@ def window_ok(run, pkg, x, y, slot=None):
     창이 숨었거나(visible=false) 없으면 False 를 돌려주고, slot(x0,y0,x1,y1) 이 있으면 앱을 앞으로 가져와 자기 칸으로 resize.
     3초 캐시(adb 부담). 05:02 Frogs 창이 사라져 홈 화면 아이콘에 탭이 갈 뻔한 일 이후."""
     t, b = _win.get(pkg, (0, None))
-    if time.time() - t > 3:
+    if time.time() - t > 15:   # 12/13 17:4x 코디: Tailscale adb 지연(2~9초)에 탭마다 조회하면 루프 25~30초 → 3→15초 캐시
         out = run(["adb", "shell", "am stack list | grep " + pkg], capture_output=True).stdout.decode(errors="ignore")
         b = None
         for line in out.splitlines():
@@ -115,7 +133,7 @@ def window_ok(run, pkg, x, y, slot=None):
                 b = (int(m.group(1)),) + tuple(int(v) for v in m.groups()[1:]); break
         _win[pkg] = (time.time(), b)
     if b and slot and max(abs(u - v) for u, v in zip(b[1:], slot)) > 30:
-        print(time.strftime("%H:%M:%S"), "GUARD %s window off-slot %s -> restore" % (pkg, b[1:]), flush=True)
+        print(time.strftime("%H:%M:%S"), "GUARD %s window off-slot %s -> restore" % (pkg, b[1:]), flush=True); _snap(run, "offslot")
         b = None
     if b and b[1] <= x <= b[3] and b[2] <= y <= b[4]:
         return True

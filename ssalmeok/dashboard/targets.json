@@ -3,7 +3,7 @@
   "balances": [
     {"name": "Freecash", "now": 14680, "unit": "원", "goal": 25000, "goal_label": "첫 출금 ₩25,000"},
     {"name": "TimeBucks", "now": 1.06, "unit": "$", "goal": 3.0, "goal_label": "$3 이상 평일 자동 지급"},
-    {"name": "네이버 포인트", "now": 1398, "unit": "원", "goal": 0, "goal_label": "바로 사용 가능"},
+    {"name": "네이버 포인트", "now": 1444, "unit": "원", "goal": 0, "goal_label": "바로 사용 가능"},
     {"name": "ySense", "now": 4.5, "unit": "$", "goal": 5.8, "goal_label": "PayPal €5 ($5.80)", "pending": true},
     {"name": "PrizeRebel", "now": 0.15, "unit": "$", "goal": 10, "goal_label": "브론즈 최소 $10"},
     {"name": "패널나우", "now": 37, "unit": "원", "goal": 2000, "goal_label": "현금 2,000P"}

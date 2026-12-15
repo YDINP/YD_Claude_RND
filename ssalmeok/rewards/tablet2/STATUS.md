@@ -12,6 +12,8 @@
 | Wood Block Jam (`net.happywit.wood.block.jam`) | (보너스 결제형) / 레벨 250 ₩2,533 / 플레이 바 ₩120~₩25,333 | 16:44 설치(오퍼 경유) | 레벨 2 클리어 | 일일 퀘스트용, 하루 몇 판 |
 | Woodoku Blast (`com.tripledot.blockbash`) | 오퍼 있음(상세 미확인) | 16:45 설치(오퍼 경유) | 튜토리얼 첫 칸에서 멈춤 | ⚠ 떠 있는 창에서 드래그가 안 먹음 → 전체 화면으로 해야 함 |
 | Screw Out 3D | — | — | 12/8 15:00 Freecash 목록에서 사라짐 | 다시 보이면 검토 |
+| **후더덕 서바이벌(Duck Survival) 5배** (`com.mrtgd2kr.google`) | 한정: L28(1일) ₩3,466 · L53(7일) ₩5,866 · L74(15일) ₩18,666 / 주요: L10(1일) ₩60 · **L28(7일) ≤₩6,000** · L39 ₩600 · L53 ₩1,200 · L69 ₩4,666 · L88 ₩9,333 / 일일: 3·7·14·30일 플레이 | 12/15 00:17 설치(Freecash 태블릿 Chrome → Play, 리퍼러) → L28 1일 마감 12/16 00:17 | 튜토리얼 진행 중(기지·금광·기관총 타워·병영 건설, 런 Lv5). 로그라이크 호드+타워디펜스, 자동 사격·조이스틱 이동 | `dkbot.py`(스킬 Hot 카드·획득·건설·전투 버튼만, 나머지 조이스틱 회피). 고블린과 포커스 교대 필요 |
+| Yarn Loop 5배 | L2~L50 ₩13~66씩(30일), L2400 ≤₩30,000(120일), 플레이 바 ₩406/1,600/8,000 | 미설치 | — | 초반 단가 낮고 퍼즐 풀이형이라 보류 |
 
 ## Freecash 일일 퀘스트
 - «오늘 대상 게임 3개 플레이» ₩333: 대상 = Piggy Clicker·Woodoku Blast·Bus Craze·Arrows·Cat Magic School·Idle Bank Tycoon·Screw Out 3D·Stack Smash·Wood Block Jam. 12/8 17:00 고양이 마법학교+Wood Block Jam+Woodoku 실행으로 **완료**(잔액 ₩12,320→₩12,653).
