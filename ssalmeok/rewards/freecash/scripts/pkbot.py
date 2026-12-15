@@ -67,6 +67,8 @@ BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__fi
 
 GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen.png'), np.uint8), 1)
 
+GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png')]  # 탭하면 골드가 되는 물건(무료)
+
 
 def box(p): return same(BOX, p) > 0.7
 
@@ -90,7 +92,8 @@ def board(w):
     for j in CY:
         for i in range(7):
             p = w[CY[j] - 44:CY[j] + 44, CX[i] - 44:CX[i] + 44]; e = w[CY[j] - 50:CY[j] - 46, CX[i] - 30:CX[i] + 30].reshape(-1, 3).mean(0)
-            if e[2] - e[0] > 25 and e[2] > 235: c[i, j] = ('panel', None)  # 레벨로 열리는 크림색 구역
+            if max(same(q, feat(w, i, j)) for q in GOLD) > 0.75: c[i, j] = ('item', feat(w, i, j))
+            elif e[2] - e[0] > 25 and e[2] > 235: c[i, j] = ('panel', None)  # 레벨로 열리는 크림색 구역
             elif box(feat(w, i, j)): c[i, j] = ('box', None)
             elif cv2.cvtColor(p, cv2.COLOR_BGR2GRAY).std() < 8: c[i, j] = ('empty', None)
             elif battery(w, i, j) or same(GEN, feat(w, i, j)) > 0.75: c[i, j] = ('gen', feat(w, i, j))
@@ -135,9 +138,13 @@ def piles(w):  # 매니저 앞 골드 더미(무료) 가운데
     f = cv2.matchTemplate(w[150:1230], PILE, cv2.TM_CCOEFF_NORMED); r = []
     for _ in range(3):
         _, v, _, (x, y) = cv2.minMaxLoc(f)
-        if v < 0.6: break
+        if v < 0.5: break
         r.append((x + 43, 150 + y + 31)); f[max(0, y - 40):y + 40, max(0, x - 60):x + 60] = 0
     return r
+
+
+OKT = re.compile(r'획득|확인|받기|게임하기|수령|계속|다음|좋아|닫기|시작')
+NOT = re.compile(r'₩|KRW|\d *원|구매|결제|광고|영상|시청|로그인|Google|연동|평가')
 
 
 def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무료 확인류인 것. 값(숫자)·결제·광고·로그인 글자가 있으면 안 누름
@@ -160,11 +167,11 @@ def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215)
 def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자만 이어 붙임
     z = cv2.copyMakeBorder(cv2.resize(w[30:72, 612:728], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
     v = [re.sub(r'\D', '', mc.ocr(*a) or '') for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))]; v = [int(x) for x in v if x]
-    return mc.num_ocr(w, 440, 33, 525, 70), max(v) if v else None
+    return mc.num_ocr(w, 440, 33, 525, 70), min(v) if v else None  # 두 번 읽어 작은 값(180 을 1801 로 읽어 못 살 것을 누름)
 
 
 def turn(dur):
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
         if w is None: log('cap fail'); break
@@ -185,12 +192,16 @@ def turn(dur):
             act([('t', 454, 1430)], 1.5); continue
         unk = 0; g = greens(w)
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
-        if hammer(w) and time.time() - deco_at > 60: act([('t', 88, 218)], 2.5); log('to town'); continue
-        c = board(w); ps = [p for p in pairs(c) if tried.get(p[:2], 0) < time.time()]
+        if hammer(w) and time.time() - deco_at > 60: deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
+        if not lvup and float((cv2.inRange(hsv(w[22:50, 84:112]), (0, 150, 200), (10, 255, 255)) > 0).mean()) > 0.4: lvup = True; act([('t', 55, 75)], 2.5); log('level badge'); continue  # 레벨 원의 빨간 숫자 = 받을 레벨업 보상
+        c = board(w); gd = [k for k, v in c.items() if v[0] == 'item' and max(same(q, v[1]) for q in GOLD) > 0.72]
+        if gd and golds < 4: golds += 1; act([('t', CX[k[0]], CY[k[1]]) for k in gd for _ in (0, 1)], 0.8); log('gold item', gd); continue
+        for k in gd: c[k] = ('gold', None)
+        ps = [p for p in pairs(c) if tried.get(p[:2], 0) < time.time()]
         if ps:
-            b0 = {k: v[0] for k, v in c.items()}; act([('d', CX[a[0]], CY[a[1]], CX[b[0]], CY[b[1]]) for a, b, _ in ps[:6]], 1.0); n['merge'] += len(ps[:6]); log('merge', ps[:6])
+            act([('d', CX[a[0]], CY[a[1]], CX[b[0]], CY[b[1]]) for a, b, _ in ps[:10]], 1.0); n['merge'] += len(ps[:10]); log('merge', ps[:10])
             w2 = cap(); c2 = board(w2) if w2 is not None and scene(w2) == 'board' else {}
-            for a, b, _ in ps[:6]:
+            for a, b, _ in ps[:10]:
                 if c2 and c2.get(a, ('?',))[0] == 'item' and same(c[a][1], c2[a][1]) > 0.95: tried[a, b] = time.time() + 600; n['merge'] -= 1; log('merge no', a, b)
             continue
         free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
@@ -200,4 +211,6 @@ def turn(dur):
     release(); log('turn end', n); return n
 
 
-if __name__ == '__main__': turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180)
+if __name__ == '__main__':
+    try: turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180)
+    except Exception as e: release(); log('turn end CRASH', repr(e)[:200]); raise
