@@ -830,7 +830,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         ens.append(int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= 30 else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
     ORDER['coins'] = coins; ORDER['ens'] = ens
     unread = 0; nonord = {}
-    for ci, cx in list(zip(cid, xs))[:15]:
+    for ci, cx in list(zip(cid, xs))[:25]:  # 코디 12:2x: 카드 5장(탭 5회씩)이면 넷째 카드(오징어×3)가 15회 제한에 잘림
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
         if nonord.get(ci, 0) >= 2 or SKIPCARD.get(spans[ci][0] // 60, 0) > time.time(): continue  # 코디 13:3x: 카드 탭이 재료 정보 창만 열면 그 카드 건너뜀(10분)  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
