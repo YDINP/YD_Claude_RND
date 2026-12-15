@@ -152,7 +152,7 @@ def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무�
     for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, a, b = cv2.boundingRect(k)
         if 220 < a < 820 and 60 < b < 160:
-            t = mc.ocr(w, x + a // 2, y + b // 2, a // 2, b // 2) or ''; t = re.sub(r'[,.·\s]', '', t)
+            t = mc.ocr(w, x + a // 2, y + b // 2, a // 2, b // 2) or ''; t = re.sub(r'[|,.·\s]', '', t)
             if '고용' in t:  # 무료 첫 고용(120 에 빨간 줄 + '무료'): 보석이 120 미만이라 빠져나갈 수 없을 때만
                 g_ = mc.num_ocr(w, 830, 33, 893, 70)
                 if g_ is not None and g_ < 120: return x + a // 2 + 100, y + b // 2, t
@@ -166,12 +166,13 @@ def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215)
 
 def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자만 이어 붙임
     z = cv2.copyMakeBorder(cv2.resize(w[30:72, 612:728], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
-    v = [re.sub(r'\D', '', mc.ocr(*a) or '') for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))]; v = [int(x) for x in v if x]
-    return mc.num_ocr(w, 440, 33, 525, 70), min(v) if v else None  # 두 번 읽어 작은 값(180 을 1801 로 읽어 못 살 것을 누름)
+    v = [x for x in (re.sub(r'\D', '', mc.ocr(*a) or '') for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))) if x]
+    g = None if not v else max(v, key=len) if v[0].endswith(v[-1]) or v[-1].endswith(v[0]) else min(v, key=int)  # 뒤쪽만 같으면 앞자리를 놓친 것(2,866→866) → 긴 쪽, 앞쪽만 같으면 헛자리(180→1801) → 작은 쪽
+    return mc.num_ocr(w, 440, 33, 525, 70), int(g) if g else None
 
 
 def turn(dur):
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
         if w is None: log('cap fail'); break
@@ -183,6 +184,7 @@ def turn(dur):
             if pl and stuck < 2: act([('t', x, y) for x, y in pl[:3]], 1.2); stuck += 1; log('manager gold', pl, en, gold); continue
             g = [q for q in coins(w) if q[0] <= (gold or 0)]
             if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
+            cv2.imwrite(T + 'pk_town_last.png', w); log('town: no buy', coins(w), 'gold', gold)
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
             b = button(w)
@@ -206,6 +208,7 @@ def turn(dur):
             continue
         free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
         sig = (free, round(float(w[40:65, 455:530].mean()), 1))
+        if not gs and not idle: idle = 1; time.sleep(2); continue  # 물건이 날아가는 중이면 생산기가 가려짐 → 한 번 더
         if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
         last = sig; k = gs[0]; m = min(free - 1, 14); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
     release(); log('turn end', n); return n

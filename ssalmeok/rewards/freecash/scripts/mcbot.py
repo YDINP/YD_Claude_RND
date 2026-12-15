@@ -1035,7 +1035,30 @@ def gem_step(st, day, hm, energy):  # 예약 구매 다음 단계(순수 함수)
 
 
 
+def toolbox_shop():  # 02:3x: 블록 구매 찬스 첫 칸이 '화려한 랜덤 상자 150' 과 '공구 상자 50' 을 번갈아 보임(12/16 01:37 확인, 보석 50). 매시 목록이 바뀐 뒤 1회, 보석 50 이상·재료 모자람·판과 대기줄에 공구 상자 없을 때만
+    if time.time() < getattr(toolbox_shop, 'next', 0) or not BUILD.get('mat_short') or int(time.strftime('%M')) not in range(36, 60): return False
+    im = shot(None)
+    if im is None or not on_board(im): return False
+    g0 = num_ocr(im, 1415, 35, 1520, 75)
+    if g0 is None: return False
+    toolbox_shop.next = time.time() + 2400
+    if g0 < 50 or queue_tile(im) or any('공구' in (GNAME.get(k) or '') for k in GENS): return False
+    sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); t0 = time.time(); ok = False; d = ''
+    while time.time() - t0 < 25:
+        im = shot(None); n_ = ocr(im, 1164, 992, 140, 30) or '' if im is not None else ''; p_ = num_ocr(im, 1150, 1050, 1260, 1112, white=True) if im is not None else None
+        if '공구' in n_ and p_ == 50: ok = True; break
+    if ok:
+        cv2.imwrite(T + 'tbshop_before.png', im); sh('input tap 1164 1082'); time.sleep(3); im = shot(None); d = ocr(im, 1470, 905, 400, 195) or '' if im is not None else ''
+        if re.search(r'보석을? *사용', d) and not GEM_BAD.search(d): sh('input tap 1672 1234'); time.sleep(3)
+        elif not on_board(im): sh('input tap 1268 1234'); time.sleep(1.5); ok = False
+    sh('input tap 2876 200'); time.sleep(2); im = shot(None); g1 = num_ocr(im, 1415, 35, 1520, 75) if im is not None else None
+    txt = f'공구 상자 상점: {"구매" if ok and g1 == g0 - 50 else "안 삼"} 보석 {g0}→{g1}'; log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
+    if ok and g1 != g0 - 50: toolbox_shop.next = time.time() + 86400; log('toolbox shop: gem mismatch -> off 24h')
+    return True
+
+
 def gem_plan():  # 코디 19:4x 승인: 자정 뒤 '에너지 100개' 예약 구매 — 봇이 혼자 실행, 결과는 decision.log + 코디 메시지
+    if not os.path.exists(T + 'mc_gemplan.on'): return False  # 코디 01:4x: 보석은 공구 상자 전용, 에너지 구매 취소
     day = time.strftime('%m/%d')
     if time.time() < getattr(gem_plan, 'next', 0): return False
     try: st = json.load(open(T + 'mc_gemplan.json', encoding='utf-8'))
@@ -1201,13 +1224,23 @@ def card_tiles(im, a, b):  # 카드 안 품목 칸 수(흰 틈으로 나뉨)
     return runs
 
 
+def tile_centers(im, a, b):  # 카드 안 품목 칸 가운데 x 들
+    out = []; st = None
+    for i, v in enumerate(list(im[395:500, a:b].mean(axis=(0, 2))) + [255]):
+        if v < 228: st = i if st is None else st
+        elif st is not None:
+            if i - st > 50: out.append(a + (st + i) // 2)
+            st = None
+    return out
+
+
 def card_known(im, a, b):  # 00:5x: 카드마다 창을 5번씩 열어 2~5분 걸리던 판독 → 한 번 읽은 카드 그림이면 그 품목 목록을 그대로 씀
     d_ = [(float(np.abs(card_pic(im, a + o_, b + o_) - i_).mean()), n_) for w_, i_, n_ in CARDC if abs(w_ - (b - a)) < 16 for o_ in range(-8, 9, 2)]  # 4px 만 어긋나도 값이 두 배라 좌우로 맞춰 봄
     return next((list(n_) for v, n_ in [min(d_, key=lambda t: t[0])] if v < 10), None) if d_ else None
 
 
 def card_learn(im, a, b, items):
-    if not items or card_known(im, a, b) is not None or card_tiles(im, a, b) != len(items): return
+    if not items or not all(any(n_ in ch for ch in CHAINS) for n_ in items) or card_known(im, a, b) is not None or card_tiles(im, a, b) != len(items): return
     CARDC.append((b - a, card_pic(im, a, b), list(items))); del CARDC[:-60]
     json.dump([[w_, i_.tolist(), n_] for w_, i_, n_ in CARDC], open(T + 'mc_cardcache.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
@@ -1246,7 +1279,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             r_ = im0[492:506, sg[1]:sg[1] + 60]
             if len(tops_) < 2 and r_.size and ((r_[..., 2] > 170) & (r_[..., 1] < 110)).mean() > 0.3: sg[1] += 62
         for a0, b0 in out_:
-            if b0 - a0 > 180: xs += [a0 + (b0 - a0) * f // 10 for f in (5, 3, 7, 2, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((a0, b0))  # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
+            if b0 - a0 > 180: tc_ = tile_centers(im0, a0, b0); xs_ = tc_ if 1 <= len(tc_) <= 3 else [a0 + (b0 - a0) * f // 10 for f in (5, 3, 7, 2, 8)]; xs += xs_; cid += [ncard] * len(xs_); ncard += 1; spans.append((a0, b0))  # 02:3x: 새 카드 하나에 5번 눌러 1분 24초 → 품목 칸 가운데만 한 번씩
+             # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
@@ -1306,7 +1340,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
         if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1
         if k is None and re.search(r'새우|초밥|튀김|위김', t or ''): k = len(CHAINS) - 3  # 초밥 계열  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
-        if k is None and y < 260 and not re.search(r'[가-힣]{2}', t or ''): k = 2  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
+        if k is None and y < 260: k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
         for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
@@ -1335,7 +1369,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                     else: runs += ln > 50; ln = 0
                 if runs > 1: cl_[k] = cl_[k][:1] * runs
         ORDER['cards'] = cl_; ORDER['spans'] = spans
-        if im0 is not None: [card_learn(im0, *spans[k], cl_[k]) for k in range(ncard) if k not in kn_]
+        if im0 is not None:
+            tl_ = tool_cards(im0, spans)
+            for k in range(ncard):
+                if k in kn_ or not cl_[k]: continue
+                card_learn(im0, *spans[k], cl_[k]); open(T + 'mc_cards.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f"새 카드 {'+'.join(cl_[k])} 코인{coins[k]} 에너지{ens[k]} 공구상자{int(k in tl_)}\n")  # 카드 몇 장당 공구 상자 1개인지 실측
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
     if unread and not names: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지) — 12/14: 새로 읽힌 게 하나라도 있으면 옛 품목(납품한 와플·롤리팝) 안 붙임
@@ -1861,7 +1899,7 @@ def main(dur):
             main.mis_at = time.time(); mission_claim(); continue  # 코디 23:2x: 매시간 + 23:30·23:50 오늘의 임무 무료 받기
         if on_board(im) and time.strftime('%H') == '23' and disney_turn(): continue  # 코디 08:0x: 그날 Disney 출석 턴을 못 했으면 23시에 1회
         if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
-        if on_board(im) and gem_plan(): continue
+        if on_board(im) and (gem_plan() or toolbox_shop()): continue
         if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
@@ -1993,7 +2031,8 @@ def main(dur):
                     if o not in cmiss0[i]: h_[o] = h_.get(o, 0) - 1
                 return remain_cost(cmiss0[i], {k_: max(0, v_) for k_, v_ in h_.items()})
             co2_ = ORDER.get('coins') or []; en2_ = ORDER.get('ens') or []
-            sc_ = lambda i: 1 / ecost_(i) if any(o in CHAINS[-1] for o in (ORDER.get('cards') or [[]] * 9)[i]) else ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
+            fast_ = bool(BUILD.get('mat_short')) and (coin_now() or 0) >= (BUILD.get('need') or 1e9)  # 02:3x: 코인은 찼고 재료가 병목 → 코인보다 빨리 끝나는 카드 우선(새 카드가 자주 나와야 공구 상자 카드가 나옴)
+            sc_ = lambda i: (10 + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i) if fast_ else 1 / ecost_(i) if any(o in CHAINS[-1] for o in (ORDER.get('cards') or [[]] * 9)[i]) else ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0)) / ecost_(i)  # 코인 + ⚡보상×3(에너지 1 ≈ 생산 1회) ÷ 필요 에너지
             best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]  # 코디 14:1x: 코인÷남은 에너지 최고 카드 집중(에너지가 병목) — 예: 오징어×3(Lv3) 180/12=15, 가지(Lv4) 29/8, 초콜릿(Lv9) 80/256
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
@@ -2128,7 +2167,8 @@ def main(dur):
                 hp_ = [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or [k for k in gs if gcat(k) in allw] or [k for k in gs if gcat(k) in ('과일', '스낵', '산호초')] or [k for k in gs if not re.search(r'공구|추억|억상자|역상자', GNAME.get(k, ''))]
                 if hp_ and time.time() - getattr(main, 'hi_log', 0) > 300: main.hi_log = time.time(); log('energy high', en_now, '-> card gens', [(k, GNAME.get(k)) for k in hp_[:2]])
             else: hp_ = []
-            pick = hp_ or ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(19:0x: 이 주석이 줄 가운데 들어가 뒤 코드가 주석 처리됐던 것 복구)
+            tb1_ = [k for k in gs if '공구' in (GNAME.get(k) or '')] if BUILD.get('mat_short') and free >= 2 else []  # 02:3x: 에너지가 높으면 주문 생산만 하고 공구 상자를 안 열던 것 → 판에 있으면 에너지와 상관없이 먼저
+            pick = tb1_ or hp_ or ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(19:0x: 이 주석이 줄 가운데 들어가 뒤 코드가 주석 처리됐던 것 복구)
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
