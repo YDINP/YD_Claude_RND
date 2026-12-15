@@ -1,0 +1,88 @@
+{
+ "rapid": {
+  "title": "Payouts and Finance",
+  "lines": [
+   "Authenticating with Email and Password",
+   "Emails Sent to Users",
+   "Consume APIs using AI",
+   "Payouts and Finance",
+   "Daily Email Summary",
+   "Failures and Alerts",
+   "Example: Obtaining Apps and Keys for Users and Teams",
+   "Payouts and Finance",
+   "Rapid's processes on payouts to API providers and invoicing.",
+   "When a developer subscribes to a pricing plan for your API on Rapid or incurs an overage, you as an API provider will receive a payout after Rapid processes a final payment from the developer.",
+   "Starting November 15th, 2025, our transaction fees will be updated to cover processing costs that the platform has been absorbing until now. This change helps ensure the long-term sustainability of the marketplace.",
+   "Rapid takes a flat 25% marketplace fee on all payments made through the API Hub. For example, if you price an API subscription plan at $100, you will receive $75 from Rapid if a developer purchases your plan. This marketplace fee covers payment processing, site infrastructure, and administrative fees. This marketplace fee does not cover the fees associated with payouts processed through PayPal.",
+   "How payouts work",
+   "Rapid currently only pays out API providers via PayPal. Unfortunately, we cannot accommodate other payout methods. Each payout on PayPal will include the name of the user, the name of the API plan the user has subscribed to, and the name of the API marketplace.",
+   "Log in to rapidapi.com, click your avatar in the upper right and select Personal Payouts.",
+   "Navigating to a user's personal payout information.",
+   "Adding a PayPal email address",
+   "If you do not add a PayPal address to your account, there is unfortunately no way for us to send you money! We will attempt to email you at least three times to add an email if a payment is generated and no address is found (or the address is invalid). Please be sure to fill out this information and keep it up to date so that we can send your payments.",
+   "Forgiveness, disputes, and failed payments",
+   "Very occasionally, there will be an issue where a developer fails to make a payment for their API usage. These tend to fall into four categories:",
+   "Rapid alerts users via email when they reach their quota limits. On occasion, a developer may have a bug in the system or inadvertently generate large overages. In these instances, he or she may reach out to us or you (the API provider) to ask for the overage fee to be waived. We do not refund any overage without your explicit permission. We leave these instances to your discretion as an API provider and fellow developer.",
+   "Rapid incorporates an industry-standard credit card verification and anti-fraud solution to prevent fraudulent charges. In rare instances, a user may dispute a charge or initiate a chargeback. Rapid will then conduct a full investigation and aim to achieve resolution by working with the user and you, the API provider. If a refund is issued or a chargeback occurs, Rapid will offset the amount paid to you by the refunded amount. If you have suspicions of fraudulent behavior from one of your users, please contact support at https://support.rapidapi.com/ and we will investigate.",
+   "Rapid makes several attempts to collect a payment before failing and cancelling a user's subscription. We are diligent in communicating with developers that have failed payments on an outstanding balance to come to a resolution. Rapid will make payouts to the API provider only when Rapid has received final payments from or on behalf of the user. A final payment is deemed to have occurred when the applicable credit card company or bank has fully settled the payment.",
+   "If you think there is a processing error on our side, reach out to support at https://support.rapidapi.com/ and we will investigate the issue and come to a fair resolution.",
+   "We can generate custom invoices for you or your developers per request (see the Invoices section). W9 forms are also available upon request by reaching out to support at https://support.rapidapi.com/."
+  ]
+ },
+ "vecteezyAI": {
+  "title": "The Basics of Creating Vector Art for Vecteezy – Vecteezy Blog",
+  "lines": [
+   "The Vecteezy contributor program allows designers and illustrators to make money by uploading creative content. Our visitors and customers need high-quality resources, and contributors get paid every time one of their resources is downloaded.",
+   "This article covers the details graphic designers and illustrators need to know about creating vector art to be submitted to Vecteezy. Having a solid understanding of the basics will help you devote your time and energy to the types of resources our users want, while also reducing the chances that your submissions are rejected.",
+   "The image size should be a minimum of 3 megapixels and a maximum of 25 megapixels. To determine the number of megapixels, multiply the width by the height, in pixels. For example, if an image is 2,000 pixels by 3,000 pixels, its resolution is 6,000,000 pixels, or 6 megapixels.",
+   "Text that does not need to remain editable for the user should be converted to outlines. By converting text to outlines, the user will not need to download the font.",
+   "Your designs should not have any linked images, bitmaps, or raster elements within them. The files must be true vectors so users don’t have problems with elements that can’t be scaled. See Raster vs. Vector and What Is a Vector File? for more details.",
+   "You can check in Adobe Illustrator to be sure that there aren’t any linked bitmap images. Our article How to Find and Remove a Bitmap from an EPS File explains how to do this.",
+   "Visitors come to Vecteezy because they know they’ll find high-quality vectors at our site. We have certain aesthetic requirements that help to establish and protect our standards for quality. Images that do not meet these standards will not be accepted.",
+   "The vectors you submit should not include logos or other trademarked symbols. Images that do include logos or trademarks may be submitted for editorial use if they meet our editorial standards. Images that can be used commercially are likely to generate more downloads, so it’s best to avoid logos and trademarks whenever possible.",
+   "For more details, please read What Is a Model Release, Minor Release, and Property Release?",
+   "By understanding the basics of submitting vector art to Vecteezy, you’ll be in a better position to increase your exposure and earn money through our contributor program. Keep these details in mind when you’re creating vectors to submit, and you’ll be well on your way to success.",
+   "AI Reverse Image Search"
+  ]
+ },
+ "zyla": {
+  "title": "Monetize your API - Publish your API for Free | Zyla API Hub",
+  "lines": [
+   "We manage all customer inquiries and technical questions. You focus 100% on API development—we handle the rest.",
+   "Do APIs have a minimum required uptime?",
+   "What about customers who come through AI agents (MCP)?",
+   "Email: hello[@]zylalabs.com"
+  ]
+ },
+ "deposit": {
+  "title": "Can I upload AI-generated files to DepositPhotos? - FAQ Depositphotos",
+  "lines": [
+   "How long does it take for my images to be evaluated before they are made available for sale?",
+   "Can I upload AI-generated files to DepositPhotos?",
+   "Why don't you accept AI-generated images from contributors?",
+   "Why did I fail my exam?",
+   "How can I opt out of the Revenue Share Program (RSM sales)?",
+   "Can I upload AI-generated files to DepositPhotos?",
+   "No, DepositPhotos does not accept AI-generated files for upload to our stock platform from our contributors. This policy helps protect our customers from potential copyright infringements and ensures the content we offer complies with legal and intellectual property standards.",
+   "AI training data",
+   "Available on the",
+   "Available on the"
+  ]
+ },
+ "dreamstime": {
+  "title": "Sell Stock Photos, Images and Video with Dreamstime",
+  "lines": [
+   "Must have a Model Release for all recognizable people in your image or video files must be JPEG or PDF, filenames must contain only letters and numbers, no special characters",
+   "For illustrations: .ai, .eps, .cdr and .svg files",
+   "Up to 30 seconds length recommended, up to 60 seconds acceptable in certain cases",
+   "44100 minimum samplerate",
+   "16-bit minimum precision",
+   "Anyone can join our community and sell their photos, images and/or videos. Just create an account and upload your media files. Don`t forget to check our website terms. Also, you can always find more details on how to upload images and videos in our FAQ section. Please keep in mind that we reserve the right to select our content and we accept only quality files after assessing them technically, aesthetically and commercially.",
+   "For each transaction, the contributor receives 25-50% Revenue Share, which is calculated based on the net amount for the transaction. Exclusive files receive an additional 10 % bonus, while exclusive contributors enjoy a 60 % Revenue Share for all sales and an additional bonus of $0.20 for each approved submission. This upload bonus is awarded for the first 100 approved files in all circumstances and only for the first 10,000 approved files if your download rate is higher than 0.1",
+   "150% of the royalties for the maximum size",
+   "double the royalties for the maximum size",
+   "optional donation (100% royalties go to contributors)",
+   "Public Domain Images"
+  ]
+ }
+}
