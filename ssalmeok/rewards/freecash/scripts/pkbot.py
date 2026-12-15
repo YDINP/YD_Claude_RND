@@ -125,10 +125,10 @@ def greens(w):  # 주문 '완료!' 초록 버튼 가운데
 
 
 def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → [(값, 동그라미 가운데 x, y)] 싼 것부터
-    h = hsv(w[150:1200, :]); m = cv2.inRange(h, (172, 90, 200), (180, 190, 255)) | cv2.inRange(h, (0, 90, 200), (3, 190, 255)); r = []
+    h = hsv(w[150:1200, :]); m = cv2.inRange(h, (172, 90, 200), (180, 190, 255)) | cv2.inRange(h, (0, 90, 200), (3, 190, 255)); r = []; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 1), np.uint8))  # 값표에 붙은 가는 층 경계선(높이 1~4px) 떼기
     for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, a, b = cv2.boundingRect(k)
-        if 70 < a < 130 and 24 < b < 42:
+        if 70 < a < 130 and 24 < b < 44:
             q = [mc.num_ocr(w, x + 4, 150 + y, x + a - 4, 150 + y + b, white=True) or 0] + [int(z) for z in re.findall(r'\d+', mc.ocr(w, x + a // 2, 150 + y + b // 2, a // 2 + 10, b // 2 + 10) or '')]
             v = max(q); v = v * 100 if 0 < v < 10 else v // 10 * 100 if 10 < v < 100 and v % 10 == 0 else v  # '500' 이 '5'·'50' 으로 잘려 읽힘
             if v >= 100: r.append((v, x + a // 2, 150 + y - 45))

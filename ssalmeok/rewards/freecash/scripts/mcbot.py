@@ -271,7 +271,7 @@ except Exception: pass  # (이름, 레벨) → 합치기 막힘 기한  # 생산
 PROBED = {}
 try:  # 코디 16:0x: 재시작 뒤 생성기마다 정보 탭(probe) 반복 — 캐시(mc_gens.json)의 생성기는 이름·위치를 그대로 쓰고 1시간 다시 안 엶
     for _g in json.load(open(T + 'mc_gens.json', encoding='utf-8')):
-        if isinstance(_g, list) and len(_g) >= 3: GENS.add((_g[0], _g[1])); GNAME[(_g[0], _g[1])] = _g[2]; PROBED[(_g[0], _g[1])] = time.time() + 3600
+        if isinstance(_g, list) and len(_g) >= 3: GENS.add((_g[0], _g[1])); GNAME[(_g[0], _g[1])] = '공구 상자' if re.search(r'공구|건설 *재료', _g[2]) else _g[2]; PROBED[(_g[0], _g[1])] = time.time() + 3600
         if isinstance(_g, list) and len(_g) >= 4 and _g[3] != '?': GLV[(_g[0], _g[1])] = _g[3]  # 코디 17:3x: 레벨도 캐시 — 없으면 생산기 합치기가 영영 안 걸림
 except Exception: pass
 
@@ -376,7 +376,7 @@ def probe(k):
     if (re.search(r'탭 *해서.{0,12}획득', t or '') or re.search(r'^(골드|코인)|골드\(', t or '')) and '생산' not in t:  # 코디 16:4x: 코인 아이템 즉시 수령  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
         if re.search(r'에너지|번개', t or '') and c0 is not None and not any(same(c0[2], r_) > 0.85 for r_ in EREF): EREF.append(c0[2]); cv2.imencode('.png', c0[2])[1].tofile(os.path.join(REFD, 'mc_energy_%d.png' % len(EREF)))  # 코디 21:2x: 에너지 아이템 그림을 배워 판에서 즉시 수령
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
-    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
+    if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = '공구 상자' if re.search(r'공구|건설 *재료', t) else re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
     PROBED[k] = time.time() + 3600; log('probe', k, 'gen' if k in GENS else 'item', t[:30])
 
@@ -388,6 +388,7 @@ def same(a, b):
 
 
 def drag(p, q):
+    if os.path.exists(T + 'pk.win'): sh('input tap 300 1100'); time.sleep(0.3)  # 03:31: 옆 작은 창이 포커스를 갖고 있으면 첫 끌기가 먹히지 않음(키위 합치기 3번 실패, 손으로는 됨)
     sh(f'input swipe {XS[p[0]]} {YS[p[1]]} {XS[q[0]]} {YS[q[1]]} 900'); time.sleep(2.2)
 
 
