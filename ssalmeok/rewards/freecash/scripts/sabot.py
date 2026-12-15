@@ -186,6 +186,10 @@ def main(secs):
             if e3 is not None and e_last is not None and e3 < e_last: n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, '->', e3, 'free', free); getattr(main, 'gnf', {}).pop(g, None)  # 에너지가 줄었을 때만 생산으로 셈(판이 차면 탭해도 안 나옴)
             else:
                 log('produce tap no effect', g, 'free', free); stuck_since = stuck_since or time.time()
+                it = ocr(im3, 1472, 1580, 420, 40) if im3 is not None else ''  # 코디 14:0x: 대기 중 생산기는 첫 탭에 정보 줄 'Nm Ns은 나중에 보충' — 보이면 그 시간 동안 다시 안 누름(두 번째 탭이 광고)
+                if re.search(r'나중|보충|\d+\s*[ms]\b', it):
+                    mm_ = re.search(r'(?:(\d+)\s*m)?\s*(\d+)\s*s', it); w_ = (int(mm_.group(1) or 0) * 60 + int(mm_.group(2)) + 5) if mm_ else 300
+                    main.gcool[g] = time.time() + min(w_, 3600); log('gen', g, 'cooling', it[:30], '-> skip', w_, 's'); continue
                 main.gnf = getattr(main, 'gnf', {}); main.gnf[g] = main.gnf.get(g, 0) + 1
                 if main.gnf[g] >= 2: main.gcool[g] = time.time() + 180; main.gnf[g] = 0; log('gen', g, 'no effect x2 -> cool 3min (ad risk)')  # 코디 13:5x: 연달아 두 번 헛탭 뒤 셋째 탭에 광고
             e_last = e3 if e3 is not None else e_last
