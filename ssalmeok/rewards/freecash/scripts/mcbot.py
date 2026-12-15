@@ -1324,6 +1324,10 @@ def card_learn(im, a, b, items):
     json.dump([[w_, i_.tolist(), n_] for w_, i_, n_ in CARDC], open(T + 'mc_cardcache.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 
+def head_nums(t):  # 카드 머리줄 숫자. '0+215 -11' 처럼 뒤에 붙은 잡음은 버리고 마지막 '+숫자' 까지만
+    t = t or ''; m_ = list(re.finditer(r'\+\s*\d+', t)); return re.findall(r'\d+', t[:m_[-1].end()] if m_ else t)
+
+
 def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 품목 이름 → 닫기. 5분마다·납품 직후. 20:0x: 카드 2장(두 번째 x=640)
     names = []
     if time.time() - getattr(main, 'lastq', 0) < 8: time.sleep(5)  # 코디 19:5x: 납품 직후 카드 줄이 밀리는 중에 읽어 품목·코인이 한 칸 어긋남(초콜릿 +80 이 오렌지+가지로) → 멈춘 뒤 읽기
@@ -1362,9 +1366,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
              # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
-        nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
+        nums = head_nums(ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26)) if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
         if not nums and im0 is not None:  # 12/16 07:53: 재시작 직후 한 번 못 읽어 215·40 코인 카드가 0 으로 남음 → 새 화면으로 한 번 더
-            time.sleep(0.5); im1_ = shot(None); nums = re.findall(r'\d+', ocr(im1_, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im1_ is not None else []
+            time.sleep(0.5); im1_ = shot(None); nums = head_nums(ocr(im1_, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26)) if im1_ is not None else []
         cv_ = int(nums[-1]) if nums else 0
         if 700 <= cv_ < 800: log('card coin', cv_, '->', cv_ - 600, '(1 을 7 로 읽음)'); cv_ -= 600  # 00:1x: '+120' 을 720 으로 읽어 점수 65 로 튐. 실측 최고 195
         coins.append(cv_ if cv_ <= 300 else 0)
@@ -1530,6 +1534,12 @@ def remain_cost(miss, have):  # 코디 19:3x: 품목 Lv n = 2^(n-1), 판에 있�
     return max(1, tot)
 
 
+def sell_x(im):  # 12/16 08:07: 최대 레벨 물건은 '교환하기' 때문에 판매 버튼이 2420 으로 밀려 2260 탭이 빗나가고, 다시 누르면 '블록 교환소' 창이 떠 생산이 막힘 → 청록 버튼 가운데를 찾아 누름
+    m_ = cv2.morphologyEx(cv2.inRange(cv2.cvtColor(im[1690:1780, 2100:2560], cv2.COLOR_BGR2HSV), (80, 100, 130), (100, 255, 255)), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    b_ = [cv2.boundingRect(c) for c in cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]]; b_ = [b for b in b_ if b[2] >= 70 and b[3] >= 50]
+    return 2100 + max(b_, key=lambda b: b[0])[0] + max(b_, key=lambda b: b[0])[2] // 2 if b_ else 2260
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
@@ -1556,7 +1566,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         if pur: open(T + 'mc_sell.hold', 'w').write('gem')
         return False
     if int(m.group(1)) >= 5 and not maxed(n): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
-    sh('input tap 2260 1724'); time.sleep(1.5)
+    sx_ = sell_x(im); sh(f'input tap {sx_} 1724'); time.sleep(1.5)
     if rare_dialog(shot(fresh=True)):
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: rare item -> nosell', k, n); return False
     open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'판매 {n} Lv{lv} +{m.group(1)}\n'); log('coin sell', k, n, '+' + m.group(1)); return True
@@ -2298,7 +2308,7 @@ def main(dur):
             if not ok and pk_touched(getattr(sh, 't', 0)): log('produce during peko turn -> ignore', g); continue
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
             if FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
-            elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: GENS.discard(g); PROBED.pop(g, None); NAMES.pop(g, None); log('no change once -> reprobe', g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
+            elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: log('no change once -> reprobe', g); probe(g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
