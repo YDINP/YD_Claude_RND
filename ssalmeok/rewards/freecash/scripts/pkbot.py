@@ -65,7 +65,7 @@ def feat(w, i, j): return w[CY[j] - 44:CY[j] + 6, CX[i] - 40:CX[i] + 40]
 
 BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_box.png'), np.uint8), 1)
 
-GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen.png'), np.uint8), 1)
+GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen2.png'), np.uint8), 1)
 
 GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png')]  # 탭하면 골드가 되는 물건(무료)
 
@@ -83,6 +83,10 @@ def same(a, b):
     return float(s) if np.abs(a.reshape(-1, 3).mean(0) - b.reshape(-1, 3).mean(0)).max() < 40 else 0.0
 
 
+def isgen(w, i, j):  # 포스기 파란 화면 부분만 비교(배터리 색·선택 테두리·번쩍임이 바뀌어도 맞도록)
+    p = feat(w, i, j); return p.std() > 8 and float(cv2.matchTemplate(p, GEN[12:48, 24:74], cv2.TM_CCOEFF_NORMED).max()) > 0.6
+
+
 def battery(w, i, j):  # 생산기: 오른쪽 아래 빨간 배터리
     h = hsv(w[CY[j] + 5:CY[j] + 55, CX[i] + 22:CX[i] + 62]); return float((cv2.inRange(h, (0, 130, 130), (8, 255, 255)) > 0).mean()) > 0.15
 
@@ -96,7 +100,7 @@ def board(w):
             elif e[2] - e[0] > 25 and e[2] > 235: c[i, j] = ('panel', None)  # 레벨로 열리는 크림색 구역
             elif box(feat(w, i, j)): c[i, j] = ('box', None)
             elif cv2.cvtColor(p, cv2.COLOR_BGR2GRAY).std() < 8: c[i, j] = ('empty', None)
-            elif battery(w, i, j) or same(GEN, feat(w, i, j)) > 0.75: c[i, j] = ('gen', feat(w, i, j))
+            elif battery(w, i, j) or isgen(w, i, j): c[i, j] = ('gen', feat(w, i, j))
             else: c[i, j] = ('web' if web(w, i, j) else 'item', feat(w, i, j))
     return c
 
