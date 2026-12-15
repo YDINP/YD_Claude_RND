@@ -426,6 +426,7 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
 
 
 RCY = []
+MATR = re.compile(r'못|너트|나사|볼트|버킷|목재|판자|통나무|각목|널빤지|공구')  # 코디 15:0x: 건설 재료 계열(공구 상자 산출: 못·너트·나사 …) 판매·재활용 금지
 PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '키위', '귀일', '라임')  # 코디 18:4x: 의뢰 계열(과일 줄) 절대 재활용 안 함
 
 
@@ -436,7 +437,7 @@ def rocky(c):  # 돌 위 잠긴 아이템은 회색(채도 38~59), 보통 아이
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
     now = time.time(); RCY[:] = [t for t in RCY if now - t < 3600]
     if len(RCY) >= 6 or os.path.exists(T + 'mc_recycle.hold'): return False
-    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS) and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
+    cand = [lst[0] for n, lst in named.items() if len(lst) == 1 and LVL.get(n, 9) == 1 and not MATR.search(n) and not any(p in n for p in PROT) and not any(canon(n) in ch for ch in CHAINS) and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$', n)]  # 코디 09:2x: 계열 품목(사탕 줄 마카롱 등)은 재활용 안 함
     if not cand: return False
     k, v = cand[0]
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
@@ -968,7 +969,7 @@ def rare_dialog(im):  # 코디 17:5x: '특별한/희귀한 아이템입니다! �
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
