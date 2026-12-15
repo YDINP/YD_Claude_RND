@@ -205,6 +205,46 @@ def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자�
     return mc.num_ocr(w, 440, 33, 525, 70), g
 
 
+CHEST = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_chest.png'), np.uint8), 1)
+CHAT = {}  # 보물상자 칸 → 다음에 볼 시각
+
+
+def ischest(w, i, j): return float(cv2.matchTemplate(feat(w, i, j), CHEST[10:46, 14:46], cv2.TM_CCOEFF_NORMED).max()) > 0.6
+
+
+def chest(w, c):  # 보물상자: 잠겼으면 무료 시간 해제 시작, 풀렸으면 눌러 꺼냄. 보석 즉시 해제는 안 누름
+    for k, v in c.items():
+        if v[0] not in ('item', 'gen') or CHAT.get(k, 0) > time.time() or not ischest(w, *k): continue
+        CHAT[k] = time.time() + 120; act([('t', CX[k[0]], CY[k[1]])], 1.2); w2 = cap()
+        if w2 is None: return True
+        t = re.sub(r'\s', '', mc.ocr(w2, 400, 1405, 235, 60) or ''); b = re.sub(r'\s', '', mc.ocr(w2, 715, 1400, 70, 50) or ''); log('chest', k, t[:50], '|', b)
+        if '상자' not in t: return True
+        if re.search(r'해제 *중', t): CHAT[k] = time.time() + 600; return True
+        if re.search(r'[잠장]김', t):
+            if re.search(r'\d\d:\d\d', b) and '해제' in b: act([('t', 712, 1420)], 1.5); CHAT[k] = time.time() + 900; log('chest unlock start (free)')
+            return True
+        n = min(8, sum(x[0] == 'empty' for x in c.values()) - 2)
+        if n > 0: act([('t', CX[k[0]], CY[k[1]])] * n, 0.6); CHAT[k] = 0; log('chest open tap', n)
+        return True
+    return False
+
+
+def energy_shop():  # 에너지 10 미만일 때: 무료·보석 20(첫 할인)은 하루 1번, 보석 30은 t1/pk_gem30.ok 가 있을 때 1번(코디 승인). 광고 줄은 안 누름
+    f = T + 'pk_shop.txt'; day = time.strftime('%m/%d'); done = open(f).read().split() if os.path.exists(f) else []; ok30 = os.path.exists(T + 'pk_gem30.ok')
+    if day in done and not ok30: return False
+    if time.time() < getattr(energy_shop, 'next', 0): return False
+    energy_shop.next = time.time() + 900; act([('t', 431, 60)], 2.5); w = cap()
+    if w is None or '상점' not in (mc.ocr(w, 454, 172, 130, 35) or ''): log('energy shop not open'); return True
+    t = re.sub(r'\s', '', mc.ocr(w, 620, 725, 110, 60) or ''); pr = mc.num_ocr(w, 585, 692, 690, 748, white=True); g0 = mc.num_ocr(w, 830, 33, 893, 70); free = bool(re.search(r'무[료로]', t)) and '광고' not in t
+    log('energy shop', repr(t), 'price', pr, 'gems', g0, 'free', free)
+    if free or pr == 20 or (pr == 30 and ok30):
+        act([('t', 300, 720)], 3); w = cap(); e = mc.num_ocr(w, 440, 33, 525, 70) if w is not None else None; g1 = mc.num_ocr(w, 830, 33, 893, 70) if w is not None else None
+        log('energy bought' if e and e >= 90 else 'energy buy?', 'energy', e, 'gems', g0, '->', g1)
+        if pr == 30 and not free and g1 != g0: os.remove(T + 'pk_gem30.ok')
+    if day not in done: open(f, 'a').write(day + '\n')
+    act([('t', 454, 1430)], 1.5); return True
+
+
 def turn(dur):
     for _ in range(6):  # 코디 03:48: MC 건설·납품 중이면 최대 2분 기다림
         if not mc_busy(): break
@@ -240,6 +280,7 @@ def turn(dur):
         c = board(w); gd = [k for k, v in c.items() if v[0] == 'item' and max(same(q, v[1]) for q in GOLD) > 0.72]
         if gd and golds < 4: golds += 1; act([('t', CX[k[0]], CY[k[1]]) for k in gd for _ in (0, 1)], 0.8); log('gold item', gd); continue
         for k in gd: c[k] = ('gold', None)
+        if chest(w, c): continue
         ps = [p for p in pairs(c) if tried.get(p[:2], 0) < time.time()]
         if ps:
             act([('d', CX[a[0]], CY[a[1]], CX[b[0]], CY[b[1]]) for a, b, _ in ps[:10]], 1.0); n['merge'] += len(ps[:10]); log('merge', ps[:10])
@@ -249,6 +290,7 @@ def turn(dur):
             continue
         free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
         sig = (free, round(float(w[40:65, 455:530].mean()), 1))
+        if gs and (nums(w)[0] or 0) < 5 and energy_shop(): continue
         if not gs and not idle: idle = 1; time.sleep(2); continue  # 물건이 날아가는 중이면 생산기가 가려짐 → 한 번 더
         if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
         last = sig; k = gs[0]; m = min(free - 1, 14); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
