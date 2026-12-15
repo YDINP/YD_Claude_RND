@@ -822,7 +822,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 if (sg[0] - out_[-1][1] < 60 and red_ > 0.05) or sg[0] - out_[-1][1] < 12: out_[-1][1] = sg[1]; continue
             out_.append(sg)
         for a0, b0 in out_:
-            if b0 - a0 > 180: xs += [a0 + (b0 - a0) * f // 10 for f in (2, 3, 5, 7, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((a0, b0))  # 1품목 카드는 가운데, 2·3품목 카드는 좌우
+            if b0 - a0 > 180: xs += [a0 + (b0 - a0) * f // 10 for f in (5, 3, 7, 2, 8)]; cid += [ncard] * 5; ncard += 1; spans.append((a0, b0))  # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
@@ -838,6 +838,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if im is not None and not order_open(im): time.sleep(1.5); im = shot(None)  # 코디 10:5x: 3줄짜리 큰 의뢰 창(초콜릿 Lv9)은 늦게 열려 '정보 창만'으로 건너뛰던 것 — 원본 캡처로 한 번 더  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
             it_ = ocr(im, 1470, 305, 500, 50) if im is not None else ''
+            if im is not None and not re.search(r'[가-힣]{2}', it_ or '') and (bar_y(im) or 999) < 260:  # 코디 13:0x: 3줄 큰 정보 창(초콜릿 Lv9)은 제목이 y≈160·글씨 OCR 깨짐 → 스낵 계열 + 'Lv.N' 배지(y 548)
+                lvm = re.search(r'(\d+)', (ocr(im, 1472, 548, 160, 45) or '').replace('S', '5').replace('u', '4'))
+                if lvm and 1 <= int(lvm.group(1)) <= len(CHAINS[2]):
+                    n_ = CHAINS[2][int(lvm.group(1)) - 1]; sh('input tap 1842 162'); time.sleep(1.2); log('big info window -> snack chain Lv', lvm.group(1), n_)
+                    cards.setdefault(ci, []); n_ in cards[ci] or cards[ci].append(n_); n_ in names or names.append(n_); nonord[ci] = 9; continue
             if im is not None:
                 if re.search(r'마리|오래|리의', it_):  # 15:5x: 이야기 카드는 품목 정보 창이 열림 — 제목·Lv 가 곧 의뢰 품목(아래 유료 배너는 안 누름) → X
                     lvm = re.search(r'(\d+)', (ocr(im, 1472, 691, 160, 45) or '').replace('S', '5').replace('u', '4')); n_ = canon(it_)
@@ -884,7 +889,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     if im1 is not None and order_open(im1): sh(f'input tap 1842 {order_x(im1) or bar_y(im1) or 372}'); log('order window still open -> X')
     ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
-    if not unread:
+    if True:  # 코디 13:0x: 한 탭만 못 읽어도(unread) 카드 목록을 안 바꿔 12:30 옛 순서(게+프레첼이 둘째)가 새 코인 줄과 어긋남 → 카드별 목록은 늘 새로
         cl_ = [cards.get(k, []) for k in range(ncard)]
         for k in range(ncard):  # 코디 12:2x: '오징어×3' 카드를 오징어 1개로 읽어 '모자람 없음' → 카드 칸 수(흰 틈으로 나뉜 품목 칸)를 세어 한 품목 카드는 그 수만큼
             if im0 is not None and k < len(spans) and len(set(cl_[k])) == 1:
