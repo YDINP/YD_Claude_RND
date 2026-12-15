@@ -739,10 +739,15 @@ def sa_turn():  # 코디 08:3x 결정: MC 에너지 5 미만(보석 충전 뒤 �
     if f0 < 500: log('sa turn skipped: avail', f0, 'MB'); main.sa_next = time.time() + 1800; return False
     main.sa_at = time.time(); log('sa turn start: free', f0, 'MB')
     subprocess.run([ADB, 'shell', f'monkey -p {SA_PKG} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1'], timeout=30); time.sleep(20)
-    try:
-        with open('D:/Temp/freecash-work/sa_turn.log', 'a', encoding='utf-8') as fo:
-            subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sabot.py'), str(secs)], stdout=fo, stderr=subprocess.STDOUT, timeout=secs + 180, env={**os.environ, 'PYTHONUTF8': '1'})
-    except subprocess.TimeoutExpired: log('sa turn: sabot timeout')
+    with open('D:/Temp/freecash-work/sa_turn.log', 'a', encoding='utf-8') as fo:  # 코디 10:3x: sabot 살아 있음 신호(sa_state.txt) 2분 안 갱신이면 턴 취소
+        pr = subprocess.Popen([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sabot.py'), str(secs)], stdout=fo, stderr=subprocess.STDOUT, env={**os.environ, 'PYTHONUTF8': '1'})
+        t_s = time.time()
+        while pr.poll() is None:
+            time.sleep(15)
+            try: hb = os.path.getmtime(T + 'sa_state.txt')
+            except OSError: hb = 0
+            if (time.time() - max(hb, t_s) > 120) or time.time() - t_s > secs + 180:
+                pr.kill(); log('sa turn: sabot no heartbeat 2min / timeout -> kill'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ SA 턴: sabot 2분 무응답(또는 시간 초과) → 취소, MC 복귀\n'); break
     subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'], timeout=30); main.front_at = time.time()
     st = (open(T + 'sa_state.txt', encoding='utf-8').read().strip() if os.path.exists(T + 'sa_state.txt') else '')
     mins = int((time.time() - main.sa_at) / 60); e1 = min(100, e0 + mins * 60 // 100)

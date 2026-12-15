@@ -10,7 +10,7 @@ import priceguard
 ADB = 'adb'; PKG = 'com.potatoplay.supermarketaffairs'
 T = 'D:/Temp/freecash-work/t1/'; REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref')
 XS = [1126 + 114 * i for i in range(7)]; YS = [504 + int(115.2 * j) for j in range(9)]
-BAD = re.compile(r'₩|원|KRW|\$|구매|결제|패키지|광고|설치|다운로드|Install|Play')
+BAD = re.compile(r'₩|\d\s*원|KRW|\$\s*\d|구매|결제|패키지|광고|설치|다운로드|Install|Play')  # 10:2x: 판 위 깨진 OCR 의 '원' 한 글자로 BACK → 판 밖으로 나가던 것
 
 
 def log(*a):
@@ -55,8 +55,8 @@ def kind(c):  # 빈칸(완전 평평) / 상자(갈색 잠금 상자, 무늬 약�
     return 'item'
 
 
-def sim(a, b):
-    return float(cv2.matchTemplate(a, b[12:68, 12:68], cv2.TM_CCOEFF_NORMED).max())
+def sim(a, b):  # 가운데 40x40 만 비교(손가락 안내가 칸 오른쪽 아래를 가려도 짝을 찾게)
+    return float(cv2.matchTemplate(a[10:70, 10:70], b[20:60, 20:60], cv2.TM_CCOEFF_NORMED).max())
 
 
 def drag(a, b):
@@ -105,8 +105,9 @@ def deliver(im):  # 손님 머리 위 초록 납품 버튼(손님 줄 y 150~340,
 
 
 def main(secs):
-    t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None
+    t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None; stuck_since = None
     while time.time() - t0 < secs and not os.path.exists(T + 'sa.stop'):
+        open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M:%S ') + f'running merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')  # 코디 10:3x: 살아 있음 신호(mcbot 이 2분 안 갱신이면 턴 취소)
         im = shot()
         if im is None: time.sleep(2); continue
         if guard(im) or dialogs(im): continue
@@ -121,18 +122,20 @@ def main(secs):
         items = [k for k, v in ks.items() if v == 'item']; done = False
         for a_i, a in enumerate(items):  # 같은 그림 두 칸 → 끌어 합치기(30분 안에 실패한 쌍은 건너뜀)
             for b in items[a_i + 1:]:
-                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.88: continue
+                if tried.get((a, b), 0) > time.time() or sim(cell(im, *a), cell(im, *b)) < 0.85: continue
                 drag(a, b); time.sleep(1.5); im2 = shot()
                 ok = im2 is not None and kind(cell(im2, *a)) == 'empty'
                 tried[(a, b)] = time.time() + (5 if ok else 1800); n_m += ok; log('merge', a, '->', b, 'ok' if ok else 'no'); done = True; break
             if done: break
-        if done: continue
+        if done: stuck_since = None; continue
         e = energy(im); e_last = e if e is not None else e_last
         free = sum(1 for v in ks.values() if v == 'empty'); gens = [k for k, v in ks.items() if v == 'gen'] or getattr(main, 'gens', [])
         main.gens = gens  # 생산 연출·손가락 안내가 생산기를 가리면 직전 위치 사용
         if e_last == 0: log('energy 0 -> end'); break
         if gens and free > 0:
-            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); n_p += 1; log('produce', g, 'energy', e_last, 'free', free); time.sleep(1.5); continue
+            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, 'free', free); time.sleep(1.5); continue
+        stuck_since = stuck_since or time.time()
+        if time.time() - stuck_since > 180: log('stuck 3min (free', free, ') -> end'); break  # 코디 10:3x: 판이 꽉 차 할 일 없으면 턴 끝(30분 헛돌던 것)
         log('idle: free', free, 'gens', len(gens), 'energy', e_last); time.sleep(5)
     log('end merges', n_m, 'produce', n_p, 'deliver', n_d, 'energy', e_last)
     open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')
