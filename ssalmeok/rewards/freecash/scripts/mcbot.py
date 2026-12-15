@@ -728,23 +728,28 @@ def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에
 
 SA_PKG = 'com.potatoplay.supermarketaffairs'
 def sa_turn():  # 코디 08:3x 결정: MC 에너지 5 미만(보석 충전 뒤 고갈)이면 Supermarket Affairs 턴(sabot, 자체 에너지 0 또는 20분) → MC 복귀
-    if os.path.exists(T + 'sa.off') or time.time() - getattr(main, 'sa_at', 0) < 1800: return False
+    if os.path.exists(T + 'sa.off') or time.time() < getattr(main, 'sa_next', 0): return False
+    e0 = getattr(main, 'en_last', None) or 0
+    secs = int(min(3600, max(600, (40 - e0) * 100)))  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 동안 SA, MC 에너지 40(회복 1/100초) 될 만큼만 — 최대 60분
     f0 = avail_mb()
     if f0 < 1000:  # 여유 1GB 아래면 Disney 화면(task)을 최근 앱에서 정리(am kill·force-stop 아님)
         rec = subprocess.run([ADB, 'shell', 'dumpsys activity recents | grep -E "Recent #|realActivity"'], capture_output=True, text=True, timeout=20).stdout
         m_ = re.search(r'id=(\d+)[^\n]*\n[^\n]*disneysolitaire', rec)
         if m_: subprocess.run([ADB, 'shell', f'am stack remove {m_.group(1)}'], timeout=20); time.sleep(3); log('sa turn: removed Disney task', m_.group(1)); f0 = avail_mb()
-    if f0 < 500: log('sa turn skipped: avail', f0, 'MB'); main.sa_at = time.time(); return False
+    if f0 < 500: log('sa turn skipped: avail', f0, 'MB'); main.sa_next = time.time() + 1800; return False
     main.sa_at = time.time(); log('sa turn start: free', f0, 'MB')
     subprocess.run([ADB, 'shell', f'monkey -p {SA_PKG} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1'], timeout=30); time.sleep(20)
     try:
         with open('D:/Temp/freecash-work/sa_turn.log', 'a', encoding='utf-8') as fo:
-            subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sabot.py'), '1200'], stdout=fo, stderr=subprocess.STDOUT, timeout=1380, env={**os.environ, 'PYTHONUTF8': '1'})
+            subprocess.run([sys.executable, '-X', 'utf8', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sabot.py'), str(secs)], stdout=fo, stderr=subprocess.STDOUT, timeout=secs + 180, env={**os.environ, 'PYTHONUTF8': '1'})
     except subprocess.TimeoutExpired: log('sa turn: sabot timeout')
     subprocess.run([ADB, 'shell', f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'], timeout=30); main.front_at = time.time()
     st = (open(T + 'sa_state.txt', encoding='utf-8').read().strip() if os.path.exists(T + 'sa_state.txt') else '')
-    msg = f'SA 턴 {int((time.time() - main.sa_at) / 60)}분 → MC 복귀 ({st})'; log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n')
-    main.sa_at = time.time(); time.sleep(10); return True
+    mins = int((time.time() - main.sa_at) / 60); e1 = min(100, e0 + mins * 60 // 100)
+    main.en_last = e1; main.en_t = time.time()
+    main.sa_next = time.time() + (1800 if mins * 60 < secs - 120 else 300)  # SA 에너지가 먼저 바닥나 일찍 끝났으면 30분 쉬고, 아니면 MC 가 다시 <20 될 때 바로
+    msg = f'SA 턴 {mins}분(예정 {secs // 60}분) → MC 복귀, MC 에너지 {e0}→약 {e1} ({st})'; log(msg); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + msg + '\n')
+    time.sleep(10); return True
 
 
 DS_PKG = 'com.superplaystudios.disneysolitairedreams'
@@ -1456,7 +1461,7 @@ def main(dur):
         if en_now is not None and en_now < 20 and not near1:
             if time.time() - getattr(main, 'enlog_at', 0) > 300: main.enlog_at = time.time(); open(T + 'mc_energy_regen.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'{en_now}\n')  # 회복 속도 계측(5분마다)
             if gem_energy(): continue  # 코디 23:5x: 회복 대기면 무료 보석 10 → 에너지 100 먼저
-            if en_now < 5 and sa_turn(): continue  # 코디 08:3x: MC 에너지 고갈 구간은 Supermarket Affairs
+            if sa_turn(): continue  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 구간 = SA 턴(복귀 기준 MC 40)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
         if gens and free > 0 and en_now is not None and (en_now >= 20 or (near1 and en_now > 0)):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
