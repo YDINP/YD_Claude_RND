@@ -1210,10 +1210,15 @@ def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(
         except OSError: cs = []
         need = BUILD.get('need') or (cs[-1] if cs else 0); inc = max(0, cs[-1] - cs[-2]) if len(cs) >= 2 else 0
         cur = coin_now() or pts[-1][1]; px = getattr(main, 'lvxp', None) or 0; out = []
+        try: bts = [time.mktime(time.strptime(time.strftime('%Y/') + ' '.join(l.split()[:2]), '%Y/%m/%d %H:%M')) for l in open(T + 'mc_buildcost.log') if len(l.split()) >= 2]
+        except (OSError, ValueError): bts = []
+        dif = [b - a for a, b in zip(bts, bts[1:]) if b > a][-3:]  # 코디 17:5x: 건설 1회 실측 소요(직전 건설~다음 건설, 재료 대기 포함)
+        per = max(sum(dif) / len(dif) if dif else 3 * 3600, need / rate * 3600)  # 실측 간격과 코인 모으는 시간 중 긴 쪽
+        el = now - bts[-1] if bts else 0
         for t in (15, 21, 37):
-            nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring); coins = sum(need + inc * k for k in range(nb)) - cur
-            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + max(0, coins) / rate * 3600)))
-        return ' '.join(out) + f' ({need * 100 / ring / rate:.1f}h/Lv, 건설 {need}+{inc}/회·링 {ring:.0f}%/회·coin/h {int(rate)})'
+            nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring)
+            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + max(0, per - el) + max(0, nb - 1) * per)))
+        return ' '.join(out) + f' ({per * 100 / ring / 3600:.1f}h/Lv, 건설 1회 {per / 3600:.1f}h{"(실측 " + str(len(dif)) + ")" if dif else "(추정)"}·링 {ring:.0f}%/회·coin/h {int(rate)})'
     except Exception as e: return f'? ({e})'
 
 
@@ -1354,7 +1359,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = BUILD['built'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {m.group(2)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = BUILD['built'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {m.group(2)}\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 건설 탭 — 직전 건설 뒤 ' + (lambda ls: f'{(time.time() - time.mktime(time.strptime(time.strftime("%Y/") + " ".join(ls[-2].split()[:2]), "%Y/%m/%d %H:%M"))) / 3600:.1f}h' if len(ls) >= 2 else '?')(open(T + 'mc_buildcost.log').read().strip().splitlines()) + '\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
@@ -1571,7 +1576,7 @@ def main(dur):
             if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
                 gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
                 if not gs: stall += 1; time.sleep(1); continue
-            pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if BUILD.get('mat_short') and coin_now() >= (BUILD.get('need') or 1e9) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
+            pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if matg_ and not (en_now >= th_ and main.rr % 2) else [])  # 코디 17:5x: 에너지 있으면 공구 상자↔카드 생산기 번갈아(재료 대기 중에도 다음 건설 코인 확보) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
             if time.time() - getattr(main, 'asg_at', 0) > 60: main.asg_at = time.time(); log('dbg assign miss', miss, 'want', want, 'w', w, '->', [(k, GNAME.get(k)) for k in pick[:2]], 'cool', [k for k in gens if COOL.get(k, 0) > time.time()])
