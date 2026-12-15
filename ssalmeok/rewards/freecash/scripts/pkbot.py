@@ -54,7 +54,7 @@ def yellow(p): h = hsv(p); return float((cv2.inRange(h, (18, 140, 200), (32, 255
 
 def scene(w):
     if yellow(w[45:105, 45:75]) > 0.6 and yellow(w[45:105, 230:258]) > 0.6: return 'story'
-    if yellow(w[1290:1400, 725:750]) > 0.5 and yellow(w[1420:1428, 740:840]) < 0.9 and w[1150:1250, 400:600].std() < 25 and w[1250, 450, 0] > w[1250, 450, 2]: return 'town'
+    if np.abs(w[1335:1365, 775:800].reshape(-1, 3).mean(0) - (0, 147, 254)).max() < 14: return 'town'  # 오른쪽 아래 재생 단추의 주황 세모(덮개 창이면 어두워짐)
     b = w[1270:1310, 100:800].reshape(-1, 3).mean(0)
     if b.min() > 185 and abs(float(b[0]) - float(b[2])) < 30: return 'board'
     return 'dim'
@@ -117,16 +117,27 @@ def greens(w):  # 주문 '완료!' 초록 버튼 가운데
     return sorted(r)
 
 
-def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → 그 위 동그라미 가운데
-    m = cv2.inRange(hsv(w[150:1150, :]), (172, 90, 200), (180, 190, 255)) | cv2.inRange(hsv(w[150:1150, :]), (0, 90, 200), (3, 190, 255)); r = []
+def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → [(값, 동그라미 가운데 x, y)] 싼 것부터
+    h = hsv(w[150:1200, :]); m = cv2.inRange(h, (172, 90, 200), (180, 190, 255)) | cv2.inRange(h, (0, 90, 200), (3, 190, 255)); r = []
     for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, a, b = cv2.boundingRect(k)
-        if 70 < a < 110 and 24 < b < 42: r.append((x + a // 2, 150 + y - 35))
+        if 70 < a < 130 and 24 < b < 42:
+            q = [mc.num_ocr(w, x + 4, 150 + y, x + a - 4, 150 + y + b, white=True) or 0] + [int(z) for z in re.findall(r'\d+', mc.ocr(w, x + a // 2, 150 + y + b // 2, a // 2 + 10, b // 2 + 10) or '')]
+            v = max(q); v = v * 100 if 0 < v < 10 else v // 10 * 100 if 10 < v < 100 and v % 10 == 0 else v  # '500' 이 '5'·'50' 으로 잘려 읽힘
+            if v >= 100: r.append((v, x + a // 2, 150 + y - 45))
+    return sorted(r)
+
+
+PILE = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_pile.png'), np.uint8), 1)
+
+
+def piles(w):  # 매니저 앞 골드 더미(무료) 가운데
+    f = cv2.matchTemplate(w[150:1230], PILE, cv2.TM_CCOEFF_NORMED); r = []
+    for _ in range(3):
+        _, v, _, (x, y) = cv2.minMaxLoc(f)
+        if v < 0.6: break
+        r.append((x + 43, 150 + y + 31)); f[max(0, y - 40):y + 40, max(0, x - 60):x + 60] = 0
     return r
-
-
-OKT = re.compile(r'획득|확인|받기|게임하기|수령|계속|다음|좋아|닫기|시작')
-NOT = re.compile(r'₩|KRW|\d *원|구매|결제|광고|영상|시청|로그인|Google|연동|평가')
 
 
 def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무료 확인류인 것. 값(숫자)·결제·광고·로그인 글자가 있으면 안 누름
@@ -135,6 +146,9 @@ def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무�
         x, y, a, b = cv2.boundingRect(k)
         if 220 < a < 820 and 60 < b < 160:
             t = mc.ocr(w, x + a // 2, y + b // 2, a // 2, b // 2) or ''; t = re.sub(r'[,.·\s]', '', t)
+            if '고용' in t:  # 무료 첫 고용(120 에 빨간 줄 + '무료'): 보석이 120 미만이라 빠져나갈 수 없을 때만
+                g_ = mc.num_ocr(w, 830, 33, 893, 70)
+                if g_ is not None and g_ < 120: return x + a // 2 + 100, y + b // 2, t
             if OKT.search(t) and not NOT.search(t) and not re.search(r'\d', t): return x + a // 2, y + b // 2, t
             if t: log('button not pressed', t[:30])
     return None
@@ -158,9 +172,10 @@ def turn(dur):
         if s == 'story': act([('t', 150, 73)], 1.5); unk = 0; continue
         if s == 'town':
             en, gold = nums(w)
-            if hsv(w[600:690, 145:235])[..., 1].mean() > 120 and stuck == 0: act([('t', 190, 660)] + ([('t', 714, 307)] if (en or 99) < 90 else []), 1.2); stuck = 1; log('manager gold', en, gold); continue  # 매니저 앞 골드 더미(무료)
-            g = [k for k in coins(w) if k[1] > 420] or coins(w)
-            if g and (gold or 0) >= 500 and stuck < 4: act([('t', *g[0])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0]); continue
+            pl = piles(w)
+            if pl and stuck < 2: act([('t', x, y) for x, y in pl[:3]], 1.2); stuck += 1; log('manager gold', pl, en, gold); continue
+            g = [q for q in coins(w) if q[0] <= (gold or 0)]
+            if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
             b = button(w)
