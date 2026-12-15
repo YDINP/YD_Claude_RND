@@ -382,6 +382,8 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
 
 
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
+    tg_ = ocr(im, 1470, 760, 420, 80) or ''
+    if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
     t0_ = ocr(im, 1470, 950, 420, 120) or ''
     if re.search(r'포기하면|다시는 *표시', t0_): sh('input tap 1268 1234'); time.sleep(2); log('popup: give-up confirm -> 포기하기'); return True  # 코디 06:0x: 에너지 패키지(₩5,900) 창 X → '주의! 이번 기회를 포기하면…' 창을 BACK 이 되돌려 11분 왕복 → 빨간 '포기하기'
     if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I): log('popup: ad activity on top -> no tap'); return False  # 광고 화면에선 버튼 안 누름
@@ -1195,6 +1197,8 @@ def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑
         x, y, w, h = max(cs, key=lambda b: b[2] * b[3])
         pts = cv2.findNonZero(m[y:y + h, x:x + w]); top = min(np.asarray(pts).reshape(-1, 2).tolist(), key=lambda p: p[1])  # 손가락 끝 = 장갑의 가장 위 점, 그보다 조금 위를 탭
         sh(f'input tap {x + top[0]} {max(0, y + top[1] - 15)}'); log('guide -> tap hand tip', x + top[0], y + top[1] - 15); return True
+    if re.search(r'상점|무료 *상점|보석|패키지', (ocr(im, 1470, 190, 300, 50) or '') + (ocr(im, 1470, 500, 400, 60) or '')):  # 코디 18:3x: 상점 화면에서 가운데 탭이 '에너지 100(보석)' 을 눌러 보석 사용 확인 창 → 상점이면 X 로 닫기
+        sh('input tap 2876 198'); log('stuck in shop -> X'); return False
     sh('input tap 1470 760'); log('stuck -> tap center bubble'); return False
 
 
