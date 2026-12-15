@@ -337,7 +337,7 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
   const headline = `적립 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}(달러 ₩${USD} 환산) · 응모 ${entered + subDay}건 · 주요 진행 ${achieved}건 · 사고 ${incidents.length}건 · 결정 대기 ${gates.length}건`;
   const shot = screenshot ? screenshotDashboard(path.join(HERE, '.aris-dashboard.png')) : null;
   const sections = [
-    { icon: '💰', name: '적립 변화', lines: [...money.map((m) => m.text), `합계 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}${ledgerLine ? ` · 장부 ${ledgerLine}` : ''}`], bars: money },
+    { icon: '💰', name: '적립 변화', lines: [...money.map((m) => m.text), ...extraBalanceLines(), `합계 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}${ledgerLine ? ` · 장부 ${ledgerLine}` : ''}`], bars: money },
     { icon: '🎮', name: '태블릿', lines: tablet },
     { icon: '📦', name: '생산 판매처', lines: (secs.sell?.rows || []).map(rowText).concat(secs.sell?.more ? [`… 외 ${secs.sell.more}건`] : []) },
     { icon: '📝', name: '공모/이벤트', lines: events },
@@ -348,6 +348,17 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
   return { kind: 'morning', day, title: `${md} 하루 정리 (아침 리포트)`, headline, sections, images: shot ? [{ path: shot, caption: `${md} 마감 기준 현황판` }] : [] };
 }
 const money_ = (v, u) => money(v, u);
+
+// survey-watch.mjs 가 3시간마다 읽어 둔 ySense·엠브레인 실잔액
+function extraBalanceLines() {
+  let e;
+  try { e = JSON.parse(fs.readFileSync(path.join(HERE, '.extra-balances.json'), 'utf8')); } catch { return []; }
+  const at = (iso) => { const d = new Date(iso); return `${mmdd(d)} ${hhmm(d)}`; };
+  const out = [];
+  if (e.ysense) out.push(`ySense 실잔액 확정 ${money(e.ysense.available ?? 0, '$')} · 대기 ${money(e.ysense.pending ?? 0, '$')} (확인 ${at(e.ysense.at)})`);
+  if (e.embrain) out.push(e.embrain.login === false ? `엠브레인 적립금 — 웹 로그아웃 상태라 조회 못 함 (확인 ${at(e.embrain.at)})` : `엠브레인 적립금 잔액 ${money(e.embrain.balance ?? 0, '원')} · 누적 ${money(e.embrain.total ?? 0, '원')} (확인 ${at(e.embrain.at)})`);
+  return out;
+}
 
 export function morningMarkdown(r) {
   const out = [`# ${r.title}`, '', `> ${r.headline}`, ''];
