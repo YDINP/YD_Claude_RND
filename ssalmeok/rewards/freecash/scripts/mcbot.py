@@ -970,6 +970,8 @@ def rare_dialog(im):  # 코디 17:5x: '특별한/희귀한 아이템입니다! �
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
+    if space and getattr(main, 'free_last', 9) <= 2:  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
+        fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
@@ -1331,7 +1333,7 @@ def main(dur):
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[45:70, 1290:1320].mean() > 180 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
             if not PSSH or time.time() - PSSH[-1][0] > 600: PSSH.append((time.time(), mc_pss())); del PSSH[:-60]  # 코디 14:2x: PSS 10분 표본
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lvxp {getattr(main, 'lvxp', '?')}% lv_eta {lv_eta(lv)} pss {pss_trend()} {coin_stats() or 'coin ?'} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lvxp {getattr(main, 'lvxp', '?')}% lv_eta {lv_eta(lv)} pss {pss_trend()} mat {getattr(main, 'matsum', '-')} {coin_stats() or 'coin ?'} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         calm = on_board(im) and im[1200, 300, 1] > 140 and time.time() - getattr(main, 'chk_at', 0) < (300 if LITE['until'] > time.time() else 90)  # 코디 12:2x: 밝은 판(창 없음)이면 스토리·마을·도감·팝업 OCR(PC 바쁠 때 1회 8~20초) 건너뜀 — 90초마다 한 번은 전부 확인
         if not calm: main.chk_at = time.time()
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
@@ -1427,6 +1429,7 @@ def main(dur):
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
         onb = {cn_(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
+        main.matsum = ('모자람' + str(BUILD.get('mat_short')) + ' ' + ','.join(f'{n_}Lv{LVL.get(n_, "?")}x{len(l_)}' for n_, l_ in named.items() if MATR.search(n_) and not re.search(r'공구', n_)) + f' 상자꺼냄{getattr(main, "tbox_n", 0)}') if BUILD.get('mat_short') else '-'  # 코디 15:5x: 재료 현황
         have_ = {}
         for n_, l_ in named.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
@@ -1558,8 +1561,8 @@ def main(dur):
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
-            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k, '')) for k in GENS) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
-                main.tbox_at = time.time(); sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
+            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k_, '')) for k_ in set(GENS) | {k_ for k_, v_ in BADG.items() if v_ > time.time()}) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
+                main.tbox_at = time.time(); main.tbox_n = getattr(main, 'tbox_n', 0) + 1; sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
             if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
                 gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
                 if not gs: stall += 1; time.sleep(1); continue
@@ -1598,7 +1601,7 @@ def main(dur):
                 if sec or re.search(r'(^|\D)0\s*개', rt): COOL[g] = time.time() + (sec or 600); log('gen cooldown', g, GNAME.get(g), repr(rt), sec)
             if e1: main.en_last = int(e1[0])  # 18:2x: 탭 뒤 판독값도 마지막 값에 반영
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
-            FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if (e0 is not None and e0 < 2 and not re.search(r'공구', GNAME.get(g, ''))) else 1)  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
+            FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
