@@ -205,6 +205,11 @@
 - 공개 포트폴리오: https://stock.adobe.com/contributor/213810704/yongjin
 - Freepik 은 Magnific 으로 이름이 바뀌었고 기여자 신청은 contributor.magnific.com/access-request(이름·포트폴리오 URL·소개 500자·약관). 소개 448자 작성·입력, 약관 체크와 Send 는 사용자. 업로드는 이제 SFTP(uploads.magnific.com:60022) 단일 서버라는 공지가 떠 있음 → 승인 뒤 SFTP 로 batch·batch2 SVG 재사용.
 
+### 9-8. 재확인·컬렉션 (12/15)
+- 업로드 탭: New 0 · **In review 45**(1차 남은 15 + 2차 30) · Not accepted 0 · Upload issues 0 · 포트폴리오 15. 판매처 체크의 «모든 탭 0»은 목록이 늦게 떠서 로딩 전에 읽은 값이었다(탭마다 6초 더 기다리면 보임).
+- 승인 15개 중 일본 문양 10개(yagasuri 3·seigaiha 3·uroko 2·kikko 2)로 컬렉션 «Japanese traditional patterns» 생성(포트폴리오에서 체크 → Add to a collection → Create). 한국 문양(보자기·띠살)은 아직 승인 0이라 «Korean traditional patterns» 는 승인 뒤 만든다.
+- 공개 프로필(stock.adobe.com/contributor/213810704/…)에는 컬렉션이 아직 안 보인다(색인 지연인지 프로필이 컬렉션을 노출하지 않는 건지 미확인).
+
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.
