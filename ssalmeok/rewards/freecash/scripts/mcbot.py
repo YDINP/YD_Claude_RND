@@ -1347,11 +1347,14 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
+        if not nums and im0 is not None:  # 12/16 07:53: 재시작 직후 한 번 못 읽어 215·40 코인 카드가 0 으로 남음 → 새 화면으로 한 번 더
+            time.sleep(0.5); im1_ = shot(None); nums = re.findall(r'\d+', ocr(im1_, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im1_ is not None else []
         cv_ = int(nums[-1]) if nums else 0
         if 700 <= cv_ < 800: log('card coin', cv_, '->', cv_ - 600, '(1 을 7 로 읽음)'); cv_ -= 600  # 00:1x: '+120' 을 720 으로 읽어 점수 65 로 튐. 실측 최고 195
         coins.append(cv_ if cv_ <= 300 else 0)
         e5_ = next((int(x) // 10 for x in nums if x in ('200', '300', '500')), 0) if len(nums) >= 2 and int(nums[-1]) <= 5 else 0  # 00:2x: 출석 카드 '⚡+50 물뿌리개+1' 을 '9+500+1' 로 읽음(그림이 0 으로 붙음)
         ens.append(e5_ or int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= (60 if int(nums[-1]) <= 5 else 30) else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
+    ens = [e_ if e_ % 5 == 0 else 0 for e_ in ens]  # 에너지 보상은 5 단위. 상자 그림을 9 로 읽어 보석 1개 카드가 에너지 카드로 통과
     ORDER['coins'] = coins; ORDER['ens'] = ens
     lk_ = []
     for (a_, b_) in spans:  # 코디 14:1x: '잠겨있음!' 카드(오렌지+가지) — 흰 글씨 진갈색 테두리 비율(잠김 0.15, 보통 ≤0.01)
