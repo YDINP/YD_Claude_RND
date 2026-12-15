@@ -94,7 +94,7 @@ BOX = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__fi
 
 GEN = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'pk_gen2.png'), np.uint8), 1)
 
-GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png')]  # 탭하면 골드가 되는 물건(무료)
+GOLD = [cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', n_), np.uint8), 1) for n_ in ('pk_crate.png', 'pk_coin.png', 'pk_ebox.png', 'pk_bolt.png', 'pk_gemitem.png')]  # 탭하면 골드가 되는 물건(무료)
 
 
 def box(p): return same(BOX, p) > 0.7
@@ -106,6 +106,7 @@ def web(w, i, j):  # 잠긴 칸: 아래 양쪽 모서리에 거미줄
 
 
 def same(a, b):
+    if min(a.std(), b.std()) < 8: return 0.0  # 민무늬(빈칸)는 아무 그림과도 1.0 이 나옴
     s = cv2.matchTemplate(cv2.copyMakeBorder(a, 5, 5, 5, 5, cv2.BORDER_REPLICATE), b, cv2.TM_CCOEFF_NORMED).max()
     return float(s) if np.abs(a.reshape(-1, 3).mean(0) - b.reshape(-1, 3).mean(0)).max() < 40 else 0.0
 
@@ -189,6 +190,12 @@ def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무�
                 if g_ is not None and g_ < 120: return x + a // 2 + 100, y + b // 2, t
             if OKT.search(t) and not NOT.search(t) and not re.search(r'\d', t): return x + a // 2, y + b // 2, t
             if t: log('button not pressed', t[:30])
+    return None
+
+
+def zone(w):  # 레벨이 돼서 열 수 있는 크림색 구역의 노란 '열기' 단추(무료, 보석 보상)
+    for x, y in ((172, 462), (398, 462), (680, 462), (286, 1140), (680, 1140)):
+        if min(yellow(w[y - 14:y + 14, x - 75:x - 45]), yellow(w[y - 14:y + 14, x + 45:x + 75])) > 0.6: return x, y  # 손가락 안내가 글자를 가려 색으로만
     return None
 
 
@@ -277,6 +284,8 @@ def turn(dur):
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
         if hammer(w) and time.time() - deco_at > 60: deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
         if not lvup and float((cv2.inRange(hsv(w[22:50, 84:112]), (0, 150, 200), (10, 255, 255)) > 0).mean()) > 0.4: lvup = True; act([('t', 55, 75)], 2.5); log('level badge'); continue  # 레벨 원의 빨간 숫자 = 받을 레벨업 보상
+        z_ = zone(w)
+        if z_ and time.time() > getattr(zone, 'next', 0): zone.next = time.time() + 30; act([('t', *z_)], 2.5); log('zone open', z_); continue
         c = board(w); gd = [k for k, v in c.items() if v[0] == 'item' and max(same(q, v[1]) for q in GOLD) > 0.72]
         if gd and golds < 4: golds += 1; act([('t', CX[k[0]], CY[k[1]]) for k in gd for _ in (0, 1)], 0.8); log('gold item', gd); continue
         for k in gd: c[k] = ('gold', None)

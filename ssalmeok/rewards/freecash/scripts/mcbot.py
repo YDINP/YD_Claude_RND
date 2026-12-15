@@ -335,6 +335,14 @@ def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    lp_ = getattr(probe, 'last', None)  # 04:38: 중계가 늦어 앞 칸 정보('나무')를 다른 칸 이름으로 붙여 판이 막힘 → 다른 칸·다른 그림인데 글자가 같으면 포커스 주고 다시 눌러 원본 화면으로 읽음
+    if t and lp_ and lp_[0] != k and lp_[1] == t and c0 is not None and lp_[2] is not None and same(lp_[2], c0[2]) < 0.8:
+        sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+        probe.same = getattr(probe, 'same', 0) + 1 if t2_ == t else 0; log('probe text same as last cell -> retake', k, (t or '')[:12], '->', (t2_ or '')[:12])
+        if probe.same >= 3: probe.same = 0; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 정보 창이 3칸 연속 그대로 — 탭이 안 먹는지 확인\n')
+        if t2_ == t: PROBED[k] = time.time() + 60; return
+        t = t2_
+    probe.last = (k, t, c0[2] if c0 is not None else None)
     t = re.sub(r'\((L[vVⅥ.\s]*)([Su])\)', lambda q: f"({q.group(1)}{dict(S=5, u=4)[q.group(2)]})", t or '')  # 코디 20:5x: '(Lv.u)'=4·'(Lv.S)'=5
     if re.search(r'초콜', t) and not re.search(r'\(L\D{0,3}\d', t) and c0 is not None:  # 레벨을 못 읽은 초콜릿류('초콜렛 S(Lv.g)')는 판의 같은 그림 이름으로 — 같은 볼 2개가 다른 이름이라 안 합쳐짐
         sm_ = next((v_[0] for k_, v_ in NAMES.items() if k_ != k and v_[1] is not None and v_[0] in LVL and LVL[v_[0]] < 9 and same(v_[1], c0[2]) > 0.9), None)
