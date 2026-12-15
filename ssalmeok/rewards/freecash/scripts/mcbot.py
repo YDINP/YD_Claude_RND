@@ -1566,7 +1566,7 @@ def main(dur):
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
-            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k_, '')) for k_ in set(GENS) | {k_ for k_, v_ in BADG.items() if v_ > time.time()}) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
+            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k_, '')) for k_ in set(gens) | {k_ for k_, v_ in BADG.items() if v_ > time.time() and k_ in GENS}) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
                 main.tbox_at = time.time(); main.tbox_n = getattr(main, 'tbox_n', 0) + 1; sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
             if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
                 gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
