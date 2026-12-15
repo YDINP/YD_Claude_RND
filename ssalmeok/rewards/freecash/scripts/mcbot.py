@@ -1,7 +1,7 @@
 # 머지 캠프(puzzle.merge.camp.high) — 코디 12/13 16:3x. 기본 화면을 차지하고, hwbot 라운드·노아·던전·토이·Freecash 확인(hw.busy/hw.manual/hw.pause)이 있으면 손을 떼고 기다림.
 # 판 7x9 격자: 밝은 칸(활성)·흐린 칸(안개 아이템, 같은 아이템을 끌어다 놓으면 풀림)·초록 칸(잠김). 같은 아이템 쌍을 찾아 끌어 합치기(튜토리얼은 한 방향만 받아 실패하면 반대로),
 # 합칠 쌍이 없으면 생산 블록(번개 배지) 탭, 손님 주문 '팔기'(노란 버튼) 탭, 레벨업·보상 팝업은 OCR 로 무료 버튼만. 가격·광고 글자 근처는 priceguard 가 막음.
-import json, subprocess, time, sys, os, re
+import json, subprocess, time, sys, os, re, math
 import cv2, numpy as np
 import priceguard
 priceguard.FAST = True  # 코디 16:1x: 상주 OCR(winocr_server.ps1) — OCR 1회 2.6초 → 0.02초, 루프 11초의 절반 이상이 OCR 시작 비용
@@ -1150,16 +1150,25 @@ def bump(kind, n=1, gen=None):
     except Exception: pass
 
 
-def lv_eta(lv):  # 코디 08:3x: 최근 2레벨 평균 소요로 L15(Freecash ₩200)·L21·L37 예상 시각
+def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(최근 1h) ÷ 건설 비용 × 건설당 링%. 비용 증가분은 건설 기록(mc_buildcost.log) 최근 두 값 차
     try:
-        rows = [l.split() for l in open(T + 'mc_levels.log') if 'Lv' in l]
-        ts = [time.mktime(time.strptime(time.strftime('%Y/') + r[0] + ' ' + r[1], '%Y/%m/%d %H:%M')) for r in rows]
-        if len(ts) < 3 or not str(lv).isdigit(): return '?'
-        per = (ts[-1] - ts[-3]) / 2; base = max(ts[-1], time.time() - per * 0.0)
-        px = getattr(main, 'lvxp', None)
-        if px and px >= 10: per = (time.time() - ts[-1]) / (px / 100)  # 코디 16:1x: 레벨 링 진척 실측(이 레벨 경과 / 진척률)
-        return ' '.join(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(ts[-1] + per * (t - int(lv)))) for t in (15, 21, 37)) + f' ({per / 3600:.1f}h/Lv)'
-    except Exception: return '?'
+        if not str(lv).isdigit(): return '?'
+        now = time.time(); pts = [(t, v) for t, v in COINS if now - t <= 3600]
+        if len(pts) < 2: return '?'
+        gain = sum(max(0, b[1] - a[1]) for a, b in zip(pts, pts[1:]) if b[1] - a[1] < 500); rate = gain / max((pts[-1][0] - pts[0][0]) / 3600, 0.25)
+        if rate <= 0: return '? (coin/h 0)'
+        try: ds = [int(m_.group(1)) for m_ in re.finditer(r'건설 1회 링 \+(\d+)%', open(T + 'mc_lvxp.log').read()) if 5 <= int(m_.group(1)) <= 60][-5:]
+        except OSError: ds = []
+        ring = sum(ds) / len(ds) if ds else 20  # 기록 없으면 실측 근사(09:35 건설 0→25, 17:0x 40→57) 20%
+        try: cs = [int(l.split()[-1]) for l in open(T + 'mc_buildcost.log') if l.split()[-1].isdigit()]
+        except OSError: cs = []
+        need = BUILD.get('need') or (cs[-1] if cs else 0); inc = max(0, cs[-1] - cs[-2]) if len(cs) >= 2 else 0
+        cur = coin_now() or pts[-1][1]; px = getattr(main, 'lvxp', None) or 0; out = []
+        for t in (15, 21, 37):
+            nb = math.ceil(max(0, (t - int(lv)) * 100 - px) / ring); coins = sum(need + inc * k for k in range(nb)) - cur
+            out.append(f'L{t}~' + time.strftime('%m/%d_%H:%M', time.localtime(now + max(0, coins) / rate * 3600)))
+        return ' '.join(out) + f' ({need * 100 / ring / rate:.1f}h/Lv, 건설 {need}+{inc}/회·링 {ring:.0f}%/회·coin/h {int(rate)})'
+    except Exception as e: return f'? ({e})'
 
 
 def last10(kind):
@@ -1298,7 +1307,7 @@ def main(dur):
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
-                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); time.sleep(3); continue
+                cv2.imwrite(T + 'mc_build.jpg', cv2.resize(im, (1472, 920))); sh('input tap 1470 974'); log('village build tap', m.group(0)); BUILD['reread'] = BUILD['coin_wait'] = True; BUILD['last_need'] = BUILD.get('need', 0); open(T + 'mc_build_need.txt', 'w').write(str(BUILD['last_need'])); BUILD['needs'] = []; main.ring_pre = (getattr(main, 'lvxp', None), getattr(level, 'lv', None)); COINS.clear(); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'건설 탭 {m.group(0)}\n'); open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {m.group(2)}\n'); time.sleep(3); continue
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
