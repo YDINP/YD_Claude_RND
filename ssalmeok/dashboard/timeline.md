@@ -198,3 +198,4 @@
 - 12/15 11:xx **[platforms]** 판매처 체크: Adobe Stock 포트폴리오 15개 게시(30개 중, 나머지 15 상태 화면에 안 뜸), KDP 성경판 $7.49 아마존 반영(스도쿠 성인판은 아직 $9.99·Updates in review), 판매 0, LINE 3세트 Waiting for Review, Merch 심사 대기, Apify 4개 스토어 등록·검색 50위 밖·실사용 0
 - 12/15 **[platforms]** Adobe 1차 승인 15·심사 중 15·거절 0 → 2차 30개 업로드·메타데이터·제출(CAPTCHA 사용자), Freepik 기여자 신청서 작성(Send 사용자)
 - 12/15 10:5x **[platforms]** ySense 확정 $0.38, 12/14 PureSpectrum $4.50 은 적립 안 됨(대기 내역 없음)
+- 12/15 11:1x **[platforms]** 판매처 재체크: LINE 3세트 Waiting→**In Review**(정산 PayPal 빈칸), KDP 스도쿠 KDP $6.99 반영됐으나 아마존 아직 $9.99, P1vP2 Live $8.99, 판매·KENP 0, Adobe 게시 15·심사/신규/거절 탭 0(2차 30개 행방 확인 필요), Apify 4개 Public·사용자 1(본인)·검색 100위 밖·Monetization 미설정, Merch 대기(메일 없음)
