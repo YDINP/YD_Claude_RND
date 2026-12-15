@@ -12,6 +12,8 @@ import numpy as np
 _COIN_PATH = Path(__file__).parent / 'ref' / 'tapguard_coin.png'
 _COIN = cv2.imdecode(np.fromfile(str(_COIN_PATH), dtype=np.uint8), cv2.IMREAD_COLOR)
 _CLOSE = cv2.imdecode(np.fromfile(str(Path(__file__).parent / 'ref' / 'tapguard_close.png'), dtype=np.uint8), cv2.IMREAD_COLOR)
+_CARDS = [cv2.imdecode(np.fromfile(str(Path(__file__).parent / 'ref' / name), dtype=np.uint8), cv2.IMREAD_COLOR)
+          for name in ('tapguard_deck.png', 'tapguard_ace.png')]
 _BAD = re.compile(r'광고|영상|시청|보석|젬|다이아|₩|￦|KRW|\$|구매|결제|AD|INSTALL|OFFER|\d\s*원', re.I)
 _FREE = re.compile(r'^(받기|수령|확인|계속|좋아요)$')
 
@@ -19,7 +21,7 @@ _FREE = re.compile(r'^(받기|수령|확인|계속|좋아요)$')
 class TapGuard:
     def __init__(self, reader):
         self.reader = reader
-        if _COIN is None or _CLOSE is None:
+        if _COIN is None or _CLOSE is None or any(c is None for c in _CARDS):
             raise RuntimeError('missing reference')
 
     def allow(self, image, x, y):
@@ -34,6 +36,19 @@ class TapGuard:
             return False
         h, w = image.shape[:2]
         if not (0 <= x < w and 0 <= y < h):
+            return False
+        # Only exact card/deck pixel patterns from an observed board are
+        # accepted, in a strictly bounded area. Unknown cards remain denied.
+        if (w, h) == (1850, 966):
+            if not (300 <= x <= 1550 and 175 <= y <= 935):
+                return False
+            lx, ly = max(0, x-160), max(0, y-180)
+            local = image[ly:min(h, y+181), lx:min(w, x+161)]
+            for template in _CARDS:
+                scores = cv2.matchTemplate(local, template, cv2.TM_CCOEFF_NORMED)
+                _, value, _, (px, py) = cv2.minMaxLoc(scores)
+                if value >= .99 and lx+px <= x < lx+px+template.shape[1] and ly+py <= y < ly+py+template.shape[0]:
+                    return True
             return False
         # WT's canonical window size: no guesses for arbitrary resolutions.
         if (w, h) != (850, 1417):
