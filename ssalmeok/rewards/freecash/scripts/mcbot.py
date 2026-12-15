@@ -614,10 +614,18 @@ def free_mb():
     m = re.search(r'Mem:\s+\d+\s+\d+\s+(\d+)', o); return int(m.group(1)) if m else 0
 
 
-def mc_recycle(force=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으면(최소 1시간 간격) HOME → am kill MC → am start MC → 판 복귀. force-stop 금지
-    if not force and time.time() - getattr(mc_recycle, 'at', 0) < 3600: return False
-    pss = mc_pss()
-    if not force and pss < 2048: mc_recycle.at = time.time() - 3000; return False  # 10분 뒤 다시 잼
+PSSH = []
+def pss_trend():  # 코디 14:2x: MC PSS 추이(시간당 MB)
+    if len(PSSH) < 2 or PSSH[-1][0] - PSSH[0][0] < 600: return f'{PSSH[-1][1]}MB' if PSSH else '?'
+    return f'{PSSH[-1][1]}MB({(PSSH[-1][1] - PSSH[0][1]) * 3600 / (PSSH[-1][0] - PSSH[0][0]):+.0f}/h)'
+
+
+def mc_recycle(force=False, early=False):  # 코디 13:5x 사용자 승인: MC PSS 2GB 넘으면(최소 1시간 간격) HOME → am kill MC → am start MC → 판 복귀. force-stop 금지
+    if not force and time.time() - getattr(mc_recycle, 'at', 0) < (1800 if early else 3600): return False
+    pss = mc_pss(); PSSH.append((time.time(), pss)); del PSSH[:-60]
+    if not force and pss < (1500 if early else 2048):  # 코디 14:2x: PSS 1500MB 넘고 할 일 없을 때(에너지 <5·SA 턴 직전) 선제 재시작
+        if not early: mc_recycle.at = time.time() - 3000  # 10분 뒤 다시 잼
+        return False
     mc_recycle.at = time.time(); f0 = free_mb()
     subprocess.run([ADB, 'shell', 'input keyevent 3'], timeout=30); time.sleep(4)
     subprocess.run([ADB, 'shell', f'am kill {PKG}'], timeout=30); time.sleep(4)
@@ -731,6 +739,7 @@ def sa_turn():  # 코디 08:3x 결정: MC 에너지 5 미만(보석 충전 뒤 �
     if os.path.exists(T + 'sa.off') or time.time() < getattr(main, 'sa_next', 0): return False
     e0 = getattr(main, 'en_last', None) or 0
     secs = int(min(3600, max(600, (40 - e0) * 100)))  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 동안 SA, MC 에너지 40(회복 1/100초) 될 만큼만 — 최대 60분
+    mc_recycle(early=True)  # 코디 14:2x: SA 턴 직전 MC PSS 1500MB 넘으면 선제 재시작
     f0 = avail_mb()
     if f0 < 1000:  # 여유 1GB 아래면 Disney 화면(task)을 최근 앱에서 정리(am kill·force-stop 아님)
         rec = subprocess.run([ADB, 'shell', 'dumpsys activity recents | grep -E "Recent #|realActivity"'], capture_output=True, text=True, timeout=20).stdout
@@ -1309,7 +1318,8 @@ def main(dur):
         if time.time() - lv_at > 60:  # 21:2x: 상태는 1분마다 항상 기록, 레벨 판정만 밝은 판에서(21:17 마을 화면 '레벨 5' 오탐)
             lv_at = time.time(); priceguard._cache.clear()
             lv = level(im) if on_board(im) and im[45:70, 1290:1320].mean() > 180 else getattr(level, 'lv', None) or (open(T + 'mc_lv.txt').read().split() or ['?'])[0]  # 코디 23:2x: 확정값 유지(재시작 직후 '?' 흔들림)
-            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lvxp {getattr(main, 'lvxp', '?')}% lv_eta {lv_eta(lv)} {coin_stats() or 'coin ?'} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
+            if not PSSH or time.time() - PSSH[-1][0] > 600: PSSH.append((time.time(), mc_pss())); del PSSH[:-60]  # 코디 14:2x: PSS 10분 표본
+            open(T + 'mc_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'mc Lv {lv} merges {CNT.get("merges", 0)} produce {CNT.get("produce", 0)} last10m merges {last10("merges")} produce {last10("produce")} recycle {getattr(main, "nrcy", 0)} quests {qtotal()} energy {getattr(main, 'en_last', None) or (open(T + 'mc_energy.txt').read().strip() if os.path.exists(T + 'mc_energy.txt') else '?')} lvxp {getattr(main, 'lvxp', '?')}% lv_eta {lv_eta(lv)} pss {pss_trend()} {coin_stats() or 'coin ?'} idle_s {getattr(main, "idle_s", 0)} nocard_s {int(getattr(main, "nocard_s", 0))} gens {CNT.get("gens", {})} order {'+'.join(ORDER.get('all') or []) or '없음(카드 없음)'}\n')
         calm = on_board(im) and im[1200, 300, 1] > 140 and time.time() - getattr(main, 'chk_at', 0) < (300 if LITE['until'] > time.time() else 90)  # 코디 12:2x: 밝은 판(창 없음)이면 스토리·마을·도감·팝업 OCR(PC 바쁠 때 1회 8~20초) 건너뜀 — 90초마다 한 번은 전부 확인
         if not calm: main.chk_at = time.time()
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
@@ -1352,6 +1362,9 @@ def main(dur):
         if on_board(im) and (os.path.exists(T + 'mc.recycle_now') or time.time() - getattr(mc_recycle, 'at', 0) > 3600):
             fr = os.path.exists(T + 'mc.recycle_now'); fr and os.remove(T + 'mc.recycle_now')
             if mc_recycle(force=fr): continue
+        if on_board(im) and (getattr(main, 'en_last', 99) or 99) < 5 and time.time() - getattr(main, 'pss_at', 0) > 600:
+            main.pss_at = time.time()
+            if mc_recycle(early=True): continue  # 코디 14:2x: 에너지 <5(할 일 없음) + PSS 1500MB 넘으면 선제 재시작
         if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
         if not hasattr(main, 'lvx_at'): main.lvx_at = time.time() - 540  # 기동 1분 뒤 첫 판독(기본값을 매번 다시 계산하면 영원히 안 돎)
         if on_board(im) and calm and time.time() - main.lvx_at > 600: main.lvx_at = time.time(); level_check(im); continue
