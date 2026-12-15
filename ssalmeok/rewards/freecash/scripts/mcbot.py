@@ -999,7 +999,7 @@ BUILD['reread'] = True  # 코디 00:2x: 재시작 때도 건설 창 한 번 열�
 COINS = []
 
 
-try: COINS[:] = [tuple(x) for x in json.load(open(T + 'mc_coins.json')) if time.time() - x[0] < 3600]
+try: COINS[:] = [tuple(x) for x in json.load(open(T + 'mc_coins.json')) if time.time() - x[0] < 6 * 3600]
 except Exception: pass
 
 
@@ -1046,9 +1046,9 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if pv_ and v_ > pv_ + 600:
             v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
         c = [str(v_)] if v_ is not None else []
-    if c and int(c[0]) < 100000:
-        COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
-        try: json.dump(COINS[-120:], open(T + 'mc_coins.json', 'w'))  # 코디 13:3x: 재시작 넘어 coin/h
+    if c and int(c[0]) < 100000 and (not COINS or time.time() - COINS[-1][0] > 60 or COINS[-1][1] != int(c[0])):  # 코디 14:0x: 5~10초마다 쌓여 200개=20분뿐 → 1분 간격(값 바뀌면 즉시), 600개≈10h
+        COINS.append((time.time(), int(c[0]))); del COINS[:-600]  # 코디 18:0x: coin/h·건설 ETA
+        try: json.dump(COINS[-600:], open(T + 'mc_coins.json', 'w'))  # 코디 13:3x: 재시작 넘어 coin/h
         except OSError: pass
         if BUILD.get('coin_wait'): BUILD['coin_wait'] = False; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 코인 판독 재개: {c[0]}\n')  # 코디 00:2x: 건설 뒤 coin '?' 확인용
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
@@ -1166,7 +1166,7 @@ def bump(kind, n=1, gen=None):
 def lv_eta(lv):  # 코디 13:3x: 경험치는 건설에서만 오름 → coin/h(최근 1h) ÷ 건설 비용 × 건설당 링%. 비용 증가분은 건설 기록(mc_buildcost.log) 최근 두 값 차
     try:
         if not str(lv).isdigit(): return '?'
-        now = time.time(); pts = [(t, v) for t, v in COINS if now - t <= 3600]
+        now = time.time(); pts = [(t, v) for t, v in COINS if now - t <= 3 * 3600]  # 코디 14:0x: 레벨 예상은 3시간 창(1시간 납품 0 구간에 '?' 되던 것)
         if len(pts) < 2: return '?'
         gain = sum(max(0, b[1] - a[1]) for a, b in zip(pts, pts[1:]) if b[1] - a[1] < 500); rate = gain / max((pts[-1][0] - pts[0][0]) / 3600, 0.25)
         if rate <= 0: return '? (coin/h 0)'
