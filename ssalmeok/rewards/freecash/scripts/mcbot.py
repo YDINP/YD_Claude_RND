@@ -459,7 +459,7 @@ CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 �
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
     _o = json.load(open(T + 'mc_order.json', encoding='utf-8'))
-    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), at=time.time(), cached=True)
+    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), coins=_o.get('coins') or [], ens=_o.get('ens') or [], at=time.time(), cached=True)  # 코디 13:3x: 재시작 뒤 카드 코인 '?' → 코인·⚡ 도 캐시
 except Exception: pass
 try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
     for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
@@ -910,7 +910,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         ORDER['name'] = min(names, key=olv)  # 필요 레벨 낮은(빨리 끝나는) 카드 품목을 합치기 1순위로
         log('orders', names, '-> focus', ORDER['name'])
         if not unread and ORDER.get('hash') is not None:
-            json.dump({'name': ORDER['name'], 'all': ORDER['all'], 'cards': ORDER.get('cards') or [], 'spans': ORDER.get('spans') or [], 'hash': ORDER['hash'].tolist()}, open(T + 'mc_order.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            json.dump({'name': ORDER['name'], 'all': ORDER['all'], 'cards': ORDER.get('cards') or [], 'spans': ORDER.get('spans') or [], 'coins': ORDER.get('coins') or [], 'ens': ORDER.get('ens') or [], 'hash': ORDER['hash'].tolist()}, open(T + 'mc_order.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 
 SNACK = re.compile(r'무키|쿠키|도넛|초콜|케이크|사탕|과자|빵|젤리|마카롱|캔디')
@@ -999,6 +999,10 @@ BUILD['reread'] = True  # 코디 00:2x: 재시작 때도 건설 창 한 번 열�
 COINS = []
 
 
+try: COINS[:] = [tuple(x) for x in json.load(open(T + 'mc_coins.json')) if time.time() - x[0] < 3600]
+except Exception: pass
+
+
 def coin_now():  # 코디 18:5x: 코인 판독이 370 을 270 으로 자주 읽음(3→2) → 최근 5분 판독 최댓값
     v = [c for t, c in COINS if time.time() - t < 300]
     return max(v) if v else 0
@@ -1044,6 +1048,8 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         c = [str(v_)] if v_ is not None else []
     if c and int(c[0]) < 100000:
         COINS.append((time.time(), int(c[0]))); del COINS[:-200]  # 코디 18:0x: coin/h·건설 ETA
+        try: json.dump(COINS[-120:], open(T + 'mc_coins.json', 'w'))  # 코디 13:3x: 재시작 넘어 coin/h
+        except OSError: pass
         if BUILD.get('coin_wait'): BUILD['coin_wait'] = False; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 코인 판독 재개: {c[0]}\n')  # 코디 00:2x: 건설 뒤 coin '?' 확인용
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
     near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
