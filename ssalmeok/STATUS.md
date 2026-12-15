@@ -22,12 +22,14 @@
 | 리워드 플랫폼 가입 대행 (국내 6·해외 12) | run_2d3cb95ed3fb | 그룹 탭 「리워드 가입 12/8」(term_f06fe70a-7116-4381-a8f9-936dbc5ed583): 가입 국내 ctx_517db98abdf8 · 가입 해외 ctx_f7b7e1d3992e | `rewards/signup-kr.md`·`signup-global.md` | ✅ 12/8 완료, 그룹 탭 닫음. 완료 7곳, 사용자 마무리 9곳 |
 | 가입한 플랫폼 운영 1회차 (국내 패널 5 · 해외 리워드 5) | run_2d3cb95ed3fb | 그룹 탭 「플랫폼 운영 12/8」(term_225055b1-a4ae-4e89-bc76-c550254961d6): 플랫폼 국내 ctx_86224621e0d7 · 플랫폼 해외 ctx_659563bb2821 | `rewards/ops-kr.md`·`ops-global.md`·`offers-compare.md` | 국내 ✅ 12/8 (로그인 2/5: 패널나우·Ipsos, 출석·룰렛 수령, 좌담회 9건 정리) · 해외 ✅ 12/8 (TimeBucks 출석, 오퍼는 겹치는 건 Freecash 우위, 설문 상위 ySense PureSpectrum $4.50/14분). 그룹 탭 닫음 |
 | 돈벌이 딥리서치 6분야 | run_2d3cb95ed3fb | 조사01 해외 리워드 · 조사02 국내 앱테크 · 조사03 게임 쌀먹 · 조사04 방치·자동화 · 조사05 커뮤니티 · 조사06 공모·이벤트·포인트 | `ssalmeok/research/0N-*.md` → 종합 `SUMMARY.md` | ✅ 12/8 완료 (6/6 worker_done), 종합본 작성 |
-| 생산 자동화 11차: Adobe Stock 벡터·Merch 티셔츠 | ctx_593af7156b64 | 쌀먹 워커(term_4def6b…) | `research/19-production-automation.md` 9절, `research/prod11-proto/batch/`·`tees/` | **Adobe Stock 30개(코드 제작 연속 무늬, 10문양×3색) 12/15 심사 제출 → In review 30**, W-8BEN Validated·PayPal 연결. **Merch on Demand 신청 12/15 접수(«successfully submitted», 평균 심사 14일)** — 승인 메일 오면 `tees/` 10장(USPTO 문구 검사 완료) 등록 |
+| 생산 자동화 11차: Adobe Stock 벡터·Merch 티셔츠 | ctx_593af7156b64 | 쌀먹 워커(term_4def6b…) | `research/19-production-automation.md` 9절, `research/prod11-proto/batch/`·`tees/` | **Adobe Stock 1차 30개 → 승인 15·심사 중 15·거절 0(12/15 확인), 2차 30개(batch2) 업로드·메타데이터 완료·CAPTCHA 대기**, W-8BEN Validated·PayPal 연결. **Merch on Demand 신청 12/15 접수(«successfully submitted», 평균 심사 14일)** — 승인 메일 오면 `tees/` 10장(USPTO 문구 검사 완료) 등록 |
 
 ## 사용자 아침 할 일
 
 1. **Apify 유료화 (12/15 확인)**: console.apify.com → 왼쪽 **Billing** → 위 탭 **Subscription** 맨 아래에 「Payment methods — No payment method found [Add new]」와 「Billing details — Not set [Edit]」가 있음. 이 둘(결제 카드 등록 + 청구지 주소·이름)을 채워야 액터 Publishing > Monetization 의 「Set up monetization」 버튼이 열림. 지급 계좌(PayPal 등)는 그 다음 단계에서 묻는 것으로 보임 — 아직 화면에 없음. 무료 플랜은 그대로 둘 것(Upgrade 누르지 않기), 카드 등록 뒤 Billing > Limits 에서 월 사용 한도 확인.
 2. 끝나면 코디에 「Apify 카드·청구지 입력함」이라고만 알려 주면 에이전트가 액터 4종에 가격(14일 뒤 효력)을 넣음.
+3. **Adobe Stock 2차 30개 제출 마무리**: ego 작업 공간 «adobe batch2 1215» 에 «Verify you are a human» 고양이 그림 CAPTCHA 가 떠 있음 → 고르고 Verify (약관 두 칸은 이미 체크). 1차는 승인 15·심사 중 15·거절 0.
+4. **Freepik(Magnific) 기여자 신청**: ego 작업 공간 «freepik apply 1215» 에 신청서가 채워져 있음(이름·포트폴리오 https://stock.adobe.com/contributor/213810704/yongjin ·소개 448자). 약관 체크 후 **Send application** 만 누르면 됨. 소개 문구: «Independent vector designer from South Korea. I make seamless traditional pattern series: Japanese and Korean motifs (shippo, seigaiha, asanoha, kikko, bojagi, hishi, kagome, Korean window lattice) plus art deco and mid-century designs. Every pattern is drawn with my own code as clean, fully editable vector geometry; no generative AI is used. Each tile repeats perfectly at 16+ MP. Portfolio: https://stock.adobe.com/contributor/213810704/yongjin»
 
 ## 사용자 결정 대기 (게이트)
 

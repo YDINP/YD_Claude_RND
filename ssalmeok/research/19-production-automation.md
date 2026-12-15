@@ -200,6 +200,11 @@
 - 만든 것(`prod11-proto/build_batch2.py` → `batch2/`, SVG 30개 15.7~18.7MP, `adobe_batch_2nd.csv` 키워드 34~39개·카테고리 8): tatewaku·hishi·kanoko·ichimatsu·bargello·kagome·한옥 띠살 문살·same komon·귀갑 꽃(hanabishi)·nanako × 3색.
 - 1차 렌더에서 고친 것: 썸네일에서 무늬가 잡음처럼 보여 반복 크기를 키움(kanoko 16→8칸, same komon 10→6, nanako 20→10 등) / kagome 사선 연장 끝이 모자라 이음새 → 연장 길이 수정 / 문살이 단순 격자로만 보여 띠살(촘촘한 세로살 + 가로 띠)로 다시 그리고 가장자리 띠 누락을 감싸기로 고침.
 
+### 9-7. 1차 결과·2차 제출·Freepik 신청 (12/15)
+- 1차 30개: **승인 15 · 심사 중 15 · 거절 0**(포트폴리오 All 15). 통과율 기준(≥50%) 충족 → 2차 30개(batch2) 업로드·CSV 적용·30/30 재검사·제출, 고양이 CAPTCHA 는 사용자 몫으로 넘김.
+- 공개 포트폴리오: https://stock.adobe.com/contributor/213810704/yongjin
+- Freepik 은 Magnific 으로 이름이 바뀌었고 기여자 신청은 contributor.magnific.com/access-request(이름·포트폴리오 URL·소개 500자·약관). 소개 448자 작성·입력, 약관 체크와 Send 는 사용자. 업로드는 이제 SFTP(uploads.magnific.com:60022) 단일 서버라는 공지가 떠 있음 → 승인 뒤 SFTP 로 batch·batch2 SVG 재사용.
+
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.
