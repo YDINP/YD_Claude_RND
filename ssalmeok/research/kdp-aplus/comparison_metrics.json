@@ -1,0 +1,10 @@
+[
+ {"name":"Puzzle type","vals":["Sudoku","Sudoku","Word search","Word search","Word search","Pen-and-paper games for 2"]},
+ {"name":"Puzzles or games in the book","vals":["100","100","100","100","100","60"]},
+ {"name":"Level or theme","vals":["Medium","Easy to hard","1950s & 1960s memories","Scripture & faith","Christmas","Video-game style duels"]},
+ {"name":"Large print","vals":["✔","✔","✔","✔","✔",""]},
+ {"name":"One puzzle per page","vals":["✔","✔","✔","✔","✔",""]},
+ {"name":"Solutions in the back","vals":["✔","✔","✔","✔","✔","Answer key for 2 game types"]},
+ {"name":"Made for","vals":["Seniors","Adults & seniors","Seniors","Adults & seniors","Adults & seniors","Couples"]},
+ {"name":"Pages","vals":["128","128","153","153","153","100"]}
+]
