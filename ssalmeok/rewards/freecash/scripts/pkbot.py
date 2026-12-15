@@ -275,6 +275,7 @@ def turn(dur):
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
             if not window(): log('stop: window hidden'); break
+            if re.search(r'평가|리뷰', (mc.ocr(w, 454, 352, 130, 35) or '') + (mc.ocr(w, 454, 500, 200, 35) or '')): act([('t', 766, 438)], 1.5); unk += 1; log('review window -> X'); continue  # 리뷰는 남기지 않음(05:19 이 창에 네 차례 막힘)
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
@@ -306,6 +307,12 @@ def turn(dur):
     release(); log('turn end', n); return n
 
 
+def zero_guard(n):  # 코디 06:02: 헛차례(아무것도 못 함) 2번 이어지면 스스로 멈추고 기록
+    if not n: return
+    f = T + 'pk_zero.txt'; z = int(open(f).read() or 0) if os.path.exists(f) else 0; z = 0 if sum(n.values()) else z + 1; open(f, 'w').write(str(z))
+    if z >= 2: open(T + 'pk.stop', 'w').close(); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ 페코 헛차례 2번 → 자동 차례 멈춤(t1/pk.stop, 화면 t1/pk_unk*.png)\n'); log('zero turns x2 -> pk.stop')
+
+
 if __name__ == '__main__':
-    try: turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180)
+    try: zero_guard(turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180))
     except Exception as e: release(); log('turn end CRASH', repr(e)[:200]); raise
