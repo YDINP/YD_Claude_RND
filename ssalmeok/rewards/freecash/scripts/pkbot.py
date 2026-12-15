@@ -170,9 +170,12 @@ def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215)
 
 def nums(w):  # (에너지, 골드). 골드는 '1,710' 쉼표가 있어 숫자만 이어 붙임
     z = cv2.copyMakeBorder(cv2.resize(w[30:72, 612:728], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), 80, 80, 80, 80, cv2.BORDER_REPLICATE)
-    v = [x for x in (re.sub(r'\D', '', mc.ocr(*a) or '') for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))) if x]
-    g = None if not v else max(v, key=len) if v[0].endswith(v[-1]) or v[-1].endswith(v[0]) else min(v, key=int)  # 뒤쪽만 같으면 앞자리를 놓친 것(2,866→866) → 긴 쪽, 앞쪽만 같으면 헛자리(180→1801) → 작은 쪽
-    return mc.num_ocr(w, 440, 33, 525, 70), int(g) if g else None
+    sc = lambda t: 3 if re.fullmatch(r'\d{1,3}(,\d{3})+', t) else 2 if re.fullmatch(r'\d{1,3}', t) else 1 if re.fullmatch(r'\d{4,}', t) else 0  # 쉼표까지 맞게 읽은 것 > 3자리 이하 > 쉼표 빠진 4자리 > 글자 섞임
+    v = [t for t in ((mc.ocr(*a) or '').strip(" '.\"") for a in ((w, 670, 51, 60, 22), (z, 196, 122, 130, 50))) if re.search(r'\d', t)]
+    b_ = max(map(sc, v), default=0); g = min((int(re.sub(r'\D', '', t)) for t in v if sc(t) == b_), default=None)
+    if len(v) == 2 and b_ == 2 and sorted(map(sc, v)) == [1, 2] and (q := sorted((re.sub(r'\D', '', t) for t in v), key=len)) and q[1].endswith(q[0]): g = int(q[1])  # 2506 / 506
+    log('gold reads', v, g) if len({re.sub(r'\D', '', t) for t in v}) > 1 else None
+    return mc.num_ocr(w, 440, 33, 525, 70), g
 
 
 def turn(dur):

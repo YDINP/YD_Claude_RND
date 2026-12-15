@@ -451,11 +451,27 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
     if n: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'섬 생산 보상 받기 {n}개(무료, 두 배=광고 안 누름)\n')
 
 
+def bright_spot(im):  # 02:4x: 어두운 안내 화면에서 밝게 남은 곳(말풍선·빨간 X·옆 창 빼고) 가운데
+    v = im.max(2); m = cv2.morphologyEx(((v > 190) & (im.min(2) > 60)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
+    if os.path.exists(T + 'pk.win'): m[PKW[1] - 10:PKW[3] + 10, PKW[0] - 10:PKW[2] + 10] = 0
+    if (v > 190).mean() > 0.35: return None  # 어두워진 화면이 아님
+    m[750:1080, 1000:1900] = 0; out = []
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c)
+        if w > 60 and h > 40:
+            k = np.zeros_like(m); cv2.drawContours(k, [c], -1, 1, -1); d = cv2.distanceTransform(cv2.copyMakeBorder(k & m, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.DIST_L2, 5); _, dv, _, (px, py) = cv2.minMaxLoc(d); out.append((dv * cv2.contourArea(c), px - 1, py - 1))
+    return max(out)[1:] if out else None
+
+
 def story(im):  # 00:1x: 자정 새 이벤트 만화·대사는 BACK 으로 안 닫힘 → 말풍선(크림색 넓은 덩어리)을 탭. 생일(개인 정보) 창은 X 로만
     t = ocr(im, 1470, 920, 520, 700) or ''
     if re.search(r'생일|생년월일|태어난', t): log('birthday window -> X only'); red_x(im) or sh('input keyevent 4'); time.sleep(2); return True
     if re.search(r'₩|\d *원|KRW|\$|구매|결제|패키지|광고|보석|젬|영상', t): return False  # '뭔지' 를 '원지' 로 읽어 GEM_BAD 의 '원' 에 걸림
     if red_x(im): log('story: red X', t[:30]); time.sleep(2); return True
+    if getattr(story, 'n', 0) >= 2 and time.time() - getattr(story, 'at', 0) < 90:  # 말풍선을 두 번 눌러도 그대로면 '여기를 눌러봐' 안내 → 밝은 곳
+        b_ = bright_spot(im)
+        if b_: story.n = 0; sh(f'input tap {b_[0]} {b_[1]}'); log('guide bright spot tap', *b_); time.sleep(2); return True
+    story.n = getattr(story, 'n', 0) + 1 if time.time() - getattr(story, 'at', 0) < 90 else 1; story.at = time.time()
     m_ = cv2.inRange(im[300:1400, 900:2050], (215, 235, 245), (255, 255, 255))
     for c in sorted(cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea, reverse=True)[:3]:
         x, y, w, h = cv2.boundingRect(c)
@@ -1035,26 +1051,60 @@ def gem_step(st, day, hm, energy):  # 예약 구매 다음 단계(순수 함수)
 
 
 
-def toolbox_shop():  # 02:3x: 블록 구매 찬스 첫 칸이 '화려한 랜덤 상자 150' 과 '공구 상자 50' 을 번갈아 보임(12/16 01:37 확인, 보석 50). 매시 목록이 바뀐 뒤 1회, 보석 50 이상·재료 모자람·판과 대기줄에 공구 상자 없을 때만
-    if time.time() < getattr(toolbox_shop, 'next', 0) or not BUILD.get('mat_short') or int(time.strftime('%M')) not in range(36, 60): return False
+def toolbox_shop():  # 블록 구매 찬스 첫 칸의 공구 상자. 코디 02:49: 보석 값 100 이하면 자동 구매(살 때마다 50→60, 값 기록), 현금 표시 금지. 상점을 다시 열 때마다 첫 칸이 다른 상자와 번갈아 보여 3번까지 다시 엶
+    if time.time() < getattr(toolbox_shop, 'next', 0) or not BUILD.get('mat_short'): return False
     im = shot(None)
     if im is None or not on_board(im): return False
     g0 = num_ocr(im, 1415, 35, 1520, 75)
     if g0 is None: return False
-    toolbox_shop.next = time.time() + 2400
-    if g0 < 50 or queue_tile(im) or any('공구' in (GNAME.get(k) or '') for k in GENS): return False
-    sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); t0 = time.time(); ok = False; d = ''
-    while time.time() - t0 < 25:
-        im = shot(None); n_ = ocr(im, 1164, 992, 140, 30) or '' if im is not None else ''; p_ = num_ocr(im, 1150, 1050, 1260, 1112, white=True) if im is not None else None
-        if '공구' in n_ and p_ == 50: ok = True; break
-    if ok:
+    if g0 < 50 or queue_tile(im) or any('공구' in (GNAME.get(k) or '') for k in GENS): toolbox_shop.next = time.time() + 300; return False
+    toolbox_shop.next = time.time() + 1500; ok = False; p_ = None; seen = []
+    for _ in range(3):
+        sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); im = shot(None)
+        n_ = ocr(im, 1164, 992, 140, 30) or '' if im is not None else ''; p_ = num_ocr(im, 1150, 1050, 1260, 1112, white=True) if im is not None else None; sold = '매진' in (ocr(im, 1164, 1082, 110, 32) or '') if im is not None else False; seen.append((n_, p_, sold))
+        if '공구' in n_: break
+        sh('input tap 2876 200'); time.sleep(2)
+    if '공구' in seen[-1][0] and not sold and p_ and 50 <= p_ <= min(100, g0) and not re.search(r'₩|원|KRW|\$', ocr(im, 1164, 1082, 130, 36) or ''):
         cv2.imwrite(T + 'tbshop_before.png', im); sh('input tap 1164 1082'); time.sleep(3); im = shot(None); d = ocr(im, 1470, 905, 400, 195) or '' if im is not None else ''
-        if re.search(r'보석을? *사용', d) and not GEM_BAD.search(d): sh('input tap 1672 1234'); time.sleep(3)
-        elif not on_board(im): sh('input tap 1268 1234'); time.sleep(1.5); ok = False
-    sh('input tap 2876 200'); time.sleep(2); im = shot(None); g1 = num_ocr(im, 1415, 35, 1520, 75) if im is not None else None
-    txt = f'공구 상자 상점: {"구매" if ok and g1 == g0 - 50 else "안 삼"} 보석 {g0}→{g1}'; log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
-    if ok and g1 != g0 - 50: toolbox_shop.next = time.time() + 86400; log('toolbox shop: gem mismatch -> off 24h')
+        if re.search(r'보석을? *사용', d) and not GEM_BAD.search(d): sh('input tap 1672 1234'); time.sleep(3); ok = True
+        elif im is not None and not on_board(im): sh('input tap 1268 1234'); time.sleep(1.5)
+    if '공구' in seen[-1][0]: sh('input tap 2876 200'); time.sleep(2)
+    im = shot(None); g1 = num_ocr(im, 1415, 35, 1520, 75) if im is not None else None
+    txt = f'공구 상자 상점: {"구매" if ok and g1 == g0 - p_ else "안 삼"} 값 {p_} 보석 {g0}→{g1} 본 칸 {seen}'; log(txt); open(T + 'mc_toolbox.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + txt + '\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
+    if ok and g1 != g0 - p_: toolbox_shop.next = time.time() + 86400; log('toolbox shop: gem mismatch -> off 24h')
     return True
+
+
+GIFT = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'mc_gift.png'), np.uint8), 1)
+
+
+def reddot(im, x, y): return float((cv2.inRange(cv2.cvtColor(im[y - 12:y + 12, x - 12:x + 12], cv2.COLOR_BGR2HSV), (0, 130, 180), (8, 255, 255)) > 0).mean()) > 0.4 or float((cv2.inRange(cv2.cvtColor(im[y - 12:y + 12, x - 12:x + 12], cv2.COLOR_BGR2HSV), (172, 130, 180), (180, 255, 255)) > 0).mean()) > 0.4
+
+
+def book_gifts():  # 코디 02:49: 아이템 도감(섬 → 메뉴 → 도감)에서 새 품목 선물(보석 1개씩, 무료) 2시간마다 받기. 빨간 점 있는 탭만, 점이 꺼지면 끝. 150초 한도
+    t0 = time.time(); im = shot(None); g0 = num_ocr(im, 1415, 35, 1520, 75) if im is not None else None; n = 0
+    title = lambda: re.search(r'도감', ocr(im, 1470, 230, 200, 45) or '') if im is not None else None
+    sh('input tap 2840 1724'); time.sleep(3.5); sh('input tap 100 1728'); time.sleep(2); im = shot(None)
+    if im is not None and reddot(im, 1216, 1399):
+        sh('input tap 1164 1450'); time.sleep(2.5); im = shot(None)
+        for tx, dx in ((246, 304), (736, 796)):
+            if not title() or not reddot(im, dx, 1702): continue
+            sh(f'input tap {tx} 1740'); time.sleep(1.5); im = shot(None)
+            while title() and time.time() - t0 < 150:
+                r_ = cv2.matchTemplate(im[300:1640, 1080:1880], GIFT, cv2.TM_CCOEFF_NORMED); g_ = []
+                while len(g_) < 30:
+                    _, v, _, (x, y) = cv2.minMaxLoc(r_)
+                    if v < 0.6: break
+                    g_.append((1138 + x, 366 + y)); r_[max(0, y - 60):y + 60, max(0, x - 60):x + 60] = 0
+                for x, y in g_: sh(f'input tap {x} {y}'); time.sleep(0.3)
+                n += len(g_); a_ = im
+                if g_: time.sleep(1); im = shot(None)
+                if im is None or not reddot(im, dx, 1702): break
+                a_ = im; sh('input swipe 900 1450 900 750 700'); time.sleep(1.3); im = shot(None)
+                if im is None or np.abs(im[300:1600, 1100:1850].astype(int) - a_[300:1600, 1100:1850]).mean() < 1.5: break
+        if title(): sh('input tap 2866 228'); time.sleep(1.5)
+    sh('input tap 100 1728'); time.sleep(1.5); sh('input tap 2840 1724'); time.sleep(3); im = shot(None); g1 = num_ocr(im, 1415, 35, 1520, 75) if im is not None else None
+    txt = f'도감 선물 {n}개 보석 {g0}→{g1} {time.time() - t0:.0f}초'; log(txt); open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + txt + '\n')
 
 
 def gem_plan():  # 코디 19:4x 승인: 자정 뒤 '에너지 100개' 예약 구매 — 봇이 혼자 실행, 결과는 decision.log + 코디 메시지
@@ -1937,7 +1987,8 @@ def main(dur):
         if not hasattr(main, 'lvx_at'): main.lvx_at = time.time() - 540  # 기동 1분 뒤 첫 판독(기본값을 매번 다시 계산하면 영원히 안 돎)
         if on_board(im) and calm and time.time() - main.lvx_at > 600: main.lvx_at = time.time(); level_check(im); continue
         if not hasattr(main, 'isl_at'): main.isl_at = time.time() - 1500  # 기동 5분 뒤 첫 섬 수령(10:3x 이후 같은 버그로 한 번도 안 돌았음)
-        if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
+        if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue
+        if on_board(im) and not getattr(main, 'side_off', False) and (not os.path.exists(T + 'mc_book.at') or time.time() - os.path.getmtime(T + 'mc_book.at') > 7200): open(T + 'mc_book.at', 'w').close(); book_gifts(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         if on_board(im) and getattr(main, 'free_last', 0) >= 6 and time.time() - getattr(main, 'rb_at', 0) > 60 and queue_tile(im):  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
