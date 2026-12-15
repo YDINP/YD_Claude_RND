@@ -580,6 +580,9 @@ def tool_cards(im, spans):  # 보상에 공구 상자 그림이 있는 주문 �
     return [i for i, (a, b) in enumerate(spans) if b - a > 45 and cv2.matchTemplate(im[335:400, max(0, a - 20):b + 20], TBXR, cv2.TM_CCOEFF_NORMED).max() > 0.82]
 
 
+def big_cards(tool, pool, coins): return [i for i in pool if i in tool or (i < len(coins) and (coins[i] or 0) >= 100)]
+
+
 def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 테두리): 흑백 3배. '0/1' 은 '이1' 로 읽힘(실측)
     g = cv2.resize(cv2.cvtColor(im[755:797, x - 36:x + 40], cv2.COLOR_BGR2GRAY), None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC); b = np.where(g > 205, 0, 255).astype(np.uint8)
     h, w = b.shape; pad = np.full((400, 1400), 255, np.uint8); pad[80:80 + h, 80:80 + w] = b; priceguard._cache.clear()
@@ -2110,6 +2113,7 @@ def main(dur):
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
             tb_ = [i for i in (ORDER.get('tool') or []) if i in pool] if ORDER.get('spans') else []  # 04:47: 대기줄 공구 상자가 빠지면 카드가 156px 밀려 지금 화면·옛 자리로는 새우 튀김 카드를 놓치고 키위 3개로 감 → 카드 읽은 순간의 판정 사용
+            if ORDER.get('spans') and (coin_now() or 0) < (BUILD.get('need') or 0): tb_ = big_cards(tb_, pool, ORDER.get('coins') or [])  # 코디 05:07: 코인이 모자라면 코인 100+ 카드도 공구 상자 카드와 같은 순위, 필요량 적은 것부터
             if tb_:
                 pool = tb_; best = sorted(pool, key=lambda i: ecost_(i))[:1]
                 if time.time() - getattr(main, 'tblog_at', 0) > 600: main.tblog_at = time.time(); log('toolbox card first', [cards_[i] for i in tb_]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 공구 상자 주문 최우선: {[cards_[i] for i in tb_]}\n')
