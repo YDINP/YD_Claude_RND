@@ -834,7 +834,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if locked(): log('read_order stopped (lock)'); return  # 헌터W 가 앞에 올라오면 판독 중단
         if nonord.get(ci, 0) >= 2 or SKIPCARD.get(spans[ci][0] // 60, 0) > time.time(): continue  # 코디 13:3x: 카드 탭이 재료 정보 창만 열면 그 카드 건너뜀(10분)  # 코디 09:2x: 3품목 카드 첫 칸(프레첼)이 3/10 탭에 빗나감 → 2·3·5·7·8/10  # 코디 00:0x: 카드 3장째(사탕 2+볼)가 6번 탭 상한에 잘림
         sh(f'input tap {cx} 445'); time.sleep(1.5); im = shot(fresh=True)
-        if im is not None and not order_open(im): time.sleep(1.2); im = shot(fresh=True)  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
+        if im is not None and not order_open(im): time.sleep(1.2); im = shot(fresh=True)
+        if im is not None and not order_open(im): time.sleep(1.5); im = shot(None)  # 코디 10:5x: 3줄짜리 큰 의뢰 창(초콜릿 Lv9)은 늦게 열려 '정보 창만'으로 건너뛰던 것 — 원본 캡처로 한 번 더  # 코디 09:2x: 탭 직후 프레임이 아직 판이라 '의뢰 창 아님'으로 BACK(프레첼 2번)
         if im is None or not order_open(im):  # 코디 08:0x: 출석 상자 카드(7일 선물 상자)도 카드 줄에 있어 누르면 정보 창이 열림 — 의뢰 창이 아니면 BACK(이 창은 X 가 안 먹음)
             it_ = ocr(im, 1470, 305, 500, 50) if im is not None else ''
             if im is not None:
@@ -1382,6 +1383,12 @@ def main(dur):
             best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
+            dem_ = getattr(main, 'demote', {})
+            if fk_ and time.time() - max(getattr(main, 'fc_t', 0), getattr(main, 'lastq', 0)) > 1800:  # 코디 10:5x: 한 카드 30분 넘게 납품 0 → 그 카드 1시간 뒤로, 남은 재료 적은 다른 카드로
+                dem_[fk_] = time.time() + 3600; main.demote = dem_; main.fc_key = fk_ = None; log('focus card 30min no delivery -> demote')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
+            alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
+            if alt_ and len(alt_) < len(pool): pool = alt_; k_ = min(len(cmiss0[i]) for i in pool); best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))
             if fk_ and time.time() - getattr(main, 'fc_t', 0) < 600 and any(key_(i) == fk_ for i in pool): best = [i for i in pool if key_(i) == fk_]  # 코디 05:0x: 한 카드에 최소 10분 고정(대파↔나사 사탕 왕복 금지)
             elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
