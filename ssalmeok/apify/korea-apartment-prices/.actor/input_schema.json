@@ -56,7 +56,8 @@
       "title": "Max area (m²)",
       "type": "integer",
       "editor": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "Exclusive-use area upper bound, e.g. 85 for units up to the 84 m² class."
     },
     "minPriceManWon": {
       "title": "Min price (10,000 KRW)",
@@ -69,7 +70,8 @@
       "title": "Max price (10,000 KRW)",
       "type": "integer",
       "editor": "number",
-      "minimum": 0
+      "minimum": 0,
+      "description": "In man-won (10,000 KRW). 200000 = 2 billion KRW."
     },
     "includeCancelled": {
       "title": "Include cancelled deals",

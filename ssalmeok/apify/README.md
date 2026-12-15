@@ -10,6 +10,10 @@
 | `korea-medical-tourism` 한국관광공사 의료관광정보 (외국인 환자 유치 병원·의원 약 270곳, 영·일·중·러, 진료과목·상담 언어·국제 코디네이터·온라인 예약·상담 채널) | https://apify.com/kapilab/korea-medical-tourism (ID 4gDDSppKtTYQ9ifJw) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `facility` $0.002·`facility-with-details` $0.005 |
 | `korea-tourism-visitor-stats` 한국관광공사 빅데이터 지역별 방문자수 (광역 16·기초 약 250, 현지인·외지인·외국인, 일별·월 합계, 영문 지역명) | https://apify.com/kapilab/korea-tourism-visitor-stats (ID R3JgODyk9yJblzmJT) | **공개(무료)** 12/15 03:0x, 빌드 0.0.1 | 지급 정보 뒤 `stat-row` $0.0005 |
 | `korea-wellness-tourism` 한국관광공사 웰니스관광정보 (온천·스파·찜질방·한방·명상·뷰티 스파·숲 치유 약 170곳, 9개 언어, 이용 시간·휴무·주차·요금·사진) | https://apify.com/kapilab/korea-wellness-tourism (ID gFV8MBItyeEewddlJ) | **공개(무료)** 12/15 03:1x, 빌드 0.0.1 | 지급 정보 뒤 `place` $0.002·`place-with-details` $0.005 |
+| `korea-public-holidays` 한국천문연구원 특일정보 (공휴일·대체·선거일·국경일·24절기·잡절, 영문 이름·요일) | https://apify.com/kapilab/korea-public-holidays (ID qlEbKncgiyK2SCyL4) | **공개(무료)** 12/15, 공개 Task 2개 | 지급 정보 뒤 `day` $0.001 |
+| `korea-weather-forecast` 기상청 단기예보 (도시 20곳·위경도 → 격자, 단기·초단기·실황, 영문 필드) | apify.com/kapilab/korea-weather-forecast (ID 56Mas4xyAYSHMOY3h) | 빌드 0.0.1·이름 반영, **비공개** — Apify 「하루 공개 5회」 한도(429 `daily-publication-limit-exceeded`) → 12/16 공개 | `forecast-row` |
+| `korea-business-status` 국세청 사업자등록 상태조회 (100건씩 일괄, 체크섬 검사, 계속·휴업·폐업·과세유형 영문) | apify.com/kapilab/korea-business-status (ID cjhRjfeDLXU1XJXU7) | 빌드 0.0.1, 키 없이 Succeeded 6건, 실API 시험 통과, **비공개** → 12/16 공개 | `check` $0.002 |
+| `korea-apartment-prices` 국토부 아파트 매매 실거래가 (구 118곳 영·한 이름/코드, 월 범위, 면적·가격·단지명 필터, ㎡·평당가, 해제 거래 표시) | apify.com/kapilab/korea-apartment-prices (ID QIWEXuUjwHgCggG25) | 빌드 0.0.2, 키 없이 Succeeded 6건, 실데이터 978건(강남·송파·분당 10~11월), **비공개** → 12/16 공개 | `deal` $0.0005 |
 
 공개 프로필: 사용자 이름 `kapilab`, 표시 이름 Kapi Lab, 영문 소개 1줄·README, 사진 없음, 연락 이메일 비공개 (12/15 사용자 위임 「웬만하면 알아서」). 옛 이름 sizeable_valleyfloor 는 버림.
 
@@ -60,6 +64,15 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 - 3호 방문자수: data.go.kr 15101972 (DataLabService). 원천은 약 한 달 늦게 올라옴(12/15 기준 11/14 까지) → 날짜를 비우면 최근 날짜를 거꾸로 찾아 씀. 2026년 「전남광주통합특별시」(코드 12) 반영, 기초 지자체 행에는 광역 이름이 없어 코드 앞 두 자리로 붙임. 실데이터: 10~11월 외국인 월 합계(서울 10월 5,229,005명 등), 강릉시·서귀포시 외국인 일별.
 - 4호 웰니스: 15144030 (WellnessTursmService). 테마 7종 필터, 상세(detailIntro·detailInfo·detailImage)를 영문 필드로(openingHours·closedDays·parking, 「시설이용료」 같은 한글 항목명은 영문으로 바꿈). 실데이터: 영문 온천 10곳 상세·사진, 일본어 「温泉」, 중국어 서울 반경 20km 거리순, 국문 숲 치유 모두 정상.
 - data.go.kr 활용신청 3건(의료관광·웰니스·방문자수)은 사용자 로그인 세션으로 에이전트가 신청, 모두 즉시 자동승인.
+
+## 5~8호 (12/15 코디 지시 「수요 큰 B2B 공공데이터로 확장」)
+
+- 스토어 경쟁(12/15): 공휴일·기상예보·대기질 0, 사업자 상태 1(kr-data/korea-business-verify), 아파트 실거래가 여러 개(각 사용자 1~2), 나라장터 약 7, OpenDART 4+.
+- 이용허락: 특일 15012690·국세청 15081808·조달청 15129394·아파트 매매 15126469·전월세 15126474 「제한 없음」, 기상청 15084084 공공누리 1유형, 에어코리아 15073861 **공공누리 3유형(변경금지)** → 값을 바꾸지 않고 그대로 실어야 함.
+- data.go.kr 활용신청 6건 자동승인(특일·기상청·국세청·조달청·아파트 매매·에어코리아). 실호출 OK: 특일·기상청·국세청·아파트·에어코리아. **조달청 입찰공고(1230000/ad/BidPublicInfoService)는 승인 2시간 뒤에도 「등록되지 않은 서비스키」** → 다음 회차에 다시 확인. 전월세(15126474)는 미신청(data.go.kr 브라우저 공간이 닫혀 다음 회차).
+- **Apify 공개 한도: 하루 5회.** 초과하면 「Confirm to publish」가 「Saving...」만 뜨고 조용히 실패(API PUT 429). 12/16에 기상예보·사업자 상태·아파트 순서로 공개 + 각 공개 Task 2개.
+- 아파트: 2026 행정구역 개편으로 광주(전남광주통합특별시)·인천 중구·동구·서구는 옛 코드가 과거 달까지 0건 → 이름표에서 빼고 새 코드는 그대로 받음. data.go.kr 초당 호출 한도가 있어 클라이언트가 `PER_SECOND`/「초당」 오류에 1.5·3·6초 재시도.
+- OpenDART: 인증키는 사용자 본인 가입 필요 → ego 「opendart key」 공간에 인증키 신청 화면(약관)만 열어 둠.
 
 ## 공개 프로필 정리
 - 프로필 사진이 실명 이니셜 이미지(「용진」)였어서 삭제 → 기본 KP 아바타. 프로필 README 에 액터 3개 목록.
