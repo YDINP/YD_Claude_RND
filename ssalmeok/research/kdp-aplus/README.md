@@ -9,9 +9,7 @@
 - **상품 페이지 반영 확인**(12-15 11:5x, ego lite 비로그인 fetch):
   - B0HBW8YFGS·B0HBY697PK 두 쪽에 A+ 영역과 헤더 문구("easy on the eyes")가 이미 보인다.
   - 비교표 지표 글자("Puzzles or games in the book")는 아직 HTML 에 없다. 지연 로드이거나 반영 중일 수 있다 → **12/16 재확인**.
-- **남은 찌꺼기**: 첫 시도 초안 "Clear Print Puzzles - series comparison"(Draft, ASIN 0)이 목록에 남아 있다.
-  - 지표 드롭다운을 스크립트로 바꾼 값이 저장돼서인지, 이 초안의 편집기를 열면 페이지가 멈춘다.
-  - ASIN 이 0이라 상품 페이지에는 영향이 없다. 지우려면 사람이 KDP 화면에서 삭제하면 된다.
+- **첫 초안 삭제 완료**(12-15 12시대): "Clear Print Puzzles - series comparison"(Draft, ASIN 0)을 지웠다. 편집기는 열지 않았다. 목록에서 이름을 눌러 읽기 전용 상세 화면으로 들어간 뒤 Actions → Delete → 확인했다. 목록에는 v2(Approved, ASIN 6)만 남았고 v2 는 건드리지 않았다.
 
 ## 구성
 1. **Standard Image Header With Text**(브랜드 소개)
