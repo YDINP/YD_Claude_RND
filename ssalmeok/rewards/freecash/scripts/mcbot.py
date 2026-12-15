@@ -426,6 +426,18 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
     if n: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'섬 생산 보상 받기 {n}개(무료, 두 배=광고 안 누름)\n')
 
 
+def story(im):  # 00:1x: 자정 새 이벤트 만화·대사는 BACK 으로 안 닫힘 → 말풍선(크림색 넓은 덩어리)을 탭. 생일(개인 정보) 창은 X 로만
+    t = ocr(im, 1470, 920, 520, 700) or ''
+    if re.search(r'생일|생년월일|태어난', t): log('birthday window -> X only'); red_x(im) or sh('input keyevent 4'); time.sleep(2); return True
+    if re.search(r'₩|\d *원|KRW|\$|구매|결제|패키지|광고|보석|젬|영상', t): return False  # '뭔지' 를 '원지' 로 읽어 GEM_BAD 의 '원' 에 걸림
+    if red_x(im): log('story: red X', t[:30]); time.sleep(2); return True
+    m_ = cv2.inRange(im[300:1400, 900:2050], (215, 235, 245), (255, 255, 255))
+    for c in sorted(cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea, reverse=True)[:3]:
+        x, y, w, h = cv2.boundingRect(c)
+        if 400 < w < 1000 and 90 < h < 330 and cv2.contourArea(c) > 0.6 * w * h: sh(f'input tap {900 + x + w // 2} {300 + y + h // 2}'); log('story bubble tap', t[:30]); time.sleep(2); return True
+    return False
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     tg_ = ocr(im, 1470, 760, 420, 80) or ''
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
@@ -688,6 +700,10 @@ PROT = ('딸기', '달기', '블루베리', '사과', '바나나', '포도', '�
 
 def rocky(c):  # 돌 위 잠긴 아이템은 회색(채도 38~59), 보통 아이템 67 이상
     return float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean()) < 62
+
+
+try: BADM = json.load(open(T + 'mc_badmerge.json', encoding='utf-8'))
+except Exception: BADM = {}
 
 
 def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 Lv1·짝 없는 아이템 1개 재활용(시간당 6개). 첫 1회는 화면 저장 후 t1/mc_recycle_ok 생길 때까지 멈춤
@@ -958,10 +974,10 @@ def gem_energy(plan=None):  # 코디 23:5x 사용자 위임: 가진 무료 보�
     im4 = shot(None); priceguard._cache.clear()
     e1 = rd(im4, 1240) if im4 is not None else None
     if im4 is not None: cv2.imwrite(T + 'mc_gem_after.jpg', cv2.resize(im4, (1472, 920)))
-    g1 = g0 - price; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
-    if re.search(r'보석을? *사용', mid or '') and not GEM_BAD.search(mid or ''):  # 코디 04:0x: '보석 사용 확인' 창(확인버튼을 클릭하여 보석을 사용합니다) → 초록 '확인'
+    g1 = g0 - price; mid = ocr(im4, 1470, 905, 400, 195) if im4 is not None else ''
+    if re.search(r'보석을? *사용', mid or '') and not GEM_BAD.search(mid or '') and (not plan or price == plan['price']):  # 00:1x: 뒤 상점의 '첫 구매 2배' 까지 읽어 정상 창을 닫음 → 가운데 창 안만 읽음  # 코디 04:0x: '보석 사용 확인' 창(확인버튼을 클릭하여 보석을 사용합니다) → 초록 '확인'
         sh('input tap 1672 1234'); time.sleep(3); im4 = shot(None); priceguard._cache.clear()
-        e1 = rd(im4, 1240) if im4 is not None else None; mid = ocr(im4, 1470, 920, 900, 600) if im4 is not None else ''
+        e1 = rd(im4, 1240) if im4 is not None else None; mid = ocr(im4, 1470, 905, 400, 195) if im4 is not None else ''
         if im4 is not None: cv2.imwrite(T + 'mc_gem_after2.jpg', cv2.resize(im4, (1472, 920)))
     if plan and im4 is not None: cv2.imwrite(T + time.strftime('gem_%m%d_%H%M_after.png'), im4)
     ok = e1 is not None and int(e1) >= int(e0) + 90
@@ -983,8 +999,10 @@ def gem_energy(plan=None):  # 코디 23:5x 사용자 위임: 가진 무료 보�
 def gem_step(st, day, hm, energy):  # 예약 구매 다음 단계(순수 함수): 살 가격·에너지 상한 또는 None. 12/16 은 10 → 20(에너지 60 미만) 두 번(보석 30), 그 뒤는 매일 초기화가 확인됐을 때만 하루 10 한 번
     if hm < '00:05' or day < '12/16' or st.get('stop') == day: return None
     n = len(st['tries']) if st.get('day') == day else 0
-    if day == '12/16': return (10, 999) if n == 0 else (20, 60) if n == 1 and energy is not None and energy < 60 else None
-    return (10, 60) if n == 0 and st.get('reset_ok') and energy is not None and energy < 60 else None
+    if n or not (day == '12/16' or st.get('reset_ok')): return None
+    if hm >= '23:00': return (10, 999)  # 코디 00:1x: 에너지 30 미만일 때 하루 1회(보석 10), 그때까지 안 오면 23시에 1회. 20 짜리 두 번째는 보류
+    return (10, 30) if energy is not None and energy < 30 else None
+
 
 
 def gem_plan():  # 코디 19:4x 승인: 자정 뒤 '에너지 100개' 예약 구매 — 봇이 혼자 실행, 결과는 decision.log + 코디 메시지
@@ -1176,8 +1194,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     coins = []; ens = []
     for (a_, b_) in spans:  # 카드 머리줄 '+20 ⚡ +135' 의 마지막 숫자 = 코인 보상
         nums = re.findall(r'\d+', ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26) or '') if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
-        coins.append(int(nums[-1]) if nums else 0)
-        ens.append(int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= 30 else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
+        cv_ = int(nums[-1]) if nums else 0
+        if 700 <= cv_ < 800: log('card coin', cv_, '->', cv_ - 600, '(1 을 7 로 읽음)'); cv_ -= 600  # 00:1x: '+120' 을 720 으로 읽어 점수 65 로 튐. 실측 최고 195
+        coins.append(cv_ if cv_ <= 300 else 0)
+        e5_ = next((int(x) // 10 for x in nums if x in ('200', '300', '500')), 0) if len(nums) >= 2 and int(nums[-1]) <= 5 else 0  # 00:2x: 출석 카드 '⚡+50 물뿌리개+1' 을 '9+500+1' 로 읽음(그림이 0 으로 붙음)
+        ens.append(e5_ or int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= (60 if int(nums[-1]) <= 5 else 30) else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
     ORDER['coins'] = coins; ORDER['ens'] = ens
     lk_ = []
     for (a_, b_) in spans:  # 코디 14:1x: '잠겨있음!' 카드(오렌지+가지) — 흰 글씨 진갈색 테두리 비율(잠김 0.15, 보통 ≤0.01)
@@ -1771,6 +1792,7 @@ def main(dur):
             sh('input tap 1470 1570'); log('village -> play', m.group(0) if m else ''); time.sleep(4); continue
         if not calm and dex(im): continue
         if not calm and grandpa(im): continue
+        if not calm and not on_board(im) and re.search(r'생일|생년월일|태어난', ocr(im, 1470, 920, 520, 700) or ''): story(im); continue
         if not calm and popup(im): continue
         if tutorial(im): continue
         hm_ = time.strftime('%H:%M')
@@ -1793,6 +1815,8 @@ def main(dur):
             if time.time() - main.offb > 20 and time.time() - getattr(main, 'offb_back', 0) > 30:
                 main.offb_back = time.time()
                 g_ = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int); same_ = getattr(main, 'offb_img', None) is not None and np.abs(g_ - main.offb_img).mean() < 12; main.offb_img = g_; main.offb_n = getattr(main, 'offb_n', 0) + 1 if same_ else 0
+                main.offb_b = getattr(main, 'offb_b', 0) + 1 if getattr(main, 'offb_id', None) == main.offb else 1; main.offb_id = main.offb
+                if main.offb_b > 2 and story(im): continue
                 if main.offb_n and main.offb_n % 3 == 2:  # 코디 21:0x: BACK 2회에도 같은 화면 → 가운데 탭 1회(₩·보석·광고 글자 없을 때만)
                     priceguard._cache.clear(); t_ = ocr(im, 1470, 920, 900, 800) or ''
                     if not (GEM_BAD.search(t_) or re.search(r'보석|젬|영상', t_)): sh('input tap 1470 920'); log('same screen after BACK x2 -> center tap', t_[:30]); time.sleep(2); continue
@@ -1943,6 +1967,8 @@ def main(dur):
             if (cn_ == ORDER['name'] or cn_ in (ORDER.get('all') or [])) and not (len(lst) >= 3 or nxt in miss): continue  # 의뢰 품목 자체는 납품용으로 둠 — 코디 02:3x: 3개 이상이면 둘 합쳐도 1개 남고, 다음 단계가 모자란 의뢰(소다 2→체리)면 합침(교착)
             if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
+            lst = [kv for kv in lst if BADM.get(f'{kv[0]}|{cn_}', 0) < time.time()]  # 00:2x: 돌 위 칸(마른 나무)을 그루터기로 잘못 이름 붙여 재시작마다 같은 실패 → 6시간 제외(파일에 남김)
+            if len(lst) < 2: continue
             (ka, va), (kb, vb) = lst[0], lst[1]
             if tried.get((ka, kb), 0) > time.time(): continue
             def ok_after(src, dst, vd):  # 17:58: 잠긴 블루베리 둘을 끌어 '원본 빔'만 보고 거짓 ok — 1.5초 더 기다려 원본 빔 + 대상 그림 바뀜 둘 다
@@ -1957,6 +1983,7 @@ def main(dur):
                 cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
                 if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
             if moved and (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
+            if not moved: BADM[f'{kb}|{cn_}'] = time.time() + (21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
             main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
