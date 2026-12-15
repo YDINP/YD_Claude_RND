@@ -884,7 +884,16 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
     if im1 is not None and order_open(im1): sh(f'input tap 1842 {order_x(im1) or bar_y(im1) or 372}'); log('order window still open -> X')
     ORDER['hash'] = card_hash(im1 if im1 is not None else im0)
     ORDER['at'] = time.time(); prev = ORDER.get('all') or []; ORDER['all'] = names
-    if not unread: ORDER['cards'] = [cards.get(k, []) for k in range(ncard)]; ORDER['spans'] = spans
+    if not unread:
+        cl_ = [cards.get(k, []) for k in range(ncard)]
+        for k in range(ncard):  # 코디 12:2x: '오징어×3' 카드를 오징어 1개로 읽어 '모자람 없음' → 카드 칸 수(흰 틈으로 나뉜 품목 칸)를 세어 한 품목 카드는 그 수만큼
+            if im0 is not None and k < len(spans) and len(set(cl_[k])) == 1:
+                prof = im0[395:500, spans[k][0]:spans[k][1]].mean(axis=(0, 2)); runs = 0; ln = 0
+                for v in list(prof) + [255]:
+                    if v < 228: ln += 1
+                    else: runs += ln > 50; ln = 0
+                if runs > 1: cl_[k] = cl_[k][:1] * runs
+        ORDER['cards'] = cl_; ORDER['spans'] = spans
     seen = ORDER.setdefault('seen', {})
     for n in names: seen.setdefault(n, time.time())
     if unread and not names: names += [n for n in prev if n not in names]  # 못 읽은 창이 있으면 직전 품목 유지(거짓 완료 방지) — 12/14: 새로 읽힌 게 하나라도 있으면 옛 품목(납품한 와플·롤리팝) 안 붙임
@@ -1360,7 +1369,9 @@ def main(dur):
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         onb = {canon(n) for n in named}; miss = [o for o in ORDER.get('all') or [] if o not in onb]  # 코디 23:0x: 판에 이미 있는 의뢰 품목(대파 Lv3)은 납품 대기, 모자란 품목만 focus·생산
-        cmiss0 = [[o for o in c if o not in onb] for c in ORDER.get('cards') or []]
+        have_ = {}
+        for n_, l_ in named.items(): have_[canon(n_)] = have_.get(canon(n_), 0) + len(l_)
+        cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
             cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
