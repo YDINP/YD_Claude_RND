@@ -1417,8 +1417,9 @@ def main(dur):
             try: fx_ = open(T + 'mc_focus.txt', encoding='utf-8').read().strip()  # 코디 03:1x: 카드 판독이 꼬일 때 손으로 집중 품목 지정(파일 지우면 해제)
             except Exception: fx_ = ''
             if fx_ and [i for i, c in enumerate(cmiss0) if fx_ in (ORDER.get('cards') or [[]] * 9)[i]]: pool = [i for i, c in enumerate(cmiss0) if c and fx_ in ORDER['cards'][i]] or pool
-            k_ = min(len(cmiss0[i]) for i in pool)
-            best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))  # 코디 16:4x: 모자란 게 같으면 코인 보상 큰 카드 먼저
+            ecost_ = lambda i: sum(2 ** (min(olv(o), 9) - 1) if gen_for(o) else 256 for o in cmiss0[i]) or 1  # 코디 14:1x: 모자란 품목 Lv n = 생산기 탭 2^(n-1) 근사(에너지)
+            sc_ = lambda i: cv_(i) / ecost_(i)
+            best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]  # 코디 14:1x: 코인÷남은 에너지 최고 카드 집중(에너지가 병목) — 예: 오징어×3(Lv3) 180/12=15, 가지(Lv4) 29/8, 초콜릿(Lv9) 80/256
             cards_ = ORDER.get('cards') or []; key_ = lambda i: tuple(cards_[i]) if i < len(cards_) else ()
             fk_ = getattr(main, 'fc_key', None)
             dem_ = getattr(main, 'demote', {})
@@ -1426,12 +1427,12 @@ def main(dur):
                 dem_[fk_] = time.time() + 3600; main.demote = dem_; main.fc_key = fk_ = None; log('focus card 30min no delivery -> demote')
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
-            if alt_ and len(alt_) < len(pool): pool = alt_; k_ = min(len(cmiss0[i]) for i in pool); best = sorted([i for i in pool if len(cmiss0[i]) == k_], key=lambda i: -cv_(i))
+            if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
             if fk_ and time.time() - getattr(main, 'fc_t', 0) < 600 and any(key_(i) == fk_ for i in pool): best = [i for i in pool if key_(i) == fk_]  # 코디 05:0x: 한 카드에 최소 10분 고정(대파↔나사 사탕 왕복 금지)
             elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
                 main.cardlog_at = time.time(); co_ = ORDER.get('coins') or []
-                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 카드: ' + ' | '.join(f"{'+'.join(c) or '(판독 못함)'} 모자람[{','.join(cmiss0[i]) or ('없음' if c else '?')}] 코인{co_[i] if i < len(co_) else '?'}{f' 점수{sc_(i):.1f}' if i in pool else ''}{' ★집중' if best and i == best[0] else ''}" for i, c in enumerate(cards_) if i < len(cmiss0)) + '\n')
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
