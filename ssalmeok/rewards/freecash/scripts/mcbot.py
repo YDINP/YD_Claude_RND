@@ -273,6 +273,7 @@ GENS = set()
 GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니)
 PCOUNT = {}
 GLV = {}
+T0 = time.time()
 LOSTG = {}  # 목록에서 빠진 생산기 칸 → 마지막 재확인 시각
 GPIC = {}  # 생산기 칸 → 그림
 GMBLK = {}
@@ -317,7 +318,21 @@ def hc_find(crop):
     return best[1] if best else None
 
 
+GREF = [(n_, t_, cv2.imdecode(np.fromfile(os.path.join(REFD, f'mc_gen_{f_}.png'), np.uint8), 1)) for f_, n_, t_ in (('snack', '스낵 바구니', 0.84), ('fruit', '과일 채소 바구니', 0.6), ('coral', '산호초', 0.6), ('lobster', '람스터', 0.6), ('memory', '마리의 추억상자', 0.65), ('toy1', '장난감 상자', 0.85), ('toy2', '장난감 상자', 0.85))]  # 생산기 기준 그림(12/16 08:16 실측: 진짜 0.71~1.0, 가짜 0.44 이하, 스낵만 푸딩과 0.75)
+
+
+def gen_pic(c):  # 글자를 읽지 않고 그림만으로 생산기 이름
+    if c is None or c.std() < 15: return None
+    b_ = max(((float(cv2.matchTemplate(c, r_[16:60, 10:62], cv2.TM_CCOEFF_NORMED).max()) - t_, n_) for n_, t_, r_ in GREF), key=lambda t: t[0])
+    return b_[1] if b_[0] >= 0 else None
+
+
+for _n, _t, _r in GREF:  # 12/16 08:07: 오독이 그림 사전에 '바구니 = 젤리빈 스틱' 으로 남아 재시작해도 물건으로 봄 → 생산기 그림에 붙은 이름은 지움
+    while (_h := hc_find(_r)) is not None: HC[:] = [e_ for e_ in HC if not (e_[2] == _h and int((e_[0] != ahash(_r)[0]).sum()) <= 10)]; print('hc purge', _n, '<-', _h, flush=True)
+
+
 def hc_add(crop, n):
+    if gen_pic(crop): return
     if hc_find(crop) == n: return
     b, col = ahash(crop); HC.append((b, col, n))
     try: json.dump([(hb.tolist(), list(hc), hn) for hb, hc, hn in HC], open(HCF, 'w', encoding='utf-8'), ensure_ascii=False)
@@ -353,7 +368,7 @@ def probe(k):
         if probe.same >= 3: probe.same = 0; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 정보 창이 3칸 연속 그대로 — 탭이 안 먹는지 확인\n')
         if t2_ == t: PROBED[k] = time.time() + 60; return
         t = t2_
-    if '생산' not in (t or '') and c0 is not None and k in GPIC and same(GPIC[k], c0[2]) > 0.85:  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
+    if '생산' not in (t or '') and c0 is not None and ((k in GPIC and same(GPIC[k], c0[2]) > 0.85) or gen_pic(c0[2])):  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
         log('generator read as item -> retake', k, GNAME.get(k), (t or '')[:12], '->', (t2_ or '')[:12])
         if '생산' not in (t2_ or ''): GENS.add(k); PROBED[k] = time.time() + 60; return
@@ -2068,6 +2083,12 @@ def main(dur):
         sat = lambda c: float(cv2.cvtColor(c, cv2.COLOR_BGR2HSV)[..., 1].mean())
         if not on_board(im): time.sleep(2); continue  # 코디 08:1x: 판이 가려졌으면 칸 조사·합치기·생산 안 함(창 아래 헛조사)
         named = {}
+        for k, v in bright:  # 글자보다 그림 먼저: 기준 그림과 같으면 바로 생산기로
+            gp_ = gen_pic(v[2]) if k not in GENS and BADG.get(k, 0) < time.time() else None
+            if gp_: GENS.add(k); GNAME[k] = gp_; GLV.setdefault(k, '?'); GPIC[k] = v[2]; NAMES.pop(k, None); PROBED[k] = time.time() + 3600; log('generator by picture', k, gp_)
+        if bright and time.time() - getattr(main, 'prod_t', T0) > 180 and time.time() - getattr(main, 'galarm', 0) > 900:
+            no_ = [n_ for n_ in ('스낵', '과일', '산호초') if not any(n_ in (GNAME.get(k) or '') for k in GENS)]
+            if no_: main.galarm = time.time(); log('ALARM generator missing', no_, 'no production 3min'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 필수 생산기 없음 {no_}, 3분간 생산 0\n')
         for k, v in bright:  # 전에 생산기였고 그림도 그대로인데 목록에서 빠진 칸 → 1분 안에 다시 눌러 확인
             if k not in GENS and k in GPIC and same(GPIC[k], v[2]) > 0.85 and BADG.get(k, 0) < time.time() and time.time() - LOSTG.get(k, 0) > 60: LOSTG[k] = time.time(); NAMES.pop(k, None); PROBED.pop(k, None); log('lost generator -> recheck', k, GNAME.get(k))
         for k, v in bright:
@@ -2312,6 +2333,7 @@ def main(dur):
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
                 for _ in range(min(2, free - 1)): sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(0.6); extra += 1
+            if ok: main.prod_t = time.time()
             main.psince = getattr(main, 'psince', 0) + (1 if ok else 0)
             if ok: main.msince = 0
             main.nprod = getattr(main, 'nprod', 0) + ((1 + extra) if ok else 0)
