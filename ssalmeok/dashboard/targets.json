@@ -1,109 +1,360 @@
 {
-  "updated": "12/15 02:05",
-  "balances": [
-    {"name": "Freecash", "now": 14680, "unit": "원", "goal": 25000, "goal_label": "첫 출금 ₩25,000"},
-    {"name": "TimeBucks", "now": 1.06, "unit": "$", "goal": 3.0, "goal_label": "$3 이상 평일 자동 지급"},
-    {"name": "네이버 포인트", "now": 1444, "unit": "원", "goal": 0, "goal_label": "바로 사용 가능"},
-    {"name": "ySense", "now": 0.38, "unit": "$", "goal": 5.8, "goal_label": "PayPal €5 ($5.80)", "pending": true},
-    {"name": "PrizeRebel", "now": 0.15, "unit": "$", "goal": 10, "goal_label": "브론즈 최소 $10"},
-    {"name": "패널나우", "now": 37, "unit": "원", "goal": 2000, "goal_label": "현금 2,000P"}
-  ],
-  "platforms": [
-    {"name": "Freecash", "kind": "오퍼월", "state": "go", "balance": "Freecash",
-     "now": "태블릿 2대 오퍼 봇 · 일일 퀘스트·스트릭 상자 자동 수령",
-     "next": "첫 출금 ₩25,000 도달 시 KYC(신분증·셀카)는 사용자"},
-    {"name": "TimeBucks", "kind": "오퍼월", "state": "go", "balance": "TimeBucks",
-     "now": "고블린 광부·출석 체크인으로 적립",
-     "next": "12/17부터 체크인에 실적 조건(설문 1개)"},
-    {"name": "네이버 포인트", "kind": "클릭 적립", "state": "go", "balance": "네이버 포인트",
-     "now": "아침·저녁 레인, 12/14 하루 +54원",
-     "next": "12/15 아침 실행"},
-    {"name": "공모·이벤트", "kind": "응모", "state": "go", "entries": true,
-     "now": "이벤트하우스·올콘·웹진 퀴즈·인스타 조건 이벤트 매일 수집",
-     "next": "발표 대기: 12/16 포스터 2건 · 12/18 경찰청 슬로건"},
-    {"name": "KDP", "kind": "출판", "state": "wait",
-     "now": "라이브 5~6권(Clear Print Puzzles), 판매 0 · P1vP2 심사 중",
-     "next": "12/28 14일 관문 재측정 → 신간 재개 여부, 가격 시험 설계 완료"},
-    {"name": "Apify", "kind": "데이터 액터", "state": "user",
-     "now": "korea-tourism-api 콘솔 빌드 성공(비공개), 실데이터 시험 통과",
-     "next": "공개·유료화에 사용자 공개 프로필·Monetization 청구·지급 정보 필요"},
-    {"name": "Adobe Stock", "kind": "스톡 벡터", "state": "go",
-     "now": "휴대폰 인증 완료, 코드로 그린 벡터 문양 배치 준비",
-     "next": "첫 업로드 묶음(문양 키워드 기준)"},
-    {"name": "LINE Creators", "kind": "스티커", "state": "go",
-     "now": "개인 크리에이터 가입 완료, 스티커 세트 제작 중",
-     "next": "세트 완성 → 심사 제출"},
-    {"name": "Merch on Demand", "kind": "티셔츠", "state": "user",
-     "now": "가입 신청, 글자 티셔츠 시제품 준비",
-     "next": "정산·세금 정보 입력은 사용자"},
-    {"name": "ySense", "kind": "설문", "state": "wait", "balance": "ySense",
-     "now": "확정 $0.38 — 12/14 PureSpectrum $4.50 은 적립 안 됨(거래 내역 없음)",
-     "next": "첫 출금까지 $1.30 — 추가 설문은 사용자 응답"},
-    {"name": "엠브레인 패널파워", "kind": "설문 패널", "state": "user",
-     "now": "메일 설문 4건 도착, 약관상 AI 대리 응답 금지",
-     "next": "사용자 직접 응답(1건 오늘 마감, 1건 12/20)"},
-    {"name": "패널나우", "kind": "설문 패널", "state": "user", "balance": "패널나우",
-     "now": "ego 브라우저 로그아웃 상태",
-     "next": "사용자 재로그인 후 설문은 사용자"},
-    {"name": "PrizeRebel", "kind": "오퍼월", "state": "wait", "balance": "PrizeRebel",
-     "now": "플랫폼 레인 점검만, 같은 게임은 Freecash 단가가 높음",
-     "next": "적립 거의 없음 — 주 1회 확인"}
-  ],
-  "games": [
-    {"tablet": "태블릿1", "game": "머지 캠프", "wall": "Freecash", "tone": "go",
-     "now": "Lv10 · 코인 189/290 · 3.8시간/레벨",
-     "next": "L15 ₩200 (예상 오늘 18:52)",
-     "later": "L21 ≤₩10,000 예상 12/16 17시 · L37 ₩10,000 마감 12/19 02시, 예상 05:55로 빠듯"},
-    {"tablet": "태블릿1", "game": "헌터W 리버스", "wall": "Freecash", "tone": "go",
-     "now": "L100 수령 완료, 14관문 방치 · 30분마다 상자",
-     "next": "L150 7일 ₩866",
-     "later": "L200 ₩1,466 · L250 30일 ₩6,000"},
-    {"tablet": "태블릿2", "game": "고블린 광부", "wall": "TimeBucks", "tone": "go",
-     "now": "고용 상한 11/11 → 업그레이드 모드, 수입 9.27T/분",
-     "next": "L45까지 소액",
-     "later": "L50 $11.54 45일 — 레벨당 시간 ×2.8로 어려움"},
-    {"tablet": "태블릿2", "game": "Solitaire Grand Harvest", "wall": "Freecash", "tone": "go",
-     "now": "01:22 설치, 레벨 3 · sgbot 25분/고블린 5분 교대",
-     "next": "첫 마일스톤 확인 중",
-     "later": "7일 실측 후 은퇴 판단"},
-    {"tablet": "태블릿1", "game": "Superheroes", "wall": "TimeBucks", "tone": "low",
-     "now": "미션 #028, 21시간에 +2미션",
-     "next": "#150 $24.79 사실상 불가",
-     "later": "키트 3개 이상일 때 15분만"},
-    {"tablet": "태블릿1", "game": "토이 삼국", "wall": "Freecash", "tone": "stop",
-     "now": "Lv25 ₩80 수령으로 끝", "next": "L62 ₩10,000 불가", "later": "앱만 유지"},
-    {"tablet": "태블릿1", "game": "우와 모험단", "wall": "Freecash", "tone": "stop",
-     "now": "Lv4에서 막힘", "next": "한정 L46 포기", "later": "앱만 유지"},
-    {"tablet": "태블릿1", "game": "레전드 오브 슬라임", "wall": "Freecash", "tone": "stop",
-     "now": "스테이지 101 정지", "next": "900 ₩20,000 포기", "later": "앱만 유지"},
-    {"tablet": "태블릿2", "game": "Idle Soap ASMR", "wall": "TimeBucks", "tone": "stop",
-     "now": "광고 뒤 스토어 이탈로 접음", "next": "—", "later": ""},
-    {"tablet": "태블릿2", "game": "후더덕 서바이벌", "wall": "Freecash", "tone": "stop",
-     "now": "12/15 은퇴(건설 자리 오인 헛탭)", "next": "한정 L28 포기", "later": "SGH로 교체"}
-  ],
-  "todo": [
-    {"what": "엠브레인 메일 설문 직접 응답", "why": "1건 오늘 마감(300원) · 1건 12/20 · AI 대리 응답 금지", "due": "2026-12-15"},
-    {"what": "ySense 추가 설문", "why": "$1.30 더 모으면 첫 출금 €5", "due": ""},
-    {"what": "Apify 공개 프로필·Monetization 정보 입력", "why": "korea-tourism-api 공개·유료화 조건", "due": ""},
-    {"what": "Merch on Demand 정산·세금 정보 입력", "why": "티셔츠 업로드 전 필수", "due": ""},
-    {"what": "패널나우 ego 재로그인", "why": "로그아웃돼 레인이 잔액을 못 읽음", "due": ""},
-    {"what": "캠코 명칭 공모 응모 여부", "why": "제3자 동의가 필요한 공모", "due": "2026-12-29"},
-    {"what": "Freecash 출금 KYC", "why": "₩25,000 도달 시 신분증·셀카 본인 인증", "due": ""}
-  ],
-  "deadlines": [
-    {"date": "2026-12-15", "what": "엠브레인 설문 156846 마감", "kind": "user"},
-    {"date": "2026-12-17", "what": "TimeBucks 체크인 실적 조건 시작", "kind": "wait"},
-    {"date": "2026-12-19", "what": "머지 캠프 L15 ₩200 · L37 ₩10,000 (7일)", "kind": "go"},
-    {"date": "2026-12-20", "what": "엠브레인 설문 156936 마감", "kind": "user"},
-    {"date": "2026-12-20", "what": "인천시 SNS 서포터즈 모집 마감", "kind": "wait"},
-    {"date": "2026-12-22", "what": "조달청 국민기자단 모집 마감", "kind": "wait"},
-    {"date": "2026-12-28", "what": "KDP 14일 관문 재측정", "kind": "wait"},
-    {"date": "2026-12-29", "what": "캠코 명칭 공모 마감", "kind": "user"}
-  ],
-  "shelved": [
-    {"name": "Mistplay", "why": "Freecash와 같은 태블릿이면 기기 공유 판정 위험, 가입 안 함"},
-    {"name": "Redbubble", "why": "12/15 사용자 패스"},
-    {"name": "Etsy", "why": "기존 실패로 제외"},
-    {"name": "생활 채널", "why": "12/12 사용자 중지"}
-  ]
+ "updated": "12/15 11:40",
+ "balances": [
+  {
+   "name": "Freecash",
+   "now": 14680,
+   "unit": "원",
+   "goal": 25000,
+   "goal_label": "첫 출금 ₩25,000"
+  },
+  {
+   "name": "TimeBucks",
+   "now": 1.06,
+   "unit": "$",
+   "goal": 3.0,
+   "goal_label": "$3 이상 평일 자동 지급"
+  },
+  {
+   "name": "네이버 포인트",
+   "now": 1444,
+   "unit": "원",
+   "goal": 0,
+   "goal_label": "바로 사용 가능"
+  },
+  {
+   "name": "ySense",
+   "now": 0.38,
+   "unit": "$",
+   "goal": 5.8,
+   "goal_label": "PayPal €5 ($5.80)",
+   "pending": true
+  },
+  {
+   "name": "PrizeRebel",
+   "now": 0.15,
+   "unit": "$",
+   "goal": 10,
+   "goal_label": "브론즈 최소 $10"
+  },
+  {
+   "name": "패널나우",
+   "now": 37,
+   "unit": "원",
+   "goal": 2000,
+   "goal_label": "현금 2,000P"
+  }
+ ],
+ "platforms": [
+  {
+   "name": "Freecash",
+   "kind": "오퍼월",
+   "state": "go",
+   "balance": "Freecash",
+   "now": "태블릿 2대 오퍼 봇 · 일일 퀘스트·스트릭 상자 자동 수령",
+   "next": "첫 출금 ₩25,000 도달 시 KYC(신분증·셀카)는 사용자"
+  },
+  {
+   "name": "TimeBucks",
+   "kind": "오퍼월",
+   "state": "go",
+   "balance": "TimeBucks",
+   "now": "고블린 광부·출석 체크인으로 적립",
+   "next": "12/17부터 체크인에 실적 조건(설문 1개)"
+  },
+  {
+   "name": "네이버 포인트",
+   "kind": "클릭 적립",
+   "state": "go",
+   "balance": "네이버 포인트",
+   "now": "아침 +46원(1,444원), 보험 미션 제외",
+   "next": "21시 저녁 쇼핑라이브"
+  },
+  {
+   "name": "공모·이벤트",
+   "kind": "응모",
+   "state": "go",
+   "entries": true,
+   "now": "누적 170건(공모 98·이벤트 72) · 입상 2·탈락 13·대기/발표 전 109·미확인 46 · 12/15 캠코 「코로나 빚 마침표」 제출",
+   "next": "매일 08:47 결과 확인 · 미확인 46건은 문자함 확인 필요"
+  },
+  {
+   "name": "KDP",
+   "kind": "출판",
+   "state": "wait",
+   "now": "라이브 6권 판매 0 · 가격 시험 2권(성경 $7.49 반영, 스도쿠 검토 중) · A+ 상세 작업 중",
+   "next": "12/28 판단(점잇기·봄 워드서치 출간 여부)"
+  },
+  {
+   "name": "Apify",
+   "kind": "데이터 액터",
+   "state": "go",
+   "now": "수집기 4종 무료 공개(관광·의료관광·방문자통계·웰니스), 키 없이도 성공 실행·SEO 보강, 사용자 0",
+   "next": "사용자 생기면 카드·청구지 등록 후 유료화(14일 뒤 적용)"
+  },
+  {
+   "name": "Adobe Stock",
+   "kind": "스톡 벡터",
+   "state": "go",
+   "now": "승인 15 · 심사 중 45 · 거절 0 · 일본 문양 컬렉션 · AI 표기로 통일 중",
+   "next": "심사 결과 → 한국 문양 컬렉션·Freepik 신청"
+  },
+  {
+   "name": "LINE Creators",
+   "kind": "스티커",
+   "state": "wait",
+   "now": "스티커 3세트 In Review · 정산 정보 등록 완료",
+   "next": "승인 시 태그 72장 입력(TAGS.md)"
+  },
+  {
+   "name": "Merch on Demand",
+   "kind": "티셔츠",
+   "state": "wait",
+   "now": "신청 접수(평균 14일 심사) · 정산·세금 입력 완료",
+   "next": "승인 시 티셔츠 10장 등록"
+  },
+  {
+   "name": "ySense",
+   "kind": "설문",
+   "state": "wait",
+   "balance": "ySense",
+   "now": "확정 $0.38 — 12/14 PureSpectrum $4.50 은 적립 안 됨(거래 내역 없음)",
+   "next": "첫 출금까지 $5.42 · $4.50 미적립 문의는 사용자 답 대기"
+  },
+  {
+   "name": "엠브레인 패널파워",
+   "kind": "설문 패널",
+   "state": "user",
+   "now": "Gmail 필터(스팸 해제)·20분마다 초대 텔레그램 알림",
+   "next": "사용자 직접 응답"
+  },
+  {
+   "name": "패널나우",
+   "kind": "설문 패널",
+   "state": "user",
+   "balance": "패널나우",
+   "now": "ego 브라우저 로그아웃 상태",
+   "next": "사용자 재로그인 후 설문은 사용자"
+  },
+  {
+   "name": "PrizeRebel",
+   "kind": "오퍼월",
+   "state": "wait",
+   "balance": "PrizeRebel",
+   "now": "플랫폼 레인 점검만, 같은 게임은 Freecash 단가가 높음",
+   "next": "적립 거의 없음 — 주 1회 확인"
+  }
+ ],
+ "games": [
+  {
+   "tablet": "태블릿1",
+   "game": "머지 캠프",
+   "wall": "Freecash",
+   "tone": "go",
+   "now": "Lv11 25% · 에너지 병목(36/h)·보석 충전 종료 · 코인 133/490",
+   "next": "L15 ₩200 예상 12/17",
+   "later": "L21 ≤₩10,000 예상 12/20 · L37 포기(5일 불가)"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "Supermarket Affairs",
+   "wall": "Freecash",
+   "tone": "go",
+   "now": "12/15 설치 · MC 에너지 대기 시간에 턴 · 봇 생산 인식 수정",
+   "next": "L3 ₩66 → 한정 L15 ₩7,200(12/20)",
+   "later": "화끈 L22 ₩16,000(12/22)"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "Disney Solitaire",
+   "wall": "Freecash",
+   "tone": "low",
+   "now": "하루 1회 출석 턴만",
+   "next": "일일 플레이 ₩40~240",
+   "later": "화끈 장면 9~15 포기"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "헌터W 리버스",
+   "wall": "Freecash",
+   "tone": "stop",
+   "now": "hold(머지 캠프 우선)",
+   "next": "—",
+   "later": ""
+  },
+  {
+   "tablet": "태블릿2",
+   "game": "고블린 광부",
+   "wall": "TimeBucks",
+   "tone": "go",
+   "now": "고용 상한 11/11 → 업그레이드 모드, 수입 9.27T/분",
+   "next": "L45까지 소액",
+   "later": "L50 $11.54 45일 — 레벨당 시간 ×2.8로 어려움"
+  },
+  {
+   "tablet": "태블릿2",
+   "game": "Solitaire Grand Harvest",
+   "wall": "Freecash",
+   "tone": "go",
+   "now": "레벨 8+ · 코인 4.7만 · 화면 꺼짐 해결",
+   "next": "7일 실측",
+   "later": ""
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "Superheroes",
+   "wall": "TimeBucks",
+   "tone": "low",
+   "now": "미션 #028, 21시간에 +2미션",
+   "next": "#150 $24.79 사실상 불가",
+   "later": "키트 3개 이상일 때 15분만"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "토이 삼국",
+   "wall": "Freecash",
+   "tone": "stop",
+   "now": "Lv25 ₩80 수령으로 끝",
+   "next": "L62 ₩10,000 불가",
+   "later": "앱만 유지"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "우와 모험단",
+   "wall": "Freecash",
+   "tone": "stop",
+   "now": "Lv4에서 막힘",
+   "next": "한정 L46 포기",
+   "later": "앱만 유지"
+  },
+  {
+   "tablet": "태블릿1",
+   "game": "레전드 오브 슬라임",
+   "wall": "Freecash",
+   "tone": "stop",
+   "now": "스테이지 101 정지",
+   "next": "900 ₩20,000 포기",
+   "later": "앱만 유지"
+  },
+  {
+   "tablet": "태블릿2",
+   "game": "Idle Soap ASMR",
+   "wall": "TimeBucks",
+   "tone": "stop",
+   "now": "광고 뒤 스토어 이탈로 접음",
+   "next": "—",
+   "later": ""
+  },
+  {
+   "tablet": "태블릿2",
+   "game": "후더덕 서바이벌",
+   "wall": "Freecash",
+   "tone": "stop",
+   "now": "12/15 은퇴(건설 자리 오인 헛탭)",
+   "next": "한정 L28 포기",
+   "later": "SGH로 교체"
+  }
+ ],
+ "todo": [
+  {
+   "what": "엠브레인 설문 직접 응답",
+   "why": "텔레그램 알림 오면 바로(마감 빠름) · AI 대리 응답 금지",
+   "due": ""
+  },
+  {
+   "what": "ySense $4.50 설문 — 프로필 설문 다음에 이어서 했는지 답",
+   "why": "문의 보낼지 결정(틀린 신고는 계정 위험)",
+   "due": ""
+  },
+  {
+   "what": "Adobe 무늬 AI 표기 전환 확인",
+   "why": "작업 세션이 처리 중, 재제출 CAPTCHA 나올 수 있음",
+   "due": ""
+  },
+  {
+   "what": "Freepik(Magnific) 신청서 Send",
+   "why": "소개 문구 AI 사실대로 수정 후",
+   "due": ""
+  },
+  {
+   "what": "공모 미확인 46건 — 문자함 당첨 문자 확인",
+   "why": "개별 통보형",
+   "due": ""
+  },
+  {
+   "what": "Apify 카드·청구지(사용자 생긴 뒤)",
+   "why": "유료화 조건, 무료 플랜 유지",
+   "due": ""
+  },
+  {
+   "what": "패널나우 ego 재로그인",
+   "why": "잔액 조회 불가",
+   "due": ""
+  },
+  {
+   "what": "Freecash 출금 KYC",
+   "why": "₩25,000 도달 시",
+   "due": ""
+  }
+ ],
+ "deadlines": [
+  {
+   "date": "2026-12-15",
+   "what": "엠브레인 설문 156846 마감",
+   "kind": "user"
+  },
+  {
+   "date": "2026-12-17",
+   "what": "TimeBucks 체크인 실적 조건 시작",
+   "kind": "wait"
+  },
+  {
+   "date": "2026-12-19",
+   "what": "머지 캠프 L15 ₩200 · L37 ₩10,000 (7일)",
+   "kind": "go"
+  },
+  {
+   "date": "2026-12-20",
+   "what": "엠브레인 설문 156936 마감",
+   "kind": "user"
+  },
+  {
+   "date": "2026-12-20",
+   "what": "인천시 SNS 서포터즈 모집 마감",
+   "kind": "wait"
+  },
+  {
+   "date": "2026-12-22",
+   "what": "조달청 국민기자단 모집 마감",
+   "kind": "wait"
+  },
+  {
+   "date": "2026-12-28",
+   "what": "KDP 14일 관문 재측정",
+   "kind": "wait"
+  },
+  {
+   "date": "2026-12-29",
+   "what": "캠코 명칭 공모 마감",
+   "kind": "user"
+  }
+ ],
+ "shelved": [
+  {
+   "name": "Mistplay",
+   "why": "Freecash와 같은 태블릿이면 기기 공유 판정 위험, 가입 안 함"
+  },
+  {
+   "name": "Redbubble",
+   "why": "12/15 사용자 패스"
+  },
+  {
+   "name": "Etsy",
+   "why": "기존 실패로 제외"
+  },
+  {
+   "name": "생활 채널",
+   "why": "12/12 사용자 중지"
+  }
+ ]
 }
