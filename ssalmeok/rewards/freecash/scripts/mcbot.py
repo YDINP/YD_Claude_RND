@@ -2135,7 +2135,7 @@ def main(dur):
                 cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
                 if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
             if moved and (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
-            if not moved: BADM[f'{kb}|{cn_}'] = time.time() + (21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
+            if not moved: BADM[f'{kb}|{cn_}'] = time.time() + (300 if mat_lv(cn_) else 21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
             main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
