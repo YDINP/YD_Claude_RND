@@ -82,7 +82,7 @@ export function parseLines(lines, startDate) {
 // ── 규칙 기반 요약기: 줄 하나 → { mark, title, line, key } ─────────────────────
 const JARGON = [
   /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g, /\b(ctx|task|msg|term)_\w+/g, /\br\d{2,}\b/g, /#\d{3,}/g,
-  /[\w.-]*\/[\w./-]+/g, /\b[\w-]+\.(py|mjs|js|ts|md|json|png|jpe?g|txt|sh|ps1|svp)\b/g, /«[^»]*»/g, /\b[A-Z]{2,}\d+[A-Z\d]*\b/g,
+  /[\w.-]*\/[\w./-]+/g, /[^\s(),·]+\.(py|mjs|js|ts|md|json|png|jpe?g|txt|sh|ps1|svp)\b/g, /«[^»]*»/g, /\b[A-Z]{2,}\d+[A-Z\d]*\b/g,
 ];
 const ALIAS = [[/^(MC|Merge Camp|머지)/i, '머지 캠프'], [/^고블린/, '고블린 광부'], [/^SGH|^솔리테어/i, '솔리테어'], [/^네이버페이|^네이버 ?포인트/, '네이버 포인트'], [/^헌터W?/, '헌터W']];
 const TITLE_MAP = [[/추가 발굴|게이트 답|새 후보/, '이벤트 응모'], [/체크인/, '매일 출석']];
@@ -214,7 +214,7 @@ export function dailySummary(now = new Date(), { screenshot = true } = {}) {
 }
 
 // 대상 독립 루프. send 가 throw 하면 상태를 안 올려 다음 회차에 다시 보낸다.
-export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, dryRun = false }) {
+export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, morningHour = 9, dryRun = false }) {
   const tick = async () => {
     const st = readState(stateFile);
     const now = new Date();
@@ -223,6 +223,12 @@ export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, 
     if (items.length || rep.balances.length) await send(rep);
     Object.assign(st, next, { balances: currentBalances() });
     if (!dryRun) writeState(stateFile, st);
+    if (now.getHours() >= morningHour && st.morning !== ymd(now)) {
+      const y = ymd(new Date(now.getTime() - 86400000));
+      await send(morningReport(y, { screenshot: !dryRun }));
+      st.morning = ymd(now);
+      if (!dryRun) writeState(stateFile, st);
+    }
     if (now.getHours() >= summaryHour && st.summary !== ymd(now)) {
       await send(dailySummary(now, { screenshot: !dryRun }));
       st.summary = ymd(now);
@@ -235,4 +241,123 @@ export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, 
     try { await tick(); } catch (e) { console.error(new Date().toISOString(), e.message); }
     await new Promise((r) => setTimeout(r, loop * 1000));
   }
+}
+
+// ── 아침 리포트: 전날(00:00~24:00) 정리 ─────────────────────────────────────
+const SSAL = path.resolve(HERE, '..');
+const WORK = process.env.FREECASH_WORK || 'D:/Temp/freecash-work';
+const USD = 1400;
+const rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+const toWon = (v, u) => (u === '$' ? v * USD : v);
+const INCIDENT = /정지 발견|재부팅|끊김|끊겼|크래시|튕김|튕겨|오탭|결제 ?창이? ?(뜸|떴|열)|스토어(로| 화면)? ?(이탈|떴|뜸|열)|강제 종료|ANR|응답 없음|막힘/;
+const KINDS = [['크래시', /크래시|튕/], ['광고·스토어', /광고|스토어|결제 ?창|오탭/], ['연결 끊김·재부팅', /끊김|끊겼|재부팅|ANR|응답 없음/], ['멈춤', /정지 발견|막힘|강제 종료/]];
+const PAID = /결제 완료|구매 완료|purchased|청구됨/i;
+
+function mdTable(text, heading) {
+  const m = text.match(new RegExp(`^##\\s*${heading}.*?$([\\s\\S]*?)(?=^## |$(?![\\s\\S]))`, 'm'));
+  if (!m) return [];
+  return m[1].split(/\r?\n/).filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l)).slice(1).map((l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+}
+
+function decisionLines(md) {
+  const out = [];
+  for (const t of ['t1', 't2']) {
+    let cur = null;
+    for (const l of rd(path.join(WORK, t, 'decision.log')).split(/\r?\n/)) {
+      const m = l.match(/(?:^|\[|\s)(\d{1,2})\/(\d{1,2})\s+\d{1,2}:\d\d/);
+      if (m) cur = `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}`;
+      if (cur === md && l.trim()) out.push({ tablet: t === 't1' ? '태블릿1' : '태블릿2', text: l });
+    }
+  }
+  return out;
+}
+
+export function morningReport(day /* YYYY-MM-DD */, { screenshot = true } = {}) {
+  const d = new Date(`${day}T12:00:00`);
+  const md = mmdd(d);
+  const next = new Date(d.getTime() + 86400000);
+  const t = JSON.parse(rd(TARGETS) || '{}');
+  const snaps = JSON.parse(rd(SNAPS) || '{}');
+  const prevKey = Object.keys(snaps).filter((k) => k < day).sort().at(-1);
+  const before = prevKey ? snaps[prevKey] : {};
+  const after = snaps[day] || Object.fromEntries((t.balances || []).map((b) => [b.name, b.now]));
+  const items = parseLines(rd(TIMELINE).split(/\r?\n/)).filter((x) => x.date === md);
+  const secs = Object.fromEntries(digestSections(items, 6).map((s) => [s.key, s]));
+  const rowText = (r) => `${r.mark} ${r.title}${r.line ? r.sep + r.line : ''}${r.merged ? ` (외 ${r.merged}건)` : ''}`;
+
+  // ② 적립
+  const money = [];
+  let total = 0;
+  for (const b of t.balances || []) {
+    const a = before[b.name], z = after[b.name] ?? b.now;
+    const diff = a === undefined ? 0 : +(z - a).toFixed(b.unit === '$' ? 3 : 0);
+    if (!b.pending) total += toWon(diff, b.unit);
+    const pct = b.goal > 0 ? (z / b.goal) * 100 : null;
+    const left = b.goal > 0 && z < b.goal ? ` · 첫 출금까지 ${money_(b.goal - z, b.unit)}` : '';
+    money.push({ name: b.name, text: `${b.name} ${diff ? `${money_(a, b.unit)} → ${money_(z, b.unit)} (${diff > 0 ? '+' : '-'}${money_(Math.abs(diff), b.unit).replace(/^[₩$]/, '')})` : `${money_(z, b.unit)} (변화 없음)`}${left}${b.pending ? ' · 확정 전(합계 제외)' : ''}`, pct });
+  }
+  const ledger = rd(path.join(SSAL, 'LEDGER.md')).split(/\r?\n/).filter((l) => l.startsWith(`| ${day} `)).map((l) => l.split('|').map((c) => c.trim()));
+  const byLane = {};
+  for (const r of ledger) { const n = +String(r[4]).replace(/[^\d]/g, '') || 0; if (n && /적립|지급/.test(r[5])) byLane[r[2]] = (byLane[r[2]] || 0) + n; }
+  const ledgerLine = Object.entries(byLane).map(([k, v]) => `${k} +${v.toLocaleString('ko-KR')}원`).join(' · ');
+
+  // ③ 태블릿
+  const dec = decisionLines(md);
+  const incidents = dec.filter((x) => INCIDENT.test(x.text) && !/무구매/.test(x.text));
+  const paid = dec.filter((x) => PAID.test(x.text));
+  const tablet = (secs.tablet?.rows || []).map(rowText);
+  if (secs.tablet?.more) tablet.push(`… 외 ${secs.tablet.more}건`);
+  const incTablets = [...new Set(incidents.map((x) => x.tablet))];
+  const kinds = KINDS.map(([k, re]) => [k, incidents.filter((x) => re.test(x.text)).length]).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(' · ');
+  tablet.push(incidents.length ? `🔧 사고 ${incidents.length}건 (${incTablets.join('·')}: ${kinds}) — 기록상 모두 복구` : '✅ 사고·정지 기록 없음');
+  tablet.push(paid.length ? `⚠️ 결제 의심 기록 ${paid.length}건 — 확인 필요` : '✅ 결제 발생 없음 (결제창은 닫기·뒤로)');
+
+  // ⑤ 공모/이벤트
+  const entered = ledger.filter((r) => /event|공모|contest/i.test(r[2])).reduce((s, r) => s + (+(r[3].match(/응모\s*(\d+)건/) || [])[1] || 0), 0);
+  const won = ledger.filter((r) => /당첨/.test(r[5]));
+  const sub = rd(path.join(REPO, 'reports', '공모전', '제출완료목록.md'));
+  const subDay = sub.split(/\r?\n/).filter((l) => /^\|\s*\d+\s*\|/.test(l) && l.replace(/\|\s*$/, '').split('|').at(-1).trim().startsWith(`${d.getMonth() + 1}/${d.getDate()}(`)).length;
+  const events = [`📝 이벤트 응모 ${entered}건 · 공모전 제출 ${subDay}건 · 당첨 ${won.length}건`, ...(secs.event?.rows || []).slice(-3).map(rowText)];
+
+  // ⑥ 오늘 할 일
+  const nd = ymd(next);
+  const dday = (x) => Math.round((new Date(`${x}T12:00:00`) - new Date(`${nd}T12:00:00`)) / 86400000);
+  const todayTodo = [
+    ...(t.deadlines || []).filter((x) => dday(x.date) >= 0 && dday(x.date) <= 7).map((x) => `${dday(x.date) ? `D-${dday(x.date)}` : 'D-DAY'} ${x.date.slice(5).replace('-', '/')} ${x.what}${x.kind === 'user' ? ' (사용자)' : ''}`),
+    ...(t.games || []).filter((g) => g.tone === 'go').map((g) => `🤖 ${g.game}(${g.tablet}) → ${g.next}`),
+  ];
+
+  // ⑦ 사용자 결정 대기
+  const gates = mdTable(rd(path.join(SSAL, 'STATUS.md')), '사용자 결정 대기')
+    .filter((g) => /^G/.test(g[0]) && !/결정됨|해소|착수함|결정:/.test(g.slice(2, 4).join(' ')))
+    .map((g) => dejargon(`${g[2]} — ${g[3]}`.replace(/\*\*|`/g, '')).replace(/\(\s*[^)]*커밋 안 됨\)/, '').replace(/—\s*에 /, '— 로컬 답안지 파일에 ').replace(/—\s*번호로/, '— 목록 번호로').replace(/\s{2,}/g, ' '));
+  const user = [...gates, ...(t.todo || []).map((x) => `${x.what}${x.due ? ` (~${x.due.slice(5).replace('-', '/')})` : ''}`)];
+
+  const achieved = items.filter((x) => x.highlight).length;
+  const headline = `적립 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}(달러 ₩${USD} 환산) · 응모 ${entered + subDay}건 · 주요 진행 ${achieved}건 · 사고 ${incidents.length}건 · 결정 대기 ${gates.length}건`;
+  const shot = screenshot ? screenshotDashboard(path.join(HERE, '.aris-dashboard.png')) : null;
+  const sections = [
+    { icon: '💰', name: '적립 변화', lines: [...money.map((m) => m.text), `합계 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}${ledgerLine ? ` · 장부 ${ledgerLine}` : ''}`], bars: money },
+    { icon: '🎮', name: '태블릿', lines: tablet },
+    { icon: '📦', name: '생산 판매처', lines: (secs.sell?.rows || []).map(rowText).concat(secs.sell?.more ? [`… 외 ${secs.sell.more}건`] : []) },
+    { icon: '📝', name: '공모/이벤트', lines: events },
+    { icon: '📅', name: `오늘(${mmdd(next)}) 할 일`, lines: todayTodo },
+    { icon: '⚠️', name: '사용자 결정 대기', lines: user },
+  ].map((s) => ({ ...s, lines: s.lines.map(clean) })).filter((s) => s.lines.length);
+  return { kind: 'morning', day, title: `${md} 하루 정리 (아침 리포트)`, headline, sections, images: shot ? [{ path: shot, caption: `${md} 마감 기준 현황판` }] : [] };
+}
+const money_ = (v, u) => money(v, u);
+
+export function morningMarkdown(r) {
+  const out = [`# ${r.title}`, '', `> ${r.headline}`, ''];
+  for (const s of r.sections) {
+    out.push(`## ${s.icon} ${s.name}`, '');
+    s.lines.forEach((l, i) => {
+      out.push(`- ${l}`);
+      const b = s.bars?.[i];
+      if (b && b.pct !== null) out.push(`  - \`${bar(b.pct)}\``);
+    });
+    out.push('');
+  }
+  return out.join('\n');
 }

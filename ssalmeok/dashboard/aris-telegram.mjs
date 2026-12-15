@@ -3,10 +3,11 @@
 //   node ssalmeok/dashboard/aris-telegram.mjs            1회
 //   node ssalmeok/dashboard/aris-telegram.mjs --loop 120 2분마다 + 21:00 하루 요약(현황판 스크린샷 첨부)
 //   --dry-run 보내지 않고 출력 · --test 오늘 줄로 보고서 1건(상태 무시) · --summary 하루 요약 즉시 1건
+//   --morning [YYYY-MM-DD] 전날(기본 어제) 정리 리포트 1건 + ssalmeok/reports/daily/날짜.md 저장. --loop 안에선 매일 09:00 자동
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, parseLines, linesReport, dailySummary, bar, TIMELINE } from './report-source.mjs';
+import { run, parseLines, linesReport, dailySummary, morningReport, morningMarkdown, bar, TIMELINE } from './report-source.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VC = process.env.ARIS_VOICE_CHAT || 'D:/park/YD_Claude_RND/tools/voice-chat/data';
@@ -121,8 +122,30 @@ function summaryBlocks(r) {
   ];
 }
 
+function morningBlocks(r) {
+  const out = [`🌅 <b>${esc(r.title)}</b>`, `<i>한 줄 총평:</i> ${hl(esc(r.headline))}`];
+  for (const sec of r.sections) {
+    out.push('', `${sec.icon} <b>${esc(sec.name)}</b>`);
+    sec.lines.forEach((l, i) => {
+      const b = sec.bars?.[i];
+      const name = b?.name && l.startsWith(b.name) ? b.name : '';
+      out.push(b && name ? `· <b>${esc(name)}</b> ${hl(esc(l.slice(name.length).trim()))}${b.pct !== null ? `\n   <code>${bar(b.pct)}</code>` : ''}` : `· ${hl(esc(l))}`);
+    });
+  }
+  return out;
+}
+
+function saveMorning(r) {
+  const dir = path.resolve(HERE, '..', 'reports', 'daily');
+  fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, `${r.day}.md`);
+  if (!dryRun) fs.writeFileSync(f, morningMarkdown(r) + '\n');
+  console.log('저장', f);
+}
+
 async function send(r) {
-  await sendBlocks(r.kind === 'summary' ? summaryBlocks(r) : linesBlocks(r));
+  if (r.kind === 'morning') saveMorning(r);
+  await sendBlocks(r.kind === 'summary' ? summaryBlocks(r) : r.kind === 'morning' ? morningBlocks(r) : linesBlocks(r));
   if (r.images.length) { await pause(1200); await sendImages(r.images); }
   await pause(1200);
 }
@@ -136,5 +159,9 @@ if (args.includes('--test')) {
   const img = args[args.indexOf('--test') + 1];
   if (img && !img.startsWith('--')) rep.images.push({ path: path.resolve(img), caption: '[시험] 첨부 확인' });
   await send(rep);
+} else if (args.includes('--morning')) {
+  const v = args[args.indexOf('--morning') + 1];
+  const day = v && /^\d{4}-\d\d-\d\d$/.test(v) ? v : (() => { const y = new Date(Date.now() - 86400000); return `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`; })();
+  await send(morningReport(day, { screenshot: !dryRun }));
 } else if (args.includes('--summary')) await send(dailySummary(new Date(), { screenshot: !dryRun }));
 else await run({ send, state: STATE, loop, dryRun });
