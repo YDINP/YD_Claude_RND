@@ -104,6 +104,18 @@ def deliver(im):  # 손님 머리 위 초록 납품 버튼(손님 줄 y 150~340,
     return False
 
 
+def level(im):  # 왼쪽 위 꽃 안 흰 숫자 — 흰 글씨만 검게 뽑아 띄워 세 번 이어 읽기. 한 자리 '1' 은 Windows OCR 이 못 읽어 None 일 수 있음(Freecash 오퍼 화면이 정본)
+    g = cv2.cvtColor(im[35:85, 785:835], cv2.COLOR_BGR2GRAY); b = cv2.cvtColor(np.where(g > 200, 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+    b = cv2.resize(b, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST); gap = np.full((b.shape[0], 60, 3), 255, np.uint8); row = np.hstack([b, gap, b, gap, b])
+    pad = np.full((300, 1400, 3), 255, np.uint8); h, w = row.shape[:2]; pad[80:80 + h, 80:80 + w] = row
+    v = re.findall(r'\d+', ocr(pad, 80 + w // 2, 80 + h // 2, w // 2 + 30, h // 2 + 20))
+    return int(max(set(v), key=v.count)) if len(v) >= 2 and len(set(v)) == 1 else None
+
+
+def order_icon(im):  # 첫 손님 말풍선 그림(주문 품목) — 판에 같은 물건이 있는지 로그용
+    return im[285:365, 856:936]
+
+
 def main(secs):
     t0 = time.time(); tried = {}; n_m = n_p = n_d = 0; e_last = None; stuck_since = None
     while time.time() - t0 < secs and not os.path.exists(T + 'sa.stop'):
@@ -139,12 +151,21 @@ def main(secs):
             gens = [g for g in gens if ks.get(g) != 'empty']
         if e_last == 0: log('energy 0 -> end'); break
         if gens and free > 0:
-            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, 'free', free); time.sleep(1.5); continue
+            g = gens[n_p % len(gens)]; sh(f'input tap {XS[g[0]]} {YS[g[1]]}'); time.sleep(1.5)
+            im3 = shot(); e3 = energy(im3) if im3 is not None else None
+            if e3 is not None and e_last is not None and e3 < e_last: n_p += 1; stuck_since = None; log('produce', g, 'energy', e_last, '->', e3, 'free', free)  # 에너지가 줄었을 때만 생산으로 셈(판이 차면 탭해도 안 나옴)
+            else: log('produce tap no effect', g, 'free', free); stuck_since = stuck_since or time.time()
+            e_last = e3 if e3 is not None else e_last
+            if time.time() - getattr(main, 'oi_at', 0) > 300 and im3 is not None:
+                main.oi_at = time.time(); oi = order_icon(im3); hits = [(i, j) for i in range(7) for j in range(9) if kind(cell(im3, i, j)) == 'item' and sim(cell(im3, i, j), oi) > 0.7]
+                log('order item on board', hits, 'level', level(im3))
+            continue
         stuck_since = stuck_since or time.time()
         if time.time() - stuck_since > 180: log('stuck 3min (free', free, ') -> end'); break  # 코디 10:3x: 판이 꽉 차 할 일 없으면 턴 끝(30분 헛돌던 것)
         log('idle: free', free, 'gens', len(gens), 'energy', e_last); time.sleep(5)
     log('end merges', n_m, 'produce', n_p, 'deliver', n_d, 'energy', e_last)
-    open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')
+    im = shot(); lv = level(im) if im is not None else None
+    open(T + 'sa_state.txt', 'w', encoding='utf-8').write(time.strftime('%m/%d_%H:%M ') + f'level {lv} merges {n_m} produce {n_p} deliver {n_d} energy {e_last}\n')
 
 
 if __name__ == '__main__':
