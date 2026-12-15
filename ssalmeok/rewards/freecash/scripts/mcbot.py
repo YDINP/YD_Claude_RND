@@ -508,14 +508,21 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
 
 RCY = []
 def queue_tile(im):  # 카드 왼쪽 공구함 대기줄(노란 칸)이 있나
-    rb = im[390:480, 210:330].reshape(-1, 3); return ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3
+    rb = im[378:486, 200:208].reshape(-1, 3).astype(int); return ((rb[:, 2] > 225) & (rb[:, 1] > 170) & (rb[:, 0] < 190) & (rb[:, 2] - rb[:, 0] > 50)).mean() > 0.5  # 23:4x: 큰 주황 공구 상자가 칸을 덮어 가운데 색으로는 '없음' → 왼쪽 테두리 띠만 봄(실측 있음 0.96~0.97 / 없음 0.0)
+
+
+TBXR = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'mc_toolbox.png'), np.uint8), 1)
+
+
+def tool_cards(im, spans):  # 보상에 공구 상자 그림이 있는 주문 카드 번호(건설 재료 유일한 공급처 → 코인 점수와 무관하게 최우선, 코디 23:4x)
+    return [i for i, (a, b) in enumerate(spans) if b - a > 45 and cv2.matchTemplate(im[335:400, max(0, a - 20):b + 20], TBXR, cv2.TM_CCOEFF_NORMED).max() > 0.82]
 
 
 def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 테두리): 흑백 3배. '0/1' 은 '이1' 로 읽힘(실측)
     g = cv2.resize(cv2.cvtColor(im[755:797, x - 36:x + 40], cv2.COLOR_BGR2GRAY), None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC); b = np.where(g > 205, 0, 255).astype(np.uint8)
     h, w = b.shape; pad = np.full((400, 1400), 255, np.uint8); pad[80:80 + h, 80:80 + w] = b; priceguard._cache.clear()
     t = ocr(cv2.cvtColor(pad, cv2.COLOR_GRAY2BGR), 80 + w // 2, 80 + h // 2, w // 2 + 40, h // 2 + 30) or ''
-    return re.search(r'(\d)\s*[/!|]\s*(\d)', t.replace('이', '0/').replace('O', '0'))
+    return re.search(r'(\d)\s*[/!|]\s*(\d)', t.replace('이', '0/').replace('O', '0')) or re.search(r'(\d)\s*/\s*(\d)', ocr(im, x, 776, 45, 24) or '')  # 23:4x: '0/2' 는 확대 판독이 빈 글자, 원본 판독은 맞음(실측)
 
 
 BANK = re.compile(r'저금통|[배베][터더]리|보석 *상자')  # 에너지 안 드는 무료 생산통(코인·에너지·보석)
@@ -617,11 +624,17 @@ BOXP = {'빛나는 랜덤 상자': 145, '일반 랜덤 상자': 45, '낡은 랜�
 BOXAT = {}
 
 
+def box_left(im):  # 'N개 남음' 의 N: 한 자리('2개')가 '27B 남으' 로 깨짐 → 넓은 칸·좁은 칸·숫자만 세 번 읽어 많은 값
+    v = [int(c.group(1)) for c in (re.search(r'(\d+) *개', ocr(im, 2690, 1657, 90, 24) or ''), re.search(r'(\d+) *개', ocr(im, 2700, 1657, 70, 24) or '')) if c]
+    if len(set(v)) != 1 or len(v) < 2: v += [x for x in (num_ocr(im, 2626, 1640, 2668, 1676, white=True),) if x is not None]
+    v = [x for x in v if 0 < x <= 30]; return max(set(v), key=v.count) if v else None
+
+
 def box_read(im):  # 선택된 상자의 (이름, 상태, 남은 개수, 판매 코인). 상태: 'timer' 여는 중 / 'locked' 열기 전 / 'open'
     priceguard._cache.clear(); t = re.sub(r'랜[멈엄멉]', '랜덤', ocr(im, 700, 1725, 450, 45) or ''); n = next((x for x in BOXP if x in t), None)
     if n is None: return None
     st = 'timer' if re.search(r'후 *상자|\d+ *[분초]', t) else 'locked' if re.search(r'열기|해금', t) else 'open'
-    c = re.search(r'(\d+) *개', ocr(im, 2690, 1657, 90, 24) or ''); left = int(c.group(1)) if c else None
+    left = box_left(im)
     coin = (cv2.inRange(cv2.cvtColor(im[1746:1774, 2217:2244], cv2.COLOR_BGR2HSV), (12, 120, 180), (32, 255, 255)) > 0).mean() > 0.5
     return n, st, left, num_ocr(im, 2248, 1742, 2314, 1780, white=True) if coin else None
 
@@ -728,13 +741,14 @@ def edist(a, b):
 
 
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
-    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플'}.get(n, n)
+    n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플', '오를': '와플', '와들': '와플', '와풀': '와플'}.get(n, n)
     if not n: return n
     if re.match(r'초콜[릿렛뎃럿릇]', n):  # 코디 19:3x: '초콜렛 집'(=초콜릿 칩 쿠키 Lv3)이 계열 밖으로 빠져 판매됨 → 초콜릿으로 시작하면 레벨로, 레벨 모르면 끝 글자로
         lv = LVL.get(n)
         if lv and lv <= 5: return CHAINS[2][lv - 1]
         if re.search(r'초콜. *[집칩짐침]', n): return '초콜릿 칩 쿠키'
     if n.strip() == '파': return '대파'
+    if n.startswith('쮭'): return '레몬'  # 22:5x: 의뢰 창 제목 '레몬' 이 '쮭``은' 으로 읽혀 초콜릿 도넛으로 붙음
     if '동가리' in n: return '물고기'
     if re.search(r'도넛|도너|[토도][넛넷]', n): return '초콜릿 도넛'  # 코디 21:3x: '도넛' 으로만 읽혀 Lv8 이 +7 에 팔림(21:19)
     if re.search(r'프레[첼칠질절]', n): return '프레첼'
@@ -1401,7 +1415,7 @@ def need_ok(have, need, coin):  # 코디 19:3x: 건설 필요량 검증 — 건�
     if need > 3 * prev or 3 * need < prev or need == have: return False
     if BUILD.get('built'): return coin is None or have == coin or have == 0
     BUILD['alt'] = (BUILD.get('alt') or [])[-2:] + [need]
-    return have == coin and BUILD['alt'] == [need] * 3
+    return have == coin and BUILD['alt'][-2:] == [need] * 2  # 23:4x: 손으로 지은 뒤 새 필요량 700 을 계속 버림 → 두 번 연속 같고 보유 코인이 맞으면 인정
 
 
 def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, 이전 건설 필요량보다 작으면 의심 → 원본 크기 판독과 비교해 큰 쪽
@@ -1436,6 +1450,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
         if BUILD.get('coin_wait'): BUILD['coin_wait'] = False; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 건설 뒤 코인 판독 재개: {c[0]}\n')  # 코디 00:2x: 건설 뒤 coin '?' 확인용
     if c: c = [str(coin_now())]  # 코디 18:5x: 3→2 오독(370→270) 때문에 건설 판정은 최근 5분 최댓값
     near = c and BUILD.get('need') and int(c[0]) >= BUILD['need'] * 0.9
+    if BUILD.get('mat_short') and not BUILD.get('mat_chk') and not BUILD.get('built') and time.time() - BUILD.get('mat_at', 0) < 600: return False  # 23:5x: 코인은 찼고 재료만 모자라면 45초마다 창을 열어 생산이 1분에 1번으로 떨어짐 → Lv5 재료를 만들었을 때나 10분마다만
     if time.time() - BUILD['at'] < (45 if near else 120): return False  # 코디 16:4x: 건설 코인 가까우면 45초마다 확인(즉시 건설)
     BUILD['at'] = time.time()
     if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
@@ -1800,8 +1815,7 @@ def main(dur):
         if on_board(im) and calm and time.time() - main.lvx_at > 600: main.lvx_at = time.time(); level_check(im); continue
         if not hasattr(main, 'isl_at'): main.isl_at = time.time() - 1500  # 기동 5분 뒤 첫 섬 수령(10:3x 이후 같은 버그로 한 번도 안 돌았음)
         if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
-        rb = im[390:480, 210:330].reshape(-1, 3)
-        if on_board(im) and getattr(main, 'free_last', 0) >= 6 and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
+        if on_board(im) and getattr(main, 'free_last', 0) >= 6 and time.time() - getattr(main, 'rb_at', 0) > 60 and queue_tile(im):  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
         if sell(im): main.nq = getattr(main, 'nq', 0) + 1; main.lastq = time.time(); ORDER['at'] = 0; open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '납품 ' + str(getattr(sell, 'what', ORDER['name'])) + '\n'); continue
         if on_board(im):  # 코디 23:1x: 재판독은 납품 직후·카드 그림 바뀜·10분 간격만
@@ -1906,6 +1920,10 @@ def main(dur):
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
+            tb_ = [i for i in tool_cards(im, ORDER.get('spans') or []) if i in pool] if on_board(im) else []
+            if tb_:
+                pool = tb_; best = sorted(pool, key=lambda i: ecost_(i))[:1]
+                if time.time() - getattr(main, 'tblog_at', 0) > 600: main.tblog_at = time.time(); log('toolbox card first', [cards_[i] for i in tb_]); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 공구 상자 주문 최우선: {[cards_[i] for i in tb_]}\n')
             if fk_ and time.time() - getattr(main, 'fc_t', 0) < 600 and any(key_(i) == fk_ for i in pool): best = [i for i in pool if key_(i) == fk_]  # 코디 05:0x: 한 카드에 최소 10분 고정(대파↔나사 사탕 왕복 금지)
             elif fk_ and best and key_(best[0]) != fk_ and (cur_ := [i for i in pool if key_(i) == fk_]) and (sc_(best[0]) < 1.5 * max(sc_(i) for i in cur_) or time.time() - getattr(main, 'fc_bad', 0) < 60):  # 코디 22:0x: 막 합친 레몬 이름을 아직 안 읽은 순간 오렌지 점수가 떨어져 초콜릿으로 갈아탐(21:54) → 1.5배 넘게 좋고 1분 뒤에도 그럴 때만 바꿈
                 if sc_(best[0]) < 1.5 * max(sc_(i) for i in cur_): main.fc_bad = 0
