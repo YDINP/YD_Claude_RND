@@ -1517,7 +1517,7 @@ def main(dur):
         if en: main.en_t = time.time(); main.en_miss = 0
         else: main.en_miss = getattr(main, 'en_miss', 0) + 1
         if en: main.en_last = int(en[0]); open(T + 'mc_energy.txt', 'w').write(f'{en[0]} {time.strftime("%H:%M")}')  # 코디 08:5x: 재시작 직후 양보 중엔 못 읽어 '?' → 파일에 남겨 상태에 씀
-        clear = time.time() - getattr(main, 't_start', time.time()) > 600 and last10('merges') + last10('produce') < 10  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
+        clear = time.time() - getattr(main, 't_start', time.time()) > 600 and (last10('merges') + last10('produce') < 10 or ((getattr(main, 'en_last', 0) or 0) >= 15 and last10('produce') < 3 and free < 6))  # 코디 14:4x: 에너지 ≥15 인데 10분 생산 <3 이고 빈칸 <6 이면 판 정리  # 코디 22:3x: 합치기·생산 10분 0 → 코디 02:1x: 10분 합 10 미만이면 판 비우기 모드
         if clear and not getattr(main, 'clear_logged', False): log('stall 10min -> board clear mode'); main.clear_logged = True
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
