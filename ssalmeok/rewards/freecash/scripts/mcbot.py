@@ -314,6 +314,8 @@ def probe(k):
     if re.search(r'초콜', t) and not re.search(r'\(L\D{0,3}\d', t) and c0 is not None:  # 레벨을 못 읽은 초콜릿류('초콜렛 S(Lv.g)')는 판의 같은 그림 이름으로 — 같은 볼 2개가 다른 이름이라 안 합쳐짐
         sm_ = next((v_[0] for k_, v_ in NAMES.items() if k_ != k and v_[1] is not None and v_[0] in LVL and LVL[v_[0]] < 9 and same(v_[1], c0[2]) > 0.9), None)
         if sm_: NAMES[k] = (sm_, c0[2]); PROBED[k] = time.time() + 3600; log('probe', k, 'same picture ->', sm_, t[:14]); return
+    if re.search(r'레벨 *업 *해주는', t): main.lvup = k; NAMES[k] = ('레벨업블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; log('levelup block at', k); return
+    if re.search(r'쪼개', t): NAMES[k] = ('가위블록', c0[2] if c0 else None); PROBED[k] = time.time() + 3600; return
     m = re.match(r'\s*([^(.]+?)\s*\(L', t or '')  # 정보줄 '이름(Lv.N)' 형식일 때만(18:5x 마을 화면 글자 '레벨'·'LKLv' 가 이름으로 들어감)
     lv = re.search(r'\(L\D{0,3}(\d+)', t or ''); LVL[m.group(1) if m else ''] = int(lv.group(1)) if lv else 9
     if m and lv:  # 코디 22:5x: 정보줄 이름이 깨져도('초콜렛 g') 계열+레벨로 이름표 이름에 맞춤
@@ -514,6 +516,37 @@ def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 �
 BANK = re.compile(r'저금통|[배베][터더]리|보석 *상자')  # 에너지 안 드는 무료 생산통(코인·에너지·보석)
 
 
+def levelup_pick(cards, coins, locked, board):  # 물뿌리개(1단계 올림) 대상: 주문 품목 바로 아래 단계가 판에 있을 때, 아끼는 에너지(품목 2^(n-1) - 판의 같은 계열 재료 합)가 가장 큰 칸. board = {칸: 계열 이름}(안 잠긴 칸만)
+    best = None
+    for i, c in enumerate(cards):
+        if (i < len(locked) and locked[i]) or not (i < len(coins) and coins[i] > 1): continue
+        for o in c:
+            ch = next((x for x in CHAINS[:4] if o in x), None)
+            if not ch or ch.index(o) < 1 or o in board.values(): continue
+            n = ch.index(o) + 1; cell = next((k for k, v in board.items() if v == ch[n - 2]), None)
+            if cell is None: continue
+            save = 2 ** (n - 1) - sum(2 ** ch.index(v) for v in board.values() if v in ch[:n - 1])
+            if save >= 24 and (best is None or save > best[0]): best = (save, cell, o)
+    return best
+
+
+def levelup_turn(board):
+    k = getattr(main, 'lvup', None)
+    if not k or time.time() < getattr(levelup_turn, 'next', 0): return False
+    b = levelup_pick(ORDER.get('cards') or [], ORDER.get('coins') or [], ORDER.get('locked') or [], board)
+    if not b: return False
+    levelup_turn.next = time.time() + 600; tap = lambda x, y, w=2: (sh(f'input tap {x} {y}'), time.sleep(w))
+    tap(XS[k[0]], YS[k[1]], 1.5); im = shot(None); priceguard._cache.clear()
+    if im is None or not re.search(r'레벨 *업', ocr(im, 700, 1725, 450, 45) or ''): main.lvup = None; log('levelup: item gone', k); return False
+    tap(2260, 1724, 2.5); tap(XS[b[1][0]], YS[b[1][1]], 3); im = shot(None); priceguard._cache.clear(); t = ocr(im, 510, 402, 220, 50) or '' if im is not None else ''
+    if not re.search(r'레벨 *업|사용', t): log('levelup: no confirm window', t); tap(2260, 1724); sh('input keyevent 4'); time.sleep(1.5); return True
+    cv2.imwrite(T + 'levelup_confirm.png', im); tap(718, 1380, 4); main.lvup = None; NAMES.pop(b[1], None); NAMES.pop(k, None); PROBED.pop(b[1], None); PROBED.pop(k, None)
+    txt = f'레벨업 블록 사용: {b[2]} 만듦 (아낀 에너지 {b[0]})'; log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n')
+    im = shot(None)
+    if im is not None and not on_board(im): red_x(im) or sh('input tap 1867 467'); log('levelup: offer window -> X'); time.sleep(2)  # 쓰고 나면 유료 '복사 블록 팩' 창이 뜸 → X 만
+    return True
+
+
 def bank_pick(items, stuck=()):  # 같은 (종류, 레벨) 두 칸. items = {칸: (종류, 레벨)}
     seen = {}
     for k, v in sorted(items.items()):
@@ -657,6 +690,9 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
         if lv and lv <= 5: return CHAINS[2][lv - 1]
         if re.search(r'초콜. *[집칩짐침]', n): return '초콜릿 칩 쿠키'
     if n.strip() == '파': return '대파'
+    if '동가리' in n: return '물고기'
+    if re.search(r'도넛|도너|[토도][넛넷]', n): return '초콜릿 도넛'  # 코디 21:3x: '도넛' 으로만 읽혀 Lv8 이 +7 에 팔림(21:19)
+    if re.search(r'프레[첼칠질절]', n): return '프레첼'
     if re.match(r'[제세체]리 .*스틱', n): return '체리 캔디 스틱'
     if '놀이공원' in n: return '마리의 놀이공원'
     if '머리핀' in n: return '마리의 머리핀'  # 코디 20:0x: 실제 이름 '마리의 토끼 머리핀/귀여운 팔찌/영화 표'가 계열에 안 붙어 남은 에너지 계산에서 빠짐
@@ -1238,11 +1274,14 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) <= 2 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if len(lst) == 1 and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
         if not cand: return False
+    maxed = lambda n_: any(canon(n_) == x[-1] for x in CHAINS)
+    cand = [c_ for c_ in cand if 1 <= c_[0] <= 5 or maxed(c_[2])]  # 코디 21:3x: 레벨을 모르거나(0) Lv6 이상이면 안 팖(합치는 데 든 에너지가 판매가보다 훨씬 큼)
+    if not cand: return False
     lv, k, n = min(cand) if space else max(cand)  # 21:3x: 칸 비우기는 낮은 레벨부터
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
     t = ocr(im, 2260, 1735, 200, 50) if im is not None else ''
@@ -1255,6 +1294,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         if coin_sell.fails >= 3: coin_sell.off = time.time() + 1200; coin_sell.fails = 0; log('coin sell: 3 fails in a row -> off 20min')  # 코디 02:1x: 무료 $ 없는 칸을 계속 눌러 루프 소모
         if pur: open(T + 'mc_sell.hold', 'w').write('gem')
         return False
+    if int(m.group(1)) >= 5 and not maxed(n): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
     sh('input tap 2260 1724'); time.sleep(1.5)
     if rare_dialog(shot(fresh=True)):
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: rare item -> nosell', k, n); return False
@@ -1754,6 +1794,9 @@ def main(dur):
             if BADG.get(k, 0) > time.time(): continue
             n = name_of(k, v[2])
             if n is None and PROBED.get(k, 0) < time.time() + 3000: probe(k); done = True; break
+            if n:  # 코디 21:2x: 같은 물건을 '흰 동가리'·'동가리', '초콜렛 불'·'초콜렛 S' 로 다르게 읽으면 안 합쳐짐 → 레벨이 계열 순번과 맞으면 계열 이름으로 묶음
+                c_ = canon(n); ch_0 = next((x for x in CHAINS if c_ in x), None)
+                if c_ != n and ch_0 and LVL.get(n) == ch_0.index(c_) + 1: LVL[c_] = LVL[n]; n = c_
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
@@ -1774,6 +1817,7 @@ def main(dur):
         for n_, l_ in own_.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
         main.cm0 = cmiss0
+        if getattr(main, 'lvup', None) and on_board(im) and levelup_turn({k: cn_(n) for n, l_ in named.items() for k, _ in l_ if not lock_(k)}): continue
         cmiss = [c for c in cmiss0 if c]
         if cmiss:
             cc = ORDER.get('ens') if (getattr(main, 'en_last', 100) or 100) < 20 and any(ORDER.get('ens') or []) else ORDER.get('coins'); cc = cc or []; cv_ = lambda i: cc[i] if i < len(cc) else 0  # 코디 21:2x: 에너지 20 미만이면 ⚡ 보상 큰 카드, 아니면 코인 큰 카드
@@ -1903,6 +1947,9 @@ def main(dur):
             if sa_turn(): continue  # 코디 09:3x: MC 가 에너지 <20 으로 쉬는 구간 = SA 턴(복귀 기준 MC 40)
             if disney_turn(): continue
             if not done: time.sleep(8)  # 생산 0 구간 — 합치기·납품·판매·건설만, 탭 낭비 줄이게 루프 느리게
+        if free <= 2 and not (BUILD.get('mat_short') and free > 0):  # 코디 21:3x: 빈칸 2 이하면 생산 금지(스스로 판을 막음) — 합치기·판매만
+            if time.time() - getattr(main, 'full_at', 0) > 120: main.full_at = time.time(); log('free', free, '<=2 -> no production')
+            stall += 1; time.sleep(1); continue
         if gens and free > 0 and en_now is not None and (en_now >= th_ or (near1 and en_now > 0) or matg_):  # 코디 14:4x: 에너지 20 아래면 생산 멈추고 합치기·납품만(무료 회복·섬 보상 기다림)
             want = [w_ for w_ in (gen_for(o) for o in (miss or ORDER.get('all', []))) if w_] or [w_ for w_ in (gen_for(o) for o in ORDER.get('all', [])) if w_] or [None]  # 코디 14:3x: 모자란 품목이 이야기 카드(생성기 없음)뿐이면 의뢰 전체 계열로 — 스낵만 돌던 것  # 코디 23:0x: 모자란 품목 계열 생산기만(대파가 판에 있으면 과일채소 생산 멈추고 스낵만)  # 코디 20:0x: 의뢰 계열별 생산기 번갈아, 한 계열이면 그 생산기만
             main.rr = getattr(main, 'rr', 0) + 1; w = want[main.rr % len(want)]
