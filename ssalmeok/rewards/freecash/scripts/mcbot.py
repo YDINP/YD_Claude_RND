@@ -1560,7 +1560,9 @@ def main(dur):
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
             if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k, '')) for k in GENS) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
                 main.tbox_at = time.time(); sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
-            if matg_ and en_now < th_: gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]  # 에너지 부족 구간엔 공구 상자만
+            if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
+                gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
+                if not gs: stall += 1; time.sleep(1); continue
             pick = ([k for k in gs if re.search(r'공구', GNAME.get(k, ''))] if BUILD.get('mat_short') and coin_now() >= (BUILD.get('need') or 1e9) else []) or [k for k in gs if w and gcat(k) == w] or [k for k in gs if gcat(k) in want] or ([k for k in gs if gcat(k) in ('과일', '스낵')] or gs if want == [None] else [])  # 모자란 품목 생성기가 쉬면 다른 의뢰 품목 계열(옥수수·라임 → 과일채소)  # 코디 16:3x: 의뢰 계열 생성기가 쿨다운이면 다른 계열(스낵)로 새지 않고 생산 쉼
             if time.time() - getattr(main, 'tbl_at', 0) > 600:  # 코디 21:5x: 의뢰 품목별 표(판에 있음·생산기 계열·판의 생산기·쿨다운) 10분마다
                 main.tbl_at = time.time(); log('order table', [(o, 'on board' if o not in miss else 'MISSING', gen_for(o), [k for k in gens if gcat(k) == gen_for(o)], [k for k in gens if gcat(k) == gen_for(o) and COOL.get(k, 0) > time.time()]) for o in ORDER.get('all') or []])
@@ -1596,7 +1598,7 @@ def main(dur):
                 if sec or re.search(r'(^|\D)0\s*개', rt): COOL[g] = time.time() + (sec or 600); log('gen cooldown', g, GNAME.get(g), repr(rt), sec)
             if e1: main.en_last = int(e1[0])  # 18:2x: 탭 뒤 판독값도 마지막 값에 반영
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
-            FAIL[g] = 0 if ok else FAIL.get(g, 0) + 1
+            FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if (e0 is not None and e0 < 2 and not re.search(r'공구', GNAME.get(g, ''))) else 1)  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
             if FAIL.get(g, 0) >= 3: GENS.discard(g); PROBED[g] = time.time() + 3600; BADG[g] = time.time() + 3600; FAIL[g] = 0  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             extra = 0
             if ok and e0 and e0 > 100:  # 코디 20:5x: 에너지 100 초과면 연속 탭(검증은 3회마다) — 빈칸 수만큼, 최대 2번 더
