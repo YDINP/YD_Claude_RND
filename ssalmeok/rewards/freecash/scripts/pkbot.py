@@ -125,6 +125,21 @@ def coins(w):  # 마을 꾸미기 값표(분홍 바탕 흰 숫자) → 그 위 �
     return r
 
 
+OKT = re.compile(r'획득|확인|받기|게임하기|수령|계속|다음|좋아|닫기|시작')
+NOT = re.compile(r'₩|KRW|\d *원|구매|결제|광고|영상|시청|로그인|Google|연동|평가')
+
+
+def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무료 확인류인 것. 값(숫자)·결제·광고·로그인 글자가 있으면 안 누름
+    h = hsv(w); m = cv2.inRange(h, (18, 130, 215), (30, 255, 255)) | cv2.inRange(h, (38, 110, 120), (60, 255, 255))
+    for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, a, b = cv2.boundingRect(k)
+        if 220 < a < 820 and 60 < b < 160:
+            t = mc.ocr(w, x + a // 2, y + b // 2, a // 2, b // 2) or ''; t = re.sub(r'[,.·\s]', '', t)
+            if OKT.search(t) and not NOT.search(t) and not re.search(r'\d', t): return x + a // 2, y + b // 2, t
+            if t: log('button not pressed', t[:30])
+    return None
+
+
 def hammer(w): return float((cv2.inRange(hsv(w[254:264, 45:130]), (15, 100, 215), (25, 255, 255)) > 0).mean()) > 0.6  # 골드가 꾸미기 값만큼 모이면 왼쪽 위에 뜨는 망치 칸
 
 
@@ -148,7 +163,9 @@ def turn(dur):
             if g and (gold or 0) >= 500 and stuck < 4: act([('t', *g[0])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0]); continue
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
         if s == 'dim':
-            unk += 1; cv2.imwrite(T + f'pk_unk{unk}.png', w); log('unknown screen', unk)
+            b = button(w)
+            if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
+            unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
             if unk >= 4: log('stop: unknown x4'); break
             act([('t', 454, 1430)], 1.5); continue
         unk = 0; g = greens(w)
