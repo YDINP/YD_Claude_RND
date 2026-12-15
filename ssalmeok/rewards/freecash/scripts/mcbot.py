@@ -344,6 +344,7 @@ def probe(k):
     if re.search(r'[엔앤]드리스|무제한', t or '') and '생산' not in (t or ''):  # 코디 18:5x: 엔드리스볼(10초 에너지 무제한, 짝 맞추기 보상) — 선택된 상태에서 '사용' → 카드 생산기 연타
         gq_ = [g_ for g_ in GENS if re.search(r'과일|채소|스낵|산호', GNAME.get(g_, ''))]
         if gq_:
+            w_ = gen_for(ORDER.get('name')) if ORDER.get('name') else None; pat_ = {'과일': r'과일|채소', '스낵': r'스낵', '산호초': r'산호'}.get(w_); gq_ = [g_ for g_ in gq_ if pat_ and re.search(pat_, GNAME.get(g_, ''))] or gq_  # 코디 22:2x: 집중 품목 생산기에
             sh('input tap 1771 1720'); time.sleep(1.0); g_ = gq_[0]
             sh(' ; '.join([f'input tap {XS[g_[0]]} {YS[g_[1]]}'] * 14)); log('endless ball used ->', GNAME.get(g_), g_)
             open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'엔드리스볼 사용(무료) → {GNAME.get(g_)} 연타\n'); NAMES.pop(k, None); PROBED.pop(k, None); return
@@ -506,6 +507,10 @@ def tutorial(im):  # 18:1x: 튜토리얼 중엔 판이 어둡게 덮임(풀밭 G
 
 
 RCY = []
+def queue_tile(im):  # 카드 왼쪽 공구함 대기줄(노란 칸)이 있나
+    rb = im[390:480, 210:330].reshape(-1, 3); return ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3
+
+
 def slot_count(im, x):  # 건설 창 재료 칸 '0/1'·'1/2'(흰 글씨 갈색 테두리): 흑백 3배. '0/1' 은 '이1' 로 읽힘(실측)
     g = cv2.resize(cv2.cvtColor(im[755:797, x - 36:x + 40], cv2.COLOR_BGR2GRAY), None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC); b = np.where(g > 205, 0, 255).astype(np.uint8)
     h, w = b.shape; pad = np.full((400, 1400), 255, np.uint8); pad[80:80 + h, 80:80 + w] = b; priceguard._cache.clear()
@@ -606,6 +611,46 @@ def bank_turn(named):  # 코디 20:1x 발견: 판의 '돼지 저금통'(탭 해�
 
 
 BANKX = {}
+
+
+BOXP = {'빛나는 랜덤 상자': 145, '일반 랜덤 상자': 45, '낡은 랜덤 상자': 17}  # 코디 22:2x 상시 승인: 랜덤 상자만, 내용물 1개 남기고 이 값일 때만 판매(내용물을 꺼내도 값이 그대로 — 실측)
+BOXAT = {}
+
+
+def box_read(im):  # 선택된 상자의 (이름, 상태, 남은 개수, 판매 코인). 상태: 'timer' 여는 중 / 'locked' 열기 전 / 'open'
+    priceguard._cache.clear(); t = re.sub(r'랜[멈엄멉]', '랜덤', ocr(im, 700, 1725, 450, 45) or ''); n = next((x for x in BOXP if x in t), None)
+    if n is None: return None
+    st = 'timer' if re.search(r'후 *상자|\d+ *[분초]', t) else 'locked' if re.search(r'열기|해금', t) else 'open'
+    c = re.search(r'(\d+) *개', ocr(im, 2690, 1657, 90, 24) or ''); left = int(c.group(1)) if c else None
+    coin = (cv2.inRange(cv2.cvtColor(im[1746:1774, 2217:2244], cv2.COLOR_BGR2HSV), (12, 120, 180), (32, 255, 255)) > 0).mean() > 0.5
+    return n, st, left, num_ocr(im, 2248, 1742, 2314, 1780, white=True) if coin else None
+
+
+def box_turn(named, free):  # 잠긴 상자는 '열기'(무료, 보석 건너뛰기 금지), 열린 상자는 내용물 1개 남기고 꺼낸 뒤 판매
+    ks = [k for n, l_ in named.items() if '상자' in n and any(x in re.sub(r'랜[멈엄멉]', '랜덤', n) for x in BOXP) for k, _ in l_ if BOXAT.get(k, 0) < time.time()]
+    if not ks: return False
+    k = ks[0]; tap = lambda: (sh(f'input tap {XS[k[0]]} {YS[k[1]]}'), time.sleep(1.4)); BOXAT[k] = time.time() + 600
+    sh('input tap 1180 1800'); time.sleep(0.4); tap(); im = shot(None); r = box_read(im) if im is not None else None
+    if not r: log('box: not a random box', k); return True
+    n, st, left, price = r; log('box', k, n, st, 'left', left, 'price', price)
+    if st == 'timer':
+        w_ = re.search(r'(\d+) *분', re.sub(r'\s', ' ', ocr(im, 700, 1745, 450, 25) or '')); BOXAT[k] = time.time() + (int(w_.group(1)) + 1) * 60 if w_ else time.time() + 600
+        sh(f'input tap {XS[0]} {YS[0]}'); time.sleep(0.8); return True  # 초록 '건너뛰기(보석)' 버튼이 떠 있으면 판이 아닌 것으로 봄 → 다른 칸을 눌러 선택 해제
+    if st == 'locked':
+        b = cv2.cvtColor(im[1690:1750, 1480:1700], cv2.COLOR_BGR2HSV); teal = ((b[..., 0] > 80) & (b[..., 0] < 100) & (b[..., 1] > 100)).mean()
+        if teal > 0.6 and '열기' in (ocr(im, 1770, 1720, 90, 40) or ''): sh('input tap 1770 1720'); log('box unlock started (free)', k); time.sleep(1.5)
+        return True
+    while left and left > 1 and free > 3:
+        tap(); free -= 1; im = shot(None); r = box_read(im) if im is not None else None
+        if not r or r[2] != left - 1: log('box: count not -1, stop', r, 'was', left); return True
+        left = r[2]
+    if left != 1: BOXAT[k] = time.time() + 90; return True  # 빈칸이 나면 이어서
+    if r[3] != BOXP[n]: log('box: price mismatch', r); return True
+    sh('input tap 2260 1724'); time.sleep(1.8); im = shot(None); priceguard._cache.clear(); d = ocr(im, 1470, 960, 420, 140) or '' if im is not None else ''
+    if '판매' in d and not re.search(r'₩|보석|젬', d): sh('input tap 1672 1234'); time.sleep(2.5)
+    elif im is not None and not on_board(im): sh('input tap 1270 1232'); time.sleep(1.5); log('box: unknown dialog -> no', d[:30]); return True
+    NAMES.pop(k, None); PROBED.pop(k, None); BOXAT.pop(k, None); txt = f'판매 {n} +{BOXP[n]}(내용물 1개 남김)'; log(txt)
+    open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + txt + '\n'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC ' + txt + '\n'); return True
 
 
 def mat_lv(n):  # 코디 19:5x: 건설 재료 이름 → (계열 0 목재 / 1 볼트, 레벨). 재료 아니면 None
@@ -1395,6 +1440,7 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     BUILD['at'] = time.time()
     if c and BUILD.get('need') and int(c[0]) >= BUILD['need'] and time.time() - getattr(main, 'lvb_at', 0) > 300: main.lvb_at = time.time(); level_check(im); main.post_build = True  # 코디 16:4x: 레벨 링=건설 기준 가설 — 건설 직전 링 %
     if ORDER.get('all') and (not c or int(c[0]) < BUILD['need']) and not BUILD.get('reread') and not (BUILD.get('mat_short') and (BUILD.get('mat_chk') or time.time() - BUILD.get('mat_at', 0) > 1800)): return False  # 코디 19:5x: 재료 Lv5 를 만들었거나 30분 지나면 코인이 모자라도 창을 열어 재료 칸 다시 읽기  # 코디 00:2x: 건설 직후엔 의뢰 카드가 있어도 창을 한 번 열어 새 필요량 판독  # 21:5x: 재시작 후 기본값 45 가 실제 필요(35)보다 커서 9분 교착 → 의뢰 카드 없으면 코인 수 무관하게 창 열어 초록 칸으로 판정
+    if c and BUILD.get('need') and int(c[0]) < 0.9 * BUILD['need'] and not BUILD.get('mat_chk') and not BUILD.get('built') and time.time() - BUILD.get('mat_at', 0) < 1800: return False  # 코디 22:3x: 코인 92/650 인데 2분마다 창을 열던 것 → 90% 이상·재료 완성·건설 직후·30분마다만
     sh('input tap 110 430'); time.sleep(2.5); im2 = shot(None)  # 원본 screencap(스트림 JPEG 은 '133/425' 를 못 읽음)
     m = read_need(im2) if im2 is not None else None  # 코디 20:5x: '133/425' 를 '45' 로 읽음 → 3배 확대 판독 + 이전 필요량보다 작으면 재판독
     if m and not need_ok(int(m.group(1)), int(m.group(2)), int(c[0]) if c else None): log('build need misread, ignored', m.group(0), 'last', BUILD.get('last_need'), 'built', BUILD.get('built')); m = None
@@ -1609,6 +1655,9 @@ def sell(im):  # 주문 카드 '팔기' 노란 버튼(왼쪽 위 손님 영역)
     h = cv2.cvtColor(im[150:1000, 180:2160], cv2.COLOR_BGR2HSV)  # 코디 07:5x: 카드가 x 2,150 까지 밀림(출석 상자·왕관 금색 x 2,170~ 은 제외)  # 코디 01:3x: 카드 줄 전체(둘째·셋째 카드 '팔기!'를 00:15부터 못 봤음 — x 620 까지만 찾았음)
     m = cv2.inRange(h, (20, 160, 200), (34, 255, 255))
     cs = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0] if 2500 < cv2.contourArea(c) < 30000]
+    def hc_(c):  # 카드 머리줄 코인
+        x, y, w, hh = cv2.boundingRect(c); priceguard._cache.clear(); d = re.findall(r'\d+', ocr(im, 180 + x + w // 2 + 20, 362, 120, 26) or ''); return int(d[-1]) if d else 0
+    if len(cs) > 1: cs.sort(key=lambda c: -hc_(c))  # 코디 22:0x: 오렌지+가지 카드가 +75·+29 둘 → 코인 큰 카드부터 납품
     for c in cs:
         x, y, w, hh = cv2.boundingRect(c)
         cx, cy = 180 + x + w // 2, 150 + y + hh // 2
@@ -1715,7 +1764,7 @@ def main(dur):
         if on_board(im) and time.strftime('%H') == '23' and disney_turn(): continue  # 코디 08:0x: 그날 Disney 출석 턴을 못 했으면 23시에 1회
         if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
         if on_board(im) and gem_plan(): continue
-        if on_board(im) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
+        if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
@@ -1746,11 +1795,11 @@ def main(dur):
             main.pss_at = time.time()
             if mc_recycle(early=True): continue  # 코디 14:2x: 에너지 <5(할 일 없음) + PSS 1500MB 넘으면 선제 재시작
         if on_board(im) and LITE['until'] < time.time() and build_check(im): continue
-        if on_board(im) and int(time.strftime('%H')) >= 8 and memo_turn(): continue
+        if on_board(im) and not getattr(main, 'side_off', False) and int(time.strftime('%H')) >= 8 and memo_turn(): continue
         if not hasattr(main, 'lvx_at'): main.lvx_at = time.time() - 540  # 기동 1분 뒤 첫 판독(기본값을 매번 다시 계산하면 영원히 안 돎)
         if on_board(im) and calm and time.time() - main.lvx_at > 600: main.lvx_at = time.time(); level_check(im); continue
         if not hasattr(main, 'isl_at'): main.isl_at = time.time() - 1500  # 기동 5분 뒤 첫 섬 수령(10:3x 이후 같은 버그로 한 번도 안 돌았음)
-        if on_board(im) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
+        if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.isl_at > 1800: main.isl_at = time.time(); island_collect(); continue  # 코디 10:3x: 30분마다 섬 생산 보상(무료 에너지)
         rb = im[390:480, 210:330].reshape(-1, 3)
         if on_board(im) and getattr(main, 'free_last', 0) >= 6 and time.time() - getattr(main, 'rb_at', 0) > 60 and ((rb[:, 0] < 150) & (rb[:, 1] > 180) & (rb[:, 2] > 230)).mean() > 0.3:  # 20:3x 건설 보상 상자(노란 칸, 카드 왼쪽) → 탭해서 판에 받기
             sh('input tap 270 436'); main.rb_at = time.time(); log('reward box tap'); time.sleep(2); continue
@@ -1800,7 +1849,9 @@ def main(dur):
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
-        if any(BANK.search(GNAME.get(k) or '') and BANKX.get(k, 0) < time.time() for k in GENS) and sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1]) >= 3 and bank_turn(named): continue
+        side_ = (getattr(main, 'en_last', 0) or 0) < (60 if getattr(main, 'side_off', False) else 80); main.side_off = not side_  # 코디 22:3x: 에너지 80 이상이면 생산·합치기 먼저, 60 아래로 내려가면 다시 허용
+        if side_ and on_board(im) and box_turn(named, sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1])): continue
+        if side_ and any(BANK.search(GNAME.get(k) or '') and BANKX.get(k, 0) < time.time() for k in GENS) and sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1]) >= 3 and bank_turn(named): continue
         cn_ = lambda n: canon(n) if (' ' in canon(n) or ' ' not in n.strip()) else n  # 코디 14:1x: '초콜렛 S'(볼·집 오독)가 한 단어 '초콜릿'(Lv9)으로 붙어 '모자람 없음' → 두 단어 이름은 한 단어 품목으로 안 붙임
         def lock_(k):  # 코디 19:0x: 돌무더기에 잠긴 회색 칸((6,7) 오렌지)은 납품에 못 씀 → 보유로 안 셈(합치기 대상으로는 그대로). 실측: 잠긴 16칸 돌 ≥0.34·채도 ≤0.04, 열린 44칸 돌 ≤0.23
             x_, y_ = XS[k[0]], YS[k[1]]; rb = cv2.inRange(cv2.cvtColor(im[y_ + 28:y_ + 56, x_ - 50:x_ + 50], cv2.COLOR_BGR2HSV), (10, 70, 150), (22, 150, 245)).mean() / 255
@@ -1856,7 +1907,11 @@ def main(dur):
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
             if fk_ and time.time() - getattr(main, 'fc_t', 0) < 600 and any(key_(i) == fk_ for i in pool): best = [i for i in pool if key_(i) == fk_]  # 코디 05:0x: 한 카드에 최소 10분 고정(대파↔나사 사탕 왕복 금지)
-            elif best and key_(best[0]) != fk_: main.fc_key = key_(best[0]); main.fc_t = time.time()
+            elif fk_ and best and key_(best[0]) != fk_ and (cur_ := [i for i in pool if key_(i) == fk_]) and (sc_(best[0]) < 1.5 * max(sc_(i) for i in cur_) or time.time() - getattr(main, 'fc_bad', 0) < 60):  # 코디 22:0x: 막 합친 레몬 이름을 아직 안 읽은 순간 오렌지 점수가 떨어져 초콜릿으로 갈아탐(21:54) → 1.5배 넘게 좋고 1분 뒤에도 그럴 때만 바꿈
+                if sc_(best[0]) < 1.5 * max(sc_(i) for i in cur_): main.fc_bad = 0
+                best = sorted(cur_, key=lambda i: -sc_(i))[:1]
+            elif fk_ and best and key_(best[0]) != fk_ and cur_ and not getattr(main, 'fc_bad', 0): main.fc_bad = time.time(); best = sorted(cur_, key=lambda i: -sc_(i))[:1]
+            elif best and key_(best[0]) != fk_: main.fc_bad = 0; main.fc_key = key_(best[0]); main.fc_t = time.time()
             main.fscore = sc_(best[0]) if best else 0
             if time.time() - getattr(main, 'cardlog_at', 0) > 600:  # 코디 05:0x: 카드별 품목·모자란 것·코인 한 줄(10분마다)
                 main.cardlog_at = time.time(); co_ = ORDER.get('coins') or []
@@ -1884,7 +1939,7 @@ def main(dur):
                 cn_ = canon(n); ci_ = next((i for i, ch in enumerate(CHAINS) if cn_ in ch), None)
                 if ci_ is not None and CHAINS[ci_].index(cn_) + 1 < len(CHAINS[ci_]): PENDING[kb] = (ci_, CHAINS[ci_].index(cn_) + 2); PROBED.pop(kb, None); NAMES.pop(kb, None)
             if moved and (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
-            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
+            main.nmerge = getattr(main, 'nmerge', 0) + (1 if moved else 0); moved and bump('merges'); log('merge', n, ka, '->', kb, 'ok' if moved else 'no', 'total', main.nmerge); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
             if moved:
                 for k in (ka, kb): NAMES.pop(k, None); PROBED.pop(k, None)
             done = True; break
@@ -1956,7 +2011,7 @@ def main(dur):
             gcat = lambda k: '추억' if re.search(r'추억|억상자|역상자|리의', GNAME.get(k, '')) else '과일' if re.search(r'과일|채소|개소', GNAME.get(k, '')) else '스낵' if re.search(r'스낵|스택|스넥', GNAME.get(k, '')) else GNAME.get(k, '?')  # 코디 23:2x: 새 생산기 '해초'가 스낵으로 잡혀 스낵 몫 탭을 가져감
             gs = [k for k in gens if COOL.get(k, 0) < time.time()] or gens
             allw = {gen_for(o) for o in ORDER.get('all') or []} - {None}
-            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k_, '')) for k_ in set(gens) | {k_ for k_, v_ in BADG.items() if v_ > time.time() and k_ in GENS}) and time.time() - getattr(main, 'tbox_at', 0) > 120:  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
+            if BUILD.get('mat_short') and free >= 2 and not any(re.search(r'공구', GNAME.get(k_, '')) for k_ in set(gens) | {k_ for k_, v_ in BADG.items() if v_ > time.time() and k_ in GENS}) and time.time() - getattr(main, 'tbox_at', 0) > 120 and queue_tile(im):  # 코디 22:3x: 대기줄이 비면 그 자리에 크리스마스 이벤트 아이콘이 당겨져 와 이벤트 창을 열고 40초씩 멈춤 → 노란 칸일 때만  # 코디 15:3x: 공구 상자(12개) 다 쓰면 사라짐 → 왼쪽 위 주황 공구함(+N 보관, 무료)을 눌러 판에 새 상자
                 main.tbox_at = time.time(); main.tbox_n = getattr(main, 'tbox_n', 0) + 1; sh('input tap 270 430'); time.sleep(2.5); [PROBED.pop(k_, None) for k_ in list(PROBED) if k_ not in GENS]; log('toolbox: take new box from HUD stock'); open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '공구함에서 공구 상자 꺼냄(무료)\n'); continue
             if matg_ and en_now < th_:  # 에너지 부족 구간엔 공구 상자만 — 없으면 다른 생산기로 새지 않고 쉼
                 gs = [k for k in gs if re.search(r'공구', GNAME.get(k, ''))]
