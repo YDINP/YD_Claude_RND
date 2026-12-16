@@ -582,6 +582,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if ad_front():
         now_ = time.time(); popup.ad0 = popup.ad0 if now_ - getattr(popup, 'ad1', 0) < 30 else now_; popup.ad1 = now_
         log('popup: ad activity on top -> no tap', int(now_ - popup.ad0), 's')
+        if 'mergepeko' in (subprocess.run([ADB, 'shell', 'dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or ''): popup.ad0 = now_; return False  # 뒤로 키가 페코 창으로 가므로 페코 차례가 끝날 때까지 기다림
         if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
         if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
         return False  # 광고 화면에선 버튼 안 누름

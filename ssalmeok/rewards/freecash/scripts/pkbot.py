@@ -306,7 +306,11 @@ def att_btn(w):  # 매일매일 출석 창의 초록 '획득하기' 가운데 (�
     return None
 
 
+PROC0 = time.time()
+
+
 def turn(dur):
+    dur0 = dur
     for _ in range(6):  # 코디 03:48: MC 건설·납품 중이면 최대 2분 기다림
         if not mc_busy(): break
         time.sleep(20)
@@ -317,7 +321,8 @@ def turn(dur):
     try: me = int(open(T + 'mc_energy.txt').read().split()[0])
     except Exception: me = 99
     if me < 15: dur = max(dur, 280)  # 코디 10:12: MC 가 에너지 회복을 기다리는 구간이면 페코 차례를 길게(바깥 제한 360초 안)
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
+    end = min(time.time() + dur, PROC0 + max(290, dur0 + 60)); unk = 0;  # 12/16 14:48: 창 띄우기 75초 + 280초가 바깥 제한 360초를 넘어, 페코를 못 내리고 끊김
+    n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
     while (time.time() < end or (buy and time.time() < end + 30)) and not os.path.exists(T + 'pk.stop'):  # 12/16 13:22: 장식을 누른 직후 시간이 끝나 샀는지 확인 못 함 → 확인까지 하고 끝냄
         w = cap()
         if w is None: log('cap fail'); break
