@@ -1,0 +1,67 @@
+[
+ {
+  "cron": "17 15 * * *",
+  "recurring": true,
+  "prompt": "[쌀먹 플랫폼 매일] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. PowerShell 로 `& .\\ssalmeok\\run-lanes.ps1 platforms -Mode afternoon` 실행 후 receipts 의 terminal 로 탭 이름을 「플랫폼 매일 <M/D>」로 rename(한글은 PowerShell 에서). worker_done 이 오면 STATUS.md 레인 표에 platforms 행 갱신, 잔액 변화는 LEDGER.md, `git add ssalmeok/STATUS.md ssalmeok/LEDGER.md ssalmeok/rewards/daily` 커밋·푸시. 사용자에겐 새 좌담회·고단가 설문·연속 출석 위험만 한두 줄."
+ },
+ {
+  "cron": "7 21 * * *",
+  "recurring": true,
+  "prompt": "[쌀먹 저녁 포인트] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. `powershell -NoProfile -File ssalmeok/run-lanes.ps1 naver-points -Mode evening` 실행 → 영수증 확인 → 턴 종료. 워커 worker_done 오면 적립액을 ssalmeok/LEDGER.md·STATUS.md에 반영하고 2줄 보고."
+ },
+ {
+  "cron": "7 9 * * *",
+  "recurring": true,
+  "prompt": "[쌀먹 아침 오케스트레이션] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. ssalmeok/README.md 「하루 흐름」대로 코디네이터로 진행해.\n1) `git merge --ff-only main` 으로 다른 세션 커밋을 받아온다(실패하면 멈추고 보고).\n2) ssalmeok/STATUS.md 게이트 표를 읽고, 사용자 결정이 필요한 항목은 보고 끝에 한 번에 묻는다.\n3) 9301 크롬(`curl -s -m 5 http://127.0.0.1:9301/json/version`)이 죽었으면 `powershell -NoProfile -File D:/park/YD_Claude_RND/tools/agent-browser/agent-chrome.ps1 -Name contest` 로 띄운 뒤 `powershell -NoProfile -File ssalmeok/run-lanes.ps1 naver-points,contests -Group \"아침 레인 {MD}\"` 실행 → 영수증에서 레인별 dispatch와 `group tab:` 핸들 확인 → 턴 종료 (Orca가 워커 보고로 깨움). life-channel(핫딜·유용정보)은 12/12 사용자 지시로 중지 — 넣지 않는다. events 레인은 STATUS G1(이벤트하우스 로봇 확인)이 풀린 뒤에만 넣는다.\n4) 워커 question은 ssalmeok/RULES.md 로 답할 수 있으면 reply, 되돌릴 수 없는 일(제출·발송·동의·가입·출금)은 사용자에게 묻는다. worker_done 받을 때마다 STATUS.md·LEDGER.md 갱신. 워커에게 큰 파일에 넓은 정규식 grep 금지(12/12 4.7GB 메모리 폭주).\n5) 전원 완료되면 `orca terminal close --environment local --terminal <group tab 핸들> --tab` 으로 그룹 탭을 닫고, 레인별 3줄 보고, `git add ssalmeok` 후 커밋 `chore(ssalmeok): M/D 하루 정리`."
+ },
+ {
+  "cron": "23 13 * * *",
+  "recurring": true,
+  "prompt": "[쌀먹 이벤트 매일] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. PowerShell 로 `& .\\ssalmeok\\run-lanes.ps1 events` 실행(레인 명세 ssalmeok/lanes/events.md — 피클 벤치마크 추가분 포함). worker_done 오면 STATUS.md events 행 갱신, 응모 건수·게이트(제출·가입·의견 설문)를 사용자에게 한두 줄로 묻고 커밋·푸시. 코디 터미널 term_e3d8025c-e7e9-4be0-9596-1c580967c59b."
+ },
+ {
+  "cron": "*/10 8-23 * * *",
+  "recurring": true,
+  "prompt": "[태블릿 감시·고도화 10분] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. 직접 조작은 하지 않고, 개선 지시는 태블릿 세션에 send 한다. ★사용자 지시(12/9 23:2x): «계속 고도화하고 체크하라» — 매 회차 «더 빨리·더 많이 벌 수 있는 개선 1개»를 찾아 지시한다.\n1. 실시간 움직임: `D:/Temp/freecash-work/motion.json`(motionwatch.py 2초 갱신). at 이 1분 넘게 멈췄으면 `python ssalmeok/rewards/freecash/scripts/motionwatch.py` 를 run_in_background 로 재기동. static_s>120 칸이 있거나 change_pct 가 계속 2% 미만인 칸이 있으면 `D:/Temp/freecash-work/<t1|t2>/sheet.jpg` 를 Read 해서 원인 확인.\n2. 봇 실제 진행 속도: `D:/Temp/freecash-work/t1/mc_state.txt`·최신 mc_r*.log·`t2/decision.log`·`t2/gmbot.log` 에서 최근 10분 행동·코인. 대기·hb 만 반복되면 정체. 태블릿1 배터리(`adb -s 100.84.16.7:45045 shell dumpsys battery`).\n2-1. ★메모리 회수 복구(12/10 사용자 지시): PC 여유 메모리(GB)와 python 봇 프로세스(mcbot·gmbot·stall-watch·motionwatch 등) 생존 확인. 봇 로그가 6분 넘게 멈췄거나 프로세스가 없으면 여유 6GB 이상일 때 해당 태블릿 세션에 «같은 인자로 재시작·게임 꺼졌으면 am start(광고 중 아닐 때, force-stop 금지)» 를 send. 6GB 미만 3회 연속이면 메모리 큰 프로세스 상위를 사용자에게. PC 재부팅(LastBootUpTime 최근)이면 adb 재연결(태블릿1 adb connect 100.84.16.7:45045, 태블릿2 adb -P 5038 connect 100.109.44.12:<포트, 안 되면 30000~50000 스캔>) 후 두 세션에 복구 지시.\n3. 개선 지시(매 회차 1개 이상, 같은 지시 진행 중이면 생략 가능): 결제·유료·광고·보석 금지. 전송은 `orca orchestration send --to dispatch:ctx_b1d44aeafb86`(태블릿1 MC·Disney, term_0f704244) / `dispatch:ctx_dd30554e86f2`(태블릿2 고블린, term_3bc56a4a), run run_2d3cb95ed3fb, 코디 터미널 term_7a7499fa-24eb-44cc-8ccb-22bf5629cde4. 디스패치가 끝났으면 같은 주소로 보내면 후속 태스크가 됨.\n4. 이전 회차 지시의 효과를 D:/Temp/claude/s/980623775948/scratchpad/monitor-last.md 첫 줄에 덮어쓰기(지시 이력 3줄 유지). 게임 마일스톤은 ssalmeok/dashboard/timeline.md 에 한 줄. 사용자에겐 세션 무응답·배터리 10% 미만·마감 위험·첫 출금 잠금 해제·눈에 띄는 속도 개선·메모리 복구 실패만 짧게.\n(주기: 08~23시 10분마다. 00~07시는 1시간마다 별도 cron)"
+ },
+ {
+  "cron": "52 * * * *",
+  "recurring": true,
+  "prompt": "[태블릿 최적화·고도화 1시간] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. 읽기 위주, 지시는 send 로.\n1. 수익률 표: `D:/Temp/freecash-work/t1/mc_state.txt`·`t1/progress.log`·`ssalmeok/rewards/tablet2/progress.log`·두 decision.log·ssalmeok/dashboard/targets.json 으로 게임별 기대 원/시간과 마감 여유를 `D:/Temp/claude/s/980623775948/scratchpad/yield.md` 에 덮어쓴다(최근 1시간 속도·감속률, 보수적 남은 시간, 지난 시간 대비 변화).\n2. 효율 결정: 태블릿별 한계 원/시간이 가장 낮거나 마감 놓칠 게임 1개 → 유지/축소/교체 결정, 조정 1가지를 send(태블릿1 MC `dispatch:ctx_b1d44aeafb86`, 태블릿2 고블린 `dispatch:ctx_dd30554e86f2`, run run_2d3cb95ed3fb, 코디 term_7a7499fa-24eb-44cc-8ccb-22bf5629cde4). 같은 지시 진행 중이면 생략. 게임 결정은 사용자에게 묻지 말고 코디가 정함.\n3. 고도화 점검(02·05·08·11·14·17·20·23시대): 봇별 STALL 상위 3(오늘 로그만, 날짜 없는 옛 줄 제외), 반복이면 자동 처리 지시, 메모리(봇별 MB, 여유 GB).\n4. 결과 한 줄을 monitor-last.md 끝에 «최적화 HH:MM». 사용자에겐 교체·포기 결정, 첫 출금 잠금 해제, 큰 변화만 짧게."
+ },
+ {
+  "cron": "13 10 28 12 *",
+  "recurring": false,
+  "prompt": "[KDP 12/28 관문 평가] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. ssalmeok/research/15-productive-routes.md 의 기준 ASIN 3권 BSR 을 ego lite(로그인 안 된 공개 페이지)로 재측정하고, KDP Reports(ego lite 로그인 탭)에서 6권+P1vP2 30일 판매·KENP 확인, Ben_Claude 워크트리 aris/ventures/kdp-puzzles 의 12/21 단어찾기 개정판 결과와 비교. 판정: 판매 1건 이상 또는 기준 ASIN BSR 유지 → 큰 글씨 점잇기(ssalmeok/research/kdp8-proto 완성본) 출간 진행(광고비 0, AI 표기 예), 아니면 8/19 동결 유지. 결과를 문서·timeline 에 남기고 사용자에게 한 줄."
+ },
+ {
+  "cron": "23 9 * * *",
+  "recurring": true,
+  "prompt": "[Freecash 스트릭 상자 매일] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. `cd D:/Temp && \"C:/Program Files/Citro Labs/ego lite/Application/0.6.5.30/ego-browser.exe\" nodejs < \"C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹/ssalmeok/rewards/fc-streak-claim.mjs\"` 1회 실행. 결과(잔액 전후)를 ssalmeok/LEDGER.md 한 줄·dashboard/targets.json Freecash 값 갱신. 실패(NO_STREAK·NO_BUTTON 외 오류)면 다음 날 재시도, 사용자 보고는 ₩25,000 첫 출금 도달 시만."
+ },
+ {
+  "cron": "22 0-7 * * *",
+  "recurring": true,
+  "prompt": "[태블릿 감시·고도화 새벽 1시간] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. 10분 감시와 같은 절차를 1회: motion.json·t1/mc_state.txt·t2/decision.log·배터리·PC 여유 메모리·봇 생존(PC 재부팅이면 adb 재연결+복구 지시). 정체·프로세스 없음이면 태블릿1 MC `dispatch:ctx_b1d44aeafb86` / 태블릿2 고블린 `dispatch:ctx_dd30554e86f2` 로 재시작 지시(orca orchestration send, run run_2d3cb95ed3fb, 코디 term_7a7499fa-24eb-44cc-8ccb-22bf5629cde4). 개선 지시는 1개만(돈 되는 방향). monitor-last.md 첫 줄 갱신. 사용자에겐 무응답·배터리 10% 미만·메모리 복구 실패만."
+ },
+ {
+  "cron": "43 12,19 * * *",
+  "recurring": true,
+  "prompt": "[엠브레인 새 설문 탭 모으기] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. ego lite Gmail(parkkb10)에서 'from:(panelpower.net OR panel.co.kr OR embrain.com) newer_than:1d' 검색, 새 설문 초대가 있으면 '엠브레인 MMDD' 작업 공간에 메일의 '조사 참여하기' 링크 페이지를 탭으로 열고 handOff, 사용자에게 한 줄(건수·적립금·마감). 설문 응답은 하지 말 것(약관상 AI 대리 응답 금지). 새 메일 없으면 보고 없음."
+ },
+ {
+  "cron": "17 10 * * *",
+  "recurring": true,
+  "prompt": "[KDP 14일 추적 일일] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. 12/28 까지만(이후 실행되면 CronDelete). (1) `cd D:/Temp && \"C:/Program Files/Citro Labs/ego lite/Application/0.6.5.30/ego-browser.exe\" nodejs < \"C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹/ssalmeok/research/kdp9-proto/measure/track_daily.mjs\"` 실행(약 4분, run_in_background 후 결과 확인) (2) ssalmeok/research/15-productive-routes.md 7-1절 기준 ASIN 3권(B0HB51J6PV, B0G24LB9YG, B0HCMS28JT) BSR 도 로그인 안 된 공개 페이지로 재서 같은 표에 날짜 행 추가 (3) 우리 6권 중 BSR 이 처음 생기거나 리뷰가 생기면(=첫 판매 신호) 사용자에게 한 줄. 커밋. 그 외 보고 없음."
+ },
+ {
+  "cron": "13 11 * * *",
+  "recurring": true,
+  "prompt": "[생산 판매처 심사 확인 매일] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. ego lite(로그인 세션)로: (1) Adobe Stock contributor 'In review/Not accepted/Approved' 수 확인 — 결과가 나왔으면 통과율·거절 사유를 ssalmeok/research/19-production-automation.md 9절에 기록하고, 통과율 50% 이상이면 2차 30개 업로드·제출을 워커(dispatch:ctx_593af7156b64)에 지시, 낮으면 거절 사유 반영 지시. 첫 승인 시 Freepik(Magnific) 신청서 소개 문구를 포트폴리오 URL 과 함께 준비해 사용자 할 일로. (2) Gmail(parkkb10)에서 Merch on Demand 승인/거절, LINE Creators 심사 결과, Apify 메일 확인 → 승인이면 해당 다음 단계 워커 지시(Merch 승인 → 티셔츠 10장 등록). (3) 변화가 있으면 timeline 한 줄 + 사용자에게 한 줄. 없으면 보고 없음."
+ },
+ {
+  "cron": "47 8 * * *",
+  "recurring": true,
+  "prompt": "[응모 결과 매일 확인] 작업 폴더 C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹. `bash tools/events/results_check.sh` 를 run_in_background 로 실행 후 결과 확인. 새 입상(🎉)이 있으면 사용자에게 한 줄(이름·경품·수령 절차), 탈락·대기 변화는 보고 없음(09:00 아침 리포트에 자동 반영). reports/공모전/results.json 변경분 커밋."
+ }
+]
