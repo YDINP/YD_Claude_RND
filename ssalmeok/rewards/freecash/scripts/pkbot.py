@@ -45,8 +45,14 @@ def ad_any(): return 'YES' in adb('shell', AG + 'ag && echo YES').decode('utf-8'
 
 def clear_ad():  # 광고가 떠 있는 동안 페코는 아무것도 안 누름. MC 광고면 MC 를 앞으로 내 MC 봇이 닫게 하고(뒤로 키가 페코로 가지 않게), 닫히면 페코 창을 다시 띄움
     t0 = time.time(); own = adcheck.front(only='mergepeko'); log('ad: wait', 'peko' if own else 'mc'); back = 0
-    if not own: adb('shell', f'am start -n {MCACT}')
-    while time.time() - t0 < 75 and ad_any():
+    if not own: adb('shell', f'input keyevent 3; sleep 2; am start --windowingMode 1 -n {MCACT}')  # 페코 창을 홈으로 치워야 뒤로 키가 MC 광고로 감.  12/16 18:47: am start -n 은 광고를 1~2초 가렸다 다시 띄워 '닫힘'으로 오인, 1분 넘게 되풀이 → 작업을 그대로 앞으로
+    clean = 0
+    while time.time() - t0 < (75 if own else 250):  # MC 광고는 MC 봇의 순서(3분 홈 왕복)까지 기다림
+        if ad_any(): clean = 0
+        else:
+            clean = clean or time.time()
+            if time.time() - clean >= 5: break  # 5초 연속 없어야 닫힌 것
+            time.sleep(1); continue
         if own and time.time() - t0 > 8 and time.time() - back > 6: back = time.time(); adb('shell', 'input keyevent 4')
         time.sleep(2)
     ok = not ad_any(); log('ad: closed' if ok else 'ad: still open', f'{time.time() - t0:.0f}s')

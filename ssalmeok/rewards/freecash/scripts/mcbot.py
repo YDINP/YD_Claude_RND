@@ -43,7 +43,18 @@ import adcheck; AD_SH = adcheck.SH  # 12/16 17:0x: 광고 이름 목록 → 게�
 
 
 def ad_front():
-    return adcheck.front(ADB)
+    r = adcheck.front(ADB)
+    if r: ad_front.at = time.time()
+    return r
+
+
+def ad_x(im):  # 12/16 18:53: 뒤로 키·홈 왕복으로 안 닫힌 광고가 모서리의 공식 닫기(×) 1번으로 닫힘. 위쪽 좌우 모서리에서 또렷할 때만, 근처(200px)에 색 있는 단추가 있으면 안 누름
+    t = cv2.cvtColor(cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'ad_x.png'), np.uint8), 1), cv2.COLOR_BGR2GRAY)
+    for x0, x1 in ((2560, 2944), (0, 384)):
+        g = cv2.cvtColor(im[0:300, x0:x1], cv2.COLOR_BGR2GRAY); _, v, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(g, t, cv2.TM_CCOEFF_NORMED))
+        if v < 0.85: continue
+        cx, cy = x0 + x + 30, y + 30; near = cv2.cvtColor(im[max(0, cy - 200):cy + 200, max(0, cx - 200):cx + 200], cv2.COLOR_BGR2HSV)
+        if ((near[..., 1] > 130) & (near[..., 2] > 130)).mean() < 0.05: return cx, cy
 
 
 def sh(c):
@@ -57,10 +68,11 @@ def sh(c):
     if tp_ and PKW[0] <= int(tp_.group(1)) < PKW[2] and PKW[1] <= int(tp_.group(2)) < PKW[3] and os.path.exists(T + 'pk.win'): log('skip tap inside side window', c[:24]); return
     if c.startswith('input') and locked():
         log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 코디 13:3x: 헌터W 라운드가 앞에 올라온 순간 MC 봇의 BACK·탭이 헌터W 로 가서 '종료하시겠습니까' 창
+    if tp_ and time.time() - getattr(ad_front, 'at', 0) < 5: log('ad just seen -> tap refused', c[:24]); return  # 12/16 18:46: 광고가 1~2초 가려진 틈에 탭 3번이 나감
     if tp_:  # 12/16 12:41: 흰 광고 화면을 판으로 보고 카드 자리를 누름 → 광고·스토어가 앞이면 태블릿 안에서 탭을 버림
         try: r_ = subprocess.run([ADB, 'shell', f"{AD_SH} && echo BLOCKED || {{ {c}; }}"], capture_output=True, text=True, timeout=30).stdout or ''
         except subprocess.TimeoutExpired: r_ = ''; log('adb tap timeout')
-        if 'BLOCKED' in r_: sh.blocked = time.time(); log('ad in front -> tap refused', c[:24])
+        if 'BLOCKED' in r_: sh.blocked = ad_front.at = time.time(); log('ad in front -> tap refused', c[:24])
         c = 'true'
     try: subprocess.run([ADB, 'shell', c], timeout=30)
     except subprocess.TimeoutExpired: log('adb timeout', c[:30])  # 코디 12:0x: 11:55 adb 탭 30초 초과로 r91 이 죽음 → 이번 탭만 건너뜀
@@ -513,9 +525,13 @@ def prod_done(im):  # 섬 말풍선의 '생산 완료' 글자 자리 → 누를 
 
 def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨 링 파란 호 비율 = 다음 레벨 진척 → mc_state 'lvxp NN%', 레벨 안 경과시간/진척으로 h/Lv 실측. 칭찬 스티커 '모두 모았어요'면 선물 받기(무료)
     import math
-    if re.search(r'모두|모았', ocr(im, 2634, 213, 150, 40) or '') or (cv2.inRange(cv2.cvtColor(im[190:235, 2545:2715], cv2.COLOR_BGR2HSV), (68, 110, 170), (84, 255, 255)) > 0).mean() > 0.45:
-        sh('input tap 2755 152'); time.sleep(3); sh('input tap 1471 1355'); time.sleep(4); log('sticker gift 받기')
-        open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + '칭찬 스티커 4/4 선물 받기(무료)\n')
+    d_ = im[95:135, 2775:2810].astype(int)  # 12/16 18:29: 초록 글씨표가 숨어 있을 때가 있어 12/15 23:39 뒤로 선물(라임1·키위2·포도3 ≈ 에너지 100어치)을 못 받음 → 배지의 빨간 점도 봄
+    if ((d_[..., 2] > 200) & (d_[..., 1] < 100) & (d_[..., 0] < 120)).mean() > 0.1 or re.search(r'모두|모았', ocr(im, 2634, 213, 150, 40) or ''):
+        sh('input tap 2755 152'); time.sleep(3); im1 = shot(None)
+        if im1 is not None and re.search(r'스티커|칭찬', ocr(im1, 1470, 334, 320, 50) or '') and re.search(r'받', ocr(im1, 1471, 1355, 120, 45) or ''):
+            sh('input tap 1471 1355'); time.sleep(5); log('sticker gift 받기')
+            open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + '칭찬 스티커 5/5 선물 받기(무료)\n')
+        else: sh('input keyevent 4'); time.sleep(2); log('sticker window: no 받기 -> BACK')
     sh('input tap 85 79'); time.sleep(2.5); im2 = shot(fresh=None)  # 16:4x: 스트림 프레임은 색이 달라 40%(원본 57%) — 원본 screencap 으로
     if im2 is None or not re.search(r'프로', ocr(im2, 1470, 195, 200, 50) or ''): sh('input keyevent 4'); time.sleep(1.5); return
     hsv = cv2.cvtColor(im2, cv2.COLOR_BGR2HSV); hit = 0
@@ -530,17 +546,63 @@ def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨
     main.lvxp = pct; open(T + 'mc_lvxp.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {pct}%\n'); log('level progress', pct, '%')
 
 
+GIFTS = (('할아버지', (82, 1030), (134, 986), (1470, 122), r'할아|부탁', (1310, 1470), (800, 1500), (1904, 122)),  # 출석: 흰 '기본 보상' 열만(노란 '특별 보상'은 유료)
+         ('모모', (80, 868), (134, 800), (1470, 90), r'성장|모모', (1120, 1306), (930, 1840), (2876, 88)))  # 성장하기: 왼쪽 '보상' 열만(오른쪽 패스 ₩9,900)
+
+
+def red_dot(im, x, y): r = im[y - 24:y + 25, x - 24:x + 25].astype(int); return ((r[..., 2] > 225) & (r[..., 1] < 165) & (r[..., 0] < 165)).mean() > 0.2
+
+
+def free_btn(im, xr, yr):  # 무료 열 안의 초록 '받기' 버튼 가운데. 열 밖으로 나가는 덩어리·다른 글자는 제외
+    m = cv2.inRange(cv2.cvtColor(im[yr[0]:yr[1], xr[0]:xr[1]], cv2.COLOR_BGR2HSV), (30, 90, 120), (48, 255, 255))
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c)
+        if 120 < w < 200 and 40 < h < 85:
+            cx, cy = xr[0] + x + w // 2, yr[0] + y + h // 2  # 짧은 '받기' 글자는 OCR 이 못 읽음(저장 화면 시험) → 열·색·크기로 판정, 값 글자가 보이면 제외
+            if not GEM_BAD.search(ocr(im, cx, cy, 160, 60) or ''): return cx, cy
+
+
+def got_btn(im):  # 획득·단계 도달 연출: 화면이 어둡고 가운데 아래에 큰 청록·초록 단추 하나
+    if im[700, 300].max() > 90 or im[1700, 2500].max() > 110: return None
+    m = cv2.inRange(cv2.cvtColor(im[1400:1700, 1150:1800], cv2.COLOR_BGR2HSV), (33, 90, 150), (95, 255, 255))
+    for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c); cx, cy = 1150 + x + w // 2, 1400 + y + h // 2
+        if 380 < w < 560 and 130 < h < 220 and abs(cx - 1471) < 30 and not GEM_BAD.search(ocr(im, cx, cy, 260, 80) or ''): return cx, cy
+
+
+def island_gifts():  # 12/16 18:4x: 섬 왼쪽 아이콘에 빨간 점이 있을 때만 매일 무료 보상 받기(유료 열은 좌표로 제외)
+    for name, icon, dot, ttl, pat, xr, yr, close in GIFTS:
+        im = shot(None)
+        if im is None or ad_front() or not red_dot(im, *dot): continue
+        sh(f'input tap {icon[0]} {icon[1]}'); time.sleep(3); got = 0
+        for _ in range(8):
+            im = shot(None)
+            if im is None or ad_front(): return
+            g_ = got_btn(im)
+            if g_: sh(f'input tap {g_[0]} {g_[1]}'); time.sleep(2.5); continue
+            if not re.search(pat, ocr(im, *ttl, 260, 45) or ''): break
+            b = free_btn(im, xr, yr)
+            if not b: break
+            sh(f'input tap {b[0]} {b[1]}'); got += 1; time.sleep(3.5)
+        im = shot(None)
+        if im is not None and re.search(pat, ocr(im, *ttl, 260, 45) or ''): sh(f'input tap {close[0]} {close[1]}'); time.sleep(2.5)
+        log('island gift', name, got)
+        if got: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'{name} 무료 보상 받기 {got}개\n')
+
+
 def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완료' 말풍선 → '생산 보상' 왼쪽 '받기'(무료)만, '두 배 받기'(광고) 금지 → 판 복귀
     sh('input tap 2840 1724'); time.sleep(3.5); n = 0
-    for i_ in range(6):
+    for i_ in range(9):
         im = shot(None)
         if im is None or ad_front(): break
         if re.search(r'패키지|가득한', ocr(im, 1470, 300, 500, 70) or ''): sh('input tap 1870 300'); time.sleep(2); continue  # 섬 들어갈 때 뜨는 유료 패키지 창(₩4,900)은 X(빨간 등대를 X 로 오인하지 않게 위치 고정)
         bb = prod_done(im)
         if not bb and i_ == 0: sh('input swipe 1700 1500 900 850 700'); time.sleep(2); continue  # 새 섬이 먼저 보이면 본섬 쪽으로 끌기
+        if not bb and i_ < 6 and not n: time.sleep(1.5); continue  # 12/16 18:44: 캐릭터 하트 말풍선이 '생산 완료' 글자를 가려 자주 놓침 → 비켜날 때까지 몇 번 더
         if not bb: break
         sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); im = shot(None)
         if im is not None and re.search(r'생산 *보상', ocr(im, 1470, 566, 200, 40) or ''): sh('input tap 1270 1120'); time.sleep(2.5); n += 1
+    island_gifts()
     sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
     im2 = shot(fresh=True); priceguard._cache.clear(); e_ = en_ocr(im2) if im2 is not None else []
     e0_ = getattr(main, 'en0', None); e1_ = int(e_[0]) if e_ else None
@@ -615,7 +677,13 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
             popup.adhome = popup.ad0; popup.adb = now_; log('ad: 3min -> HOME and back (no kill)')
             subprocess.run([ADB, 'shell', f'input keyevent 3; sleep 3; am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=40); time.sleep(3)
         elif act_ == 'stop':
-            popup.adstop = popup.ad0; txt = 'MC 전면 광고가 4분 넘게 안 닫힘(뒤로 키·홈 왕복 실패) → 봇이 손을 떼고 기다림, 종료·탭 안 함. 손 확인 필요'
+            popup.adstop = popup.ad0; im_ = shot(None); x_ = ad_x(im_) if im_ is not None else None
+            if im_ is not None: cv2.imwrite(T + time.strftime('ad_%m%d_%H%M.jpg'), cv2.resize(im_, (1472, 920)))
+            if x_:
+                subprocess.run([ADB, 'shell', f'input tap {x_[0]} {x_[1]}'], timeout=20); time.sleep(4); cl_ = not ad_front(); log('ad: official X once', x_, 'closed' if cl_ else 'still open')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 광고 4분 → 모서리 공식 닫기(×) 1번 {x_}: ' + ('닫힘' if cl_ else '안 닫힘') + '\n')
+                if cl_: return False
+            txt = 'MC 전면 광고가 4분 넘게 안 닫힘(뒤로 키·홈 왕복 실패) → 봇이 손을 떼고 기다림, 종료·탭 안 함. 손 확인 필요'
             log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ ' + txt + '\n'); subprocess.Popen(['bash', T + 'gem_notify.sh', txt, 'MC 광고가 안 닫혀 멈춤'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return False  # 광고 화면에선 버튼 안 누름
     if (fg_ := free_guide(im)):
