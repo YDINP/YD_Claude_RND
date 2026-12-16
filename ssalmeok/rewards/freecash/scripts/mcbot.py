@@ -654,7 +654,14 @@ def ad_step(age, since_back, homed, stopped):  # 코디 12/16 16:4x 규칙: 광�
     if stopped: return None
     if age > 240 and homed: return 'stop'
     if age > 180 and not homed: return 'home'
-    return 'back' if age > 8 and since_back >= 10 else None
+    lo, hi = (90, 150) if os.path.exists(T + 'ad_quiet.on') else (8, 70)  # 12/16 19:1x 시험: 뒤로 키가 닫기(×) 시간을 미루는지 — 파일이 있으면 처음 90초는 아무 키도 안 보냄
+    return 'back' if lo < age < hi and since_back >= 10 else None  # 12/16 19:0x 코디: 1분 안에 안 듣는 광고면 뒤로 키를 되풀이하지 않음
+
+
+def x_ready(hits, age):  # hits = 10초 간격 × 자리 목록(못 찾으면 None). 60초 넘고 마지막 3번이 같은 자리(8px)면 그 자리
+    h = hits[-3:]
+    if age < 60 or len(h) < 3 or None in h or any(abs(a[0] - h[0][0]) > 8 or abs(a[1] - h[0][1]) > 8 for a in h): return None
+    return h[-1]
 
 
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
@@ -672,12 +679,18 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=20); time.sleep(2); popup.pk1 = 0; popup.adb = now_  # 12/16 15:01 코디: 30초 뒤엔 어느 차례든 반드시 닫기 → MC(광고)를 앞으로 낸 뒤 뒤로 키
             subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: peko in front 25s -> MC front + BACK'); return False
         act_ = ad_step(now_ - popup.ad0, now_ - getattr(popup, 'adb', 0), getattr(popup, 'adhome', 0) == popup.ad0, getattr(popup, 'adstop', 0) == popup.ad0)
+        if getattr(popup, 'xh0', 0) != popup.ad0: popup.xh0 = popup.ad0; popup.xh = []; popup.xt = 0; popup.xdone = False
+        if now_ - popup.ad0 >= 35 and now_ - popup.xt >= 10 and not popup.xdone:
+            popup.xt = now_; r_ = shot(None); popup.xh.append(ad_x(r_) if r_ is not None else None); x_ = x_ready(popup.xh, time.time() - popup.ad0)
+            if x_:
+                popup.xdone = True; subprocess.run([ADB, 'shell', f'input tap {x_[0]} {x_[1]}'], timeout=20); time.sleep(4); cl_ = not ad_front(); log('ad: official X once (early)', x_, int(now_ - popup.ad0), 's', 'closed' if cl_ else 'still open')
+                open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'MC 광고 {int(now_ - popup.ad0)}초 → 공식 닫기(×) 1번 {x_}: ' + ('닫힘' if cl_ else '안 닫힘') + '\n'); return False
         if act_ == 'back': popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
         elif act_ == 'home':
             popup.adhome = popup.ad0; popup.adb = now_; log('ad: 3min -> HOME and back (no kill)')
             subprocess.run([ADB, 'shell', f'input keyevent 3; sleep 3; am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=40); time.sleep(3)
         elif act_ == 'stop':
-            popup.adstop = popup.ad0; im_ = shot(None); x_ = ad_x(im_) if im_ is not None else None
+            popup.adstop = popup.ad0; im_ = shot(None); x_ = ad_x(im_) if im_ is not None and not popup.xdone else None
             if im_ is not None: cv2.imwrite(T + time.strftime('ad_%m%d_%H%M.jpg'), cv2.resize(im_, (1472, 920)))
             if x_:
                 subprocess.run([ADB, 'shell', f'input tap {x_[0]} {x_[1]}'], timeout=20); time.sleep(4); cl_ = not ad_front(); log('ad: official X once', x_, 'closed' if cl_ else 'still open')
@@ -1015,7 +1028,7 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
         if lv and lv <= 5: return CHAINS[2][lv - 1]
         if re.search(r'초콜. *[집칩짐침]', n): return '초콜릿 칩 쿠키'
     if n.strip() == '파': return '대파'
-    if n.startswith('쮭'): return '레몬'  # 22:5x: 의뢰 창 제목 '레몬' 이 '쮭``은' 으로 읽혀 초콜릿 도넛으로 붙음
+    if n[:1] in ('쮭', '긶'): return '레몬'  # 12/16 19:06 '긶된' 도 초콜릿 도넛으로 붙어 스낵에 에너지 2 헛씀  # 22:5x: 의뢰 창 제목 '레몬' 이 '쮭``은' 으로 읽혀 초콜릿 도넛으로 붙음
     if '동가리' in n: return '물고기'
     if re.search(r'도넛|도너|[토도][넛넷]', n): return '초콜릿 도넛'  # 코디 21:3x: '도넛' 으로만 읽혀 Lv8 이 +7 에 팔림(21:19)
     if re.search(r'프레[첼칠질절]', n): return '프레첼'

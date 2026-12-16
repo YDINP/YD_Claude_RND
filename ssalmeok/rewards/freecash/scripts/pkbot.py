@@ -23,9 +23,10 @@ def adb(*a, t=40): return subprocess.run(['adb', *a], capture_output=True, timeo
 
 
 def cap():
-    for _ in range(3):
-        im = cv2.imdecode(np.frombuffer(adb('exec-out', 'screencap', '-p'), np.uint8), 1)
+    for _ in range(4):  # 12/16 21:54: 빈 화면 한 장에 차례가 죽음 → 다시 받기, 계속 비면 None(그 단계만 건너뜀)
+        b_ = adb('exec-out', 'screencap', '-p'); im = cv2.imdecode(np.frombuffer(b_, np.uint8), 1) if len(b_) > 1000 else None
         if im is not None and im.shape[:2] == (1840, 2944): return im[Y0:Y1, X0:X1].copy()
+        time.sleep(1)
     return None
 
 
@@ -102,12 +103,20 @@ def memfree():
     m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); return int(m.group(1)) // 1024 if m else 0
 
 
+def mc_stuck(): return os.path.exists(T + 'mc_stuck.on')  # MC 가 안 닫히는 광고에 막힌 동안: MC 를 앞으로 부르지 않고 홈 화면 위에서 페코만
+
+
 def park():  # 12/16 09:46 코디: 차례가 끝나면 홈으로 보내 백그라운드가 된 뒤 am kill(강제 중지 아님) → 여유 1,289 → 2,651MB. MC 는 4~5초만 화면에서 빠지고 안 죽음
+    if mc_stuck(): adb('shell', 'input keyevent 3'); time.sleep(1)
     if ad_any() and not clear_ad(): log('park skipped: ad still open (kill 금지)'); return
     a = memfree(); t0 = time.time(); edge()
-    adb('shell', f'input keyevent 3; sleep 2; am kill com.spcomes.mergepeko; sleep 1; am start -n {MCACT}', t=60); time.sleep(2); edge()
+    adb('shell', f'input keyevent 3; sleep 2; am kill com.spcomes.mergepeko; sleep 1' + ('' if mc_stuck() else f'; am start -n {MCACT}'), t=60); time.sleep(2); edge()
     if os.path.exists(T + 'pk.win'): os.remove(T + 'pk.win')  # 창이 없는 동안 MC 봇이 오른쪽도 보고 누르게
     log('park: free', a, '->', memfree(), 'MB', f'{time.time() - t0:.0f}s')
+
+
+def mc_hide():
+    if mc_stuck() and adcheck.front(only='puzzle.merge.camp'): adb('shell', 'input keyevent 3'); time.sleep(2); log('mc stuck -> HOME')
 
 
 def ensure_window():  # 숨었으면 작은 창으로 다시 띄움(여유 메모리 800MB 이상일 때만)
@@ -258,6 +267,40 @@ def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무�
     return None
 
 
+def mission_rows(w):  # '일일 미션' 창(어두운 배경)의 노란 '완료!' 줄 가운데들. 줄 전체가 단추(무료). 12/16: 글자 목록에 '완료' 가 없고 act 가 빈 곳을 먼저 눌러 창이 닫혀 저녁 내내 못 받음
+    if not re.search(r'미션', mc.ocr(w, 454, 266, 150, 40) or ''): return []
+    m = cv2.inRange(hsv(w[670:1150]), (18, 130, 215), (30, 255, 255)); r = []
+    for k in cv2.findContours(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, a, b = cv2.boundingRect(k)
+        if 540 < a < 680 and 55 < b < 110: r.append((x + a // 2, 670 + y + b // 2))
+    return r
+
+
+KEEP = re.compile(r'조각|기기|간식|상자|별|보석|에너지|시계|망치|가위|열쇠|생산|탭')
+
+
+def low_item(t):  # 정보줄 '요거트/Lv.1 : 합쳐서 …' → (이름, 레벨). 생산기 부품·재료·보상류는 제외
+    m = re.match(r'\s*([가-힣 ]{2,10})\s*/\s*[LlⅥVv1I|.\s]*?(\d+)\s*[:：]', t or '')
+    return (m.group(1).strip(), int(m.group(2))) if m and not KEEP.search(m.group(1)) else None
+
+
+def make_room(w, c, want=5):  # 빈칸 2 이하이고 합칠 짝이 없을 때: 값 6 이하·Lv2 이하 물건만 판매(골드). 이름과 값을 둘 다 읽었을 때만
+    sold = 0; keep = open(T + 'pk_keep.txt', encoding='utf-8').read().split() if os.path.exists(T + 'pk_keep.txt') else []  # 지금 주문에 쓰는 계열 이름
+    for k in [k for k, v in c.items() if v[0] == 'item']:
+        if sum(v[0] == 'empty' for v in c.values()) + sold >= want: break
+        if time.time() < make_room.no.get(k, 0): continue
+        if not tap_sh(f'input tap {X0 + CX[k[0]]} {Y0 + CY[k[1]]}'): break
+        time.sleep(1.2); w = cap()
+        if w is None or scene(w) != 'board': break
+        t = mc.ocr(w, 390, 1390, 260, 60) or ''; it = low_item(t); pr = mc.num_ocr(w, 685, 1345, 765, 1388)
+        if not it or it[1] > 2 or pr is None or pr > 6 or any(q in it[0] for q in keep): make_room.no[k] = time.time() + 1200; continue
+        g0 = nums(w)[1]; tap_sh(f'input tap {X0 + 712} {Y0 + 1419}'); time.sleep(1.4); w = cap(); ok = w is not None and board(w).get(k, ('?',))[0] == 'empty'
+        sold += ok; log('make room: sell', it, pr, 'gold', g0, 'ok' if ok else 'no')
+        if not ok: make_room.no[k] = time.time() + 1200
+    return sold
+make_room.no = {}
+
+
 def zone(w):  # 레벨이 돼서 열 수 있는 크림색 구역의 노란 '열기' 단추(무료, 보석 보상)
     for x, y in ((172, 462), (398, 462), (680, 462), (286, 1140), (680, 1140)):
         if min(yellow(w[y - 14:y + 14, x - 75:x - 45]), yellow(w[y - 14:y + 14, x + 45:x + 75])) > 0.6: return x, y  # 손가락 안내가 글자를 가려 색으로만
@@ -297,7 +340,8 @@ def chest(w, c):  # 보물상자: 잠겼으면 무료 시간 해제 시작, 풀�
         if '상자' not in t: return True
         if re.search(r'해제 *중', t): CHAT[k] = time.time() + 600; return True
         if re.search(r'[잠장]김', t):
-            if re.search(r'\d\d:\d\d', b) and '해제' in b: act([('t', 712, 1420)], 1.5); CHAT[k] = time.time() + 900; log('chest unlock start (free)')
+            bl_ = float((cv2.inRange(hsv(w2[1405:1440, 665:765]), (95, 90, 150), (112, 255, 255)) > 0).mean())  # 파란 단추 = 무료 타이머 시작(보석 단추는 초록·보석 그림)
+            if '해제' in b and bl_ > 0.25 and not re.search(r'중', b): tap_sh(f'input tap {X0 + 712} {Y0 + 1420}'); time.sleep(1.5); CHAT[k] = time.time() + 900; log('chest unlock start (free)')
             return True
         n = min(8, sum(x[0] == 'empty' for x in c.values()) - 2)
         if n > 0: act([('t', CX[k[0]], CY[k[1]])] * n, 0.6); CHAT[k] = 0; log('chest open tap', n)
@@ -349,12 +393,13 @@ def turn(dur):
     m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
     if free < 700: log('turn end', f'여유 {free}MB < 700 → 건너뜀'); return {}
     edge()
+    mc_hide()
     if not ensure_window(): log('turn end', 'no window'); return {}
     try: me = int(open(T + 'mc_energy.txt').read().split()[0])
     except Exception: me = 99
     if me < 15: dur = max(dur, 280)  # 코디 10:12: MC 가 에너지 회복을 기다리는 구간이면 페코 차례를 길게(바깥 제한 360초 안)
     end = min(time.time() + dur, PROC0 + max(290, dur0 + 60)); unk = 0;  # 12/16 14:48: 창 띄우기 75초 + 280초가 바깥 제한 360초를 넘어, 페코를 못 내리고 끊김
-    n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
+    roomed = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
     while (time.time() < end or (buy and time.time() < end + 30)) and not os.path.exists(T + 'pk.stop'):  # 12/16 13:22: 장식을 누른 직후 시간이 끝나 샀는지 확인 못 함 → 확인까지 하고 끝냄
         if ad_any():
             if not clear_ad(): break
@@ -392,6 +437,9 @@ def turn(dur):
             if '패스' in (mc.ocr(w, 454, 410, 180, 45) or '') and npass < 5: npass += 1; act([('t', 65, 1404)], 2); log('pass screen -> back arrow'); continue  # 패스 구매 버튼은 안 누름, 모르는 화면으로 안 셈
             ab = att_btn(w)
             if ab: tap_sh(f'input tap {X0 + ab[0]} {Y0 + ab[1]}'); time.sleep(2.5); log('attendance claim (free)', ab); unk += 1; continue  # 12/16 14:27: 무료 출석(보석 50)을 닫기만 하던 것. act 는 빈 곳을 먼저 눌러 창이 닫히므로 바로 누름
+            mr = mission_rows(w)
+            if mr and unk < 12: unk += 1; tap_sh(f'input tap {X0 + mr[0][0]} {Y0 + mr[0][1]}'); time.sleep(2.8); log('daily mission claim', mr[0]); continue
+            if re.search(r'미션', mc.ocr(w, 454, 266, 150, 40) or '') and unk < 12: unk += 1; tap_sh(f'input tap {X0 + 454} {Y0 + 1330}'); time.sleep(2); log('daily mission close'); continue
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
@@ -401,7 +449,7 @@ def turn(dur):
         if not att and red(w, 172, 16, 198, 40) > 0.27: att = True; act([('t', 155, 48)], 2.5); log('calendar red dot -> open'); continue
         if nbag < 12 and red(w, 110, 155, 148, 190) > 0.3 and not greens(w): nbag += 1; act([('t', 87, 222)], 1.3); log('reward bag -> board', nbag); continue  # 왼쪽 위 가방(빨간 숫자)에 쌓인 보상: 에너지 상자·보물상자
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
-        if hammer(w) and time.time() - deco_at > 60 and town_due(nums(w)[1]): deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
+        if time.time() - deco_at > 60 and town_due(nums(w)[1]): deco_at = time.time(); act([('t', 65, 1404)], 3); log('to town'); continue  # 12/16 21:49: (88,218) 은 Lv6 부터 '일일 미션' 단추 → 왼쪽 아래 화살표
         if not lvup and float((cv2.inRange(hsv(w[22:50, 84:112]), (0, 150, 200), (10, 255, 255)) > 0).mean()) > 0.4: lvup = True; act([('t', 55, 75)], 2.5); log('level badge'); continue  # 레벨 원의 빨간 숫자 = 받을 레벨업 보상
         z_ = zone(w)
         if z_ and time.time() > getattr(zone, 'next', 0): zone.next = time.time() + 30; act([('t', *z_)], 2.5); log('zone open', z_); continue
@@ -417,6 +465,7 @@ def turn(dur):
                 if c2 and c2.get(a, ('?',))[0] == 'item' and same(c[a][1], c2[a][1]) > 0.95: tried[a, b] = time.time() + 600; n['merge'] -= 1; log('merge no', a, b)
             continue
         free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
+        if free <= 2 and roomed < 2: roomed += 1; sold_ = make_room(w, c); log('make room', sold_, 'free was', free); continue
         sig = (free, round(float(w[40:65, 455:530].mean()), 1))
         if gs and (nums(w)[0] or 0) < 5 and energy_shop(): continue
         if (nums(w)[0] if nums(w)[0] is not None else 99) < 3: log('peko energy low -> end turn'); break  # 납품·합치기는 위에서 다 했음 → 바로 MC 로
