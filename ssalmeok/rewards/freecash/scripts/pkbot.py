@@ -221,7 +221,7 @@ def button(w):  # 덮개 창의 넓은 노랑·초록 버튼 중 글자가 무�
             if '고용' in t:  # 무료 첫 고용(120 에 빨간 줄 + '무료'): 보석이 120 미만이라 빠져나갈 수 없을 때만
                 g_ = mc.num_ocr(w, 830, 33, 893, 70)
                 if g_ is not None and g_ < 120: return x + a // 2 + 100, y + b // 2, t
-            if OKT.search(t) and not NOT.search(t) and not re.search(r'\d', t): return x + a // 2, y + b // 2, t
+            if OKT.search(t) and not NOT.search(t) and not re.search(r'\d|초대|공유|친구|진구', t): return x + a // 2, y + b // 2, t
             if t: log('button not pressed', t[:30])
     return None
 
