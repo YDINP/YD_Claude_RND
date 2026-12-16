@@ -107,8 +107,11 @@ def focused():
 
 def tap(x, y, fx=1470, fy=230):
     # XP 창이 포커스를 쥐고 있을 때만 빈 탁자(1470,230)로 회수. 팝업 버튼은 팝업 안쪽(fx,fy)으로 회수해야 팝업이 안 닫힘
-    pre = '' if focused() else f'input tap {fx} {fy}; sleep 0.3; '
-    subprocess.run([ADB, 'shell', pre + f'input tap {int(x)} {int(y)}'])
+    # 12/16 코디 규칙: 기기 안에서 MC·페코·Disney 맨 위 화면을 확인해 하나라도 광고·스토어이거나 Disney 가 앞이 아니면 안 누름
+    g = "am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|disneysolitaire|com.android.vending' | grep visible=true | grep -qE 'AdActivity|applovin|unity3d.ads|vungle|ironsource|mbridge|bytedance|vending'"
+    f = 'dumpsys activity activities | grep -m1 topResumedActivity | grep -q disneysolitaire'
+    r = subprocess.run([ADB, 'shell', f'if {g} || ! {f}; then echo BLOCKED; else input tap {int(x)} {int(y)}; fi'], capture_output=True, timeout=60).stdout
+    if b'BLOCKED' in r: log('ad/other app in front -> tap refused'); time.sleep(3)
 
 def log(*a): print(time.strftime('%H:%M:%S'), *a, flush=True)
 
@@ -199,7 +202,7 @@ def main(dur):
                 cv2.imwrite('D:/Temp/freecash-work/t1/ds_floor.jpg', cv2.resize(img, None, fx=0.4, fy=0.4))  # 코인 판독 검증용
                 open('D:/Temp/freecash-work/t1/ds_floor_at', 'w').write(str(time.time())); log(did, '— stop until map bonus'); return
             if did:
-                if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level')  # 판 클리어 → 다음 판은 다시 2번
+                if 'touch' in did or '수집' in did: buys = 0; log('CLEAR level'); end = min(end, time.time() + 20) if os.environ.get('D_ONE') else end  # 판 클리어 → 다음 판은 다시 2번
                 log('screen', did); idle_since = None; time.sleep(4); continue
             if idle_since is None: idle_since = time.time(); log('no board')
             elif time.time() - idle_since > 300: log('STALL no board'); idle_since = time.time()

@@ -17,8 +17,14 @@ def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 
-def sh(c):
-    subprocess.run([ADB, 'shell', c], timeout=30)
+ADRE = 'AdActivity|applovin|unity3d.ads|vungle|ironsource|mbridge|bytedance|vending'
+AG = f"ag() {{ am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|supermarketaffairs|com.android.vending' | grep visible=true | grep -qE '{ADRE}'; }}; "
+
+
+def sh(c):  # 12/16 코디 규칙: 탭·끌기 직전에 기기 안에서 MC·페코·SA 맨 위 화면을 확인해 하나라도 광고·스토어면 안 누름(뒤로 키만 통과), SA 가 앞이 아니어도 안 누름
+    if c.startswith(('input tap', 'input motionevent')): c = AG + f"if ag || ! dumpsys activity activities | grep -m1 topResumedActivity | grep -q {PKG}; then echo BLOCKED; else {c}; fi"
+    r = subprocess.run([ADB, 'shell', c], capture_output=True, timeout=60).stdout
+    if b'BLOCKED' in r: log('ad/other app in front -> tap refused')
 
 
 def top():
@@ -79,8 +85,7 @@ def guard(im):  # 광고·스토어·결제 화면이면 손 안 대고 뒤로(�
     if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource|mbridge|bytedance', t, re.I):
         guard.ad_at = getattr(guard, 'ad_at', 0) or time.time()
         if time.time() - guard.ad_at > 30:  # 코디 13:5x: 광고 끝 카드(검은 배경+앱 카드+오른쪽 위 'Reward granted ✕')에서 158초 정지 → 오른쪽 위 ✕ 만(설치·열기 버튼 금지)
-            tr = ocr(im, 1980, 158, 260, 60)
-            if re.search(r'Reward|granted|보상|닫기|Close', tr, re.I): sh('input tap 2130 158'); log('guard: ad end card -> X', tr[:20]); time.sleep(3); return True
+            sh('input keyevent 4'); log('guard: ad over 30s -> BACK'); time.sleep(5); return True
         log('guard: ad on top -> wait'); time.sleep(5); return True
     guard.ad_at = 0
     if PKG not in t: sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); log('guard: SA not front -> start'); time.sleep(8); return True
