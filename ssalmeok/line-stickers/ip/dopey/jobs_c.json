@@ -1,0 +1,10 @@
+{
+ "tanuki_c": {
+  "res": "2K",
+  "ref": [
+   "tanuki_b.jpg",
+   "../tanuki/contact.png"
+  ],
+  "prompt": "Edit image 1. Keep the same four poses, the same 2x2 layout, the same blank crooked marker faces, colours, outline and paper texture. Change only these things: (a) in every pose add two round dark-brown tanuki ears with cream insides poking out through the top corners of the paper bag, exactly as in image 2; when the bag is rotated sideways in pose 2 the ears stay upright on top of the head. (b) In pose 4 the animal has exactly ONE tail: it hugs that single big tail, with its dark tip pointing up, in front of its body; remove the second tail behind it. (c) Add slightly richer paper folds on the bag, as in image 2. Plain flat white background, no glow, no shadow, no text."
+ }
+}

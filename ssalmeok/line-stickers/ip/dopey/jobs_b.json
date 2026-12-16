@@ -1,0 +1,18 @@
+{
+ "tanuki_b": {
+  "res": "2K",
+  "ref": [
+   "../tanuki/contact.png",
+   "tanuki_a.jpg"
+  ],
+  "prompt": "Image 1 is the finished sticker set: KEEP its exact drawing quality, character design, proportions, colours, confident hand-inked dark-brown outline, soft coloured-pencil and paper texture, light cel shading and detailing. Image 2 is a rough sketch: take ONLY its vacant, dopey facial expression and deadpan mood, NOT its crude drawing. Result: premium, professionally illustrated LINE sticker art with clean closed lines and careful anatomy, where a beautifully drawn character has a hilariously empty-headed face. The contrast between careful drawing and stupid blank face is the joke. Character: shy tanuki with round dark ears poking out of a crumpled brown paper bag worn over the head, a green leaf taped on top, cream belly, dark paws, thick tail with dark tip. The face is drawn on the bag in black marker: two small solid dots far apart at slightly different heights, and one short crooked line for a mouth, off-centre. Same blank face in every pose whatever happens. Poses: (1) standing with arms hanging, doing absolutely nothing; (2) waving hello while the bag is rotated sideways so the face is turned ninety degrees; (3) flopped flat on its stomach like a dropped bun, staring ahead; (4) sitting and hugging its own big tail, staring at nothing. Exactly four large poses in a 2x2 arrangement, generous space between them, nothing touching, overlapping or cut off. Plain flat pure white background, no glow, no ground shadow. No text, no letters. No broken lines, no smudges, no extra limbs."
+ },
+ "duck_b": {
+  "res": "2K",
+  "ref": [
+   "../duck/contact.png",
+   "duck_a.jpg"
+  ],
+  "prompt": "Image 1 is the finished sticker set: KEEP its exact drawing quality, character design, proportions, colours, confident hand-inked dark-brown outline, soft coloured-pencil and paper texture, light cel shading and detailing. Image 2 is a rough sketch: take ONLY its vacant, dopey facial expression and deadpan mood, NOT its crude drawing. Result: premium, professionally illustrated LINE sticker art with clean closed lines and careful anatomy, where a beautifully drawn character has a hilariously empty-headed face. The contrast between careful drawing and stupid blank face is the joke. Characters: a round mallard duck office manager (green head, white shirt collar, brown necktie, detailed brown wings, small dark tail feathers) and a tiny yellow chick newbie with three head hairs, blushing cheeks and a too-large blank name badge on a green lanyard. Both have wide round white eyes with tiny pupils pointing in slightly different directions, flat slack beaks, no eyebrows, no anger, no smugness, no sleepy eyelids: completely empty-headed. Poses: (1) both standing side by side staring in different directions; (2) duck with a rice ball stuck on the tip of its beak, not noticing, chick looking up blankly; (3) duck draped limply over an office chair on its belly, eyes open, chick sitting on its back; (4) chick saluting with the wrong wing next to a duck staring past it. Exactly four large poses in a 2x2 arrangement, generous space between them, nothing touching, overlapping or cut off. Plain flat pure white background, no glow, no ground shadow. No text, no letters. No broken lines, no smudges, no extra limbs."
+ }
+}
