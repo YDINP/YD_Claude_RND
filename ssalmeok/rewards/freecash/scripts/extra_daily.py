@@ -57,6 +57,7 @@ def turn(j):
         clr = sum('CLEAR' in l for l in tail if l[:8] >= time.strftime('%H:%M:%S', time.localtime(t0)))
         if mins >= 3 or clr: open(T + f'extra_{j}.txt', 'w').write(day())
         note(f'{j} 매일 플레이 {mins:.1f}분({why}), 판 클리어 {clr}, 여유 메모리 {m0}→MC 내림 {m1}→최저 {low}MB')
+        return 'low' if low < 2000 and not done(j) else None
     finally:
         kill = j == 'sa' and not ad_front()  # 광고 중엔 am kill 금지
         sh('input keyevent 3; sleep 3' + (f'; am kill {pkg}' if kill else '')); stuck() or sh(f'am start --windowingMode 1 -n {MCACT}'); time.sleep(15)
@@ -67,19 +68,29 @@ def turn(j):
             if os.path.exists(T + f): os.remove(T + f)
 
 
+def due(j, hm, start, sa_done, e, stk, low_at, now):  # 지금 이 게임을 돌릴까: None(아직) / 'ok'(빈 시간) / 'late'(에너지와 상관없이)
+    night = hm < '09:00'  # Freecash 날짜는 09:00 에 바뀌므로 새벽은 전날 몫
+    if not (night or hm >= start): return None
+    if low_at and (now - low_at < 3600 or night or hm >= '22:00'): return None  # 메모리 부족으로 중단 → 1시간 간격, 22시까지(코디 12/16 23:2x)
+    if night or hm >= ('20:00' if j == 'sa' or sa_done else '21:00'): return 'late'  # SA 20시, Disney 는 20시 뒤 SA 가 끝나면 바로·늦어도 21시
+    return 'ok' if stk or (e is not None and e <= 5) else None
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'now': turn(sys.argv[2]); sys.exit()
-    botlock.only('extra_daily'); start = sys.argv[1]; warned = ''
+    botlock.only('extra_daily'); start = sys.argv[1]; warned = {}; low = {}
     while not os.path.exists(T + 'extra.stop'):
         for j in JOBS:
-            if done(j) or not (start <= time.strftime('%H:%M') or time.strftime('%H') < '09'): continue
-            late = j == 'sa' and not ('09' <= time.strftime('%H') < '20')  # SA 30일 과제는 하루도 못 빠짐: 20시까지 못 했으면 경고 보내고 에너지와 상관없이(코디 12/16 16:2x)
-            if late and warned != day():
-                warned = day(); note('⚠ SA 매일 플레이를 20시까지 못 함 → 에너지와 상관없이 실행')
-                open(T + 'hold_alert.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + 'SA 매일 플레이를 20시까지 못 함 → 에너지와 상관없이 실행, 실패하면 10분마다 다시\n')
-            e = energy()
-            if (late or stuck() or e is not None and e <= 5) and (late or stuck() or not os.path.exists(T + 'mc.manual')) and not pk_on():
-                try: turn(j)
-                except Exception as x: note(f'⚠ {j} 매일 플레이 오류 {x!r} → 10분 뒤 다시')
-                time.sleep(600); break
+            if done(j): low.pop(j, None); continue
+            if low.get(j, (0, ''))[1] != day(): low.pop(j, None)
+            w = due(j, time.strftime('%H:%M'), start, done('sa'), energy(), stuck(), low.get(j, (0,))[0], time.time())
+            if not w or (w == 'ok' and not stuck() and os.path.exists(T + 'mc.manual')) or pk_on(): continue
+            if w == 'late' and warned.get(j) != day():
+                warned[j] = day(); note(f'⚠ {j} 매일 플레이를 저녁까지 못 함 → 에너지와 상관없이 실행')
+                open(T + 'hold_alert.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'{j} 매일 플레이를 저녁까지 못 함 → 에너지와 상관없이 실행\n')
+            d0 = day()
+            try:
+                if turn(j) == 'low': low[j] = (time.time(), d0); note(f'{j} 메모리 부족으로 중단 → 1시간 뒤 다시(22시까지)')
+            except Exception as x: note(f'⚠ {j} 매일 플레이 오류 {x!r} → 10분 뒤 다시')
+            time.sleep(600); break
         time.sleep(30)
