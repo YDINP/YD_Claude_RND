@@ -290,7 +290,7 @@ def energy_shop():  # 에너지 10 미만일 때: 무료·보석 20(첫 할인)�
 
 
 def pick_tag(tags, gold, bad):  # 살 수 있는 가격표 중 안쪽(x 150~760) 먼저. 12/16 09:45: 왼쪽 끝 가격표(113,346)가 패스 아이콘과 겹쳐 패스 화면만 열림
-    g = [q for q in tags if q[0] <= (gold or 0) and q[1] // 60 not in bad]
+    g = [q for q in tags if q[0] <= (gold or 0) and (q[1] // 60, q[2] // 100) not in bad]
     return min(g, key=lambda q: (not 150 <= q[1] <= 760, q[0])) if g else None
 
 
@@ -305,7 +305,7 @@ def turn(dur):
     try: me = int(open(T + 'mc_energy.txt').read().split()[0])
     except Exception: me = 99
     if me < 15: dur = max(dur, 280)  # 코디 10:12: MC 가 에너지 회복을 기다리는 구간이면 페코 차례를 길게(바깥 제한 360초 안)
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
         if w is None: log('cap fail'); break
@@ -319,11 +319,14 @@ def turn(dur):
             if bo: bolts.next = time.time() + 120; act([('t', x, y) for x, y in bo], 1.2); log('town bolt (free energy)', bo, en); continue
             if buy and gold is not None:  # 골드가 실제로 줄었을 때만 구매로 셈, 아니면 같은 자리 다시 안 누름
                 if gold < buy[0]: n['deco'] += 1; log('deco bought', buy[1], 'gold', buy[0], '->', gold)
-                else: bad.add(buy[1][1] // 60); log('deco not bought', buy[1], 'gold', gold)
+                else: bad.add((buy[1][1] // 60, buy[1][2] // 100)); log('deco not bought', buy[1], 'gold', gold)
                 buy = None
             tg = coins(w); g = pick_tag(tg, gold, bad)
-            if g and not 150 <= g[1] <= 760 and moved < 2:  # 가장자리 것만 남았으면 화면을 끌어 옮긴 뒤 새 화면에서 다시 찾음
-                moved += 1; act([('d', 454, 900, 454, 640 if moved == 1 else 1160)], 1.5); log('edge tag -> drag town', g); continue
+            if g and not 150 <= g[1] <= 760 and moved < 4 and not 600 <= g[2] <= 1000:  # 12/16 12:0x: 세로로만 끌어 가격표를 화면 밖으로 보냈음 → 가로로 먼저, 가로가 안 움직이는 마을이면 패스 아이콘 없는 높이(600~1000)로 내려 누름
+                moved += 1; dy = max(-400, min(400, 800 - g[2]))
+                if moved == 1: act([('d', 380, 700, 380 + (150 if g[1] < 150 else -150), 700)], 1.5)
+                else: act([('d', 600, 700 - dy // 2, 600, 700 + dy // 2)], 1.8)
+                cv2.imwrite(T + f'pk_edge{moved}.png', w); w2 = cap(); log('edge tag -> drag', 'x' if moved == 1 else f'y{dy:+d}', g, '->', coins(w2) if w2 is not None else None); continue
             if g and stuck < 6: act([('t', g[1], g[2])], 3); buy = (gold, g); stuck += 1; log('deco tap', g, 'gold', gold, 'tags', tg); continue
             if not coins(w) and (gold or 0) >= 900 and time.time() > getattr(coins, 'up', 0): coins.up = time.time() + 90; act([('d', 454, 520, 454, 1180)], 1.5); log('town scroll up'); continue  # 아래로 밀려 새 층 값표가 안 보일 때
             cv2.imwrite(T + 'pk_town_last.png', w); open(T + 'pk_town.txt', 'w').write(f"{time.time():.0f} {min([q[0] for q in coins(w)] or [0])}"); log('town: no buy', coins(w), 'gold', gold)
@@ -331,6 +334,7 @@ def turn(dur):
         if s == 'dim':
             if not window(): log('stop: window hidden'); break
             if re.search(r'평가|리뷰', (mc.ocr(w, 454, 352, 130, 35) or '') + (mc.ocr(w, 454, 500, 200, 35) or '')): act([('t', 766, 438)], 1.5); unk += 1; log('review window -> X'); continue  # 리뷰는 남기지 않음(05:19 이 창에 네 차례 막힘)
+            if not bag and re.search(r'이\s*곳을.*열', mc.ocr(w, 535, 952, 220, 70) or ''): bag = True; act([('t', 845, 1401)], 2.5); cv2.imwrite(T + 'pk_bag.png', w); w2 = cap(); w2 is not None and cv2.imwrite(T + 'pk_bag2.png', w2); log('bag guide -> tap bag once'); continue  # 마을 다녀올 때마다 뜨는 가방 안내
             if '패스' in (mc.ocr(w, 454, 215, 180, 45) or '') and unk < 8: unk += 1; act([('t', 454, 1102)], 2.5); log('pass intro -> start'); continue  # 레벨 보상 안내(가격 없음)
             if '상점' in (mc.ocr(w, 454, 172, 130, 35) or '') and unk < 8: unk += 1; act([('t', 454, 1430)] * 3, 1.0); log('energy shop open -> close'); continue  # 12/16 08:26: 에너지보다 오래 꾹 눌러 상점 창이 겹겹이 쌓임
             if '패스' in (mc.ocr(w, 454, 410, 180, 45) or '') and npass < 5: npass += 1; act([('t', 65, 1404)], 2); log('pass screen -> back arrow'); continue  # 패스 구매 버튼은 안 누름, 모르는 화면으로 안 셈
