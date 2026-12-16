@@ -1503,6 +1503,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             for a0, b0 in out_:
                 w_ = next((w2 for w2 in sorted({c_[0] for c_ in CARDC + CARDP}) if b0 - a0 > 430 and b0 - a0 - w2 > 200 and card_known(im0, a0, a0 + w2)), None)
                 if w_: sp_ += [[a0, a0 + w_], [a0 + w_ + 23, b0]]
+                elif even_split(a0, b0): sp_ += even_split(a0, b0)  # 12/16 16:21: 새 카드(레몬+오렌지)가 +40 카드와 붙어(827~1341) 아는 폭이 없어 둘 다 버려짐
                 elif b0 - a0 <= 430: sp_.append([a0, b0])  # 끝내 안 나뉘면 그 덩어리만 이번엔 건너뜀
             log('card too wide x2 -> split', [tuple(x) for x in sp_]); out_ = sp_
         read_order.wide = 0
@@ -1755,6 +1756,12 @@ def own_smooth(have, names, now, lastq):  # 12/16 15:14·15:43: 이름표를 다
         elif now - miss < 20: have[o] = c
         else: OWNT[o] = (n, now, 0)
     return have
+
+
+def even_split(a, b):  # 2품목 카드 폭 245 + 틈 23 이 딱 맞게 n장이면 똑같이 나눔
+    n = round((b - a + 23) / 268)
+    if n < 2 or abs(b - a + 23 - 268 * n) > 24: return []
+    w = (b - a - 23 * (n - 1)) / n; return [[round(a + i * (w + 23)), round(a + i * (w + 23) + w)] for i in range(n)]
 
 
 def for_focus(cn, miss, items):  # 12/16 15:57: 와플 2개가 +40 카드 품목이라 안 합쳐져 화이트 초콜릿(+215)이 30분 막힘 → 집중 카드에 안 드는 품목이고, 집중 품목이 같은 줄의 더 높은 단계면 합침
