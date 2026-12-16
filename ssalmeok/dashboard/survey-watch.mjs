@@ -1,12 +1,12 @@
 // 엠브레인(패널파워) 설문 초대 메일 감시 → 텔레그램 아리스 「쌀먹 보고」에 즉시 알림.
 // ego lite 의 Gmail(로그인된 계정 u/0)을 읽기만 한다. 같은 설문 번호는 한 번만 알린다.
-// 3시간마다 ySense 잔액·대기액, 엠브레인 적립금(로그인돼 있으면)도 읽어 .extra-balances.json 에 저장 → 아침 리포트 적립 섹션.
+// 3시간마다 엠브레인 적립금(로그인돼 있으면)도 읽어 .extra-balances.json 에 저장 → 아침 리포트 적립 섹션.
 //   node ssalmeok/dashboard/survey-watch.mjs              1회
 //   node ssalmeok/dashboard/survey-watch.mjs --loop 1200  20분마다
 //   --dry-run 보내지 않음 · --test 가장 최근 초대 1건을 [시험]으로 보냄 · --balances 잔액만 지금 읽기
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +38,7 @@ if (!task) { res.err = "사용자가 제어 중"; fs.writeFileSync(${JSON.string
 else {
   const page = task.page("p1");
   try {
-    await page.goto("https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(${JSON.stringify(QUERY)}));
+    await page.goto("https://mail.google.com/mail/u/0/#search/" + encodeURIComponent(${JSON.stringify(QUERY)})).catch(() => {});
     await page.waitForFunction(() => document.querySelectorAll("tr.zA").length > 0 || /검색결과가 없|No messages matched|일치하는 메일이 없/.test(document.body.innerText), undefined, { timeout: 30000 }).catch(() => {});
     res.rows = await page.evaluate(() => [...document.querySelectorAll("div[role=main] tr.zA")].map((r) => ({
       tid: r.querySelector("[data-legacy-thread-id]")?.getAttribute("data-legacy-thread-id"),
@@ -53,10 +53,7 @@ else {
     }
     if (${balances}) {
       const b = {};
-      await page.goto("https://www.ysense.com/account-settings#account-summary");
-      await page.waitForFunction(() => /Available Balance|Log ?in|Sign ?in/i.test(document.body.innerText), undefined, { timeout: 20000 }).catch(() => {});
-      b.ysense = await page.evaluate(() => document.body.innerText.match(/(Lifetime Total|Pending Credits|Available Balance)\\s*\\$[\\d.,]+/g) || []);
-      await page.goto("https://panel.co.kr/mypage/activity/saving");
+      await page.goto("https://panel.co.kr/mypage/activity/saving").catch(() => {});
       await page.waitForFunction(() => /잔액 적립금/.test(document.body.innerText), undefined, { timeout: 20000 }).catch(() => {});
       b.embrain = await page.evaluate(() => ({ text: (document.body.innerText.match(/(누적|지급|잔액) 적립금[^\\n]*\\n[^\\n]*\\n\\s*[-\\d,]+원/g) || []), login: /로그인 후 이용/.test(document.body.innerText) }));
       res.balances = b;
@@ -68,7 +65,7 @@ else {
 `;
   const f = `${WORK}/round.mjs`;
   fs.writeFileSync(f, script);
-  execSync(`ego-browser nodejs < "${f}"`, { stdio: 'pipe', timeout: 180000, shell: 'bash' });
+  execFileSync('C:/Program Files/Citro Labs/ego lite/Application/Current/ego-browser.exe', ['nodejs'], { input: fs.readFileSync(f), timeout: 180000, windowsHide: true });
   return readJson(out, { rows: [], raws: {}, err: '결과 파일 없음' });
 }
 
@@ -143,11 +140,10 @@ async function tg(html) {
 function saveBalances(b) {
   if (!b) return;
   const num = (s) => +(String(s).match(/[\d.,]+$/) || ['0'])[0].replace(/,/g, '');
-  const ys = Object.fromEntries((b.ysense || []).map((l) => [l.startsWith('Life') ? 'lifetime' : l.startsWith('Pend') ? 'pending' : 'available', num(l)]));
   const em = b.embrain?.login ? { login: false } : { login: true, ...Object.fromEntries((b.embrain?.text || []).map((l) => [l.startsWith('누적') ? 'total' : l.startsWith('지급') ? 'paid' : 'balance', +(l.match(/([-\d,]+)원\s*$/) || [, '0'])[1].replace(/[^\d]/g, '') || 0])) };
   const prev = readJson(EXTRA, {});
   const at = new Date().toISOString();
-  const outJ = { ...prev, ysense: (b.ysense || []).length ? { ...ys, at } : prev.ysense, embrain: { ...em, at } };
+  const outJ = { ...prev, embrain: { ...em, at } };
   if (!dryRun) fs.writeFileSync(EXTRA, JSON.stringify(outJ, null, 1) + '\n');
   console.log('잔액', JSON.stringify(outJ));
 }
