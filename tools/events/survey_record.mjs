@@ -13,6 +13,7 @@ export function recorder() {
   const KEY = '__qa_rec', PRIVATE = /이름|성함|성명|연락처|휴대|전화|핸드폰|이메일|e-?mail|주소|우편번호|계좌|예금주|생년월일|주민|닉네임|아이디|비밀번호|인증번호/i;
   const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
   const block = (el) => {
+    for (let e = el.closest('[role=listitem]'); e; e = e.parentElement?.closest('[role=listitem]')) if (e.querySelector('[role=heading]')) return e;
     let q = el;
     for (let i = 0; i < 14 && q.parentElement; i++) {
       if (q.matches('[role=listitem],fieldset')) return q;
