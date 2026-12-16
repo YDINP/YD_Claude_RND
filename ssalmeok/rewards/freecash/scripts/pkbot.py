@@ -302,7 +302,7 @@ def att_btn(w):  # 매일매일 출석 창의 초록 '획득하기' 가운데 (�
     m = cv2.morphologyEx(cv2.inRange(hsv(w[650:1010, 60:860]), (30, 110, 120), (60, 255, 255)), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     for k in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, a, b = cv2.boundingRect(k)
-        if 110 < a < 330 and 35 < b < 80 and re.search('획득', mc.ocr(w, 60 + x + a // 2, 650 + y + b // 2, a // 2, b // 2) or ''): return 60 + x + a // 2, 650 + y + b // 2
+        if 110 < a < 330 and 35 < b < 80 and any(re.search('획득|득하', mc.ocr(w, 60 + x + a // 2, 650 + y + b // 2 + d_, r_, 24) or '') for r_, d_ in ((75, -3), (75, 0), (90, -3))): return 60 + x + a // 2, 650 + y + b // 2
     return None
 
 
