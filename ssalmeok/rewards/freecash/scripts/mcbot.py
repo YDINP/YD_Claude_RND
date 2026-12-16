@@ -39,11 +39,12 @@ def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.b
         time.sleep(0.15)
 
 
+AD_LS = "{ dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; am stack list 2>/dev/null | grep puzzle.merge.camp; }"  # 12/16 14:42: 페코 창이 앞이면 맨 앞 앱이 페코라 MC 의 광고를 못 알아봄 → MC 작업의 맨 위 화면도 같이 봄
 AD_TOP = r'AdActivity|applovin|com.android.vending|unity3d.ads|vungle|ironsource'
 
 
 def ad_front():
-    try: return bool(re.search(AD_TOP, subprocess.run([ADB, 'shell', 'dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I))
+    try: return bool(re.search(AD_TOP, subprocess.run([ADB, 'shell', AD_LS], capture_output=True, text=True, timeout=15).stdout or '', re.I))
     except subprocess.TimeoutExpired: return False
 
 
@@ -58,7 +59,7 @@ def sh(c):
     if c.startswith('input') and locked():
         log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 코디 13:3x: 헌터W 라운드가 앞에 올라온 순간 MC 봇의 BACK·탭이 헌터W 로 가서 '종료하시겠습니까' 창
     if tp_:  # 12/16 12:41: 흰 광고 화면을 판으로 보고 카드 자리를 누름 → 광고·스토어가 앞이면 태블릿 안에서 탭을 버림
-        try: r_ = subprocess.run([ADB, 'shell', f"dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | grep -qiE '{AD_TOP}' && echo BLOCKED || {{ {c}; }}"], capture_output=True, text=True, timeout=30).stdout or ''
+        try: r_ = subprocess.run([ADB, 'shell', f"{AD_LS} | grep -qiE '{AD_TOP}' && echo BLOCKED || {{ {c}; }}"], capture_output=True, text=True, timeout=30).stdout or ''
         except subprocess.TimeoutExpired: r_ = ''; log('adb tap timeout')
         if 'BLOCKED' in r_: sh.blocked = time.time(); log('ad in front -> tap refused', c[:24])
         c = 'true'
@@ -578,7 +579,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
     t0_ = ocr(im, 1470, 950, 420, 120) or ''
     if re.search(r'포기하면|다시는 *표시', t0_): sh('input tap 1268 1234'); time.sleep(2); log('popup: give-up confirm -> 포기하기'); return True  # 코디 06:0x: 에너지 패키지(₩5,900) 창 X → '주의! 이번 기회를 포기하면…' 창을 BACK 이 되돌려 11분 왕복 → 빨간 '포기하기'
-    if re.search(r'applovin|AdActivity|com\.android\.vending|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I):
+    if ad_front():
         now_ = time.time(); popup.ad0 = popup.ad0 if now_ - getattr(popup, 'ad1', 0) < 30 else now_; popup.ad1 = now_
         log('popup: ad activity on top -> no tap', int(now_ - popup.ad0), 's')
         if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
