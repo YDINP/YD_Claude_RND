@@ -14,7 +14,7 @@ export function make(h) {
       ${o.blush ? `<path d="M -40 34 l -4 6 M -33 34 l -4 6 M -26 34 l -4 6 M 30 34 l -4 6 M 37 34 l -4 6 M 44 34 l -4 6" stroke="#ff7a7a" stroke-width="2.5" stroke-linecap="round"/>` : ""}
       ${o.gloom ? `<path d="M -30 2 L -30 14 M -18 0 L -18 12 M -6 0 L -6 10" stroke="#9d8ab8" stroke-width="3" stroke-linecap="round" opacity="0.7"/>` : ""}
       ${eyes(o.eyes ?? "dot", 21, o.ey ?? 20, { eyeR: 8, ...o })}
-      ${mouth(o.mouth ?? "smile", 38, o)}`;
+      ${mouth(o.mouth ?? "smile", 38, o)}${o.acc ?? ""}`;
     const cap = `<g transform="translate(0 ${capY}) rotate(${capRot} 0 -24) translate(0 -14) scale(0.88) translate(0 14)">
       <ellipse cx="0" cy="-20" rx="98" ry="15" fill="${GILL}" stroke="${INK}" stroke-width="${LW}"/>
       <path d="M -112 -24 C -116 -76 -62 -110 0 -110 C 62 -110 116 -76 112 -24 C 84 -10 -84 -10 -112 -24 Z" fill="${CAP}" stroke="${INK}" stroke-width="${LW}" stroke-linejoin="round"/>

@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import cv2
+import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 
 D = Path(__file__).parent
@@ -10,12 +12,23 @@ SET = sys.argv[1] if len(sys.argv) > 1 else "nudi"
 RAW, OUT = D / "raw" / SET, D / "out" / SET
 OUT.mkdir(parents=True, exist_ok=True)
 MARGIN = 10
+ROUND = {"shii2", "nono"}  # 4호부터 흰 테두리 모서리를 둥글게 (1~3호는 판매본 그대로 재현)
 BORDER = 6  # 1배 기준 흰 테두리 두께
 
 
 def outline(im: Image.Image, px: int) -> Image.Image:
     a = im.getchannel("A")
-    grow = a.point(lambda v: 255 if v > 8 else 0).filter(ImageFilter.MaxFilter(px * 2 + 1))
+    grow = a.point(lambda v: 255 if v > 8 else 0)
+    if SET in ROUND:
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (px * 2 + 1, px * 2 + 1))
+        m = cv2.dilate(np.array(grow), k)
+        cs, hier = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+        for c, q in zip(cs, hier[0]):  # 글자 사이·고리 속 작은 구멍 메우기
+            if q[3] >= 0 and cv2.contourArea(c) < 1500:
+                cv2.drawContours(m, [c], -1, 255, -1)
+        grow = Image.fromarray(m)
+    else:
+        grow = grow.filter(ImageFilter.MaxFilter(px * 2 + 1))
     grow = grow.filter(ImageFilter.GaussianBlur(1.2)).point(lambda v: 255 if v > 110 else int(v * 255 / 110))
     base = Image.new("RGBA", im.size, (255, 255, 255, 0))
     base.putalpha(grow)
@@ -66,6 +79,9 @@ def main():
     tiles = []
     for i in ids:
         im = Image.open(RAW / f"{i}.png").convert("RGBA")
+        bb = im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox()
+        if bb[0] <= 2 or bb[1] <= 2 or bb[2] >= im.width - 2 or bb[3] >= im.height - 2:
+            print("잘림 의심", i, bb)
         im = outline(im, BORDER * 2)
         st = fit(im, 370, 320, MARGIN)
         # LINE 권장: 여백 포함 내용 크기에 맞춰 짝수 px로 트림
@@ -108,7 +124,7 @@ def main():
     chat = Image.new("RGB", (cols * (cw + 20) + 20, rows * (int(cw * 320 / 370) + 24) + 20), (140, 171, 217))
     for k, t in enumerate(tiles):
         r, c = divmod(k, cols)
-        sm = t.copy(); sm.thumbnail((cw, cw), Image.LANCZOS)
+        sm = t.copy(); sm.thumbnail((cw, int(cw * 320 / 370)), Image.LANCZOS)
         cell = Image.new("RGBA", (cw, int(cw * 320 / 370)), (140, 171, 217, 255))
         cell.alpha_composite(sm, ((cw - sm.width) // 2, (cell.height - sm.height) // 2))
         chat.paste(cell.convert("RGB"), (20 + c * (cw + 20), 20 + r * (cell.height + 24)))

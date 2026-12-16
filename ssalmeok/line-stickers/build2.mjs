@@ -83,6 +83,17 @@ export function arm(sx, sy, side, a, len, fill, o = {}) {
   };
 }
 
+// 4호부터: 팔과 손 사이 안쪽 선을 없앤 팔 (관처럼 보이지 않게)
+export function armSoft(sx, sy, side, a, len, fill, o = {}) {
+  const ex = sx + side * Math.sin(rad(a)) * len, ey = sy + Math.cos(rad(a)) * len;
+  const bend = o.bend ?? 0, w = o.w ?? 16, hr = o.hr ?? 11.5;
+  const d = `M ${f(sx)} ${f(sy)} Q ${f((sx + ex) / 2 + side * bend)} ${f((sy + ey) / 2 - Math.abs(bend) * 0.3)} ${f(ex)} ${f(ey)}`;
+  return {
+    svg: `<path d="${d}" stroke="${INK}" stroke-width="${w + LW * 2}" stroke-linecap="round" fill="none"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${hr + LW}" fill="${INK}"/><path d="${d}" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" fill="none"/><circle cx="${f(ex)}" cy="${f(ey)}" r="${hr}" fill="${fill}"/>`,
+    hand: [ex, ey],
+  };
+}
+
 // ---------- 소품 ----------
 export const PROPS = {
   heart: (x, y, s = 20, c = "#ff7a9c") => `<path d="${heartPath(x, y, s)}" fill="${c}" stroke="${INK}" stroke-width="${LW}" stroke-linejoin="round"/><path d="M ${x - s * 0.9} ${y - s * 0.35} q ${s * 0.15} ${-s * 0.4} ${s * 0.5} ${-s * 0.45}" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.8"/>`,
@@ -140,7 +151,7 @@ export function svgFor(def, s) {
   const charG = `<g transform="translate(${cx} ${cy}) rotate(${s.c?.rot ?? 0}) scale(${scale * (s.c?.sx ?? 1)} ${scale * (s.c?.sy ?? 1)})">${ch}</g>`;
   const body = `${sc?.back ? sc.back() : ""}${props(s.back)}${charG}${sc?.front ? sc.front() : ""}${props(s.fx)}`;
   const tx = s.text ? text(s.text, s.t ?? {}) : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="370" height="320" viewBox="0 0 370 320"><defs>${WOB}</defs><g filter="url(#wob)">${body}</g>${tx}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${370 + 2 * (def.pad ?? 0)}" height="${320 + 2 * (def.pad ?? 0)}" viewBox="${-(def.pad ?? 0)} ${-(def.pad ?? 0)} ${370 + 2 * (def.pad ?? 0)} ${320 + 2 * (def.pad ?? 0)}"><defs>${WOB}</defs><g filter="url(#wob)">${body}</g>${tx}</svg>`;
 }
 
 export function render(svg, file, width = 740) {
@@ -150,14 +161,14 @@ export function render(svg, file, width = 740) {
 
 if (SET) {
   const mod = await import(`./sets2/${SET}.mjs`);
-  const def = mod.make({ INK, LW, f, eyes, mouth, arm, PROPS, heartPath, starPath });
+  const def = mod.make({ INK, LW, f, eyes, mouth, arm, armSoft, PROPS, heartPath, starPath });
   Object.assign(PROPS, def.PROPS ?? {});
   const list = [...def.STICKERS, def.COVER];
   for (const s of list) {
     if (only && s.id !== only) continue;
     const svg = svgFor(def, s);
     fs.writeFileSync(path.join(OUT, `${s.id}.svg`), svg);
-    render(svg, path.join(OUT, `${s.id}.png`));
+    render(svg, path.join(OUT, `${s.id}.png`), 740 + 4 * (def.pad ?? 0)); // pad: 화면 밖으로 나간 팔·글자 테두리가 잘리지 않게
   }
   if (def.SHEET) {
     const tiles = def.SHEET.map((s) => svgFor(def, s));
