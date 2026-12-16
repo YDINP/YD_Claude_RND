@@ -2295,6 +2295,7 @@ def main(dur):
             drag(ka, kb); moved = ok_after(ka, kb, vb)
             if not moved and sat(vb[2]) > 0.8 * sat(va[2]):
                 drag(kb, ka); moved = ok_after(kb, ka, va)
+            if not moved and (im3_ := shot(None)) is not None and not on_board(im3_): log('merge interrupted (window/ad) -> retry later', n); done = True; break  # 12/16 11:15: 휴식 광고에 끊긴 합치기를 '안 됨' 으로 30분 막던 것
             merged(n, ka, kb, vb, moved)
             done = True; break
         if not done:  # 코디 20:0x: 같은 이름·같은 레벨 생산기 둘이면 합쳐 상위 생산기(20:04 과일 채소 바구니 Lv3+Lv3→Lv4 확인)
