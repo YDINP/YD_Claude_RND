@@ -1697,7 +1697,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     if not m:  # 12/16 12:52: 흐린 스트림 화면에서 '+3' 을 못 읽어 3번 실패 → 20분 꺼짐. 원본 화면으로 한 번 더, 이름이 맞고 작은 $ 버튼이 있으면 값 숫자는 못 읽어도 됨
         im = shot(None); bx_ = sell_btn(im); nm_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
         if bx_: t = ocr(im, bx_, 1762, 75, 26) or ''; m = re.search(r'(\d{1,2})', t) or (_M(1) if re.search(r'\(L', nm_ or '') and lv <= 4 and canon(re.split(r'\(', nm_)[0].strip()) == canon(n) else None)
-        if m and re.search(r'\(L', nm_ or '') and canon(re.split(r'\(', nm_)[0].strip()) != canon(n): log('coin sell: other item selected', k, n, nm_[:12]); m = None
+        if m and re.search(r'\(L', nm_ or '') and canon(re.split(r'\(', nm_)[0].strip()) != canon(n): SOLDX[k] = time.time() + 300; log('coin sell: other item selected', k, n, nm_[:12]); return False
     pur = im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1790, 2100:2420], cv2.COLOR_BGR2HSV), (130, 120, 120), (160, 255, 255)) > 0).mean() > 0.02  # 젬(보라) 아이콘
     if not m and not pur and im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV), (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.3:  # 17:1x: '$' 대신 청록 휴지통 버튼 = 판매 불가 품목 → 기억하고 실패로 안 셈
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: not sellable (trash only)', k, n); return False
