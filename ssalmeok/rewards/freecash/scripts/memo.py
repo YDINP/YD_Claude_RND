@@ -5,7 +5,9 @@ import cv2, numpy as np
 import priceguard
 os.environ.setdefault('ANDROID_SERIAL', '100.84.16.7:45045')  # 에뮬레이터가 같이 붙어 있어도 태블릿1 고정
 
-def sh(c): subprocess.run(['adb', 'shell', c], timeout=30)
+def sh(c):  # 광고·스토어가 보이면 누르지 않고 끝냄
+    g = "am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|com.android.vending' | grep visible=true | grep -qE 'AdActivity|applovin|unity3d.ads|vungle|ironsource|com.android.vending' && echo BLOCKED || { " + c + "; }"
+    if 'BLOCKED' in (subprocess.run(['adb', 'shell', g], capture_output=True, text=True, timeout=30).stdout or ''): log('ad in front -> stop'); raise SystemExit(0)
 
 def shot():
     for _ in range(4):

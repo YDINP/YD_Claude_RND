@@ -39,7 +39,7 @@ def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.b
         time.sleep(0.15)
 
 
-AD_LS = "{ dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; am stack list 2>/dev/null | grep puzzle.merge.camp; }"  # 12/16 14:42: 페코 창이 앞이면 맨 앞 앱이 페코라 MC 의 광고를 못 알아봄 → MC 작업의 맨 위 화면도 같이 봄
+AD_LS = "{ dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|com.android.vending' | grep visible=true; }"  # 12/16 14:42: 페코 창이 앞이면 맨 앞 앱이 페코라 MC 의 광고를 못 알아봄 → MC 작업의 맨 위 화면도 같이 봄
 AD_TOP = r'AdActivity|applovin|com.android.vending|unity3d.ads|vungle|ironsource'
 
 
@@ -52,7 +52,7 @@ def sh(c):
     if c.startswith('input'): pk_edge(); pk_wait()
     if c == 'input keyevent 4' and not locked():
         top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
-        if 'mergepeko' in top_: subprocess.run([ADB, 'shell', 'input tap 300 1100; sleep 0.4'], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
+        if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_LS} | grep -qiE '{AD_TOP}' || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
         elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
     tp_ = re.match(r'input (?:tap|swipe) (\d+) (\d+)', c)
     if tp_ and PKW[0] <= int(tp_.group(1)) < PKW[2] and PKW[1] <= int(tp_.group(2)) < PKW[3] and os.path.exists(T + 'pk.win'): log('skip tap inside side window', c[:24]); return

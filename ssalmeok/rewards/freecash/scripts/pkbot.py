@@ -29,6 +29,31 @@ def cap():
     return None
 
 
+ADRE = 'AdActivity|applovin|unity3d.ads|vungle|ironsource|com.android.vending'
+# 12/16 14:58 코디: 보이는 두 창(MC·페코)과 Play 스토어의 맨 위 화면을 탭마다 태블릿 안에서 확인, 하나라도 광고·스토어면 그 탭과 뒤의 탭을 모두 버림
+AG = f"ag() {{ am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|com.android.vending' | grep visible=true | grep -qE '{ADRE}'; }}; t() {{ ag && {{ echo BLOCKED; exit; }}; input \"$@\"; }}; "
+
+
+def tap_sh(c, t=60):
+    r = adb('shell', AG + c.replace('input tap', 't tap').replace('input swipe', 't swipe'), t=t).decode('utf-8', 'ignore')
+    if 'BLOCKED' in r: log('ad in front -> tap refused'); return False
+    return True
+
+
+def ad_any(): return 'YES' in adb('shell', AG + 'ag && echo YES').decode('utf-8', 'ignore')
+
+
+def clear_ad():  # 광고가 떠 있는 동안 페코는 아무것도 안 누름. MC 광고면 MC 를 앞으로 내 MC 봇이 닫게 하고(뒤로 키가 페코로 가지 않게), 닫히면 페코 창을 다시 띄움
+    t0 = time.time(); own = 'mergepeko' in adb('shell', "am stack list | grep visible=true | grep mergepeko | grep -E 'AdActivity|applovin|unity3d.ads|vungle|ironsource'").decode('utf-8', 'ignore'); log('ad: wait', 'peko' if own else 'mc'); back = 0
+    if not own: adb('shell', f'am start -n {MCACT}')
+    while time.time() - t0 < 75 and ad_any():
+        if own and time.time() - t0 > 8 and time.time() - back > 6: back = time.time(); adb('shell', 'input keyevent 4')
+        time.sleep(2)
+    ok = not ad_any(); log('ad: closed' if ok else 'ad: still open', f'{time.time() - t0:.0f}s')
+    if ok and not own: edge(); adb('shell', 'am start --windowingMode 5 -n com.spcomes.mergepeko/com.unity3d.player.UnityPlayerActivity'); time.sleep(4)
+    return ok
+
+
 def act(cmds, gap=0.9):  # cmds: ('t', x, y) / ('d', x, y, x2, y2) 창 안 좌표
     open(T + 'pk.busy', 'w').close(); time.sleep(0.5)
     c = f'input tap {X0 + NEUTRAL[0]} {Y0 + NEUTRAL[1]}; sleep 0.5; '
@@ -36,7 +61,7 @@ def act(cmds, gap=0.9):  # cmds: ('t', x, y) / ('d', x, y, x2, y2) 창 안 좌�
         if k == 'h': c += f'input swipe {X0 + p[0]} {Y0 + p[1]} {X0 + p[0]} {Y0 + p[1]} {p[2]}; sleep {gap}; '; continue
         q = [p[i] + (X0 if i % 2 == 0 else Y0) for i in range(len(p))]
         c += (f'input tap {q[0]} {q[1]}' if k == 't' else f'input swipe {q[0]} {q[1]} {q[2]} {q[3]} 600') + f'; sleep {gap}; '
-    try: adb('shell', c, t=60)
+    try: tap_sh(c)
     finally:
         time.sleep(0.5)
 
@@ -45,7 +70,7 @@ def edge(): open(T + 'pk.edge', 'w').close()  # mcbot 이 이 시각부터 5초 
 
 
 def release():
-    edge(); adb('shell', "am stack list | grep 'puzzle.merge.camp' | grep -qE 'AdActivity|applovin' || input tap 300 1100")  # 12/16 13:18: MC 에 전면 광고가 떠 있을 때 광고를 누르지 않게
+    edge(); tap_sh('input tap 300 1100')  # 12/16 13:18: 광고가 떠 있으면 안 누름
     if os.path.exists(T + 'pk.busy'): os.remove(T + 'pk.busy')
 
 
@@ -324,6 +349,9 @@ def turn(dur):
     end = min(time.time() + dur, PROC0 + max(290, dur0 + 60)); unk = 0;  # 12/16 14:48: 창 띄우기 75초 + 280초가 바깥 제한 360초를 넘어, 페코를 못 내리고 끊김
     n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
     while (time.time() < end or (buy and time.time() < end + 30)) and not os.path.exists(T + 'pk.stop'):  # 12/16 13:22: 장식을 누른 직후 시간이 끝나 샀는지 확인 못 함 → 확인까지 하고 끝냄
+        if ad_any():
+            if not clear_ad(): break
+            continue
         w = cap()
         if w is None: log('cap fail'); break
         s = scene(w)
@@ -356,7 +384,7 @@ def turn(dur):
             if '상점' in (mc.ocr(w, 454, 172, 130, 35) or '') and unk < 8: unk += 1; act([('t', 454, 1430)] * 3, 1.0); log('energy shop open -> close'); continue  # 12/16 08:26: 에너지보다 오래 꾹 눌러 상점 창이 겹겹이 쌓임
             if '패스' in (mc.ocr(w, 454, 410, 180, 45) or '') and npass < 5: npass += 1; act([('t', 65, 1404)], 2); log('pass screen -> back arrow'); continue  # 패스 구매 버튼은 안 누름, 모르는 화면으로 안 셈
             ab = att_btn(w)
-            if ab: adb('shell', f'input tap {X0 + ab[0]} {Y0 + ab[1]}'); time.sleep(2.5); log('attendance claim (free)', ab); unk += 1; continue  # 12/16 14:27: 무료 출석(보석 50)을 닫기만 하던 것. act 는 빈 곳을 먼저 눌러 창이 닫히므로 바로 누름
+            if ab: tap_sh(f'input tap {X0 + ab[0]} {Y0 + ab[1]}'); time.sleep(2.5); log('attendance claim (free)', ab); unk += 1; continue  # 12/16 14:27: 무료 출석(보석 50)을 닫기만 하던 것. act 는 빈 곳을 먼저 눌러 창이 닫히므로 바로 누름
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
