@@ -318,7 +318,7 @@ def hc_find(crop):
     return best[1] if best else None
 
 
-GREF = [(n_, t_, cv2.imdecode(np.fromfile(os.path.join(REFD, f'mc_gen_{f_}.png'), np.uint8), 1)) for f_, n_, t_ in (('snack', '스낵 바구니', 0.84), ('fruit', '과일 채소 바구니', 0.6), ('coral', '산호초', 0.6), ('lobster', '람스터', 0.6), ('memory', '마리의 추억상자', 0.65), ('toy1', '장난감 상자', 0.85), ('toy2', '장난감 상자', 0.85))]  # 생산기 기준 그림(12/16 08:16 실측: 진짜 0.71~1.0, 가짜 0.44 이하, 스낵만 푸딩과 0.75)
+GREF = [(n_, t_, cv2.imdecode(np.fromfile(os.path.join(REFD, f'mc_gen_{f_}.png'), np.uint8), 1)) for f_, n_, t_ in (('snack', '스낵 바구니', 0.8), ('fruit', '과일 채소 바구니', 0.5), ('coral', '산호초', 0.55), ('coral9', '산호초', 0.55), ('lobster', '람스터', 0.55), ('memory', '마리의 추억상자', 0.65), ('toy1', '장난감 상자', 0.85), ('toy2', '장난감 상자', 0.85))]  # 생산기 기준 그림(12/16 08:16 실측: 진짜 0.71~1.0, 가짜 0.44 이하, 스낵만 푸딩과 0.75)
 
 
 def gen_pic(c):  # 글자를 읽지 않고 그림만으로 생산기 이름
@@ -382,7 +382,7 @@ def probe(k):
     im0 = shot(); c0 = cells(im0).get(k) if im0 is not None else None  # 이름 짝 그림은 탭 전(선택 테두리 없는) 칸으로
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(fresh=True)  # 정보줄 OCR 은 원본 해상도
     t = ocr(im, 700, 1725, 450, 45) if im is not None else ''
-    if (k in GPIC or k in GENS) and pk_touched(getattr(sh, 't', 0)) and '생산' not in (t or ''): log('probe during peko turn -> ignore', k); GENS.add(k); PROBED[k] = time.time() + 15; return
+    if c0 is not None and gen_pic(c0[2]) and pk_touched(getattr(sh, 't', 0)) and '생산' not in (t or ''): log('probe during peko turn -> ignore', k); GENS.add(k); PROBED[k] = time.time() + 15; return
     lp_ = getattr(probe, 'last', None)  # 04:38: 중계가 늦어 앞 칸 정보('나무')를 다른 칸 이름으로 붙여 판이 막힘 → 다른 칸·다른 그림인데 글자가 같으면 포커스 주고 다시 눌러 원본 화면으로 읽음
     if t and lp_ and lp_[0] != k and lp_[1] == t and c0 is not None and lp_[2] is not None and same(lp_[2], c0[2]) < 0.8:
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
@@ -390,7 +390,7 @@ def probe(k):
         if probe.same >= 3: probe.same = 0; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 정보 창이 3칸 연속 그대로 — 탭이 안 먹는지 확인\n')
         if t2_ == t: PROBED[k] = time.time() + 60; return
         t = t2_
-    if '생산' not in (t or '') and c0 is not None and ((k in GPIC and same(GPIC[k], c0[2]) > 0.85) or gen_pic(c0[2])):  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
+    if '생산' not in (t or '') and c0 is not None and (gen_pic(c0[2]) or (k in GPIC and same(GPIC[k], c0[2]) > 0.85 and not re.search(r'스낵|과일|채소|람스터', GNAME.get(k, '')))):  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
         log('generator read as item -> retake', k, GNAME.get(k), (t or '')[:12], '->', (t2_ or '')[:12])
         if '생산' not in (t2_ or ''): GENS.add(k); PROBED[k] = time.time() + 60; return
@@ -442,6 +442,7 @@ def probe(k):
     if (re.search(r'탭 *해서.{0,12}획득', t or '') or re.search(r'^(골드|코인)|골드\(', t or '')) and '생산' not in t:  # 코디 16:4x: 코인 아이템 즉시 수령  # 코디 02:3x: '골드(Lv.1) 탭 해서 10 골드 획득' — 재화 아이템은 두 번 탭해 수령(칸 비우기)
         if re.search(r'에너지|번개', t or '') and c0 is not None and not any(same(c0[2], r_) > 0.85 for r_ in EREF): EREF.append(c0[2]); cv2.imencode('.png', c0[2])[1].tofile(os.path.join(REFD, 'mc_energy_%d.png' % len(EREF)))  # 코디 21:2x: 에너지 아이템 그림을 배워 판에서 즉시 수령
         sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); log('collect', k, t[:20]); NAMES.pop(k, None)
+    if '생산' in t and c0 is not None and re.search(r'스낵|스택|스넥|과일|채소|람스터', t) and not gen_pic(c0[2]): log('generator text but picture differs -> ignore', k, t[:14]); GENS.discard(k); GPIC.pop(k, None); PROBED[k] = time.time() + 5; return  # 12/16 09:01·10:38: 앞 칸의 '바구니' 글자를 사탕·가지 칸에 붙여 가짜 생산기가 생김
     if '생산' in t and BADG.get(k, 0) < time.time(): GENS.add(k); GNAME[k] = '공구 상자' if re.search(r'공구|건설 *재료', t) else re.sub(r'개소|채 소|재소', '채소', re.sub(r'스택|스넥', '스낵', m.group(1) if m else t[:10])); GLV[k] = (lv.group(1) if lv else '?')
     else: GENS.discard(k)
     PROBED[k] = time.time() + 3600; log('probe', k, 'gen' if k in GENS else 'item', t[:30])
@@ -551,7 +552,11 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
     t0_ = ocr(im, 1470, 950, 420, 120) or ''
     if re.search(r'포기하면|다시는 *표시', t0_): sh('input tap 1268 1234'); time.sleep(2); log('popup: give-up confirm -> 포기하기'); return True  # 코디 06:0x: 에너지 패키지(₩5,900) 창 X → '주의! 이번 기회를 포기하면…' 창을 BACK 이 되돌려 11분 왕복 → 빨간 '포기하기'
-    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I): log('popup: ad activity on top -> no tap'); return False  # 광고 화면에선 버튼 안 누름
+    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I):
+        now_ = time.time(); popup.ad0 = popup.ad0 if now_ - getattr(popup, 'ad1', 0) < 30 else now_; popup.ad1 = now_
+        log('popup: ad activity on top -> no tap', int(now_ - popup.ad0), 's')
+        if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
+        return False  # 광고 화면에선 버튼 안 누름
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
     t = ocr(im, 1471, 1100, 520, 420)
@@ -872,6 +877,7 @@ def edist(a, b):
 def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 가까운 이름으로(자모 편집거리, 이름 자모 길이의 35% 이하만)
     n = {'달기': '딸기', '귀일': '키위', '키워': '키위', '키외': '키위', '키완': '키위', '와쫄': '와플', '오를': '와플', '와들': '와플', '와풀': '와플'}.get(n, n)
     if not n: return n
+    if re.search(r'^\S*\s?\*\s?(크리|코라|크라)|화이트', n): return '화이트 초콜릿'
     if re.match(r'초콜[릿렛뎃럿릇]', n):  # 코디 19:3x: '초콜렛 집'(=초콜릿 칩 쿠키 Lv3)이 계열 밖으로 빠져 판매됨 → 초콜릿으로 시작하면 레벨로, 레벨 모르면 끝 글자로
         lv = LVL.get(n)
         if lv and lv <= 5: return CHAINS[2][lv - 1]
@@ -1048,6 +1054,7 @@ except Exception: EN100 = None
 GEM_BAD = re.compile(r'₩|원(?!하는)|KRW|\$|구매|결제|패키지|광고|Google|Play')  # 코디 04:0x: ₩·원·$·구매·결제·패키지 하나라도 있으면 취소
 def gem_energy(plan=None):  # 코디 23:5x 사용자 위임: 가진 무료 보석으로 블록 상점 '에너지 100개(보석 10)' — 에너지 20 미만·회복 대기일 때만 1회씩, 결제·패키지·광고 화면이면 닫기, 보석 10 미만이면 중단
     gem_energy.why = 'skip'; gem_energy.price = None  # plan = {'price': 정확히 이 가격일 때만, 'emax': 에너지 상한} — 코디 19:4x 예약 구매(mc_gem.hold 는 그대로 두고 이 호출만 허용)
+    if os.path.exists(T + 'pk.win'): return False  # 12/16 09:09: 페코 창이 상점 오른쪽을 가려 에너지 카드를 못 찾음 → 창이 내려간 뒤에
     if EN100 is None or (os.path.exists(T + 'mc_gem.hold') and not plan) or (time.time() < getattr(gem_energy, 'next', 0) and not plan): return False
     gem_energy.next = time.time() + 300
     rd = lambda im_, x: ((en_ocr(im_) if x == 1240 else re.findall(r'\d+', ocr(im_, x, 55, 60, 22) or '')) or [None])[0]
@@ -1203,7 +1210,7 @@ def gem_plan():  # 코디 19:4x 승인: 자정 뒤 '에너지 100개' 예약 구
 
 
 def shop_free():  # 코디 04:2x 승인: 블록 상점 '일일 무료 상점'에서 영상 아이콘 없는 '무료!'(낡은 랜덤 상자 등)만 받기 — 영상(광고)·₩·가격 칸은 안 누름
-    if EN100 is None: return False
+    if EN100 is None or os.path.exists(T + 'pk.win'): return False
     sh('input tap 1176 74'); time.sleep(2.5); sh('input tap 2050 1770'); time.sleep(2.5); hit = None
     for _ in range(5):
         im2 = shot(None)  # 코디 05:2x: 스트림 프레임에선 영상 아이콘 흰 네모가 흐려져 '보석'(영상) 칸을 무료로 보고 광고 재생 → 원본 screencap
@@ -1361,10 +1368,18 @@ def card_known(im, a, b):  # 00:5x: 카드마다 창을 5번씩 열어 2~5분 �
     return next((list(n_) for v, n_ in [min(d_, key=lambda t: t[0])] if v < 10), None) if d_ else None
 
 
-def card_learn(im, a, b, items):
-    if not items or not all(any(n_ in ch for ch in CHAINS) for n_ in items) or card_known(im, a, b) is not None or card_tiles(im, a, b) != len(items): return
-    CARDC.append((b - a, card_pic(im, a, b), list(items))); del CARDC[:-60]
-    json.dump([[w_, i_.tolist(), n_] for w_, i_, n_ in CARDC], open(T + 'mc_cardcache.json', 'w', encoding='utf-8'), ensure_ascii=False)
+CARDP = []  # 한 번만 읽은 카드 (폭, 그림, 품목) — 다음 판독에서 같은 이름이면 그때 저장
+
+
+def card_learn(im, a, b, items):  # 12/16: 한 번의 오독(푸딩×3, 레몬→도넛)이 저장돼 집중이 계속 틀림 → 두 번 같은 이름일 때만 저장
+    if not items or not all(any(n_ in ch for ch in CHAINS) for n_ in items) or card_known(im, a, b) is not None or card_tiles(im, a, b) != len(items) or b - a > 430: return False
+    pic_ = card_pic(im, a, b); same_ = next((e_ for e_ in CARDP if abs(e_[0] - (b - a)) < 16 and e_[1].shape == pic_.shape and float(np.abs(e_[1] - pic_).mean()) < 12), None)
+    if same_ is None or same_[2] != list(items):
+        if same_ is not None: CARDP[:] = [e_ for e_ in CARDP if e_ is not same_]
+        CARDP.append((b - a, pic_, list(items))); del CARDP[:-12]; return False
+    CARDP[:] = [e_ for e_ in CARDP if e_ is not same_]
+    CARDC.append((b - a, pic_, list(items))); del CARDC[:-60]
+    json.dump([[w_, i_.tolist(), n_] for w_, i_, n_ in CARDC], open(T + 'mc_cardcache.json', 'w', encoding='utf-8'), ensure_ascii=False); return True
 
 
 def head_nums(t):  # 카드 머리줄 숫자. '0+215 -11' 처럼 뒤에 붙은 잡음은 버리고 마지막 '+숫자' 까지만
@@ -1404,6 +1419,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         for sg in out_:  # 코디 19:1x: 빨간 배지가 카드 오른쪽 끝이면 흰 띠가 배지 앞에서 끊겨 폭 177 → 180 미만으로 카드째 버려짐(오렌지+가지·대파+푸딩 누락) → 배지만큼 오른쪽으로 넓힘
             r_ = im0[492:506, sg[1]:sg[1] + 60]
             if len(tops_) < 2 and r_.size and ((r_[..., 2] > 170) & (r_[..., 1] < 110)).mean() > 0.3: sg[1] += 62
+        if any(b0 - a0 > 430 for a0, b0 in out_) and getattr(read_order, 'wide', 0) < 3:  # 12/16 10:06: 카드 둘이 한 장(폭 641)으로 붙어 읽힘(실제 최대 381) → 새 화면으로 다시
+            read_order.wide = getattr(read_order, 'wide', 0) + 1; log('card too wide', [tuple(x) for x in out_], '-> retake'); time.sleep(2); return read_order()
+        read_order.wide = 0
         for a0, b0 in out_:
             if b0 - a0 > 180: tc_ = tile_centers(im0, a0, b0); xs_ = tc_ if 1 <= len(tc_) <= 3 else [a0 + (b0 - a0) * f // 10 for f in (5, 3, 7, 2, 8)]; xs += xs_; cid += [ncard] * len(xs_); ncard += 1; spans.append((a0, b0))  # 02:3x: 새 카드 하나에 5번 눌러 1분 24초 → 품목 칸 가운데만 한 번씩
              # 1품목 카드는 가운데, 2·3품목 카드는 좌우  # 코디 13:0x: 1품목 카드(초콜릿)는 2·3/10 탭이 여백이라 두 번 헛탭 → 10분 건너뜀 → 가운데 먼저
@@ -1412,6 +1430,9 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         nums = head_nums(ocr(im0, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26)) if im0 is not None else []  # 오른쪽 끝 숫자가 잘리지 않게 40px 넓힘
         if not nums and im0 is not None:  # 12/16 07:53: 재시작 직후 한 번 못 읽어 215·40 코인 카드가 0 으로 남음 → 새 화면으로 한 번 더
             time.sleep(0.5); im1_ = shot(None); nums = head_nums(ocr(im1_, (a_ + b_) // 2 + 20, 362, (b_ - a_) // 2 + 40, 26)) if im1_ is not None else []
+        for dx_, rx_, ry_ in ((-100, 130, 26), (-100, 130, 32), (-60, 100, 24)):  # 코인 0 이면 새 화면의 카드 오른쪽 머리만 좁혀 다시(최대 3번)
+            if nums or im0 is None: break
+            time.sleep(0.7); im1_ = shot(None); nums = head_nums(ocr(im1_, b_ + dx_, 362, rx_, ry_)) if im1_ is not None else []
         cv_ = int(nums[-1]) if nums else 0
         if 700 <= cv_ < 800: log('card coin', cv_, '->', cv_ - 600, '(1 을 7 로 읽음)'); cv_ -= 600  # 00:1x: '+120' 을 720 으로 읽어 점수 65 로 튐. 실측 최고 195
         coins.append(cv_ if cv_ <= 300 else 0)
@@ -1688,6 +1709,7 @@ def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, �
 
 
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
+    if os.path.exists(T + 'pk.win') and os.path.exists(T + 'pk.busy') and time.time() - os.path.getmtime(T + 'pk.busy') < 20: return False  # 12/16 10:55: 페코 차례와 겹쳐 재료를 '목재 3' 으로 오독, 다 모인 우물을 못 지음
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
     imc = shot(None)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
     c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
@@ -2120,7 +2142,7 @@ def main(dur):
             no_ = [n_ for n_ in ('스낵', '과일', '산호초') if not any(n_ in (GNAME.get(k) or '') for k in GENS)]
             if no_: main.galarm = time.time(); log('ALARM generator missing', no_, 'no production 3min'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + f'⚠ MC 필수 생산기 없음 {no_}, 3분간 생산 0\n')
         for k, v in bright:  # 전에 생산기였고 그림도 그대로인데 목록에서 빠진 칸 → 1분 안에 다시 눌러 확인
-            if k not in GENS and k in GPIC and same(GPIC[k], v[2]) > 0.85 and BADG.get(k, 0) < time.time() and time.time() - LOSTG.get(k, 0) > 60: LOSTG[k] = time.time(); NAMES.pop(k, None); PROBED.pop(k, None); log('lost generator -> recheck', k, GNAME.get(k))
+            if k not in GENS and k in GPIC and same(GPIC[k], v[2]) > 0.85 and (gen_pic(v[2]) or not re.search(r'스낵|과일|채소|람스터', GNAME.get(k) or '')) and BADG.get(k, 0) < time.time() and time.time() - LOSTG.get(k, 0) > 60: LOSTG[k] = time.time(); NAMES.pop(k, None); PROBED.pop(k, None); log('lost generator -> recheck', k, GNAME.get(k))
         for k, v in bright:
             if k in GENS:  # 코디 20:2x: 생산통이 다 써서 사라진 자리에 다른 물건이 오면(코인을 공구 상자로 봄) 다시 조사
                 if k in GPIC and same(GPIC[k], v[2]) < 0.55: log('generator cell changed -> reprobe', k, GNAME.get(k)); GENS.discard(k); GNAME.pop(k, None); GPIC.pop(k); PROBED.pop(k, None); NAMES.pop(k, None)
@@ -2390,7 +2412,7 @@ def main(dur):
             elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: log('no change once -> reprobe', g); probe(g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e1 and free >= 8 and e0 > 10 and time.time() > getattr(main, 'noburst', 0) and re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) and on_board(im_p) and not pk_touched(getattr(sh, 't', 0)):  # 12/16 08:34: 첫 탭이 먹힌 것을 본 뒤 4번까지 이어서 누르고 한 번만 판 읽기(빈칸 5 는 남김)
-                nb_ = min(4, f1 - 5, int(e1[0]) - 6)
+                nb_ = min(4, f1 - 5, (int(e1[0]) - 6) // max(1, min(2, e0 - int(e1[0]))))
                 if nb_ > 0:
                     sh(' ; '.join([f'input tap {XS[g[0]]} {YS[g[1]]} ; sleep 0.5'] * nb_)); time.sleep(1.6); im_p = shot(fresh=True); priceguard._cache.clear(); e2 = en_ocr(im_p) if im_p is not None else []
                     f2 = sum(1 for k_, v_ in cells(im_p).items() if v_[0] == 'open' and not v_[1]) if im_p is not None and on_board(im_p) else f1
