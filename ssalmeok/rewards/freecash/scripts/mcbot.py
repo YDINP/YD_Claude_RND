@@ -1548,13 +1548,13 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
-        k = chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
+        k = None if '꽃' in (t or '') else chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k
         if k is None and not re.search(r'[가-힣]{2}', t or ''):  # 제목 못 읽음 + 생산지 아이콘이 보라 산호면 바다 체인
             ci_ = cv2.inRange(cv2.cvtColor(im[1127:1207, 1502:1582], cv2.COLOR_BGR2HSV), (125, 60, 80), (165, 255, 255))
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
         if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1
         if k is None and re.search(r'새우|초밥|튀김|위김', t or ''): k = len(CHAINS) - 3  # 초밥 계열  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
-        if k is None and y < 260: k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
+        if k is None and y < 260 and '꽃' not in (t or ''): k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
         for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
