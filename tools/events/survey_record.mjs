@@ -48,7 +48,8 @@ export function recorder() {
       const lab = (i) => clean(i.labels?.[0]?.innerText || i.closest('label,li,td,tr')?.innerText || i.getAttribute('aria-label') || i.value).slice(0, 200);
       const a = [...document.querySelectorAll('input[type=radio]:checked,input[type=checkbox]:checked,[role=radio][aria-checked=true],[role=checkbox][aria-checked=true]')].map(lab).filter(Boolean);
       const text = [...document.querySelectorAll('textarea,input[type=text]')].filter((i) => i.offsetParent && i.value && !PRIVATE.test((i.placeholder || '') + (i.name || '') + (i.closest('tr,li,div')?.innerText || '').slice(0, 120))).map((i) => clean(i.value));
-      const page = clean([...document.querySelectorAll('body *')].filter((e) => !e.children.length && e.offsetParent && !/SCRIPT|STYLE|TEXTAREA|INPUT/.test(e.tagName)).map((e) => e.textContent).join(' ')).slice(0, 1500);
+      const page = clean(document.body.innerText).slice(0, 1500);
+      if (/휴대폰|핸드폰|전화번호|연락처|이메일|주민등록/.test(page)) return; // 개인정보를 적는 쪽은 통째로 건너뜀
       if (!a.length && !text.length) return;
       const q = page.slice(0, 160);
       all[q] = { q, kind: 'page', a, text, page, form: document.title, url: location.origin + location.pathname, at: new Date().toISOString() };
