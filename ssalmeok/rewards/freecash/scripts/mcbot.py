@@ -1744,6 +1744,27 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
 
 
 SOLDX = {}
+OWNT = {}  # 카드 품목 → (판에 있던 개수, 마지막으로 본 시각)
+
+
+def own_smooth(have, names, now, lastq):  # 12/16 15:14·15:43: 이름표를 다시 읽는 동안 푸딩 2개가 '모자람' 으로 떠 집중이 푸딩으로 바뀜 → 한 번 덜 보인 것은 두 번 연속(20초 넘게)일 때만 모자람으로. 납품 뒤엔 새로 셈
+    for o in names:
+        n = have.get(o, 0); c, t, miss = OWNT.get(o, (0, 0, 0))
+        if n >= c or t < lastq or now - t > 90: OWNT[o] = (n, now, 0); continue
+        if not miss: OWNT[o] = (c, t, now); have[o] = c
+        elif now - miss < 20: have[o] = c
+        else: OWNT[o] = (n, now, 0)
+    return have
+
+
+def for_focus(cn, miss, items):  # 12/16 15:57: 와플 2개가 +40 카드 품목이라 안 합쳐져 화이트 초콜릿(+215)이 30분 막힘 → 집중 카드에 안 드는 품목이고, 집중 품목이 같은 줄의 더 높은 단계면 합침
+    f = ORDER.get('name'); return bool(f in miss and cn not in items and any(cn in ch and f in ch and ch.index(cn) < ch.index(f) for ch in CHAINS))
+
+
+def own_used(n):  # 합치기·판매로 실제로 쓴 물건은 기억을 지움
+    OWNT.pop(canon(n), None)
+
+
 SOFTX = {}  # 생산기 → (60초 쉰 횟수, 시각)
 FLOWER = re.compile(r'씨앗|새싹|민들레|코스모스|튤립|양지꽃|수국|꽃')  # 코디 12/16 11:13: 나무 꽃은 유리병 편지(수국 Lv8, +348)용으로 모음. 빈칸 5 미만이면 낮은 것부터 판매 허용
 MAXED = set()  # 정보줄에 '최대 레벨' 이라 나온 물건(합치기 헛끌기 방지)
@@ -2300,6 +2321,7 @@ def main(dur):
         ORDER['ens'] = [0 if i < len(ORDER.get('cards') or []) and any(o in CHAINS[-1] for o in ORDER['cards'][i]) else e for i, e in enumerate(ORDER.get('ens') or [])]  # 코디 20:1x: 이야기 카드 '+1 상자 +1 보석' 을 ⚡ 로 읽어 에너지 20 미만 때 집중이 넘어감
         have_ = {}
         for n_, l_ in own_.items(): have_[cn_(n_)] = have_.get(cn_(n_), 0) + len(l_)
+        have_ = own_smooth(have_, ORDER.get('all') or [], time.time(), getattr(main, 'lastq', 0)); miss = [o for o in miss if not have_.get(o)]
         cmiss0 = [sum(([o] * max(0, c.count(o) - have_.get(o, 0)) for o in dict.fromkeys(c)), []) for c in ORDER.get('cards') or []]  # 수량까지(오징어×3 은 판에 3개)
         main.cm0 = cmiss0
         if getattr(main, 'lvup', None) and on_board(im) and levelup_turn({k: cn_(n) for n, l_ in named.items() for k, _ in l_ if not lock_(k)}): continue
@@ -2363,11 +2385,12 @@ def main(dur):
             miss = [o for i in best for o in cmiss0[i]]  # 코디 01:2x: 모자란 게 가장 적은 카드에 집중(바나나+당근 카드 → 바나나만)  # 코디 01:3x: 그런 카드가 여럿(바나나·체리 각 1개)이면 모두 — 생산기를 번갈아(스낵만 돌던 것)
         if miss and ORDER['name'] != min(miss, key=olv):
             ORDER['name'] = min(miss, key=olv); log('focus ->', ORDER['name'], 'missing', miss, 'no delivery %d min' % ((time.time() - getattr(main, 'lastq', main.t_start)) / 60))
+        best_items = next((set(c) for i_, c in enumerate(ORDER.get('cards') or []) if ORDER.get('name') in c and i_ < len(cmiss0) and ORDER['name'] in cmiss0[i_]), set())
         plan = []
         for n, lst in ([] if skip_merge else sorted(named.items(), key=lambda kv: prio(kv[0]))):
             cn_ = canon(n); nxt = next((ch[ch.index(cn_) + 1] for ch in CHAINS if cn_ in ch and ch.index(cn_) + 1 < len(ch)), None)
             if len(lst) < 2 or cn_ in MAXED: continue
-            if (cn_ == ORDER['name'] or cn_ in (ORDER.get('all') or [])) and not (len(lst) >= 3 or nxt in miss): continue  # 의뢰 품목 자체는 납품용으로 둠 — 코디 02:3x: 3개 이상이면 둘 합쳐도 1개 남고, 다음 단계가 모자란 의뢰(소다 2→체리)면 합침(교착)
+            if (cn_ == ORDER['name'] or cn_ in (ORDER.get('all') or [])) and not (len(lst) >= 3 or nxt in miss or for_focus(cn_, miss, best_items)): continue  # 의뢰 품목 자체는 납품용으로 둠 — 코디 02:3x: 3개 이상이면 둘 합쳐도 1개 남고, 다음 단계가 모자란 의뢰(소다 2→체리)면 합침(교착)
             if not ORDER.get('all') and any(canon(n) in ch and ch.index(canon(n)) + 1 >= 5 for ch in CHAINS): continue  # 코디 21:4x: 카드 없을 땐 과일·채소 줄을 Lv5 까지만 쌓아 두기(다음 의뢰 대비)
             lst.sort(key=lambda kv: -sat(kv[1][2]))  # 색 진한(풀린) 쪽이 원본, 회색(잠김) 쪽이 대상
             lst = [kv for kv in lst if BADM.get(f'{kv[0]}|{cn_}', 0) < time.time()]  # 00:2x: 돌 위 칸(마른 나무)을 그루터기로 잘못 이름 붙여 재시작마다 같은 실패 → 6시간 제외(파일에 남김)
@@ -2388,7 +2411,7 @@ def main(dur):
                 if (mat_lv(n) or (0, 0))[1] == 4: BUILD['mat_chk'] = True; BUILD['at'] = 0  # 재료 Lv5 완성 → 건설 창에서 남은 개수 다시 읽기
                 main.nmerge = getattr(main, 'nmerge', 0) + 1; bump('merges')
             elif bad: BADM[f'{kb}|{cn_}'] = time.time() + (300 if mat_lv(cn_) else 21600 if rocky(vb[2]) else 1800); json.dump(BADM, open(T + 'mc_badmerge.json', 'w', encoding='utf-8'), ensure_ascii=False)
-            log('merge', n, ka, '->', kb, 'ok' if moved else 'no' if bad else 'no -> solo', 'total', getattr(main, 'nmerge', 0))
+            own_used(n); log('merge', n, ka, '->', kb, 'ok' if moved else 'no' if bad else 'no -> solo', 'total', getattr(main, 'nmerge', 0))
             if moved or bad: SOLO.discard(frozenset((ka, kb))); tried[(kb, ka)] = tried[(ka, kb)] = time.time() + (5 if moved else 1800)  # 18:0x: 잠긴 블루베리 둘은 5분마다 재시도·재탐지로 시간 낭비 → 30분
         if len(plan) >= 2:  # 12/16 08:34: 짝 하나마다 판을 다시 읽어 8초 → 겹치지 않는 짝 4개까지 이어서 끌고 한 번만 확인. 안 된 짝은 하나씩(아래 길)
             if os.path.exists(T + 'pk.win'): sh('input tap 300 1100'); time.sleep(0.3)
