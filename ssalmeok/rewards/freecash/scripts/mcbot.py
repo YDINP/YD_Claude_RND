@@ -52,6 +52,7 @@ def sh(c):
     if c.startswith('input'): pk_edge(); pk_wait()
     if c == 'input keyevent 4' and not locked():
         top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
+        if 'mergepeko' in top_ and ad_front(): log('skip BACK (ad behind peko)'); return
         if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_LS} | grep -qiE '{AD_TOP}' || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
         elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
     tp_ = re.match(r'input (?:tap|swipe) (\d+) (\d+)', c)
@@ -597,7 +598,12 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if ad_front():
         now_ = time.time(); popup.ad0 = popup.ad0 if now_ - getattr(popup, 'ad1', 0) < 30 else now_; popup.ad1 = now_
         log('popup: ad activity on top -> no tap', int(now_ - popup.ad0), 's')
-        if 'mergepeko' in (subprocess.run([ADB, 'shell', 'dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or ''): popup.ad0 = now_; return False  # 뒤로 키가 페코 창으로 가므로 페코 차례가 끝날 때까지 기다림
+        if 'mergepeko' in (subprocess.run([ADB, 'shell', 'dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or ''):
+            if now_ - getattr(popup, 'pk1', 0) > 30: popup.pk0 = now_
+            popup.pk1 = now_
+            if now_ - popup.pk0 < 25: return False  # 페코 봇이 스스로 비켜 주는지 25초 기다림(뒤로 키는 앞에 있는 페코 창으로 가므로)
+            subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=20); time.sleep(2); popup.pk1 = 0; popup.adb = now_  # 12/16 15:01 코디: 30초 뒤엔 어느 차례든 반드시 닫기 → MC(광고)를 앞으로 낸 뒤 뒤로 키
+            subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: peko in front 25s -> MC front + BACK'); return False
         if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
         if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
         return False  # 광고 화면에선 버튼 안 누름
