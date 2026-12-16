@@ -294,6 +294,18 @@ def pick_tag(tags, gold, bad):  # 살 수 있는 가격표 중 안쪽(x 150~760)
     return min(g, key=lambda q: (not 150 <= q[1] <= 760, q[0])) if g else None
 
 
+def red(w, x0, y0, x1, y1): return float((cv2.inRange(hsv(w[y0:y1, x0:x1]), (0, 150, 180), (10, 255, 255)) > 0).mean())
+
+
+def att_btn(w):  # 매일매일 출석 창의 초록 '획득하기' 가운데 (무료). 없으면 None
+    if '출석' not in (mc.ocr(w, 454, 400, 260, 45) or ''): return None
+    m = cv2.morphologyEx(cv2.inRange(hsv(w[650:1010, 60:860]), (30, 110, 120), (60, 255, 255)), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    for k in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, a, b = cv2.boundingRect(k)
+        if 110 < a < 330 and 35 < b < 80 and re.search('획득', mc.ocr(w, 60 + x + a // 2, 650 + y + b // 2, a // 2, b // 2) or ''): return 60 + x + a // 2, 650 + y + b // 2
+    return None
+
+
 def turn(dur):
     for _ in range(6):  # 코디 03:48: MC 건설·납품 중이면 최대 2분 기다림
         if not mc_busy(): break
@@ -305,7 +317,7 @@ def turn(dur):
     try: me = int(open(T + 'mc_energy.txt').read().split()[0])
     except Exception: me = 99
     if me < 15: dur = max(dur, 280)  # 코디 10:12: MC 가 에너지 회복을 기다리는 구간이면 페코 차례를 길게(바깥 제한 360초 안)
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0; bag = False; nbag = 0; att = False
     while (time.time() < end or (buy and time.time() < end + 30)) and not os.path.exists(T + 'pk.stop'):  # 12/16 13:22: 장식을 누른 직후 시간이 끝나 샀는지 확인 못 함 → 확인까지 하고 끝냄
         w = cap()
         if w is None: log('cap fail'); break
@@ -338,12 +350,16 @@ def turn(dur):
             if '패스' in (mc.ocr(w, 454, 215, 180, 45) or '') and unk < 8: unk += 1; act([('t', 454, 1102)], 2.5); log('pass intro -> start'); continue  # 레벨 보상 안내(가격 없음)
             if '상점' in (mc.ocr(w, 454, 172, 130, 35) or '') and unk < 8: unk += 1; act([('t', 454, 1430)] * 3, 1.0); log('energy shop open -> close'); continue  # 12/16 08:26: 에너지보다 오래 꾹 눌러 상점 창이 겹겹이 쌓임
             if '패스' in (mc.ocr(w, 454, 410, 180, 45) or '') and npass < 5: npass += 1; act([('t', 65, 1404)], 2); log('pass screen -> back arrow'); continue  # 패스 구매 버튼은 안 누름, 모르는 화면으로 안 셈
+            ab = att_btn(w)
+            if ab: adb('shell', f'input tap {X0 + ab[0]} {Y0 + ab[1]}'); time.sleep(2.5); log('attendance claim (free)', ab); unk += 1; continue  # 12/16 14:27: 무료 출석(보석 50)을 닫기만 하던 것. act 는 빈 곳을 먼저 눌러 창이 닫히므로 바로 누름
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
             if unk >= 4: log('stop: unknown x4'); break
             act([('t', 65, 1404) if unk == 3 else ('t', 454, 1430)], 1.5); continue  # 세 번째는 왼쪽 아래 뒤로 화살표
         unk = 0; g = greens(w)
+        if not att and red(w, 172, 16, 198, 40) > 0.27: att = True; act([('t', 155, 48)], 2.5); log('calendar red dot -> open'); continue
+        if nbag < 12 and red(w, 110, 155, 148, 190) > 0.3 and not greens(w): nbag += 1; act([('t', 87, 222)], 1.3); log('reward bag -> board', nbag); continue  # 왼쪽 위 가방(빨간 숫자)에 쌓인 보상: 에너지 상자·보물상자
         if g: act([('t', *g[0])], 1.8); n['order'] += 1; log('order', g[0]); continue
         if hammer(w) and time.time() - deco_at > 60 and town_due(nums(w)[1]): deco_at = time.time(); act([('t', 88, 218)], 2.5); log('to town'); continue
         if not lvup and float((cv2.inRange(hsv(w[22:50, 84:112]), (0, 150, 200), (10, 255, 255)) > 0).mean()) > 0.4: lvup = True; act([('t', 55, 75)], 2.5); log('level badge'); continue  # 레벨 원의 빨간 숫자 = 받을 레벨업 보상
