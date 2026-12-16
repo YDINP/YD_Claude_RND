@@ -10,11 +10,11 @@
 - TimeBucks·패널나우·Ipsos iSay·PrizeRebel·ySense·Mindrift — ego 로그인 완료(12/13 22:3x 사용자). 이제 이 레인도 ego 로 돈다(9301 은 되돌리기용).
 - 패널파워 좌담회 목록: `panelpower.co.kr` 접속이 ego 에서 시간 초과 — 주소 확인 필요.
 - 로그인 됨: 네이버(포인트 1,291원, 9301 과 같은 계정), Gmail(응모 계정). 로그인 불필요: 이벤트하우스·씽유·위비티.
-1. **TimeBucks** Earn → Daily Streak → Check In (24시간 쿨다운 — 이 레인은 매일 15시대에 돈다). 연속 일수 기록. 10일차(12/17)부터 실적 조건이 붙으니 그 전에 사용자에게 설문 1건 안내.
+1. **TimeBucks** 출석은 누르지 않는다(12/16 약관). 사용자에게 «24시간 지났으니 직접 Check In» 안내만, 잔액은 화면에 보이면 기록.
 2. **패널나우** `events/entertainment/check-in` 「출석체크하기」, 티켓 있으면 `lucky-draw`.
-3. **Ipsos iSay** 대시보드 「룰렛 돌리기」(무료 응모).
-4. **PrizeRebel·ySense** 잔액·일일 체크리스트 확인만. **Mindrift** My projects 새 프로젝트 확인.
-5. **새 설문·좌담회 레이더**: 패널파워 좌담회 목록(로그인 불필요) 어제 대비 새 공고, ySense·PrizeRebel·패널나우·Ipsos 열린 설문 보상/분, Gmail 제목(Toluna·Ipsos·패널·크라우드웍스·Userlytics). 원/분 50 이상 설문·나이/지역 맞는 좌담회만 골라 **사용자 개인 텔레그램**으로 한 통(방법은 life-channel 레인 「앱 퀴즈 정답 묶음」과 같은 봇, 토큰 출력 금지).
+3. **Ipsos iSay** 룰렛은 누르지 않는다(12/16). 새 설문 유무만.
+4. **PrizeRebel** 잔액 확인만(ySense 는 열지 않음). **Mindrift** My projects 새 프로젝트 확인.
+5. **새 설문·좌담회 레이더**: 패널파워 좌담회 목록(로그인 불필요) 어제 대비 새 공고, PrizeRebel·패널나우·Ipsos 열린 설문 보상/분, Gmail 제목(Toluna·Ipsos·패널·크라우드웍스·Userlytics). 원/분 50 이상 설문·나이/지역 맞는 좌담회만 골라 **사용자 개인 텔레그램**으로 한 통(방법은 life-channel 레인 「앱 퀴즈 정답 묶음」과 같은 봇, 토큰 출력 금지).
 6. 로그아웃된 사이트는 비밀번호를 넣지 않고 「로그인 필요」로만 기록.
 
 ## 산출물

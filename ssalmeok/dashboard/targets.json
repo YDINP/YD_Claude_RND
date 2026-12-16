@@ -57,10 +57,10 @@
   {
    "name": "TimeBucks",
    "kind": "오퍼월",
-   "state": "go",
+   "state": "user",
    "balance": "TimeBucks",
-   "now": "고블린 광부·출석 체크인으로 적립",
-   "next": "12/17부터 체크인에 실적 조건(설문 1개)"
+   "now": "잔액 $1.110 · 고블린 중단, 출석 자동 클릭 중단(약관)",
+   "next": "출석은 사용자가 직접(24시간 간격)"
   },
   {
    "name": "네이버 포인트",
@@ -116,9 +116,9 @@
   {
    "name": "ySense",
    "kind": "설문",
-   "state": "wait",
+   "state": "user",
    "balance": "ySense",
-   "now": "확정 $0.38 — 12/14 PureSpectrum $4.50 은 적립 안 됨(거래 내역 없음)",
+   "now": "$0.38 · 약관상 자동화·AI 금지 → 사용자 직접, 에이전트는 번역만",
    "next": "첫 출금 $5.80까지 $5.42 · $4.00/13분 + $3.92/7분 설문 2개면 도달(본인 응답)"
   },
   {
@@ -177,17 +177,17 @@
    "tablet": "태블릿1",
    "game": "Supermarket Affairs",
    "wall": "Freecash",
-   "tone": "stop",
-   "now": "12/15 중단",
-   "next": "—",
+   "tone": "go",
+   "now": "연속 플레이 하루 5분 재개(12/16)",
+   "next": "2일 ₩146 → 7일 ₩360 → 30일 ₩1,080",
    "later": ""
   },
   {
    "tablet": "태블릿1",
    "game": "Disney Solitaire",
    "wall": "Freecash",
-   "tone": "stop",
-   "now": "12/15 중단(머지 캠프 우선)",
+   "tone": "go",
+   "now": "빈 시간에 하루 1판 재개(12/16)",
    "next": "일일 플레이 ₩40~240",
    "later": "화끈 장면 9~15 포기"
   },
@@ -204,10 +204,10 @@
    "tablet": "태블릿2",
    "game": "고블린 광부",
    "wall": "TimeBucks",
-   "tone": "go",
-   "now": "황무지 옆 창에서 4~6분마다 90초씩",
-   "next": "L45까지 소액",
-   "later": "L50 $11.54 45일 — 레벨당 시간 ×2.8로 어려움"
+   "tone": "stop",
+   "now": "12/16 중단(사용자 결정, 효율 낮음·TimeBucks 자동화 금지 조항)",
+   "next": "—",
+   "later": ""
   },
   {
    "tablet": "태블릿2",
