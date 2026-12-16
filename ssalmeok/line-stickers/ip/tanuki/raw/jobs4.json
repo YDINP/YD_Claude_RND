@@ -1,0 +1,16 @@
+{
+ "07": {
+  "prompt": "Redraw the FIRST reference image as one LINE sticker: keep its pose, composition, bag and marker face, but draw it in the style of the last reference image. Keep everything exactly, only make the wet bag a MEDIUM brown (halfway between dry tan and the present dark brown) and the running ink face much bolder, near-black, thick strokes, so that the face reads clearly at small size. Match the style of the LAST reference image exactly: the same thick rough dark-brown outline, the same warm tan paper-bag colour, the same warm greyish-brown fur, cream belly, dark-brown mitten paws without fingers or toe lines, moss-green leaf taped with cream masking tape, fat tail with one dark tip and no stripes. Flat matte colours, few folds.  Exactly one character, nothing cut off, clear margin on all sides, no floor shadow, no gloss, no gradients. Fully transparent background, no glow around the character. No text, no letters.",
+  "ref": [
+   "v3/07b.png",
+   "style.png"
+  ]
+ },
+ "11": {
+  "prompt": "Redraw the FIRST reference image as one LINE sticker: keep its pose, composition, bag and marker face, but draw it in the style of the last reference image. Keep everything exactly, only change the tail and the bottom: smooth clean outline without fur spikes, tail very fat and round like in the last reference, dark tip. Match the style of the LAST reference image exactly: the same thick rough dark-brown outline, the same warm tan paper-bag colour, the same warm greyish-brown fur, cream belly, dark-brown mitten paws without fingers or toe lines, moss-green leaf taped with cream masking tape, fat tail with one dark tip and no stripes. Flat matte colours, few folds.  Exactly one character, nothing cut off, clear margin on all sides, no floor shadow, no gloss, no gradients. Fully transparent background, no glow around the character. No text, no letters.",
+  "ref": [
+   "v3/11b.png",
+   "style.png"
+  ]
+ }
+}

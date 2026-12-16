@@ -1,0 +1,6 @@
+*.png
+!/out/*.png
+!/contact.png
+!/chat.png
+!/sheet.png
+__pycache__/
