@@ -499,6 +499,19 @@ def island_bubbles(im):  # 섬 '생산 완료' 말풍선 = 노란 아이콘 양�
     return out
 
 
+PRODT = cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'mc_prod_done.png'), np.uint8), 1)
+
+
+def prod_done(im):  # 섬 말풍선의 '생산 완료' 글자 자리 → 누를 곳. 12/16 14:55: 새 섬이 생긴 뒤 본섬이 화면 밖이고 말풍선 크기도 달라 6시간 동안 0개로 봤음
+    g = cv2.resize(im[100:1700, 150:2750], None, fx=0.5, fy=0.5); out = []
+    for f in (0.42, 0.46, 0.5, 0.55, 0.6):
+        t = cv2.resize(PRODT, None, fx=f, fy=f); r = cv2.matchTemplate(g, t, cv2.TM_CCOEFF_NORMED)
+        for y, x in zip(*np.where(r > 0.72)):
+            cx, cy = 150 + int((x + t.shape[1] / 2) * 2), 100 + int((y + t.shape[0] / 2) * 2)
+            if not any(abs(cx - a) < 90 and abs(cy - b) < 60 for a, b in out): out.append((cx, cy))
+    return [(a, b - 42) for a, b in out]
+
+
 def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨 링 파란 호 비율 = 다음 레벨 진척 → mc_state 'lvxp NN%', 레벨 안 경과시간/진척으로 h/Lv 실측. 칭찬 스티커 '모두 모았어요'면 선물 받기(무료)
     import math
     if re.search(r'모두|모았', ocr(im, 2634, 213, 150, 40) or '') or (cv2.inRange(cv2.cvtColor(im[190:235, 2545:2715], cv2.COLOR_BGR2HSV), (68, 110, 170), (84, 255, 255)) > 0).mean() > 0.45:
@@ -520,13 +533,15 @@ def level_check(im):  # 코디 16:1x: 프로필(왼쪽 위 레벨) 창의 레벨
 
 def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완료' 말풍선 → '생산 보상' 왼쪽 '받기'(무료)만, '두 배 받기'(광고) 금지 → 판 복귀
     sh('input tap 2840 1724'); time.sleep(3.5); n = 0
-    for _ in range(4):
-        im = shot(fresh=True)
-        if im is None: break
+    for i_ in range(6):
+        im = shot(None)
+        if im is None or ad_front(): break
         if re.search(r'패키지|가득한', ocr(im, 1470, 300, 500, 70) or ''): sh('input tap 1870 300'); time.sleep(2); continue  # 섬 들어갈 때 뜨는 유료 패키지 창(₩4,900)은 X(빨간 등대를 X 로 오인하지 않게 위치 고정)
-        bb = island_bubbles(im)
+        bb = prod_done(im)
+        if not bb and i_ == 0: sh('input swipe 1700 1500 900 850 700'); time.sleep(2); continue  # 새 섬이 먼저 보이면 본섬 쪽으로 끌기
         if not bb: break
-        sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); sh('input tap 1270 1120'); time.sleep(2.5); n += 1
+        sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); im = shot(None)
+        if im is not None and re.search(r'생산 *보상', ocr(im, 1470, 566, 200, 40) or ''): sh('input tap 1270 1120'); time.sleep(2.5); n += 1
     sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
     im2 = shot(fresh=True); priceguard._cache.clear(); e_ = en_ocr(im2) if im2 is not None else []
     e0_ = getattr(main, 'en0', None); e1_ = int(e_[0]) if e_ else None
