@@ -359,6 +359,10 @@ def turn(dur):
         if not gs and not idle: idle = 1; time.sleep(2); continue  # 물건이 날아가는 중이면 생산기가 가려짐 → 한 번 더
         if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
         last = sig; k = gs[0]; m = max(1, min(free - 1, 20, nums(w)[0] or 20)); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
+    for _ in range(4):  # 12/16 10:11: 시간이 다 돼 '완료!' 주문 2건(1,140 골드)을 남기고 끝남 → 완료 주문은 마저 받음
+        w = cap(); g = greens(w) if w is not None and scene(w) == 'board' else []
+        if not g: break
+        act([('t', *g[0])], 1.8); n['order'] += 1; log('order (end)', g[0])
     w = cap()
     if w is not None: cv2.imwrite(T + time.strftime('pk_end_%H%M.png'), w)
     release(); park(); log('turn end', n); return n
