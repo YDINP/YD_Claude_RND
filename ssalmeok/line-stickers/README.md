@@ -5,6 +5,8 @@
 | 1 | ウミウシのヌディ / Nudi the Sea Slug: Everyday Chat — 일상 대화 | 50135797 | 24 + main + tab | v2로 다시 그려 **재심사 요청, Waiting for Review** (v1 요청은 Revert to Edit로 취소) |
 | 2 | しいたけのシイ / Shii the Shiitake: Everyday Chat — 일상 대화 | 50136264 | 24 + main + tab | v2 **Waiting for Review** (v1로 한 번 요청했다가 품질 상향 지시로 취소 후 교체) |
 | 3 | かがみもちのモッチ / Mocchi: Winter & New Year Greetings — 겨울·연말연시 | 50136306 | 24 + main + tab | v2 **Waiting for Review** |
+| IP1 | かさぽこ / 종이봉투 너구리 1탄 | 50216987 | 24 + main + tab | 12/17 **Waiting for Review** |
+| IP2 | カモダ部長とぴよ山 / 오리 부장 1탄 | 50217009 | 24 + main + tab | 12/17 **Waiting for Review** |
 
 공통 설정: 최저가(1,900원+ / 태국 1,200원+), 판매 지역 전체, 심사 통과 시 자동 판매, Premium·Arranging·체험 기능 참여, 제목·설명 5개 언어(영·일·번체·태국·한국), 제작자명·저작권 `Nudi Studio`, **AI 사용 「AI was used」**(그림은 이미지 생성 모델 없이 SVG 코드로 그렸지만 코드·디자인을 AI가 만들었으므로 '예'), 심사 메모(Supplementary Notes)에 제작 방식·폰트 라이선스 기재. 카테고리: 1호 Cute/Other, 2호 Cute/Food, 3호 Seasonal/Food.
 
