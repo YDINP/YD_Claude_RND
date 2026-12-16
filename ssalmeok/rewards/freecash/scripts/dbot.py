@@ -108,7 +108,7 @@ def focused():
 def tap(x, y, fx=1470, fy=230):
     # XP 창이 포커스를 쥐고 있을 때만 빈 탁자(1470,230)로 회수. 팝업 버튼은 팝업 안쪽(fx,fy)으로 회수해야 팝업이 안 닫힘
     # 12/16 코디 규칙: 기기 안에서 MC·페코·Disney 맨 위 화면을 확인해 하나라도 광고·스토어이거나 Disney 가 앞이 아니면 안 누름
-    g = "am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|disneysolitaire|com.android.vending' | grep visible=true | grep -qE 'AdActivity|applovin|unity3d.ads|vungle|ironsource|mbridge|bytedance|vending'"
+    import adcheck; g = adcheck.SH
     f = 'dumpsys activity activities | grep -m1 topResumedActivity | grep -q disneysolitaire'
     r = subprocess.run([ADB, 'shell', f'if {g} || ! {f}; then echo BLOCKED; else input tap {int(x)} {int(y)}; fi'], capture_output=True, timeout=60).stdout
     if b'BLOCKED' in r: log('ad/other app in front -> tap refused'); time.sleep(3)

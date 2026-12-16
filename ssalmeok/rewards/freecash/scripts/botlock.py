@@ -7,17 +7,22 @@ def alive(pid):
     return str(pid) in r.stdout and 'python' in r.stdout.lower()  # 죽은 봇의 PID 를 다른 프로그램이 재사용한 경우 무시
 
 def take(name, jitter=8, gap=0.5):
+    only(name); humanize(name)
+
+
+def only(name):  # 잠금만(탭·대기 흔들림 없이)
     p = os.path.join(DIR, f'{name}.pid')
     if os.path.exists(p):
         try:
             old = int(open(p).read().strip())
             if old != os.getpid() and alive(old):
-                print(f'{name} already running (pid {old}) — exit', flush=True); sys.exit(0)
+                print(f'{name} already running (pid {old}) -> exit', flush=True); sys.exit(0)
         except ValueError:
             pass
     open(p, 'w').write(str(os.getpid()))
+    _sleep0(0.5)  # 거의 동시에 두 개가 떴을 때: 나중에 적은 쪽만 남음
+    if open(p).read().strip() != str(os.getpid()): print(f'{name} started twice -> exit', flush=True); sys.exit(0)
     atexit.register(lambda: os.path.exists(p) and open(p).read().strip() == str(os.getpid()) and os.remove(p))
-    humanize(name)
 
 # ---- 사람다운 운영(12/8 21:40 사용자 결정: 봇 계속 + 탐지 위험 줄이기) ----
 # take() 가 아래를 켠다: 모든 time.sleep 에 ±30% 흔들림·새벽(02~07시) 두 배·2~3시간마다 5~15분 휴식,

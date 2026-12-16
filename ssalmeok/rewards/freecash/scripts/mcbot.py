@@ -39,13 +39,11 @@ def pk_wait():  # 00:5x: 옆 창(페코) 봇이 만지는 몇 초 동안(t1/pk.b
         time.sleep(0.15)
 
 
-AD_LS = "{ dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity; am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|com.android.vending' | grep visible=true; }"  # 12/16 14:42: 페코 창이 앞이면 맨 앞 앱이 페코라 MC 의 광고를 못 알아봄 → MC 작업의 맨 위 화면도 같이 봄
-AD_TOP = r'AdActivity|applovin|com.android.vending|unity3d.ads|vungle|ironsource'
+import adcheck; AD_SH = adcheck.SH  # 12/16 17:0x: 광고 이름 목록 → 게임 본 화면이 아니면 전부 광고
 
 
 def ad_front():
-    try: return bool(re.search(AD_TOP, subprocess.run([ADB, 'shell', AD_LS], capture_output=True, text=True, timeout=15).stdout or '', re.I))
-    except subprocess.TimeoutExpired: return False
+    return adcheck.front(ADB)
 
 
 def sh(c):
@@ -53,14 +51,14 @@ def sh(c):
     if c == 'input keyevent 4' and not locked():
         top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
         if 'mergepeko' in top_ and ad_front(): log('skip BACK (ad behind peko)'); return
-        if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_LS} | grep -qiE '{AD_TOP}' || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
+        if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_SH} || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
         elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
     tp_ = re.match(r'input (?:tap|swipe) (\d+) (\d+)', c)
     if tp_ and PKW[0] <= int(tp_.group(1)) < PKW[2] and PKW[1] <= int(tp_.group(2)) < PKW[3] and os.path.exists(T + 'pk.win'): log('skip tap inside side window', c[:24]); return
     if c.startswith('input') and locked():
         log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 코디 13:3x: 헌터W 라운드가 앞에 올라온 순간 MC 봇의 BACK·탭이 헌터W 로 가서 '종료하시겠습니까' 창
     if tp_:  # 12/16 12:41: 흰 광고 화면을 판으로 보고 카드 자리를 누름 → 광고·스토어가 앞이면 태블릿 안에서 탭을 버림
-        try: r_ = subprocess.run([ADB, 'shell', f"{AD_LS} | grep -qiE '{AD_TOP}' && echo BLOCKED || {{ {c}; }}"], capture_output=True, text=True, timeout=30).stdout or ''
+        try: r_ = subprocess.run([ADB, 'shell', f"{AD_SH} && echo BLOCKED || {{ {c}; }}"], capture_output=True, text=True, timeout=30).stdout or ''
         except subprocess.TimeoutExpired: r_ = ''; log('adb tap timeout')
         if 'BLOCKED' in r_: sh.blocked = time.time(); log('ad in front -> tap refused', c[:24])
         c = 'true'

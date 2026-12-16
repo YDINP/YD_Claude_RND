@@ -29,9 +29,9 @@ def cap():
     return None
 
 
-ADRE = 'AdActivity|applovin|unity3d.ads|vungle|ironsource|com.android.vending'
+import adcheck
 # 12/16 14:58 코디: 보이는 두 창(MC·페코)과 Play 스토어의 맨 위 화면을 탭마다 태블릿 안에서 확인, 하나라도 광고·스토어면 그 탭과 뒤의 탭을 모두 버림
-AG = f"ag() {{ am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|com.android.vending' | grep visible=true | grep -qE '{ADRE}'; }}; t() {{ ag && {{ echo BLOCKED; exit; }}; input \"$@\"; }}; "
+AG = f"ag() {{ {adcheck.SH}; }}; t() {{ ag && {{ echo BLOCKED; exit; }}; input \"$@\"; }}; "
 
 
 def tap_sh(c, t=60):
@@ -44,7 +44,7 @@ def ad_any(): return 'YES' in adb('shell', AG + 'ag && echo YES').decode('utf-8'
 
 
 def clear_ad():  # 광고가 떠 있는 동안 페코는 아무것도 안 누름. MC 광고면 MC 를 앞으로 내 MC 봇이 닫게 하고(뒤로 키가 페코로 가지 않게), 닫히면 페코 창을 다시 띄움
-    t0 = time.time(); own = 'mergepeko' in adb('shell', "am stack list | grep visible=true | grep mergepeko | grep -E 'AdActivity|applovin|unity3d.ads|vungle|ironsource'").decode('utf-8', 'ignore'); log('ad: wait', 'peko' if own else 'mc'); back = 0
+    t0 = time.time(); own = adcheck.front(only='mergepeko'); log('ad: wait', 'peko' if own else 'mc'); back = 0
     if not own: adb('shell', f'am start -n {MCACT}')
     while time.time() - t0 < 75 and ad_any():
         if own and time.time() - t0 > 8 and time.time() - back > 6: back = time.time(); adb('shell', 'input keyevent 4')
@@ -439,5 +439,6 @@ def zero_guard(n):  # 코디 06:02: 헛차례(아무것도 못 함) 2번 이어�
 
 
 if __name__ == '__main__':
+    import botlock; botlock.only('pkbot')  # 12/16 17:0x: 일정이 두 벌 돌아 페코 봇 2개가 같은 화면을 누름
     try: zero_guard(turn(float(sys.argv[1]) if len(sys.argv) > 1 else 180))
     except Exception as e: release(); log('turn end CRASH', repr(e)[:200]); raise

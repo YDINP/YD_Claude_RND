@@ -17,8 +17,8 @@ def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 
-ADRE = 'AdActivity|applovin|unity3d.ads|vungle|ironsource|mbridge|bytedance|vending'
-AG = f"ag() {{ am stack list 2>/dev/null | grep -E 'puzzle.merge.camp|mergepeko|supermarketaffairs|com.android.vending' | grep visible=true | grep -qE '{ADRE}'; }}; "
+import adcheck
+AG = f"ag() {{ {adcheck.SH}; }}; "
 
 
 def sh(c):  # 12/16 코디 규칙: 탭·끌기 직전에 기기 안에서 MC·페코·SA 맨 위 화면을 확인해 하나라도 광고·스토어면 안 누름(뒤로 키만 통과), SA 가 앞이 아니어도 안 누름
@@ -82,7 +82,7 @@ def energy(im):  # 위 '98/100' 의 앞 숫자(세 번 이어 붙여 읽기)
 def guard(im):  # 광고·스토어·결제 화면이면 손 안 대고 뒤로(광고는 끝날 때까지 기다림)
     t = top()
     if re.search(r'vending', t): sh('input keyevent 4'); log('guard: Play store -> BACK'); time.sleep(2); return True
-    if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource|mbridge|bytedance', t, re.I):
+    if adcheck.front():
         guard.ad_at = getattr(guard, 'ad_at', 0) or time.time()
         if time.time() - guard.ad_at > 30:  # 코디 13:5x: 광고 끝 카드(검은 배경+앱 카드+오른쪽 위 'Reward granted ✕')에서 158초 정지 → 오른쪽 위 ✕ 만(설치·열기 버튼 금지)
             sh('input keyevent 4'); log('guard: ad over 30s -> BACK'); time.sleep(5); return True

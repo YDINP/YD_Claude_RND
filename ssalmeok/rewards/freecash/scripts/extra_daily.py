@@ -2,6 +2,7 @@
 # Freecash 날짜는 한국 시각 09:00 에 바뀜. 조건: MC 에너지 5 이하 + 페코 턴 아님. 여유 2GB 미만이면 중단. SA 가 1.4GB 를 써서 MC 는 내렸다가 끝나면 다시 켬.
 # 사용: python extra_daily.py <시작 HH:MM>  / 지금 한 번: python extra_daily.py now disney|sa
 import os, re, subprocess, sys, time
+import adcheck, botlock
 T = 'D:/Temp/freecash-work/t1/'; W = 'D:/Temp/freecash-work/'; S = os.path.dirname(os.path.abspath(__file__))
 MC = 'puzzle.merge.camp.high'; MCACT = MC + '/com.singular.unitybridge.SingularUnityActivity'
 ME = 'term_57b420ca-f93e-4e71-817b-559c4be24fe1'; CO = 'term_7a2066cc-98ad-4eb7-8533-d1d0e37eb546'
@@ -20,7 +21,7 @@ def energy():  # 5분 안에 읽은 값만
     if time.time() - os.path.getmtime(T + 'mc_energy.txt') > 300: return None
     return int(re.match(r'\d+', open(T + 'mc_energy.txt').read()).group())
 def pk_on(): return 'pkbot.py' in subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | % CommandLine"], capture_output=True, text=True, errors='ignore').stdout
-def ad_front(): return re.search(r'AdActivity|applovin|unity3d.ads|vungle|ironsource|vending', sh('am stack list | grep visible=true'))
+def ad_front(): return adcheck.front()
 
 
 def turn(j):
@@ -60,7 +61,7 @@ def turn(j):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'now': turn(sys.argv[2]); sys.exit()
-    start = sys.argv[1]; warned = ''
+    botlock.only('extra_daily'); start = sys.argv[1]; warned = ''
     while not os.path.exists(T + 'extra.stop'):
         for j in JOBS:
             if done(j) or not (start <= time.strftime('%H:%M') or time.strftime('%H') < '09'): continue
