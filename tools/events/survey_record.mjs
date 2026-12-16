@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SPACE = 'survey record';
-const OUT = path.join(process.env.SURVEY_DIR, 'answers.jsonl');
+const OUT = path.join(process.env.SURVEY_DIR || 'C:/Users/parkk/orca/workspaces/YD_Claude_RND/쌀먹/tools/events/private', 'answers.jsonl');
 
 export function recorder() {
   const KEY = '__qa_rec', PRIVATE = /이름|성함|성명|연락처|휴대|전화|핸드폰|이메일|e-?mail|주소|우편번호|계좌|예금주|생년월일|주민|닉네임|아이디|비밀번호|인증번호/i;
@@ -41,6 +41,24 @@ export function recorder() {
     for (const ev of ['click', 'change', 'input']) document.addEventListener(ev, (e) => { if (ev === 'click' && /^(다음|제출|이전)$/.test(clean(e.target.innerText))) snapNaver(); else setTimeout(snapNaver, 150); }, true);
     return;
   }
+  // 그 밖의 설문 사이트: 쪽마다 보이는 질문 글과 고른 답을 통째로 남긴다(문항 구조를 몰라도 나중에 짝지을 수 있게)
+  if (location.hostname !== 'docs.google.com') {
+    const snap = () => {
+      const all = JSON.parse(localStorage.getItem(KEY) || '{}');
+      const lab = (i) => clean(i.labels?.[0]?.innerText || i.closest('label,li,td,tr')?.innerText || i.getAttribute('aria-label') || i.value).slice(0, 200);
+      const a = [...document.querySelectorAll('input[type=radio]:checked,input[type=checkbox]:checked,[role=radio][aria-checked=true],[role=checkbox][aria-checked=true]')].map(lab).filter(Boolean);
+      const text = [...document.querySelectorAll('textarea,input[type=text]')].filter((i) => i.offsetParent && i.value && !PRIVATE.test((i.placeholder || '') + (i.name || '') + (i.closest('tr,li,div')?.innerText || '').slice(0, 120))).map((i) => clean(i.value));
+      const page = clean([...document.querySelectorAll('body *')].filter((e) => !e.children.length && e.offsetParent && !/SCRIPT|STYLE|TEXTAREA|INPUT/.test(e.tagName)).map((e) => e.textContent).join(' ')).slice(0, 1500);
+      if (!a.length && !text.length) return;
+      const q = page.slice(0, 160);
+      all[q] = { q, kind: 'page', a, text, page, form: document.title, url: location.origin + location.pathname, at: new Date().toISOString() };
+      localStorage.setItem(KEY, JSON.stringify(all));
+    };
+    document.addEventListener('click', () => { snap(); setTimeout(snap, 150); }, true);
+    document.addEventListener('change', () => setTimeout(snap, 50), true);
+    window.addEventListener('pagehide', snap);
+    return;
+  }
   const put = (el, a, kind, on) => {
     const b = block(el), q = title(b);
     if (!q || PRIVATE.test(q) || PRIVATE.test(el.placeholder || '') || PRIVATE.test(el.getAttribute('aria-label') || '') || /tel|email|password/.test(el.type || '')) return;
@@ -72,6 +90,8 @@ export async function run() {
     if (process.env.SURVEY_TEST === '1') return t;
     await t.handOff();
     console.log('OPENED — 사용자가 답하고 제출');
+    // 쪽이 새로 열려도 기록기가 다시 심기려면 이 연결이 살아 있어야 한다 → 백그라운드로 실행해 둘 것
+    await t.waitForControl({ timeout: 3600000 }).catch(() => {});
   } else if (mode === 'collect') {
     const t = await takeOverTaskSpace(SPACE), p = t.page('p1');
     const all = Object.values(JSON.parse((await p.evaluate(() => localStorage.getItem('__qa_rec'))) || '{}'));
