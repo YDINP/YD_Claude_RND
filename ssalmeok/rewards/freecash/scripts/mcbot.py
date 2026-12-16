@@ -1413,6 +1413,7 @@ def card_known(im, a, b):  # 00:5x: 카드마다 창을 5번씩 열어 2~5분 �
     return next((list(n_) for v, n_ in [min(d_, key=lambda t: t[0])] if v < 10), None) if d_ else None
 
 
+CARDNEW = {}  # 크게 다른 새 코인 값(한 번 읽음)
 CARDCOIN = {}  # 카드 품목 → 마지막으로 읽은 (코인, 에너지). 못 읽었을 때만 씀
 try:
     for l_ in open(T + 'mc_cards.log', encoding='utf-8', errors='ignore').read().splitlines()[-400:]:
@@ -1584,7 +1585,11 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                 if runs > 1: cl_[k] = cl_[k][:1] * runs
         ORDER['cards'] = cl_; ORDER['spans'] = spans
         for k in range(ncard):
-            if cl_[k] and k < len(coins): CARDCOIN[tuple(cl_[k])] = (coins[k], ens[k])
+            if not cl_[k] or k >= len(coins): continue
+            key_ = tuple(cl_[k]); old_ = CARDCOIN.get(key_)  # 12/16 14:11: +215 를 5 로 읽어 집중이 100 카드로 옮겨감 → 같은 품목 카드의 값이 크게 다르면 두 번 같게 읽혀야 바꿈
+            if old_ and old_[0] >= 20 and not 0.6 * old_[0] <= coins[k] <= 1.6 * old_[0]:
+                if CARDNEW.get(key_) != coins[k]: CARDNEW[key_] = coins[k]; log('card coin', key_, coins[k], '-> keep', old_[0]); coins[k], ens[k] = old_; continue
+            CARDNEW.pop(key_, None); CARDCOIN[key_] = (coins[k], ens[k])
         if im0 is not None:
             tl_ = ORDER['tool'] = tool_cards(im0, spans)
             for k in range(ncard):
