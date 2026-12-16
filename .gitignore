@@ -59,3 +59,6 @@ D:park*
 
 __pycache__/
 *.pyc
+
+# 설문 답 저장소(개인 답변)
+tools/events/private/
