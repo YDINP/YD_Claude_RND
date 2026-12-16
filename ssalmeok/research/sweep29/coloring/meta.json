@@ -1,0 +1,102 @@
+[
+ {
+  "file": "01_lotus",
+  "title": "단청 연꽃 만다라 컬러링",
+  "desc": "단청 무늬의 연꽃을 가운데에 크게 그린 색칠 도안이에요. 꽃잎이 겹겹이 나뉘어 있어요.",
+  "regions": 86,
+  "tiny": 0,
+  "colors": 9,
+  "line_diff": 0.00044,
+  "ok": true
+ },
+ {
+  "file": "02_bojagi",
+  "title": "조각보 컬러링 도안",
+  "desc": "크고 작은 천 조각을 이어 붙인 조각보 도안이에요. 조각마다 다른 색을 골라 보세요.",
+  "regions": 81,
+  "tiny": 5,
+  "colors": 11,
+  "line_diff": 0.00149,
+  "ok": true
+ },
+ {
+  "file": "03_flowerdoor",
+  "title": "꽃살문 컬러링 도안",
+  "desc": "절과 한옥에서 볼 수 있는 꽃살문을 그린 도안이에요. 꽃이 반복돼서 천천히 칠하기 좋아요.",
+  "regions": 429,
+  "tiny": 6,
+  "colors": 8,
+  "line_diff": 0.00062,
+  "ok": true
+ },
+ {
+  "file": "04_fans",
+  "title": "부채 세 자루와 매화 컬러링",
+  "desc": "펼친 부채 세 자루와 매화를 그린 도안이에요. 부챗살 사이 칸을 번갈아 칠해 보세요.",
+  "regions": 108,
+  "tiny": 8,
+  "colors": 11,
+  "line_diff": 0.00046,
+  "ok": true
+ },
+ {
+  "file": "05_peaks",
+  "title": "해와 달과 다섯 봉우리 컬러링",
+  "desc": "해와 달, 다섯 산봉우리, 물결이 있는 옛 병풍 느낌의 풍경 도안이에요.",
+  "regions": 109,
+  "tiny": 17,
+  "colors": 9,
+  "line_diff": 0.00038,
+  "ok": true
+ },
+ {
+  "file": "06_moonclouds",
+  "title": "보름달과 구름무늬 컬러링",
+  "desc": "큰 보름달 앞으로 전통 구름무늬가 흘러가는 밤하늘 도안이에요.",
+  "regions": 54,
+  "tiny": 2,
+  "colors": 9,
+  "line_diff": 0.00065,
+  "ok": true
+ },
+ {
+  "file": "07_umebranch",
+  "title": "보름달 아래 매화 가지 컬러링",
+  "desc": "둥근 달을 배경으로 굽은 매화 가지를 그린 도안이에요. 꽃 열다섯 송이가 있어요.",
+  "regions": 106,
+  "tiny": 6,
+  "colors": 6,
+  "line_diff": 0.00037,
+  "ok": true
+ },
+ {
+  "file": "08_pouches",
+  "title": "복주머니 네 개 컬러링",
+  "desc": "매화를 수놓은 복주머니 네 개를 그린 설날 도안이에요.",
+  "regions": 108,
+  "tiny": 12,
+  "colors": 9,
+  "line_diff": 0.00036,
+  "ok": true
+ },
+ {
+  "file": "09_star",
+  "title": "별무늬 기하 만다라 컬러링",
+  "desc": "마름모와 세모로 이루어진 별 모양 만다라예요. 칸이 커서 처음 하는 분도 칠하기 쉬워요.",
+  "regions": 118,
+  "tiny": 1,
+  "colors": 9,
+  "line_diff": 0.0005,
+  "ok": true
+ },
+ {
+  "file": "10_plovers",
+  "title": "물떼새와 물결 컬러링",
+  "desc": "물결 위를 나는 물떼새 네 마리를 그린 도안이에요.",
+  "regions": 171,
+  "tiny": 3,
+  "colors": 8,
+  "line_diff": 0.0004,
+  "ok": true
+ }
+]
