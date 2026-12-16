@@ -117,7 +117,7 @@ function summaryBlocks(r) {
     `📋 <b>${esc(r.title)}</b>`, esc(r.stats.join(' · ')),
     '', '💰 <b>적립 (전날 대비)</b>', ...r.balances.map(balanceLine),
     ...(r.highlights.length ? ['', '⭐ <b>오늘 주요</b>', ...r.highlights.map((h) => `· ${esc(h)}`)] : []),
-    '', '🎮 <b>게임 진행</b>', ...r.games.map((g) => `· ${esc(g)}`),
+    ...(r.games.length ? ['', '🎮 <b>게임 마일스톤</b>', ...r.games.map((g) => `· ${esc(g)}`)] : []),
     ...(r.contest ? ['', `🏆 <b>${esc(r.contest.name)}</b>`, ...r.contest.lines.map(contestLine)] : []),
     '', '⚠️ <b>사용자 할 일</b>', ...r.todo.map((t) => `· ${esc(t)}`),
   ];

@@ -40,6 +40,23 @@ export function sectionOf(lane, body) {
     || SECTIONS.at(-1);
 }
 
+// 게임 소식은 마일스톤만 보낸다(사용자 12/16): timeline 줄에 ★ 가 있거나 Freecash 보상이 들어온 줄.
+const GAME = /머지 ?캠프|Merge Camp|\bMC\b|페코|황무지|Wasteland|Doomsday|둠스데이|SGH|솔리테어|Solitaire|Supermarket|디즈니|Disney|고블린|헌터|슈퍼히어로|Superheroes|토이 ?삼국|슬라임|후더덕/i;
+const MILESTONE = /★|Freecash\s*(₩[\d,]+)?\s*\(?\+|₩[\d,]+[^·]{0,14}(받음|인정)|^[^·—→:]{0,30}(달성|도착)(?!\s*(예상|뒤|전|시))/;
+const clauses = (x) => x.body.split(' · ');
+export const isGame = (x) => { const c = clauses(x)[0]; return GAME.test(c) || (sectionOf(x.lane, c).key === 'tablet' && !/응모|공모/.test(c)); };
+export const reportable = (x) => !isGame(x) || MILESTONE.test(x.body);
+// 다른 소식 뒤에 게임 얘기가 붙은 줄은 앞부분만 남긴다.
+function trimGame(x) {
+  if (isGame(x)) return x;
+  const c = clauses(x);
+  const k = c.findIndex((y) => GAME.test(y) && !MILESTONE.test(y));
+  if (k < 1) return x;
+  const body = c.slice(0, k).join(' · ');
+  return { ...x, body, short: short(body), section: sectionOf(x.lane, body).key };
+}
+export const forReport = (items) => items.filter(reportable).map(trimGame);
+
 export function clean(s) {
   return String(s)
     .replace(/https?:\/\/\S+|www\.\S+/gi, '[링크]')
@@ -198,9 +215,9 @@ export function dailySummary(now = new Date(), { screenshot = true } = {}) {
   const t = JSON.parse(fs.readFileSync(TARGETS, 'utf8'));
   const snaps = (() => { try { return JSON.parse(fs.readFileSync(SNAPS, 'utf8')); } catch { return {}; } })();
   const prevDay = Object.keys(snaps).filter((d) => d < ymd(now)).sort().at(-1);
-  const today = parseLines(fs.readFileSync(TIMELINE, 'utf8').split(/\r?\n/)).filter((x) => x.date === mmdd(now));
+  const today = forReport(parseLines(fs.readFileSync(TIMELINE, 'utf8').split(/\r?\n/)).filter((x) => x.date === mmdd(now)));
   const entries = today.filter((x) => x.section === 'event').reduce((s, x) => s + (+(x.body.match(/응모\s*\+?(\d+)/) || [])[1] || 0), 0);
-  const games = (t.games || []).filter((g) => g.tone !== 'stop').map((g) => clean(`${g.game}(${g.tablet}) ${g.now} → ${g.next}`));
+  const games = today.filter(isGame).map((x) => x.short);
   const todo = (t.todo || []).map((x) => clean(`${x.what}${x.due ? ` (~${x.due.slice(5).replace('-', '/')})` : ''}`));
   const shot = screenshot ? screenshotDashboard(path.join(HERE, '.aris-dashboard.png')) : null;
   return {
@@ -218,7 +235,8 @@ export async function run({ send, state: stateFile, loop = 0, summaryHour = 21, 
   const tick = async () => {
     const st = readState(stateFile);
     const now = new Date();
-    const { items, next } = takeNew(st, now);
+    const { items: fresh, next } = takeNew(st, now);
+    const items = forReport(fresh);
     const rep = linesReport(items, st.balances, now);
     if (items.length || rep.balances.length) await send(rep);
     Object.assign(st, next, { balances: currentBalances() });
@@ -249,8 +267,6 @@ const WORK = process.env.FREECASH_WORK || 'D:/Temp/freecash-work';
 const USD = 1400;
 const rd = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const toWon = (v, u) => (u === '$' ? v * USD : v);
-const INCIDENT = /정지 발견|재부팅|끊김|끊겼|크래시|튕김|튕겨|오탭|결제 ?창이? ?(뜸|떴|열)|스토어(로| 화면)? ?(이탈|떴|뜸|열)|강제 종료|ANR|응답 없음|막힘/;
-const KINDS = [['크래시', /크래시|튕/], ['광고·스토어', /광고|스토어|결제 ?창|오탭/], ['연결 끊김·재부팅', /끊김|끊겼|재부팅|ANR|응답 없음/], ['멈춤', /정지 발견|막힘|강제 종료/]];
 const PAID = /결제 완료|구매 완료|purchased|청구됨/i;
 
 function mdTable(text, heading) {
@@ -281,7 +297,7 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
   const prevKey = Object.keys(snaps).filter((k) => k < day).sort().at(-1);
   const before = prevKey ? snaps[prevKey] : {};
   const after = snaps[day] || Object.fromEntries((t.balances || []).map((b) => [b.name, b.now]));
-  const items = parseLines(rd(TIMELINE).split(/\r?\n/)).filter((x) => x.date === md);
+  const items = forReport(parseLines(rd(TIMELINE).split(/\r?\n/)).filter((x) => x.date === md));
   const secs = Object.fromEntries(digestSections(items, 6).map((s) => [s.key, s]));
   const rowText = (r) => `${r.mark} ${r.title}${r.line ? r.sep + r.line : ''}${r.merged ? ` (외 ${r.merged}건)` : ''}`;
 
@@ -303,14 +319,11 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
 
   // ③ 태블릿
   const dec = decisionLines(md);
-  const incidents = dec.filter((x) => INCIDENT.test(x.text) && !/무구매/.test(x.text));
   const paid = dec.filter((x) => PAID.test(x.text));
   const tablet = (secs.tablet?.rows || []).map(rowText);
   if (secs.tablet?.more) tablet.push(`… 외 ${secs.tablet.more}건`);
-  const incTablets = [...new Set(incidents.map((x) => x.tablet))];
-  const kinds = KINDS.map(([k, re]) => [k, incidents.filter((x) => re.test(x.text)).length]).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(' · ');
-  tablet.push(incidents.length ? `🔧 사고 ${incidents.length}건 (${incTablets.join('·')}: ${kinds}) — 기록상 모두 복구` : '✅ 사고·정지 기록 없음');
-  tablet.push(paid.length ? `⚠️ 결제 의심 기록 ${paid.length}건 — 확인 필요` : '✅ 결제 발생 없음 (결제창은 닫기·뒤로)');
+  if (!tablet.length) tablet.push('마일스톤 없음');
+  if (paid.length) tablet.push(`⚠️ 결제 의심 기록 ${paid.length}건 — 확인 필요`);
 
   // ⑤ 공모/이벤트
   const entered = ledger.filter((r) => /event|공모|contest/i.test(r[2])).reduce((s, r) => s + (+(r[3].match(/응모\s*(\d+)건/) || [])[1] || 0), 0);
@@ -324,7 +337,6 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
   const dday = (x) => Math.round((new Date(`${x}T12:00:00`) - new Date(`${nd}T12:00:00`)) / 86400000);
   const todayTodo = [
     ...(t.deadlines || []).filter((x) => dday(x.date) >= 0 && dday(x.date) <= 7).map((x) => `${dday(x.date) ? `D-${dday(x.date)}` : 'D-DAY'} ${x.date.slice(5).replace('-', '/')} ${x.what}${x.kind === 'user' ? ' (사용자)' : ''}`),
-    ...(t.games || []).filter((g) => g.tone === 'go').map((g) => `🤖 ${g.game}(${g.tablet}) → ${g.next}`),
   ];
 
   // ⑦ 사용자 결정 대기
@@ -334,7 +346,7 @@ export function morningReport(day /* YYYY-MM-DD */, { screenshot = true, commit 
   const user = [...gates, ...(t.todo || []).map((x) => `${x.what}${x.due ? ` (~${x.due.slice(5).replace('-', '/')})` : ''}`)];
 
   const achieved = items.filter((x) => x.highlight).length;
-  const headline = `적립 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}(달러 ₩${USD} 환산) · 응모 ${entered + subDay}건 · 주요 진행 ${achieved}건 · 사고 ${incidents.length}건 · 결정 대기 ${gates.length}건`;
+  const headline = `적립 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}(달러 ₩${USD} 환산) · 응모 ${entered + subDay}건 · 주요 진행 ${achieved}건 · 결정 대기 ${gates.length}건`;
   const shot = screenshot ? screenshotDashboard(path.join(HERE, '.aris-dashboard.png')) : null;
   const sections = [
     { icon: '💰', name: '적립 변화', lines: [...money.map((m) => m.text), ...extraBalanceLines(), `합계 ${total >= 0 ? '+' : '-'}₩${Math.round(Math.abs(total)).toLocaleString('ko-KR')}${ledgerLine ? ` · 장부 ${ledgerLine}` : ''}`], bars: money },
