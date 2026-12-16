@@ -1787,11 +1787,18 @@ def read_need(im2):  # 건설 창 '보유/필요' 숫자: 3배 확대 판독, �
     return max(got, key=lambda g: int(g.group(2))) if got else None
 
 
+def one_digit(c):  # 숫자 칸에 글자가 하나뿐인가(한 자리 숫자는 OCR 이 빈 글자). 값은 5 로 침
+    m_ = (cv2.cvtColor(c, cv2.COLOR_BGR2GRAY) < 130).astype(np.uint8); n_, _, st_, _ = cv2.connectedComponentsWithStats(m_)
+    b_ = [tuple(st_[i][:5]) for i in range(1, n_) if st_[i][3] > 18 and st_[i][4] > 60]
+    return len(b_) == 1 and 8 < b_[0][2] < 32
+
+
 def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상이면 왼쪽 위 집 아이콘 → '방문' → 마을 '건설하기'(위 처리). 10분마다
     if os.path.exists(T + 'pk.win') and os.path.exists(T + 'pk.busy') and time.time() - os.path.getmtime(T + 'pk.busy') < 20: return False  # 12/16 10:55: 페코 차례와 겹쳐 재료를 '목재 3' 으로 오독, 다 모인 우물을 못 지음
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
     imc = shot(None)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
     c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
+    if not c and imc is not None: c = ['5'] if one_digit(imc[34:80, 1625:1745]) else []  # 12/16 13:42: 건설 뒤 코인 '5'(한 자리)를 못 읽어 옛값 605 를 들고 있었음
     if c:  # 코디 13:2x: 377 을 3771 로(끝자리 노이즈) → 직전 값 대비 +600 넘게 뛰면 끝자리 떼서 범위 맞으면 채택, 아니면 버림(5분 최댓값 오염 방지)
         v_ = int(c[0]); pv_ = (COINS[-1][1] if COINS else None) or (BUILD.get('need') or 0)
         if pv_ and v_ > pv_ + 600:

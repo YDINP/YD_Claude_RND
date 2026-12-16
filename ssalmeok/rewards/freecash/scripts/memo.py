@@ -33,7 +33,7 @@ def backs(im):  # 뒷면(주황 별무늬) 카드 위치
     out = []
     for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
         x, y, w, hh = cv2.boundingRect(c)
-        if 150 < w < 300 and 200 < hh < 340 and (m[y + 30:y + 60, x + 30:x + 60] > 0).mean() > 0.5 and (m[y + hh - 60:y + hh - 30, x + w - 60:x + w - 30] > 0).mean() > 0.5: out.append((1000 + x + w // 2, 700 + y + hh // 2))  # 안쪽 모서리도 주황이어야 뒷면(에너지 카드는 테두리만 주황, 안은 연두)
+        if 125 < w < 300 and 165 < hh < 340 and (m[y + 30:y + 60, x + 30:x + 60] > 0).mean() > 0.5 and (m[y + hh - 60:y + hh - 30, x + w - 60:x + w - 30] > 0).mean() > 0.5: out.append((1000 + x + w // 2, 700 + y + hh // 2))  # 안쪽 모서리도 주황이어야 뒷면(에너지 카드는 테두리만 주황, 안은 연두)
     return sorted(out, key=lambda p: (p[1] // 50, p[0]))
 
 def face(im, p):
