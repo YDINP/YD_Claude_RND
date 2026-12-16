@@ -96,8 +96,8 @@
    "name": "Adobe Stock",
    "kind": "스톡 벡터",
    "state": "go",
-   "now": "승인 15 · 심사 중 45 · 거절 0 · 일본 문양 컬렉션 · AI 표기로 통일 중",
-   "next": "심사 결과 → 한국 문양 컬렉션·Freepik 신청"
+   "now": "승인 19 · 심사 중 41 · 거절 0 · 일본 문양 컬렉션 · AI 표기로 통일 중",
+   "next": "심사 결과·AI 표기 답변 → 3차 업로드 · Magnific(구 Freepik) 심사 대기"
   },
   {
    "name": "LINE Creators",
@@ -307,11 +307,6 @@
   {
    "what": "Adobe 무늬 AI 표기 전환 확인",
    "why": "작업 세션이 처리 중, 재제출 CAPTCHA 나올 수 있음",
-   "due": ""
-  },
-  {
-   "what": "Freepik(Magnific) 신청서 Send",
-   "why": "소개 문구 AI 사실대로 수정 후",
    "due": ""
   },
   {
