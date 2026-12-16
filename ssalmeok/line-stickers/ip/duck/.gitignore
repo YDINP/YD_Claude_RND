@@ -1,0 +1,6 @@
+raw/
+sheet/*.png
+!sheet/sheet_final.png
+!sheet/ref.png
+work/
+__pycache__/
