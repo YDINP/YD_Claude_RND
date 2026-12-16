@@ -389,7 +389,8 @@ def probe(k):
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
         probe.same = getattr(probe, 'same', 0) + 1 if t2_ == t else 0; log('probe text same as last cell -> retake', k, (t or '')[:12], '->', (t2_ or '')[:12])
         if probe.same >= 3: probe.same = 0; open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 정보 창이 3칸 연속 그대로 — 탭이 안 먹는지 확인\n')
-        if t2_ == t: PROBED[k] = time.time() + 60; return
+        probe.same_k = (k, t, (getattr(probe, 'same_k', (None, '', 0))[2] + 1) if getattr(probe, 'same_k', (None, '', 0))[:2] == (k, t) else 1)
+        if t2_ == t and probe.same_k[2] < 2: PROBED[k] = time.time() + 60; return  # 12/16 11:29: 그림만 조금 다른 진짜 같은 이름(나무 Lv5 두 그루)을 끝없이 다시 읽으며 열매만 뽑음 → 두 번째부터 그 이름으로 받아들임
         t = t2_
     if '생산' not in (t or '') and c0 is not None and (gen_pic(c0[2]) or (k in GPIC and same(GPIC[k], c0[2]) > 0.85 and not re.search(r'스낵|과일|채소|람스터', GNAME.get(k, '')))):  # 12/16 07:59: 페코 창과 겹쳐 탭이 안 먹고 앞 물건 글자를 읽어 스낵 바구니가 목록에서 빠짐 → 그림이 전과 같은 생산기면 다시 눌러 확인, 그래도 다르면 빼지 않고 1분 뒤 재확인
         sh('input tap 300 1100'); time.sleep(0.4); sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.0); im = shot(None); t2_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
@@ -548,6 +549,17 @@ def story(im):  # 00:1x: 자정 새 이벤트 만화·대사는 BACK 으로 안 
     return False
 
 
+def free_guide(im):  # 12/16 11:2x '머지몽' 안내: 둘레가 어둡고 초록 '무료!' 버튼만 밝게 뚫린 단계 — 글자가 정확히 '무료!'이고 값·보석·광고 표시가 없을 때만 하루 1회
+    f = T + 'mc_free_guide.at'
+    if os.path.exists(f) and time.time() - os.path.getmtime(f) < 86400: return None
+    if im[1300, 700].mean() > 110 or im[1300, 2250].mean() > 110: return None
+    g = cv2.inRange(cv2.cvtColor(im[1380:1580, 1200:1745], cv2.COLOR_BGR2HSV), (33, 120, 130), (48, 255, 255))
+    if (g[25:165, 70:475] > 0).mean() < 0.6: return None
+    b = ocr(im, 1471, 1478, 200, 75) or ''; a = (ocr(im, 1471, 1000, 440, 130) or '') + (ocr(im, 1471, 1300, 400, 50) or '')
+    if not re.fullmatch(r'\s*무료\s*[!！]\s*', b) or GEM_BAD.search(a) or BAD.search(a) or re.search(r'보석|젬', a): return None
+    return b, a
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     tg_ = ocr(im, 1470, 760, 420, 80) or ''
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
@@ -559,6 +571,8 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
         if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
         if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
         return False  # 광고 화면에선 버튼 안 누름
+    if (fg_ := free_guide(im)):
+        open(T + 'mc_free_guide.at', 'w').close(); cv2.imwrite(T + time.strftime('mc_free_guide_%m%d_%H%M.jpg'), cv2.resize(im, (1472, 920))); sh('input tap 1471 1478'); log('free guide button (once)', fg_); time.sleep(4); return True
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
     t = ocr(im, 1471, 1100, 520, 420)
