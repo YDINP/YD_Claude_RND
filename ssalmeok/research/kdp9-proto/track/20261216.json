@@ -1,0 +1,101 @@
+{
+ "date": "2026-12-16T01:47:06.414Z",
+ "books": {
+  "B0HBWD17BX": {
+   "name": "sudoku-adults (TEST $6.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,215"
+  },
+  "B0HBY697PK": {
+   "name": "ws-bible (TEST $7.49)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,875"
+  },
+  "B0HBW8YFGS": {
+   "name": "sudoku-seniors (ctrl $9.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,170"
+  },
+  "B0HBYR6C3V": {
+   "name": "ws-nostalgia (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,489"
+  },
+  "B0HBXWW4ZV": {
+   "name": "ws-christmas (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,489"
+  },
+  "B0HW3213G7": {
+   "name": "p1vp2 couples ($8.99, 12/14 new)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 11,852"
+  }
+ },
+ "queries": {
+  "Clear Print Puzzles": {
+   "organic_seen": 0,
+   "ours": {}
+  },
+  "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
+   "organic_seen": 0,
+   "ours": {}
+  },
+  "large print sudoku for adults": {
+   "organic_seen": 16,
+   "ours": {}
+  },
+  "large print bible word search": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "large print sudoku for seniors": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "1950s word search for seniors": {
+   "organic_seen": 32,
+   "ours": {}
+  }
+ },
+ "zg": {
+  "puzzles-games": {
+   "seen": 60,
+   "plain_puzzle": 3,
+   "plain_titles": [
+    "Lowkey Bored: An Activity Book Teens Will Actually Enjoy…Quizzes, Puzzles, Creative Challenges, Word Search, and More",
+    "The Ultimate Stress Relief Adult Activity Book: Cozy Coloring, Word Searches, Sudoku, Crosswords, Acrostics, Mazes, and More (Activity Book for Women; ... Elephant Gifts; Stocking Stuffer for Adults)",
+    "Turner Classic Movies: Crossword Puzzles for Movie Lovers"
+   ]
+  },
+  "aging": {
+   "seen": 60,
+   "plain_puzzle": 0,
+   "plain_titles": []
+  },
+  "memory": {
+   "seen": 60,
+   "plain_puzzle": 6,
+   "plain_titles": [
+    "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "Grandma's Off-Duty Puzzle Book: A Fun Gift of 100 Large-Print Brain Games, Word Searches, Crosswords, and More to Keep the Mind Sharp and the Feet Up",
+    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
+    "America's National Treasures Word Search: 100 Large Print Puzzles of Mindful Exploration (America's Word Search)",
+    "Still Sharp In Your 60s: A Unique 60th Birthday Gift with 100+ Brain Games, Logic Puzzles, Sudoku, Crosswords, Quizzes & Trivia",
+    "Best Book of Sudoku Ever!: Brain Games for All Ages. 300 puzzles ranging in difficulty to sharpen your mind!"
+   ]
+  }
+ }
+}
