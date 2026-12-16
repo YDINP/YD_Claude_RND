@@ -1534,7 +1534,7 @@ CARDCOIN = {}  # 카드 품목 → 마지막으로 읽은 (코인, 에너지). �
 try:
     for l_ in open(T + 'mc_cards.log', encoding='utf-8', errors='ignore').read().splitlines()[-400:]:
         m_ = re.search(r'새 카드 (.+?) 코인(\d+) 에너지(\d+)', l_)
-        if m_ and 10 <= int(m_.group(2)) <= 300: CARDCOIN[tuple(m_.group(1).split('+'))] = (int(m_.group(2)), int(m_.group(3)))
+        if m_ and 10 <= int(m_.group(2)) <= 600: CARDCOIN[tuple(m_.group(1).split('+'))] = (int(m_.group(2)), int(m_.group(3)))
 except OSError: pass
 CARDP = []  # 한 번만 읽은 카드 (폭, 그림, 품목, 읽은 시각: 15분 동안은 다시 안 열고 씀) — 다음 판독에서 같은 이름이면 그때 저장
 
@@ -1617,7 +1617,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             im1_ = again_; nums = head_nums(ocr(im1_, b_ + dx_, 362, rx_, ry_)) if im1_ is not None else []
         cv_ = int(nums[-1]) if nums else 0
         if 700 <= cv_ < 800: log('card coin', cv_, '->', cv_ - 600, '(1 을 7 로 읽음)'); cv_ -= 600  # 00:1x: '+120' 을 720 으로 읽어 점수 65 로 튐. 실측 최고 195
-        coins.append(cv_ if cv_ <= 300 else 0)
+        coins.append(cv_ if cv_ <= 600 else 0)  # 12/16 22:54: '+380' 카드가 300 상한에 걸려 0코인으로 밀림
         e5_ = next((int(x) // 10 for x in nums if x in ('200', '300', '500')), 0) if len(nums) >= 2 and int(nums[-1]) <= 5 else 0  # 00:2x: 출석 카드 '⚡+50 물뿌리개+1' 을 '9+500+1' 로 읽음(그림이 0 으로 붙음)
         ens.append(e5_ or int(nums[0]) if len(nums) >= 2 and int(nums[0]) <= (60 if int(nums[-1]) <= 5 else 30) else 0)  # 코디 21:2x: 머리줄 첫 숫자(≤30)는 ⚡ 에너지 보상
     ens = [e_ if e_ % 5 == 0 else 0 for e_ in ens]  # 에너지 보상은 5 단위. 상자 그림을 9 로 읽어 보석 1개 카드가 에너지 카드로 통과
@@ -1627,7 +1627,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         r_ = im0[450:495, a_:b_].astype(int) if im0 is not None else None
         lk_.append(bool(r_ is not None and ((r_.max(2) < 90) & (r_[..., 2] > r_[..., 0])).mean() > 0.06))
     ORDER['locked'] = lk_
-    unread = 0; nonord = {}; kn_ = {}
+    unread = 0; nonord = {}; kn_ = {}; tapn = {}  # tapn: 카드별 칸마다 읽은 이름(중복 포함)
     for i_, (a_, b_) in enumerate(spans):
         k_ = card_known(im0, a_, b_)
         if k_: kn_[i_] = k_; cards[i_] = k_; names += [n_ for n_ in dict.fromkeys(k_) if n_ not in names]
@@ -1672,7 +1672,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
         if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1
         if k is None and re.search(r'새우|초밥|튀김|위김', t or ''): k = len(CHAINS) - 3  # 초밥 계열  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
-        if k is None and y < 260 and '꽃' not in (t or ''): k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
+        if k is None and y < 260 and not FLOWER.search(t or ''): k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
         for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
@@ -1683,7 +1683,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         if n != t or not any(n in ch for ch in CHAINS): log('order title fix', repr(t), '->', n, 'lv', repr(lt), 'chain', k, 'y', y)
         if not any(n in ch for ch in CHAINS) or n != t: cv2.imwrite(T + f'mc_ord_{cx}.png', im)  # 계열표에 없는 품목·보정한 창 저장(cv2 는 한글 경로 저장 못 함)
         if not any(n in ch for ch in CHAINS) and not re.search(r'[가-힣]{2}', n or ''): unread += 1; continue  # 끝내 못 읽은 이름은 넣지 않음
-        if len(n) <= 14: cards.setdefault(ci, [])
+        if len(n) <= 14: cards.setdefault(ci, []); tapn.setdefault(ci, []).append(n)
         if len(n) <= 14 and n not in cards[ci]: cards[ci].append(n)  # 코디 01:2x: 카드별 품목(2품목 카드는 둘 다 있어야 납품)
         if len(n) <= 14 and n not in names: names.append(n)  # 같은 품목 두 장은 한 번만
         time.sleep(1.6)  # 코디 09:2x: 창 닫히는 중에 다음 카드를 누르면 탭이 씹혀 다음 칸(프레첼)을 못 읽음
@@ -1700,6 +1700,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                     if v < 228: ln += 1
                     else: runs += ln > 50; ln = 0
                 if runs > 1: cl_[k] = cl_[k][:1] * runs
+            elif im0 is not None and len(set(cl_[k])) > 1 and len(tapn.get(k, [])) == card_tiles(im0, *spans[k]) > len(cl_[k]): cl_[k] = tapn[k]  # 12/16 22:54: '화이트 초콜릿+롤리팝×2' 의 롤리팝을 1개로 셈
         ORDER['cards'] = cl_; ORDER['spans'] = spans
         for k in range(ncard):
             if not cl_[k] or k >= len(coins): continue
