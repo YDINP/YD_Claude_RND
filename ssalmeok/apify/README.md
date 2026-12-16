@@ -103,3 +103,11 @@ Apify 스토어 공개 API(`api.apify.com/v2/store?search=`)로 한국 관련 �
 ## 비용·수입
 
 수입 0, 비용 0(무료 플랜 $5 크레딧 중 빌드·시험 실행 약 $0.01).
+
+## 12/16 공개 시도 결과 (코디 워커)
+
+- 아파트 실거래가: 콘솔 실행 Succeeded 6건(키 없이 샘플), 표시 정보에 개인정보 없음 확인 후 「Confirm to publish」 → 거절: 「Error: You’ve reached your limit of 5 Actor publications in 30 days. Each of your public Actors with some paid usage lets you publish one more.」
+- 즉 한도는 «하루 5회»가 아니라 **30일 5개 공개**(소문 사실). 공개 액터 5개(관광·의료·방문자수·웰니스·공휴일)가 이미 찼고, **유료 사용이 생긴 공개 액터마다 1개씩** 더 공개 가능. 우회하지 않음. 현재 공개 5개 사용자 1명(본인)·실행 1~2회.
+- 기상예보·사업자 상태는 시도하지 않음(같은 거절 예상). 비공개로 보관.
+- 조달청 입찰공고 키: 12/16 09시에도 403 「SERVICE_KEY_IS_NOT_REGISTERED_ERROR」(승인 후 하루 넘음) → 활용신청 상태 확인 필요.
+- 전월세 15126474 활용신청: data.go.kr 로그아웃 상태라 사용자 로그인 필요.
