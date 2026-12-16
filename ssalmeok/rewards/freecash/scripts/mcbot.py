@@ -872,7 +872,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지', '아보카도'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '새우 초밥', '연어 초밥', '연어 알 초밥', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 영화 표', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
@@ -1670,11 +1670,18 @@ def sell_x(im):  # 12/16 08:07: 최대 레벨 물건은 '교환하기' 때문에
     return 2100 + max(b_, key=lambda b: b[0])[0] + max(b_, key=lambda b: b[0])[2] // 2 if b_ else 2260
 
 
+def sell_btn(im):  # 정보줄 오른쪽 작은 청록 '$' 버튼 가운데 x (폭 60~160). 넓은 청록(취소·열기)은 제외
+    if im is None: return None
+    h = cv2.cvtColor(im[1685:1785, 2150:2560], cv2.COLOR_BGR2HSV); xs = np.where((cv2.inRange(h, (78, 90, 130), (98, 255, 255)) > 0).mean(axis=0) > 0.5)[0]
+    return 2150 + int(xs.mean()) if 60 <= len(xs) <= 160 and xs[-1] - xs[0] < 170 else None
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
-    if space and (getattr(main, 'free_last', 9) <= 2 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
+    if space and (getattr(main, 'free_last', 9) < 5 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
+        fruit -= {n_ for ch in CHAINS[:2] if ORDER.get('name') not in ch for n_ in ch[:4] if n_ not in (ORDER.get('all') or [])}  # 12/16 12:51 빈칸 2 로 생산 정지: 집중 카드가 과일·채소가 아니면 그 줄 1~4단계는 팔아 칸 확보
     cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
@@ -1687,6 +1694,10 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
     t = ocr(im, 2260, 1735, 200, 50) if im is not None else ''
     m = re.search(r'\+\s*(\d+)', t)
+    if not m:  # 12/16 12:52: 흐린 스트림 화면에서 '+3' 을 못 읽어 3번 실패 → 20분 꺼짐. 원본 화면으로 한 번 더, 이름이 맞고 작은 $ 버튼이 있으면 값 숫자는 못 읽어도 됨
+        im = shot(None); bx_ = sell_btn(im); nm_ = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+        if bx_: t = ocr(im, bx_, 1762, 75, 26) or ''; m = re.search(r'(\d{1,2})', t) or (_M(1) if re.search(r'\(L', nm_ or '') and lv <= 4 and canon(re.split(r'\(', nm_)[0].strip()) == canon(n) else None)
+        if m and re.search(r'\(L', nm_ or '') and canon(re.split(r'\(', nm_)[0].strip()) != canon(n): log('coin sell: other item selected', k, n, nm_[:12]); m = None
     pur = im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1790, 2100:2420], cv2.COLOR_BGR2HSV), (130, 120, 120), (160, 255, 255)) > 0).mean() > 0.02  # 젬(보라) 아이콘
     if not m and not pur and im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV), (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.3:  # 17:1x: '$' 대신 청록 휴지통 버튼 = 판매 불가 품목 → 기억하고 실패로 안 셈
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: not sellable (trash only)', k, n); return False
@@ -1703,6 +1714,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
 
 
 SOLDX = {}
+SOFTX = {}  # 생산기 → (60초 쉰 횟수, 시각)
 FLOWER = re.compile(r'씨앗|새싹|민들레|코스모스|튤립|양지꽃|수국|꽃')  # 코디 12/16 11:13: 나무 꽃은 유리병 편지(수국 Lv8, +348)용으로 모음. 빈칸 5 미만이면 낮은 것부터 판매 허용
 MAXED = set()  # 정보줄에 '최대 레벨' 이라 나온 물건(합치기 헛끌기 방지)
 SOLO = set()  # 묶음 합치기에서 안 된 짝 → 하나씩 다시
@@ -2483,7 +2495,9 @@ def main(dur):
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
             if not ok and pk_touched(getattr(sh, 't', 0)): log('produce during peko turn -> ignore', g); continue
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
-            if FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            if FAIL.get(g, 0) >= 3 and re.search(r'스낵|과일|채소|산호', GNAME.get(g, '')) and SOFTX.get(g, (0, 0))[0] < 4:  # 12/16 12:50: 다 쓰고 다시 차는 중인 스낵 바구니를 생산기에서 빼 5분 생산 0 → 빼지 않고 60초씩 쉼
+                im_x = shot(None); rx_ = ocr(im_x, 2600, 1665, 300, 40) if im_x is not None else ''; SOFTX[g] = (SOFTX.get(g, (0, 0))[0] + 1, time.time()); FAIL[g] = 0; COOL[g] = time.time() + 60; log('gen rest 60s', g, GNAME.get(g), repr(rx_))
+            elif FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: log('no change once -> reprobe', g); probe(g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e1 and free >= 8 and e0 > 10 and time.time() > getattr(main, 'noburst', 0) and re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) and on_board(im_p) and not pk_touched(getattr(sh, 't', 0)):  # 12/16 08:34: 첫 탭이 먹힌 것을 본 뒤 4번까지 이어서 누르고 한 번만 판 읽기(빈칸 5 는 남김)
@@ -2495,6 +2509,7 @@ def main(dur):
                     if e2: main.en_last = int(e2[0])
                     if extra < nb_ - 1: main.noburst = time.time() + 60
                     log('burst', g, 'taps', nb_, 'made', extra, 'free', f1, '->', f2, 'energy', e1[:1])
+            if ok: SOFTX.pop(g, None)
             if ok: main.prod_t = time.time(); main.last_g = g if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else getattr(main, 'last_g', None)
             main.psince = getattr(main, 'psince', 0) + (1 if ok else 0)
             if ok: main.msince = 0

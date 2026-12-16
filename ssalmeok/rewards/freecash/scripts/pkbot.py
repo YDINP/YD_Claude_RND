@@ -45,7 +45,7 @@ def edge(): open(T + 'pk.edge', 'w').close()  # mcbot 이 이 시각부터 5초 
 
 
 def release():
-    edge(); adb('shell', 'input tap 300 1100')
+    edge(); adb('shell', "am stack list | grep 'puzzle.merge.camp' | grep -qE 'AdActivity|applovin' || input tap 300 1100")  # 12/16 13:18: MC 에 전면 광고가 떠 있을 때 광고를 누르지 않게
     if os.path.exists(T + 'pk.busy'): os.remove(T + 'pk.busy')
 
 
