@@ -630,7 +630,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
         if popup.bad >= 3 and not re.search(r'₩|KRW|구매|결제|\d,\d{3}|패키지', t):  # 코디 21:1x: 마을 관리소 안내(배경 '세일중' 글자)에 BACK 1분 반복 → 손가락이 가리키는 곳 탭, 손가락 없으면 말풍선 탭
             popup.bad = 0
             if hand_tap(im): log('popup BAD x3 -> follow guide hand'); time.sleep(2); return True
-            sh('input tap 1472 800'); log('popup BAD x3 -> bubble tap', t[:30]); time.sleep(2); return True
+            sh('input keyevent 4'); log('popup BAD x3 -> BACK', t[:30]); time.sleep(2); return True  # 12/16 17:1x 코디: 가운데 누르기 대비책 제거(17:04 광고 가운데를 누름)
         sh('input keyevent 4'); log('popup BAD -> back', t[:40]); time.sleep(2); return True
     for y in (1450, 1350, 1250, 1550):
         b = ocr(im, 1471, y, 260, 45)
@@ -2002,7 +2002,7 @@ def stuck_fix(im):  # 코디 19:4x: 같은 화면 3분+ → 손가락(흰 장갑
         sh(f'input tap {x + top[0]} {max(0, y + top[1] - 15)}'); log('guide -> tap hand tip', x + top[0], y + top[1] - 15); return True
     if re.search(r'상점|무료 *상점|보석|패키지', (ocr(im, 1470, 190, 300, 50) or '') + (ocr(im, 1470, 500, 400, 60) or '')):  # 코디 18:3x: 상점 화면에서 가운데 탭이 '에너지 100(보석)' 을 눌러 보석 사용 확인 창 → 상점이면 X 로 닫기
         sh('input tap 2876 198'); log('stuck in shop -> X'); return False
-    sh('input tap 1470 760'); log('stuck -> tap center bubble'); return False
+    sh('input keyevent 4'); log('stuck -> BACK'); return False  # 12/16 17:1x 코디: 가운데 누르기 제거
 
 
 
@@ -2219,6 +2219,7 @@ def main(dur):
         if not hasattr(main, 'shf_at'): main.shf_at = time.time() - 3000  # 기동 10분 뒤 첫 수령
         if on_board(im) and (gem_plan() or toolbox_shop()): continue
         if on_board(im) and not getattr(main, 'side_off', False) and time.time() - main.shf_at > 3600: main.shf_at = time.time(); shop_free(); continue  # 코디 04:2x: 매시간 블록 상점 무료(영상 없음) 받기
+        if not on_board(im) and ad_front(): main.offb = 0; ad_wait(im); continue  # 판이 아니면 광고인지부터 — 광고면 어떤 대비책도 안 돌림
         if not on_board(im) and rare_dialog(im): continue
         if not on_board(im) and reward_popup(im): continue
         if not on_board(im):  # 코디 08:1x: 판이 창에 가려진 채(7일 선물 상자) 그 아래 칸을 계속 조사 — 판 아닌 화면 20초 넘으면 BACK(30초마다)
@@ -2234,9 +2235,6 @@ def main(dur):
                 g_ = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int); same_ = getattr(main, 'offb_img', None) is not None and np.abs(g_ - main.offb_img).mean() < 12; main.offb_img = g_; main.offb_n = getattr(main, 'offb_n', 0) + 1 if same_ else 0
                 main.offb_b = getattr(main, 'offb_b', 0) + 1 if getattr(main, 'offb_id', None) == main.offb else 1; main.offb_id = main.offb
                 if main.offb_b > 2 and story(im): continue
-                if main.offb_n and main.offb_n % 3 == 2:  # 코디 21:0x: BACK 2회에도 같은 화면 → 가운데 탭 1회(₩·보석·광고 글자 없을 때만)
-                    priceguard._cache.clear(); t_ = ocr(im, 1470, 920, 900, 800) or ''
-                    if not (GEM_BAD.search(t_) or re.search(r'보석|젬|영상', t_)): sh('input tap 1470 920'); log('same screen after BACK x2 -> center tap', t_[:30]); time.sleep(2); continue
                 sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
         else: main.offb = 0
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)
