@@ -274,6 +274,7 @@ GNAME = {}  # 생산기 칸 → 이름(과일 채소 바구니·스낵 바구니
 PCOUNT = {}
 GLV = {}
 T0 = time.time()
+CHG = {}  # 생산기 칸 → 그림이 연속으로 다르게 보인 횟수
 LOSTG = {}  # 목록에서 빠진 생산기 칸 → 마지막 재확인 시각
 GPIC = {}  # 생산기 칸 → 그림
 GMBLK = {}
@@ -1611,7 +1612,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) <= 2 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록', n) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
@@ -1639,6 +1640,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
 
 
 SOLDX = {}
+FLOWER = re.compile(r'씨앗|새싹|민들레|코스모스|튤립|양지꽃|수국|꽃')  # 코디 12/16 11:13: 나무 꽃은 유리병 편지(수국 Lv8, +348)용으로 모음. 빈칸 5 미만이면 낮은 것부터 판매 허용
 MAXED = set()  # 정보줄에 '최대 레벨' 이라 나온 물건(합치기 헛끌기 방지)
 SOLO = set()  # 묶음 합치기에서 안 된 짝 → 하나씩 다시
 
@@ -2147,7 +2149,9 @@ def main(dur):
             if k not in GENS and k in GPIC and same(GPIC[k], v[2]) > 0.85 and (gen_pic(v[2]) or not re.search(r'스낵|과일|채소|람스터', GNAME.get(k) or '')) and BADG.get(k, 0) < time.time() and time.time() - LOSTG.get(k, 0) > 60: LOSTG[k] = time.time(); NAMES.pop(k, None); PROBED.pop(k, None); log('lost generator -> recheck', k, GNAME.get(k))
         for k, v in bright:
             if k in GENS:  # 코디 20:2x: 생산통이 다 써서 사라진 자리에 다른 물건이 오면(코인을 공구 상자로 봄) 다시 조사
-                if k in GPIC and same(GPIC[k], v[2]) < 0.55: log('generator cell changed -> reprobe', k, GNAME.get(k)); GENS.discard(k); GNAME.pop(k, None); GPIC.pop(k); PROBED.pop(k, None); NAMES.pop(k, None)
+                if gen_pic(v[2]) == GNAME.get(k): CHG.pop(k, None); GPIC[k] = v[2]; continue  # 12/16 11:13: x2 번개 반짝임으로 멀쩡한 생산기를 되풀이해 다시 읽음 → 기준 그림과 맞으면 그대로, 아니면 두 번 연속일 때만
+                if k in GPIC and same(GPIC[k], v[2]) < 0.55 and CHG.get(k, 0) < 1: CHG[k] = 1; continue
+                if k in GPIC and same(GPIC[k], v[2]) < 0.55: CHG.pop(k, None); log('generator cell changed -> reprobe', k, GNAME.get(k)); GENS.discard(k); GNAME.pop(k, None); GPIC.pop(k); PROBED.pop(k, None); NAMES.pop(k, None)
                 else: GPIC.setdefault(k, v[2]); continue
             if BADG.get(k, 0) > time.time(): continue
             n = name_of(k, v[2])
