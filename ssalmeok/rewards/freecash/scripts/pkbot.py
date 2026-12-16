@@ -302,6 +302,9 @@ def turn(dur):
     if free < 700: log('turn end', f'여유 {free}MB < 700 → 건너뜀'); return {}
     edge()
     if not ensure_window(): log('turn end', 'no window'); return {}
+    try: me = int(open(T + 'mc_energy.txt').read().split()[0])
+    except Exception: me = 99
+    if me < 15: dur = max(dur, 280)  # 코디 10:12: MC 가 에너지 회복을 기다리는 구간이면 페코 차례를 길게(바깥 제한 360초 안)
     end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
@@ -356,6 +359,7 @@ def turn(dur):
         free = sum(v[0] == 'empty' for v in c.values()); gs = [k for k, v in c.items() if v[0] == 'gen']
         sig = (free, round(float(w[40:65, 455:530].mean()), 1))
         if gs and (nums(w)[0] or 0) < 5 and energy_shop(): continue
+        if (nums(w)[0] if nums(w)[0] is not None else 99) < 3: log('peko energy low -> end turn'); break  # 납품·합치기는 위에서 다 했음 → 바로 MC 로
         if not gs and not idle: idle = 1; time.sleep(2); continue  # 물건이 날아가는 중이면 생산기가 가려짐 → 한 번 더
         if not gs or free < 2 or sig == last: log('idle', 'gens', gs, 'free', free); break
         last = sig; k = gs[0]; m = max(1, min(free - 1, 20, nums(w)[0] or 20)); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
