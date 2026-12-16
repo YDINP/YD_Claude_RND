@@ -1682,7 +1682,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     if space and (getattr(main, 'free_last', 9) < 5 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
         fruit -= {n_ for ch in CHAINS[:2] if ORDER.get('name') not in ch for n_ in ch[:4] if n_ not in (ORDER.get('all') or [])}  # 12/16 12:51 빈칸 2 로 생산 정지: 집중 카드가 과일·채소가 아니면 그 줄 1~4단계는 팔아 칸 확보
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL]  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL and re.match(r'[가-힣]{2}', n)]  # 12/16 13:54: '게' 를 'Tfl' 로 읽어 손님이 원한 게를 팔았음 → 한글 두 글자 이상으로 읽힌 이름만  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
@@ -1707,6 +1707,8 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         if pur: open(T + 'mc_sell.hold', 'w').write('gem')
         return False
     if int(m.group(1)) >= 5 and not maxed(n): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
+    nm2_ = re.split(r'\(', ocr(im, 700, 1725, 450, 45) or '')[0].strip()
+    if canon(nm2_) != canon(n) or any(canon(nm2_) == canon(o) for o in ORDER.get('all') or []): SOLDX[k] = time.time() + 900; log('coin sell: name check failed -> keep', k, n, nm2_[:12]); return False  # 누르기 직전 정보줄 이름이 같고 지금 카드 품목이 아닐 때만
     sx_ = sell_x(im); sh(f'input tap {sx_} 1724'); time.sleep(1.5)
     if rare_dialog(shot(fresh=True)):
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: rare item -> nosell', k, n); return False
