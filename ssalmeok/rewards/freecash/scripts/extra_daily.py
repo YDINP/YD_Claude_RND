@@ -33,6 +33,7 @@ def turn(j):
         while ad_front() and time.time() - t < 90:
             time.sleep(5)
             if time.time() - t > 30: sh('input keyevent 4')
+        if ad_front(): note(f'{j} 매일 플레이 미룸: 광고가 안 닫힘(광고 중 am kill 금지)'); return
         m0 = mem(); sh(f'input keyevent 3; sleep 4; am kill {MC}; sleep 4'); m1 = mem()
         if not act: act = sh(f'cmd package resolve-activity --brief {pkg} | tail -1').strip().split('/')[1]
         t0 = time.time(); sh(f'am start -n {pkg}/{act}'); time.sleep(18); low = mem(); why = '시간 채움'
@@ -48,7 +49,8 @@ def turn(j):
         if mins >= 3 or clr: open(T + f'extra_{j}.txt', 'w').write(day())
         note(f'{j} 매일 플레이 {mins:.1f}분({why}), 판 클리어 {clr}, 여유 메모리 {m0}→MC 내림 {m1}→최저 {low}MB')
     finally:
-        sh('input keyevent 3; sleep 3' + (f'; am kill {pkg}' if j == 'sa' else '')); sh(f'am start --windowingMode 1 -n {MCACT}'); time.sleep(15)
+        kill = j == 'sa' and not ad_front()  # 광고 중엔 am kill 금지
+        sh('input keyevent 3; sleep 3' + (f'; am kill {pkg}' if kill else '')); sh(f'am start --windowingMode 1 -n {MCACT}'); time.sleep(15)
         if j == 'disney' and mem() < 2000:  # Disney 는 am kill 금지 → 최근 앱에서 화면만 정리(sa_turn 과 같은 방법)
             m = re.search(r'#(\d+)[^\n]*disneysolitaire', sh("dumpsys activity recents | grep 'Recent #'"))
             if m: sh(f'am stack remove {m.group(1)}')

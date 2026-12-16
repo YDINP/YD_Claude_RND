@@ -97,6 +97,7 @@ def memfree():
 
 
 def park():  # 12/16 09:46 코디: 차례가 끝나면 홈으로 보내 백그라운드가 된 뒤 am kill(강제 중지 아님) → 여유 1,289 → 2,651MB. MC 는 4~5초만 화면에서 빠지고 안 죽음
+    if ad_any() and not clear_ad(): log('park skipped: ad still open (kill 금지)'); return
     a = memfree(); t0 = time.time(); edge()
     adb('shell', f'input keyevent 3; sleep 2; am kill com.spcomes.mergepeko; sleep 1; am start -n {MCACT}', t=60); time.sleep(2); edge()
     if os.path.exists(T + 'pk.win'): os.remove(T + 'pk.win')  # 창이 없는 동안 MC 봇이 오른쪽도 보고 누르게

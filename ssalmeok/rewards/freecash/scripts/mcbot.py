@@ -590,6 +590,13 @@ def free_guide(im):  # 12/16 11:2x '머지몽' 안내: 둘레가 어둡고 초�
     return b, a
 
 
+def ad_step(age, since_back, homed, stopped):  # 코디 12/16 16:4x 규칙: 광고 중엔 10초마다 뒤로 키만 → 3분 넘으면 홈 왕복 1번(죽이지 않음) → 4분에도 안 닫히면 멈추고 보고. am kill 금지
+    if stopped: return None
+    if age > 240 and homed: return 'stop'
+    if age > 180 and not homed: return 'home'
+    return 'back' if age > 8 and since_back >= 10 else None
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     tg_ = ocr(im, 1470, 760, 420, 80) or ''
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
@@ -604,8 +611,14 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
             if now_ - popup.pk0 < 25: return False  # 페코 봇이 스스로 비켜 주는지 25초 기다림(뒤로 키는 앞에 있는 페코 창으로 가므로)
             subprocess.run([ADB, 'shell', f'am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=20); time.sleep(2); popup.pk1 = 0; popup.adb = now_  # 12/16 15:01 코디: 30초 뒤엔 어느 차례든 반드시 닫기 → MC(광고)를 앞으로 낸 뒤 뒤로 키
             subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: peko in front 25s -> MC front + BACK'); return False
-        if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
-        if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
+        act_ = ad_step(now_ - popup.ad0, now_ - getattr(popup, 'adb', 0), getattr(popup, 'adhome', 0) == popup.ad0, getattr(popup, 'adstop', 0) == popup.ad0)
+        if act_ == 'back': popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
+        elif act_ == 'home':
+            popup.adhome = popup.ad0; popup.adb = now_; log('ad: 3min -> HOME and back (no kill)')
+            subprocess.run([ADB, 'shell', f'input keyevent 3; sleep 3; am start -n {PKG}/com.singular.unitybridge.SingularUnityActivity'], timeout=40); time.sleep(3)
+        elif act_ == 'stop':
+            popup.adstop = popup.ad0; txt = 'MC 전면 광고가 4분 넘게 안 닫힘(뒤로 키·홈 왕복 실패) → 봇이 손을 떼고 기다림, 종료·탭 안 함. 손 확인 필요'
+            log(txt); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ ' + txt + '\n'); subprocess.Popen(['bash', T + 'gem_notify.sh', txt, 'MC 광고가 안 닫혀 멈춤'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return False  # 광고 화면에선 버튼 안 누름
     if (fg_ := free_guide(im)):
         open(T + 'mc_free_guide.at', 'w').close(); cv2.imwrite(T + time.strftime('mc_free_guide_%m%d_%H%M.jpg'), cv2.resize(im, (1472, 920))); sh('input tap 1471 1478'); log('free guide button (once)', fg_); time.sleep(4); return True
@@ -1092,6 +1105,7 @@ def mc_recycle(force=False, early=False):  # 코디 13:5x 사용자 승인: MC P
     if not force and pss < (1500 if early else 2048):  # 코디 14:2x: PSS 1500MB 넘고 할 일 없을 때(에너지 <5·SA 턴 직전) 선제 재시작
         if not early: mc_recycle.at = time.time() - 3000  # 10분 뒤 다시 잼
         return False
+    if ad_front(): log('mc recycle skipped: ad/store in front (kill 금지)'); return False
     mc_recycle.at = time.time(); f0 = free_mb()
     subprocess.run([ADB, 'shell', 'input keyevent 3'], timeout=30); time.sleep(4)
     subprocess.run([ADB, 'shell', f'am kill {PKG}'], timeout=30); time.sleep(4)
