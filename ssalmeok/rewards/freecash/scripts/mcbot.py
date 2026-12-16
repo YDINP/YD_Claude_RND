@@ -555,6 +555,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
     if re.search(r'applovin|AdActivity|unity3d.ads|vungle|ironsource', subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=15).stdout or '', re.I):
         now_ = time.time(); popup.ad0 = popup.ad0 if now_ - getattr(popup, 'ad1', 0) < 30 else now_; popup.ad1 = now_
         log('popup: ad activity on top -> no tap', int(now_ - popup.ad0), 's')
+        if now_ - popup.ad0 > 8 and now_ - getattr(popup, 'adb', 0) > 6: popup.adb = now_; subprocess.run([ADB, 'shell', 'input keyevent 4'], timeout=15); log('ad: BACK key')  # 12/16 11:10: L16 부터 '휴식 시간' 전면 광고가 저절로 뜸(5번째 에너지 10, 10번째 50). 건너뛸 수 있게 되면 뒤로 키로 닫힘 — 광고 화면은 안 누름
         if now_ - popup.ad0 > 60: open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + '⚠ MC 전면 광고가 60초 넘게 안 닫힘 → MC 다시 띄움(홈→am kill), 광고는 안 누름\n'); popup.ad1 = 0; mc_recycle(force=True)
         return False  # 광고 화면에선 버튼 안 누름
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
@@ -850,7 +851,8 @@ CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 �
 ORDER = {'name': None, 'at': 0}
 try:  # 코디 12:1x: 이미 읽은 카드는 재시작 뒤에도 다시 읽지 않음 — 저장한 판독 + 카드 줄 그림으로, 그림이 같으면 그대로 씀
     _o = json.load(open(T + 'mc_order.json', encoding='utf-8'))
-    ORDER.update(name=_o['name'], all=_o['all'], cards=_o['cards'], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), coins=_o.get('coins') or [], ens=_o.get('ens') or [], locked=_o.get('locked') or [], at=time.time(), cached=True)  # 코디 13:3x: 재시작 뒤 카드 코인 '?' → 코인·⚡ 도 캐시
+    _wc = lambda l_: ['화이트 초콜릿' if re.search(r'\*\s?(크리|코라|크라)', x_) else x_ for x_ in l_]
+    ORDER.update(name=_wc([_o['name'] or ''])[0], all=_wc(_o['all']), cards=[_wc(c_) for c_ in _o['cards']], spans=[tuple(x) for x in _o['spans']], hash=np.array(_o['hash'], np.float32), coins=_o.get('coins') or [], ens=_o.get('ens') or [], locked=_o.get('locked') or [], at=time.time(), cached=True)  # 코디 13:3x: 재시작 뒤 카드 코인 '?' → 코인·⚡ 도 캐시
 except Exception: pass
 try:  # 코디 09:0x: 이름 모르던 단계('캔디4' 등)를 합치기 결과로 배운 것 불러오기
     for ci, i, nm in json.load(open(T + 'mc_chains.json', encoding='utf-8')): CHAINS[ci][i] = nm
