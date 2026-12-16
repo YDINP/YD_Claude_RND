@@ -1277,7 +1277,7 @@ def gem_step(st, day, hm, energy):  # 예약 구매 다음 단계(순수 함수)
 
 
 def toolbox_shop():  # 블록 구매 찬스 첫 칸의 공구 상자. 코디 02:49: 보석 값 100 이하면 자동 구매(살 때마다 50→60, 값 기록), 현금 표시 금지. 상점을 다시 열 때마다 첫 칸이 다른 상자와 번갈아 보여 3번까지 다시 엶
-    if time.time() < getattr(toolbox_shop, 'next', 0) or not BUILD.get('mat_short'): return False
+    if os.path.exists(T + 'hold.on') or time.time() < getattr(toolbox_shop, 'next', 0) or not BUILD.get('mat_short'): return False  # 무인 홀딩 중엔 보석은 에너지 10짜리 한 번만
     im = shot(None)
     if im is None or not on_board(im): return False
     g0 = num_ocr(im, 1415, 35, 1520, 75)

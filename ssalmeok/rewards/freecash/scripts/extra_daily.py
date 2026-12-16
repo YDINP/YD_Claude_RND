@@ -5,12 +5,19 @@ import os, re, subprocess, sys, time
 import adcheck, botlock
 T = 'D:/Temp/freecash-work/t1/'; W = 'D:/Temp/freecash-work/'; S = os.path.dirname(os.path.abspath(__file__))
 MC = 'puzzle.merge.camp.high'; MCACT = MC + '/com.singular.unitybridge.SingularUnityActivity'
-ME = 'term_57b420ca-f93e-4e71-817b-559c4be24fe1'; CO = 'term_7a2066cc-98ad-4eb7-8533-d1d0e37eb546'
 JOBS = {'sa': ('com.potatoplay.supermarketaffairs', 'com.potatoplay.unitysdk.MainActivity', 'sabot.py', 280), 'disney': ('com.superplaystudios.disneysolitairedreams', None, 'dbot.py', 300)}
 
 
-def sh(c): return subprocess.run(['adb', 'shell', c], capture_output=True, timeout=60).stdout.decode('utf-8', 'ignore')
-def mem(): return int(re.search(r'(\d+)', sh('grep MemAvailable /proc/meminfo')).group(1)) // 1024
+def sh(c):
+    try: return subprocess.run(['adb', 'shell', c], capture_output=True, timeout=60).stdout.decode('utf-8', 'ignore')
+    except subprocess.TimeoutExpired: return ''
+def mem():
+    for _ in range(3):
+        m = re.search(r'(\d+)', sh('grep MemAvailable /proc/meminfo'))
+        if m: return int(m.group(1)) // 1024
+        time.sleep(5)
+    return 0  # adb 끊김 → 여유 부족으로 보고 중단
+def stuck(): return os.path.exists(T + 'mc_stuck.on')  # MC 가 안 닫히는 광고에 막힘(hold_watch 가 표시) → MC 는 안 건드리고 이 게임만
 def day(): return time.strftime('%Y-%m-%d', time.localtime(time.time() - 9 * 3600))
 def note(m):
     print(time.strftime('%H:%M:%S'), m, flush=True); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + m + '\n')
@@ -31,11 +38,12 @@ def turn(j):
         t = time.time()
         while pk_on() and time.time() - t < 400: time.sleep(5)
         t = time.time()
+        if stuck(): sh('input keyevent 3'); time.sleep(3)
         while ad_front() and time.time() - t < 90:
             time.sleep(5)
             if time.time() - t > 30: sh('input keyevent 4')
         if ad_front(): note(f'{j} 매일 플레이 미룸: 광고가 안 닫힘(광고 중 am kill 금지)'); return
-        m0 = mem(); sh(f'input keyevent 3; sleep 4; am kill {MC}; sleep 4'); m1 = mem()
+        m0 = mem(); sh('input keyevent 3; sleep 4' + ('' if stuck() else f'; am kill {MC}; sleep 4')); m1 = mem()
         if not act: act = sh(f'cmd package resolve-activity --brief {pkg} | tail -1').strip().split('/')[1]
         t0 = time.time(); sh(f'am start -n {pkg}/{act}'); time.sleep(18); low = mem(); why = '시간 채움'
         if os.path.exists(T + 'sa.stop'): os.remove(T + 'sa.stop')
@@ -51,11 +59,11 @@ def turn(j):
         note(f'{j} 매일 플레이 {mins:.1f}분({why}), 판 클리어 {clr}, 여유 메모리 {m0}→MC 내림 {m1}→최저 {low}MB')
     finally:
         kill = j == 'sa' and not ad_front()  # 광고 중엔 am kill 금지
-        sh('input keyevent 3; sleep 3' + (f'; am kill {pkg}' if kill else '')); sh(f'am start --windowingMode 1 -n {MCACT}'); time.sleep(15)
+        sh('input keyevent 3; sleep 3' + (f'; am kill {pkg}' if kill else '')); stuck() or sh(f'am start --windowingMode 1 -n {MCACT}'); time.sleep(15)
         if j == 'disney' and mem() < 2000:  # Disney 는 am kill 금지 → 최근 앱에서 화면만 정리(sa_turn 과 같은 방법)
             m = re.search(r'#(\d+)[^\n]*disneysolitaire', sh("dumpsys activity recents | grep 'Recent #'"))
             if m: sh(f'am stack remove {m.group(1)}')
-        for f in ('mc.manual', 'extra.busy'):
+        for f in ('extra.busy',) if stuck() else ('mc.manual', 'extra.busy'):
             if os.path.exists(T + f): os.remove(T + f)
 
 
@@ -68,7 +76,10 @@ if __name__ == '__main__':
             late = j == 'sa' and not ('09' <= time.strftime('%H') < '20')  # SA 30일 과제는 하루도 못 빠짐: 20시까지 못 했으면 경고 보내고 에너지와 상관없이(코디 12/16 16:2x)
             if late and warned != day():
                 warned = day(); note('⚠ SA 매일 플레이를 20시까지 못 함 → 에너지와 상관없이 실행')
-                subprocess.run(['bash', '-lc', f"orca orchestration send --from {ME} --to {CO} --type escalation --task-id task_c3a4c7ddfa63 --dispatch-id ctx_b1d44aeafb86 --subject 'SA 매일 플레이 미완료 경고' --body '20시까지 에너지 5 이하 빈 시간에 못 넣어 지금 에너지와 상관없이 실행함. 실패하면 10분마다 다시 시도.'"], timeout=60)
+                open(T + 'hold_alert.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + 'SA 매일 플레이를 20시까지 못 함 → 에너지와 상관없이 실행, 실패하면 10분마다 다시\n')
             e = energy()
-            if (late or e is not None and e <= 5) and not os.path.exists(T + 'mc.manual') and not pk_on(): turn(j); time.sleep(600); break
+            if (late or stuck() or e is not None and e <= 5) and (late or stuck() or not os.path.exists(T + 'mc.manual')) and not pk_on():
+                try: turn(j)
+                except Exception as x: note(f'⚠ {j} 매일 플레이 오류 {x!r} → 10분 뒤 다시')
+                time.sleep(600); break
         time.sleep(30)
