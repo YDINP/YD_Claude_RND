@@ -64,7 +64,22 @@ def mc_busy():  # MC 봇 로그 마지막 60초 안에 납품·건설 진행 줄
     return False
 
 
+MCACT = 'puzzle.merge.camp.high/com.singular.unitybridge.SingularUnityActivity'
+
+
+def memfree():
+    m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); return int(m.group(1)) // 1024 if m else 0
+
+
+def park():  # 12/16 09:46 코디: 차례가 끝나면 홈으로 보내 백그라운드가 된 뒤 am kill(강제 중지 아님) → 여유 1,289 → 2,651MB. MC 는 4~5초만 화면에서 빠지고 안 죽음
+    a = memfree(); t0 = time.time(); edge()
+    adb('shell', f'input keyevent 3; sleep 2; am kill com.spcomes.mergepeko; sleep 1; am start -n {MCACT}', t=60); time.sleep(2); edge()
+    if os.path.exists(T + 'pk.win'): os.remove(T + 'pk.win')  # 창이 없는 동안 MC 봇이 오른쪽도 보고 누르게
+    log('park: free', a, '->', memfree(), 'MB', f'{time.time() - t0:.0f}s')
+
+
 def ensure_window():  # 숨었으면 작은 창으로 다시 띄움(여유 메모리 800MB 이상일 때만)
+    open(T + 'pk.win', 'w').close(); t0 = time.time()
     if window(): return True
     m = re.search(r'MemAvailable:\s+(\d+)', adb('shell', 'cat /proc/meminfo').decode()); free = int(m.group(1)) // 1024 if m else 0
     if free < 800: log('window hidden, free', free, 'MB -> skip'); return False
@@ -72,7 +87,7 @@ def ensure_window():  # 숨었으면 작은 창으로 다시 띄움(여유 메�
     for _ in range(8):
         time.sleep(5)
         w = cap() if window() else None
-        if w is not None and scene(w) != 'dim': return True
+        if w is not None and scene(w) != 'dim': log(f'window ready {time.time() - t0:.0f}s free', memfree()); return True
     log('window ok' if window() else 'window not back'); return window()
 
 
@@ -274,6 +289,11 @@ def energy_shop():  # 에너지 10 미만일 때: 무료·보석 20(첫 할인)�
     act([('t', 454, 1430)], 1.5); return True
 
 
+def pick_tag(tags, gold, bad):  # 살 수 있는 가격표 중 안쪽(x 150~760) 먼저. 12/16 09:45: 왼쪽 끝 가격표(113,346)가 패스 아이콘과 겹쳐 패스 화면만 열림
+    g = [q for q in tags if q[0] <= (gold or 0) and q[1] // 60 not in bad]
+    return min(g, key=lambda q: (not 150 <= q[1] <= 760, q[0])) if g else None
+
+
 def turn(dur):
     for _ in range(6):  # 코디 03:48: MC 건설·납품 중이면 최대 2분 기다림
         if not mc_busy(): break
@@ -282,7 +302,7 @@ def turn(dur):
     if free < 700: log('turn end', f'여유 {free}MB < 700 → 건너뜀'); return {}
     edge()
     if not ensure_window(): log('turn end', 'no window'); return {}
-    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0
+    end = time.time() + dur; unk = 0; n = dict(merge=0, gen=0, order=0, deco=0); last = None; stuck = 0; tried = {}; deco_at = 0; lvup = False; golds = 0; idle = 0; bad = set(); buy = None; moved = 0; npass = 0
     while time.time() < end and not os.path.exists(T + 'pk.stop'):
         w = cap()
         if w is None: log('cap fail'); break
@@ -294,8 +314,14 @@ def turn(dur):
             if pl and stuck < 2: act([('t', x, y) for x, y in pl[:3]], 1.2); stuck += 1; log('manager gold', pl, en, gold); continue
             bo = bolts(w) if time.time() > getattr(bolts, 'next', 0) else []
             if bo: bolts.next = time.time() + 120; act([('t', x, y) for x, y in bo], 1.2); log('town bolt (free energy)', bo, en); continue
-            g = [q for q in coins(w) if q[0] <= (gold or 0)]
-            if g and stuck < 6: act([('t', g[0][1], g[0][2])], 3); n['deco'] += 1; stuck += 1; log('deco', g[0], 'gold', gold); continue
+            if buy and gold is not None:  # 골드가 실제로 줄었을 때만 구매로 셈, 아니면 같은 자리 다시 안 누름
+                if gold < buy[0]: n['deco'] += 1; log('deco bought', buy[1], 'gold', buy[0], '->', gold)
+                else: bad.add(buy[1][1] // 60); log('deco not bought', buy[1], 'gold', gold)
+                buy = None
+            tg = coins(w); g = pick_tag(tg, gold, bad)
+            if g and not 150 <= g[1] <= 760 and moved < 2:  # 가장자리 것만 남았으면 화면을 끌어 옮긴 뒤 새 화면에서 다시 찾음
+                moved += 1; act([('d', 454, 900, 454, 640 if moved == 1 else 1160)], 1.5); log('edge tag -> drag town', g); continue
+            if g and stuck < 6: act([('t', g[1], g[2])], 3); buy = (gold, g); stuck += 1; log('deco tap', g, 'gold', gold, 'tags', tg); continue
             if not coins(w) and (gold or 0) >= 900 and time.time() > getattr(coins, 'up', 0): coins.up = time.time() + 90; act([('d', 454, 520, 454, 1180)], 1.5); log('town scroll up'); continue  # 아래로 밀려 새 층 값표가 안 보일 때
             cv2.imwrite(T + 'pk_town_last.png', w); open(T + 'pk_town.txt', 'w').write(f"{time.time():.0f} {min([q[0] for q in coins(w)] or [0])}"); log('town: no buy', coins(w), 'gold', gold)
             stuck = 0; deco_at = time.time(); act([('t', 790, 1350)], 2); continue
@@ -304,6 +330,7 @@ def turn(dur):
             if re.search(r'평가|리뷰', (mc.ocr(w, 454, 352, 130, 35) or '') + (mc.ocr(w, 454, 500, 200, 35) or '')): act([('t', 766, 438)], 1.5); unk += 1; log('review window -> X'); continue  # 리뷰는 남기지 않음(05:19 이 창에 네 차례 막힘)
             if '패스' in (mc.ocr(w, 454, 215, 180, 45) or '') and unk < 8: unk += 1; act([('t', 454, 1102)], 2.5); log('pass intro -> start'); continue  # 레벨 보상 안내(가격 없음)
             if '상점' in (mc.ocr(w, 454, 172, 130, 35) or '') and unk < 8: unk += 1; act([('t', 454, 1430)] * 3, 1.0); log('energy shop open -> close'); continue  # 12/16 08:26: 에너지보다 오래 꾹 눌러 상점 창이 겹겹이 쌓임
+            if '패스' in (mc.ocr(w, 454, 410, 180, 45) or '') and npass < 5: npass += 1; act([('t', 65, 1404)], 2); log('pass screen -> back arrow'); continue  # 패스 구매 버튼은 안 누름, 모르는 화면으로 안 셈
             b = button(w)
             if b and unk < 12: unk += 1; act([('t', b[0], b[1])], 2); log('button', b[2]); continue
             unk += 1; cv2.imwrite(T + f'pk_unk{unk % 10}.png', w); log('unknown screen', unk)
@@ -334,7 +361,7 @@ def turn(dur):
         last = sig; k = gs[0]; m = max(1, min(free - 1, 20, nums(w)[0] or 20)); x, y = CX[k[0]], CY[k[1]]; act([('t', x, y), ('h', x, y, 350 * m)], 0.7); n['gen'] += m; log('gen hold', k, 'free', free, 'nums', nums(w))  # 꾹 누르면 연속 생산
     w = cap()
     if w is not None: cv2.imwrite(T + time.strftime('pk_end_%H%M.png'), w)
-    release(); log('turn end', n); return n
+    release(); park(); log('turn end', n); return n
 
 
 def town_due(gold):  # 12/16 08:0x: 골드가 값표보다 모자란데 차례마다 마을을 들러 30초씩 버림 → 살 수 있거나 30분 지났을 때만
