@@ -29,7 +29,7 @@
 ## 그림 지시문 베이스 (영문, 포즈만 바꿔 붙임)
 > Premium, professionally illustrated LINE sticker. A round mallard duck office manager (green head, white shirt collar, brown necktie, beige belly, detailed brown wings, small dark tail feathers) and a tiny yellow chick newbie (three head hairs, blushing cheeks, too-large blank name badge on a green lanyard). Both have wide round white eyes with tiny pupils pointing in slightly different directions and flat slack beaks, no eyebrows, no sleepy eyelids, completely empty-headed. Confident clean dark-brown outline, coloured-pencil and paper texture, light cel shading. The drawing is careful, the faces are stupid. POSE: …
 
-참조 그림: `../dopey/duck_b.jpg`(표정·품질) + `sheet/ref.png`(생김새). 낙서체 지시는 금지.
+참조 그림: 완성 스티커 2장 `sheet/ref3a.png`·`ref3b.png`(시트만 주면 머리가 길쭉해지고 그림체가 흔들림). 눈은 작게, 머리는 목 없는 공. 발주서 `mkjobs2.py`, 머리색 통일·격자 배경 제거 `tone.py`(→ `toned/`). 낙서체 지시는 금지.
 
 ## 금지
 호통·야근 강요·술자리·뒷담화, 실제 회사 이름·로고, 병아리를 부장만 하게 그리기, 그림 속 글자(사원증·화면은 빈칸).

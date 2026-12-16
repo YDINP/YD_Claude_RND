@@ -44,7 +44,7 @@ def finish(cv, w, h):
     im=cv.resize((w,h),Image.LANCZOS); a=np.array(im); a[a[...,3]<5]=0; return Image.fromarray(a,'RGBA')
 
 def sticker(n):
-    q=L[n]; art=crop(clean(n,Image.open(D/f'raw/{n}.png'))); x0,y0,x1,y1=[v*S for v in q['art']]
+    q=L[n]; art=crop(Image.open(D/f'toned/{n}.png').convert('RGBA')); x0,y0,x1,y1=[v*S for v in q['art']]
     k=min((x1-x0)/art.width,(y1-y0)/art.height); art=art.resize((round(art.width*k),round(art.height*k)),Image.LANCZOS)
     cv=Image.new('RGBA',(W*S,H*S),(0,0,0,0)); al=q.get('al',.5); px=round(x0+(x1-x0-art.width)*al); cv.alpha_composite(art,(px,y1-art.height))
     for i,t in enumerate(q.get('text',[])): put_text(cv,*t[:5],seed=int(n)*10+i,vert=len(t)>5)
@@ -54,7 +54,7 @@ def sticker(n):
     o=Image.new('RGBA',(min(w,W),min(h,H)),(0,0,0,0)); o.alpha_composite(im.crop(b),(M,M)); return o
 
 def cover(w, h, m, box=None, b=BORDER):
-    art=clean('main',Image.open(D/'raw/main.png')); art=crop(art.crop(box) if box else art); iw,ih=(w-2*m-2*b-3)*S,(h-2*m-2*b-3)*S
+    art=Image.open(D/'toned/main.png').convert('RGBA'); art=crop(art.crop(box) if box else art); iw,ih=(w-2*m-2*b-3)*S,(h-2*m-2*b-3)*S
     k=min(iw/art.width,ih/art.height); art=art.resize((round(art.width*k),round(art.height*k)),Image.LANCZOS)
     cv=Image.new('RGBA',(w*S,h*S),(0,0,0,0)); cv.alpha_composite(art,((w*S-art.width)//2,(h*S-art.height)//2)); return finish(outline(cv,b*S),w,h)
 
@@ -81,7 +81,7 @@ if __name__=='__main__':
     for n in sorted(L):
         t=sticker(n); t.save(OUT/f'{n}.png',optimize=True); ts.append((n,t)); rep[n]=check(OUT/f'{n}.png')
     cover(240,240,10).save(OUT/'main.png',optimize=True); rep['main']=check(OUT/'main.png',(240,240))
-    cover(96,74,2,(150,0,900,790),2).save(OUT/'tab.png',optimize=True); rep['tab']=check(OUT/'tab.png',(96,74),2)
+    cover(96,74,2,(287,0,950,862),2).save(OUT/'tab.png',optimize=True); rep['tab']=check(OUT/'tab.png',(96,74),2)
     sheet(ts,(380,330),(370,320),[(240,240,240),(60,64,80)],'contact.png',True); sheet(ts,(170,150),(150,130),[(140,171,217)],'chat.png')
     with zipfile.ZipFile(D/'upload_duck.zip','w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(OUT.glob('*.png')): z.write(p,p.name)

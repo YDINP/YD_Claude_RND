@@ -1,0 +1,36 @@
+"""멍한 판 24장 + 표지 발주서 → raw/jobs.json. 성격·표정 규칙은 PERSONA.md"""
+import json
+H=("Image 1 is the approved model drawing, image 2 shows the same two characters in more poses. Make a NEW sticker with EXACTLY these two characters, as if the same artist drew it on the same day. Copy from the model: "
+"DUCK: head is a smooth ROUND BALL in muted sage green, no neck, no crest; two SMALL white circle eyes with a thin dark rim set very far apart near the sides of the face at slightly different heights, tiny pupils; a short, wide, flat yellow beak drawn from the front in the middle of the face with two nostril dots and a small downturned line; egg-shaped greige body, cream shirt collar, brown necktie, two brown wings hanging like sleeves, small dark slate tail, short orange legs with rounded webbed feet. "
+"CHICK: soft lemon-yellow ball head on a small body, less than half the duck's height, exactly three thin dark-brown hairs, small white circle eyes far apart, tiny orange beak, peach cheek dots, green lanyard with grey clip and one large blank cream badge, stub wings, short orange feet. "
+"Same muted colours, same even medium dark-brown outline, same fine paper grain, same flat light. NOT realistic, NOT a side-profile beak, NOT saturated, no big cartoon eyes, no feather drawing on the belly or head. Both keep the same vacant face whatever happens, unless the scene says otherwise. SCENE: ")
+T=" Characters and props large, complete, nothing cut off, clear margin all around. Correct anatomy, no extra limbs, no duplicated badge. Props simple, muted colours, never pink or purple. Papers, screens, badges are completely blank. Real transparent background (alpha), never a checkerboard pattern, also in gaps; no floor line, no ground shadow, no glow. No text, no letters, no numbers, no logos, no sparkles."
+A="The duck alone, no chick. ";B="The chick alone, no duck. "
+D={
+"01":"the chick salutes very eagerly with one wing but faces the wrong way, away from the duck, chest out; the duck stands beside it staring past it into nothing.",
+"02":"both bow to each other at the same moment and bump heads: the duck from the right, the chick standing on tiptoe on a small wooden box on the left, foreheads touching, two tiny impact lines, both faces still blank.",
+"03":"the duck holds out a brown paper coffee cup upside down in one wing to the chick, two brown drops fall out; the chick stretches both stub wings up to take it, thankful, not noticing.",
+"04":"an apology: the chick lies flat on its belly on the floor like a yellow puddle, its huge badge on its back like a blanket; the duck stands behind it bending only slightly, looking in a totally different direction.",
+"05":"duck and chick sit side by side frozen in front of one open dark-grey laptop seen from behind the lid at three-quarter angle, both staring slightly past the screen; the chick sits on a stack of three thick books.",
+"06":"late: the chick sprints left at full speed with legs like a wheel, dragging the duck behind it by the necktie; the duck glides stiffly on its back like a sledge, feet up, face blank, briefcase lying on its belly.",
+"07":"the duck pats the chick's head with one wing but the wing lands on the chick's face and covers its eyes; the chick stands still, pleased, beak visible; the duck looks elsewhere.",
+"08":"the duck draped limply on its belly over a dark-grey office swivel chair, head and wings hanging down, eyes wide open; the chick sits upright on its back.",
+"09":"a meeting seen from the front: a wide plain wooden desk with closed front panel, no legs visible; behind it on the left the duck stares into nothing with a rice ball stuck on its beak; on the right the chick seriously writes on a notepad with the pencil held upside down.",
+"10":"the chick hugs the duck's big belly with both wings, its face pressed in, one tear; the duck stands stiff with both wings sticking straight out sideways, not knowing what to do.",
+"11":"both walk away, seen from behind: the duck with its broad back, small dark tail and a brown briefcase in one wing; the chick walks beside it, turns its head back toward us and waves one wing, blank face.",
+"12":"both carry one long cardboard box, side view: the duck holds the right end so high that the box tilts steeply, the chick hangs from the left lower end by its wings, legs dangling in the air, face blank.",
+"13":A+"It stands behind a small wooden desk holding a big round wooden rubber stamp up in one wing, frozen, as if it has forgotten what to do; a blank sheet lies on the desk and a round red ink mark is on its own forehead.",
+"14":A+"Working from home: it sits on the floor at a low round table with an open laptop, wrapped in a thick blue-grey blanket like a cocoon, collar and necktie neatly on, a sleeping cap on its head, a mug on the table, staring past the laptop.",
+"15":A+"A big triangular rice ball with a strip of seaweed is stuck on the tip of its beak, it has not noticed and searches for it: one wing raised flat above its eyes, looking around into the distance.",
+"16":A+"On holiday: it floats on its back in a tiny round blue-and-white inflatable pool barely bigger than itself, necktie on, a straw hat on its belly instead of its head, both feet sticking up over the edge, eyes wide open staring at the sky.",
+"17":A+"It holds a smartphone at the full length of its wing, the phone held upside down with its back to us, round dark-framed reading glasses sit on top of its head unused, face blank.",
+"18":A+"Startled: it has jumped off the floor, stiff like a board, wings and feet spread, necktie flying up, beak open in a small round O, pupils shrunk to dots, three loose brown feathers around.",
+"19":B+"Cheerful morning greeting: it jumps with one wing raised high, the badge has flown up and covers half of its face, one eye visible, beak open.",
+"20":B+"Sprinting right at full speed, side view, body leaning far forward, a blank sheet of paper stuck flat on its face so it cannot see, legs in a wide stride, badge streaming behind on the lanyard, one small dust puff.",
+"21":B+"Buried in a collapsed heap of blank white papers and two folders; only its head with the three hairs and one raised stub wing stick out, face blank.",
+"22":B+"It holds a blank clipboard above its head with both stub wings, the clipboard is upside down with the metal clip at the bottom, looking up at it with blank eyes pointing in different directions.",
+"23":B+"Sitting on the floor with legs straight out, beak wide open, crying two thick streams of tears which it catches in its big badge held flat like a tray; eyes still wide open and blank.",
+"24":B+"Asleep inside an open brown leather briefcase like in a bed, the big blank badge over its belly as a blanket, eyes closed as two short flat lines, beak a little open with a small drip.",
+"main":"a compact, almost square cover portrait: the duck's head and chest from the front with blank eyes looking in different directions; the tiny chick lies on its belly on top of the duck's head like a hat, equally blank, one wing raised. The chick's single badge hangs beside the duck's cheek. The duck's chest ends in a soft rounded edge.",
+}
+json.dump({k:{"prompt":H+v+T,"ref":["../sheet/ref2_pair.png","../sheet/ref2.png"],"ratio":"1:1","res":"1K"} for k,v in D.items()},open("raw/jobs.json","w"),indent=1)
