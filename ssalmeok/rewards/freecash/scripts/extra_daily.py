@@ -4,6 +4,7 @@
 import os, re, subprocess, sys, time
 T = 'D:/Temp/freecash-work/t1/'; W = 'D:/Temp/freecash-work/'; S = os.path.dirname(os.path.abspath(__file__))
 MC = 'puzzle.merge.camp.high'; MCACT = MC + '/com.singular.unitybridge.SingularUnityActivity'
+ME = 'term_57b420ca-f93e-4e71-817b-559c4be24fe1'; CO = 'term_7a2066cc-98ad-4eb7-8533-d1d0e37eb546'
 JOBS = {'sa': ('com.potatoplay.supermarketaffairs', 'com.potatoplay.unitysdk.MainActivity', 'sabot.py', 280), 'disney': ('com.superplaystudios.disneysolitairedreams', None, 'dbot.py', 300)}
 
 
@@ -57,10 +58,14 @@ def turn(j):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'now': turn(sys.argv[2]); sys.exit()
-    start = sys.argv[1]
+    start = sys.argv[1]; warned = ''
     while not os.path.exists(T + 'extra.stop'):
         for j in JOBS:
             if done(j) or not (start <= time.strftime('%H:%M') or time.strftime('%H') < '09'): continue
+            late = j == 'sa' and not ('09' <= time.strftime('%H') < '20')  # SA 30일 과제는 하루도 못 빠짐: 20시까지 못 했으면 경고 보내고 에너지와 상관없이(코디 12/16 16:2x)
+            if late and warned != day():
+                warned = day(); note('⚠ SA 매일 플레이를 20시까지 못 함 → 에너지와 상관없이 실행')
+                subprocess.run(['bash', '-lc', f"orca orchestration send --from {ME} --to {CO} --type escalation --task-id task_c3a4c7ddfa63 --dispatch-id ctx_b1d44aeafb86 --subject 'SA 매일 플레이 미완료 경고' --body '20시까지 에너지 5 이하 빈 시간에 못 넣어 지금 에너지와 상관없이 실행함. 실패하면 10분마다 다시 시도.'"], timeout=60)
             e = energy()
-            if e is not None and e <= 5 and not os.path.exists(T + 'mc.manual') and not pk_on(): turn(j); time.sleep(600); break
+            if (late or e is not None and e <= 5) and not os.path.exists(T + 'mc.manual') and not pk_on(): turn(j); time.sleep(600); break
         time.sleep(30)
