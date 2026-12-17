@@ -49,11 +49,11 @@ def ad_front():
 
 
 def ad_x(im):  # 12/16 18:53: 뒤로 키·홈 왕복으로 안 닫힌 광고가 모서리의 공식 닫기(×) 1번으로 닫힘. 위쪽 좌우 모서리에서 또렷할 때만, 근처(200px)에 색 있는 단추가 있으면 안 누름
-    t = cv2.cvtColor(cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'ad_x.png'), np.uint8), 1), cv2.COLOR_BGR2GRAY)
+    t = cv2.cvtColor(cv2.imdecode(np.fromfile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'ad_x.png'), np.uint8), 1), cv2.COLOR_BGR2GRAY)[13:47, 13:47]  # 12/17 12:10: 반투명 원이라 밝은 배경에선 원 밖 때문에 0.67~0.74 로 떨어져 못 봄(11:45 광고 25분 멈춤) → 원 안쪽만. 화면 287장: 진짜 0.958 이상, 나머지 0.604 이하
     for x0, x1 in ((2560, 2944), (0, 384)):
         g = cv2.cvtColor(im[0:300, x0:x1], cv2.COLOR_BGR2GRAY); _, v, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(g, t, cv2.TM_CCOEFF_NORMED))
-        if v < 0.85: continue
-        cx, cy = x0 + x + 30, y + 30; near = cv2.cvtColor(im[max(0, cy - 200):cy + 200, max(0, cx - 200):cx + 200], cv2.COLOR_BGR2HSV)
+        if v < 0.88: continue
+        cx, cy = x0 + x + 17, y + 17; near = cv2.cvtColor(im[max(0, cy - 200):cy + 200, max(0, cx - 200):cx + 200], cv2.COLOR_BGR2HSV)
         if ((near[..., 1] > 130) & (near[..., 2] > 130)).mean() < 0.05: return cx, cy
 
 
