@@ -30,18 +30,25 @@ def only(name):  # 잠금만(탭·대기 흔들림 없이)
 import random, re, time as _time
 _sleep0 = _time.sleep
 _run0 = subprocess.run
-_state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3) * 3600, 'last_tap': 0.0, 'name': '', 'jit': 8, 'gap': 0.5}
+_state = {'start': _time.time(), 'next_rest': _time.time() + random.uniform(2, 3) * 3600, 'last_tap': 0.0, 'name': '', 'jit': 8, 'gap': 0.5, 'busy': None}
 
 def _sleep(sec):
     sec = max(0.0, sec) * random.uniform(0.7, 1.3)
     if 2 <= _time.localtime().tm_hour < 7: sec *= 2
     sec *= _slow()  # 배터리 절약 등: freecash-work/slow.txt 배수(없으면 1)
     _sleep0(sec)
-    if _time.time() > _state['next_rest']:
+    if _time.time() > _state['next_rest'] and not _busy():
         rest = random.uniform(5, 15) * 60
         print(_time.strftime('%H:%M:%S'), f"{_state['name']} rest {int(rest)}s (2~3시간마다 휴식)", flush=True)
         _sleep0(rest)
         _state['next_rest'] = _time.time() + random.uniform(2, 3) * 3600
+
+def _busy():  # 12/18 05:24: 광고가 떠 있는 채로 12분 휴식에 들어가 닫는 절차가 멈췄고 감시까지 걸려 36분 막힘 → 봇이 넘긴 busy() 가 참이면 휴식을 미룸
+    f = _state['busy']
+    if f is None: return False
+    _state['busy'] = lambda: True  # busy() 안의 sleep 에서는 쉬지 않음
+    try: return bool(f())
+    finally: _state['busy'] = f
 
 def _slow():
     try: return max(1.0, float(open(os.path.join(DIR, 'slow.txt')).read().strip()))

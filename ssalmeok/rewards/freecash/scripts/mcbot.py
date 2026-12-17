@@ -2813,4 +2813,4 @@ def main(dur):
 
 
 if __name__ == '__main__':
-    import botlock; botlock.take('mcbot'); main(int(sys.argv[1]))
+    import botlock; botlock.take('mcbot'); botlock._state['busy'] = ad_front; main(int(sys.argv[1]))
