@@ -11,4 +11,6 @@ assert not m.MATR.search('나무 열차') and m.MATR.search('나무판자') and 
 assert m.CHAINS[-1][0].startswith('마리') and m.CHAINS[-2][0] == '물고기' and m.CHAINS[-3][0] == '랍스터 초밥'
 assert [m.item_lv(x) for x in ('프레첼', '연', '초콜렛 푸팅', '모르는 물건')] == [6, 3, 5, 0]
 m.LVL['연'] = 4; assert m.item_lv('연') == 4
+m.GNAME.update({(3, 1): '장난감 상자', (4, 0): '장난감 상자', (2, 6): '스낵 바구니'}); m.GENOK.add((3, 1))
+assert [m.excl_s(k) for k in ((3, 1), (4, 0), (2, 6))] == [300, 3600, 300]
 print('ok')

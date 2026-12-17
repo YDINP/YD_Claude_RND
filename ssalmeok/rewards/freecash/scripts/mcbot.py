@@ -1861,6 +1861,13 @@ def sell_btn(im):  # 정보줄 오른쪽 작은 청록 '$' 버튼 가운데 x (�
     return 2150 + int(xs.mean()) if 60 <= len(xs) <= 160 and xs[-1] - xs[0] < 170 else None
 
 
+GENOK = set()  # 이번 실행에서 실제로 생산한 칸
+
+
+def excl_s(g):  # 생산 3번 실패한 생산기를 빼 둘 초. 12/17 20:50: 다 쓴 장난감 상자(충전 중)가 1시간 빠져 +280 카드가 멈춤 → 방금까지 생산하던 칸은 5분, 돌에 잠긴 칸은 그대로 1시간
+    return 300 if g in GENOK or re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600
+
+
 def item_lv(n):  # 12/17 20:35: LVL 은 재시작하면 비고 이름은 저장된 그림으로 붙어, 팔 물건이 모두 '레벨 모름(0)' 으로 빠져 판이 꽉 찬 채 멈춤 → 단계표 순번으로
     return LVL.get(n) or next((ch.index(canon(n)) + 1 for ch in CHAINS if canon(n) in ch), 0)
 
@@ -2725,10 +2732,11 @@ def main(dur):
             if e1: main.en_last = int(e1[0])  # 18:2x: 탭 뒤 판독값도 마지막 값에 반영
             elif ok and getattr(main, 'en_last', None): main.en_last -= 1  # 못 읽었으면 1 줄었다고 봄(20 에서 연속 생산 방지)
             if not ok and pk_touched(getattr(sh, 't', 0)): log('produce during peko turn -> ignore', g); continue
+            if ok: GENOK.add(g)
             FAIL[g] = 0 if ok else FAIL.get(g, 0) + (0 if ((e0 is None or e0 < 2) and not re.search(r'공구', GNAME.get(g, ''))) or free <= 1 else 1)  # 코디 15:5x: 빈칸 ≤1·에너지 판독 실패도 생산기 탓 아님  # 코디 15:4x: 에너지 0~1 에서 헛탭은 생산기 탓 아님(스낵·과일·산호초가 1시간 제외돼 '판에 없음'으로 보이던 것)
             if FAIL.get(g, 0) >= 3 and re.search(r'스낵|과일|채소|산호', GNAME.get(g, '')) and SOFTX.get(g, (0, 0))[0] < 4:  # 12/16 12:50: 다 쓰고 다시 차는 중인 스낵 바구니를 생산기에서 빼 5분 생산 0 → 빼지 않고 60초씩 쉼
                 im_x = shot(None); rx_ = ocr(im_x, 2600, 1665, 300, 40) if im_x is not None else ''; SOFTX[g] = (SOFTX.get(g, (0, 0))[0] + 1, time.time()); FAIL[g] = 0; COOL[g] = time.time() + 60; log('gen rest 60s', g, GNAME.get(g), repr(rx_))
-            elif FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = 300 if re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) else 3600; PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
+            elif FAIL.get(g, 0) >= 3: GENS.discard(g); bt_ = excl_s(g); PROBED[g] = time.time() + bt_; BADG[g] = time.time() + bt_; FAIL[g] = 0; log('generator excluded', g, GNAME.get(g), bt_, 's')  # 18:4x: 한 번 실패로 Lv3 바구니가 1시간 빠져 에너지 100 방치 → 3회 연속일 때만  # 17:1x: 풀숲 칸 Lv7 바구니(4,2)는 탭해도 생산 안 됨 — 1시간 제외
             elif not ok and free > 1 and (e0 or 0) >= 2 and not sec: log('no change once -> reprobe', g); probe(g)  # 00:2x: 다 쓴 랍스터 칸에 상자가 들어왔는데 3번 헛누름 → 1번에 칸을 다시 읽음
             extra = 0
             if ok and e0 and e1 and free >= 8 and e0 > 10 and time.time() > getattr(main, 'noburst', 0) and re.search(r'스낵|과일|채소|산호|스터', GNAME.get(g, '')) and on_board(im_p) and not pk_touched(getattr(sh, 't', 0)):  # 12/16 08:34: 첫 탭이 먹힌 것을 본 뒤 4번까지 이어서 누르고 한 번만 판 읽기(빈칸 5 는 남김)
