@@ -590,6 +590,25 @@ def island_gifts():  # 12/16 18:4x: 섬 왼쪽 아이콘에 빨간 점이 있을
         if got: open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'{name} 무료 보상 받기 {got}개\n')
 
 
+def on_map(im):  # 섬 화면 = 왼쪽 아래 청록 메뉴 단추 + 오른쪽 아래 갈색 단추. 12/17 11:22: 화면이 건설 자리로 옮겨지면 왼쪽 아래가 바다가 아니라서 바다 색 판정이 빗나감
+    h = cv2.cvtColor(im[1672:1800], cv2.COLOR_BGR2HSV); a = np.median(h[:, 24:40].reshape(-1, 3), 0); b = np.median(h[:, 2766:2778].reshape(-1, 3), 0)
+    return bool(76 <= a[0] <= 96 and a[1] > 95 and a[2] > 85 and 7 <= b[0] <= 18 and b[1] > 95)
+
+
+def exit_dialog(im):  # '게임을 종료하시겠습니까?' 창이면 왼쪽 초록 '더 머물래요!' 가운데. 오른쪽 '종료' 자리는 절대 돌려주지 않음
+    if not re.search(r'종료\s*하', (ocr(im, 1470, 705, 260, 45) or '') + (ocr(im, 1470, 905, 330, 45) or '')): return None
+    h = np.median(cv2.cvtColor(im[1120:1150, 1120:1420], cv2.COLOR_BGR2HSV).reshape(-1, 3), 0)
+    return (1270, 1180) if 33 <= h[0] <= 52 and h[1] > 120 else None
+
+
+def to_board():  # 섬 → 판. 단추가 먹었는지 보고 다시(12/17 10:59: 광고 직후라 탭이 거부돼 섬에 남음)
+    for _ in range(4):
+        im = shot(None)
+        if im is None or ad_front() or on_board(im): return
+        if on_map(im): sh('input tap 2840 1724')
+        time.sleep(3.5)
+
+
 def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완료' 말풍선 → '생산 보상' 왼쪽 '받기'(무료)만, '두 배 받기'(광고) 금지 → 판 복귀
     sh('input tap 2840 1724'); time.sleep(3.5); n = 0
     for i_ in range(9):
@@ -603,7 +622,7 @@ def island_collect():  # 코디 10:3x: 30분마다 섬으로 가서 '생산 완�
         sh(f'input tap {bb[0][0]} {bb[0][1]}'); time.sleep(2.5); im = shot(None)
         if im is not None and re.search(r'생산 *보상', ocr(im, 1470, 566, 200, 40) or ''): sh('input tap 1270 1120'); time.sleep(2.5); n += 1
     island_gifts()
-    sh('input tap 2840 1724'); time.sleep(3); log('island production collect', n)
+    to_board(); log('island production collect', n)
     im2 = shot(fresh=True); priceguard._cache.clear(); e_ = en_ocr(im2) if im2 is not None else []
     e0_ = getattr(main, 'en0', None); e1_ = int(e_[0]) if e_ else None
     open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'무료 에너지 확인(섬 생산 보상 {n}개): 에너지 {e0_} → {e1_}\n')  # 코디 14:4x: 받은 양 기록
@@ -637,6 +656,9 @@ def story_button(im):  # 12/17 11:08: 이야기 마지막 대사는 말풍선을
 
 def story(im):  # 00:1x: 자정 새 이벤트 만화·대사는 BACK 으로 안 닫힘 → 말풍선(크림색 넓은 덩어리)을 탭. 생일(개인 정보) 창은 X 로만
     t = ocr(im, 1470, 920, 520, 700) or ''
+    if re.search(r'종료\s*하', t):
+        if (xd_ := exit_dialog(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('exit dialog -> 더 머물래요'); time.sleep(2)
+        return True
     if re.search(r'생일|생년월일|태어난', t): log('birthday window -> X only'); red_x(im) or sh('input keyevent 4'); time.sleep(2); return True
     if re.search(r'₩|\d *원|KRW|\$|구매|결제|패키지|광고|보석|젬|영상', t): return False  # '뭔지' 를 '원지' 로 읽어 GEM_BAD 의 '원' 에 걸림
     if red_x(im): log('story: red X', t[:30]); time.sleep(2); return True
@@ -2290,14 +2312,15 @@ def main(dur):
         if not calm: main.chk_at = time.time()
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
+        if not calm and not on_board(im) and (xd_ := exit_dialog(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('exit dialog -> 더 머물래요'); time.sleep(2); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
-        if not on_board(im) and sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120:  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
+        if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120):  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
             if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
             sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = '' if calm else ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
         if re.search(r'건설', bt) or (not on_board(im) and gb[0] < 120 and gb[1] > 180 and 120 < gb[2] < 200 and time.time() - getattr(main, 'vb_at', 0) > 60):  # 14:4x: 건설 연출의 초록 잔디를 버튼으로 오인해 6회 — 색만으로는 1분에 1번  # 21:1x 밤 마을에선 '건설하기' 흰 글씨 OCR 실패 → 초록 큰 버튼 색(91,201,154)으로  # 19:4x 마을 '나의 집' 창 코인 다 모임 → '건설하기'(게임 코인, 무료)
-            main.vb_at = time.time(); main.built_at = time.time(); (time.time() - getattr(main, 'bc_at', 0) > 1200) and (setattr(main, 'bc_at', time.time()) or open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {BUILD.get("need") or "?"}\n')); main.lvx_at = time.time() - 540; BUILD['reread'] = BUILD['coin_wait'] = True; sh('input tap 1470 1570'); log('village build'); re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue  # 건설 직후 1분 뒤 링 % 재측정
+            main.vb_at = time.time(); main.built_at = time.time(); re.search(r'건설', bt) and (time.time() - getattr(main, 'bc_at', 0) > 1200) and (setattr(main, 'bc_at', time.time()) or open(T + 'mc_buildcost.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'Lv{getattr(level, "lv", "?")} {BUILD.get("need") or "?"}\n')); main.lvx_at = time.time() - 540; BUILD['reread'] = BUILD['coin_wait'] = True; sh('input tap 1470 1570'); log('village build'); re.search(r'건설', bt) and open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + '건설 (건설하기)\n'); time.sleep(6); continue  # 건설 직후 1분 뒤 링 % 재측정
         if re.search(r'플레', bt):  # 18:5x 마을 '나의 집' 창(코인 a/b 모아 건설 → EXP). 모자라면 '플레이'로 판 복귀, 다 모였으면 코인 칸 탭(첫 회 화면 저장)
             m = re.search(r'(\d+)\s*/\s*(\d+)', ocr(im, 1470, 1024, 90, 28))
             if m and int(m.group(1)) >= int(m.group(2)) > 0:
@@ -2331,6 +2354,7 @@ def main(dur):
                 g_ = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int); same_ = getattr(main, 'offb_img', None) is not None and np.abs(g_ - main.offb_img).mean() < 12; main.offb_img = g_; main.offb_n = getattr(main, 'offb_n', 0) + 1 if same_ else 0
                 main.offb_b = getattr(main, 'offb_b', 0) + 1 if getattr(main, 'offb_id', None) == main.offb else 1; main.offb_id = main.offb
                 if main.offb_b > 2 and story(im): continue
+                if on_map(im): sh('input tap 2840 1724'); log('island -> board (no BACK)'); time.sleep(3); continue
                 sh('input keyevent 4'); log('not board 20s -> BACK'); time.sleep(1.5); continue
         else: main.offb = 0
         hsh = cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (46, 29)).astype(int)

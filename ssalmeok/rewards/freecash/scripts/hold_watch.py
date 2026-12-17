@@ -93,6 +93,7 @@ def main():
                 if miss[n] >= 2: miss[n] = 0; revive(n, '프로세스 없음', start)
             if time.time() - os.path.getmtime(lg) > 1500 and on('mcbot.py', p): revive('mcbot', '기록이 25분 멈춤', mc)
             if ex('pk.busy') and 'pkbot.py' not in p and age('pk.busy') > 600: rm('pk.busy', 'pk.win')
+            if ex('pk.win') and 'pkbot.py' not in p and age('pk.win') > 600: rm('pk.win'); alert('페코가 꺼졌는데 남은 pk.win 정리(MC 화면 오른쪽이 가려짐)')
         if ex('extra.busy') and age('extra.busy') > 1500: rm('extra.busy', *([] if ex('mc_stuck.on') else ['mc.manual'])); alert('하루 한 번 플레이 잠금이 25분 남아 정리')
         busy = ex('extra.busy') or 'pkbot.py' in p
         if not ex('mc_stuck.on'):
