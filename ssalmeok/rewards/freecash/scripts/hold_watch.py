@@ -48,7 +48,7 @@ def main():
             lg = max(glob.glob(W + 'mc_r*.log'), key=os.path.getmtime)
             mc = lambda: subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', T + 'start_mc.ps1'], timeout=90)
             for n, pat, start in (('mcbot', 'mcbot.py', mc), ('페코 일정', 'pk_sched2.sh', lambda: bg([BASH, T + 'pk_sched2.sh'], T + 'pk_sched.out')), ('하루 한 번 플레이', 'extra_daily.py', lambda: bg([PY, 'extra_daily.py', '09:10'], W + 'extra_daily.out'))):
-                miss[n] = 0 if on(pat, p) else miss.get(n, 0) + 1
+                miss[n] = 0 if on(pat, p) or (n == '페코 일정' and ex('pk.stop')) else miss.get(n, 0) + 1
                 if miss[n] >= 2: miss[n] = 0; revive(n, '프로세스 없음', start)
             if time.time() - os.path.getmtime(lg) > 1500 and on('mcbot.py', p): revive('mcbot', '기록이 25분 멈춤', mc)
             if ex('pk.busy') and 'pkbot.py' not in p and age('pk.busy') > 600: rm('pk.busy', 'pk.win')
