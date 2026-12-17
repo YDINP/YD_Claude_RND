@@ -2361,7 +2361,7 @@ def main(dur):
         if not calm and not on_board(im) and (xd_ := exit_dialog(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('exit dialog -> 더 머물래요'); time.sleep(2); continue
         if not calm and not on_board(im) and not ad_front() and (xd_ := start_popup(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('event intro -> 시작하기'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
-        if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120):  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
+        if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120) and not ad_front():  # 12/17 22:02: 파란 광고 화면을 섬 지도로 보고 7분 동안 닫기 절차(뒤로·×·홈 왕복)에 못 들어감 → 광고면 아래 popup 으로  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
             if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
             main.mapn = getattr(main, 'mapn', 0) + 1 if time.time() - getattr(main, 'mapt', 0) < 30 else 1; main.mapt = time.time()
             if main.mapn > 5: main.mapn = 0; sh('input keyevent 4'); log('island map tap x5 no effect -> BACK'); time.sleep(3); continue  # 무언가 덮여 있음
