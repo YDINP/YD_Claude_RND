@@ -16,7 +16,7 @@ def adb(*a, t=0):
     if c.startswith('pidof'): return st['pid']
     if c.startswith('am kill') and st.get('dies', True): st.update(pid='222', act=st.get('after', OK))
     return ''
-h.adb = adb
+h.adb = adb; SENT = []; h.tell = lambda k, m: SENT.append(k)
 def begin(act=AD, **k):
     st.clear(); st.update(act=act, pid='111', **k); CMD.clear(); open(T + 'mc_stuck.on', 'w').write(f'{NOW[0]:.0f} 0 0'); open(T + 'mc.manual', 'w').write('hold stuck')
 def run(m):  # m 분 동안 1분마다
@@ -32,4 +32,8 @@ assert len(h.kills()) == 3; run(95); assert K() == 1, '하루 3번까지'
 NOW[0] += 86400; assert h.kills() == []; begin(); run(31); assert K() == 1, '다음 날은 다시 가능'
 begin(act=OK); run(31); assert K() == 0 and not h.ex('mc_stuck.on'), '광고가 스스로 사라졌으면 죽이지 않음'
 assert all('force-stop' not in c and 'input tap' not in c for c in CMD) and all(c == f'am kill {h.MC}' for c in CMD if 'am kill' in c)
+assert SENT and set(SENT) == {'kill3'}
+lg = T + 'mc_r1.log'; W = lambda t: open(lg, 'w').write(t)
+W('a\n merge x ok\n'); h.progress(lg); NOW[0] += 3500; assert not h.progress(lg); NOW[0] += 200; assert h.progress(lg), '60분 진행 0'
+W('a\n merge x ok\n produce y ok\n'); assert not h.progress(lg)
 print('ok'); print(open(T + 'hold_alert.log', encoding='utf-8').read())

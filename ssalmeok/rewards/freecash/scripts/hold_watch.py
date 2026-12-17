@@ -27,6 +27,20 @@ def on(name, p): return bool(re.search(PAT[name], p, re.M))  # 다른 세션 명
 def bg(cmd, log): subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=open(log, 'a'), stderr=subprocess.STDOUT, cwd=S, creationflags=NW)
 
 
+def tell(kind, m):  # 코디에게 직접: 60분 진행 0·결제 화면·연결이 안 살아남·광고 3번 소진만(사용자 12/17 18:4x). 같은 종류는 1시간에 1번
+    if time.time() - tell.at.get(kind, 0) < 3600: return False
+    tell.at[kind] = time.time(); alert('→코디 ' + m)
+    subprocess.Popen([BASH, '-lc', 'orca orchestration send --from term_57b420ca-f93e-4e71-817b-559c4be24fe1 --to term_7a2066cc-98ad-4eb7-8533-d1d0e37eb546 --type escalation --task-id task_c3a4c7ddfa63 --dispatch-id ctx_b1d44aeafb86 --subject "$1" --body "$1"', 'x', 'T1: ' + m], stdout=open(T + 'gem_notify.log', 'a'), stderr=subprocess.STDOUT, creationflags=NW); return True
+tell.at = {}
+
+
+def progress(lg):  # 최신 기록의 합치기·생산·납품 수가 60분 그대로면 True
+    n = (os.path.basename(lg), len(re.findall(r' (?:merge .* ok|produce .* ok|sell )', open(lg, encoding='utf-8', errors='ignore').read())))
+    if n != progress.n and not (n[1] == 0 and progress.n): progress.n = n; progress.at = time.time()
+    return time.time() - progress.at > 3600
+progress.n = None; progress.at = time.time()
+
+
 def revive(name, why, start):  # 1시간에 4번까지
     h = revive.h.setdefault(name, []); h[:] = [x for x in h if time.time() - x < 3600]
     if len(h) >= 4:
@@ -65,6 +79,7 @@ def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시�
     k = kills(); hand = not ex('mc.manual') or open(T + 'mc.manual').read() != 'hold stuck'  # 사람이 잡고 있으면 안 함
     if hand or not kill_ok(ad0, now, len(k), used, act):
         adb('shell', 'input keyevent 3'); keep(ad0, used)
+        if len(k) >= 3: tell('kill3', 'MC 광고가 또 막혔고 오늘 am kill 3번을 다 씀')
         alert('⚠ MC 광고 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else '이 광고에 이미 1번 함' if used else '오늘 3번 다 씀 → 사람이 봐야 함' if len(k) >= 3 else f'화면 확인 못 함({act[:60]})')); return
     pid = adb('shell', f'pidof {MC}')
     json.dump({'day': time.strftime('%Y-%m-%d'), 'at': k + [time.strftime('%H:%M')]}, open(T + 'hold_kill.json', 'w')); keep(ad0, 1)  # 먼저 적어 두 번 하지 않게
@@ -78,13 +93,14 @@ def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시�
 
 
 def main():
-    off = adn = 0; miss = {}; stat = ad0 = 0
+    off = adn = 0; miss = {}; stat = ad0 = pay = 0
     while not ex('hold.stop'):
         if adb('get-state') != 'device':
             off = off or time.time()
             if serial1.follow(): alert('adb 포트가 바뀜 → ' + os.environ['ANDROID_SERIAL']); continue
             r = adb('connect', os.environ['ANDROID_SERIAL'])
             if 0 < time.time() - off - 300 < 70: alert(f'⚠ adb 5분째 끊김: {r[:60]}')
+            if time.time() - off > 900: tell('adb', '태블릿 연결이 15분째 안 살아남 — 사람 확인 필요')
             time.sleep(30); continue
         if off and time.time() - off > 90: alert(f'adb 다시 붙음({(time.time() - off) / 60:.0f}분 끊김)')
         off = 0; p = procs()
@@ -99,6 +115,9 @@ def main():
             if ex('pk.win') and 'pkbot.py' not in p and age('pk.win') > 600: rm('pk.win'); alert('페코가 꺼졌는데 남은 pk.win 정리(MC 화면 오른쪽이 가려짐)')
         if ex('extra.busy') and age('extra.busy') > 1500: rm('extra.busy', *([] if ex('mc_stuck.on') else ['mc.manual'])); alert('하루 한 번 플레이 잠금이 25분 남아 정리')
         busy = ex('extra.busy') or 'pkbot.py' in p
+        if p and progress(lg): tell('stall', 'MC 합치기·생산·납품이 60분 넘게 0')
+        pay = pay + 1 if not busy and mc_act() == 'PAY' else 0
+        if pay == 3: tell('pay', '결제·스토어 화면이 3분째 떠 있음 — 봇은 안 누름')
         if not ex('mc_stuck.on'):
             adn = adn + 1 if adcheck.front(only='puzzle.merge.camp') else 0
             if adn == 1: ad0 = time.time()
