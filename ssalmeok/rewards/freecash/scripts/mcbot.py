@@ -1140,6 +1140,7 @@ def olv(n):  # 의뢰 품목 레벨: 과일 계열은 계열 순번, 그 밖은 
     return LVL.get(n, 9)
 
 
+DOLL = re.compile(r'드레스|인형|인6')  # 12/18 00:43: '흰색 드레스 인형' 카드(+245)를 창이 크다고 초콜릿 칩 쿠키로 굳힘(인형 줄은 생산지 미확인)
 SRCTOY = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_src_toy.png'), np.uint8), 1)
 
 
@@ -1741,7 +1742,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
         if k is None and re.search(r'오래|리의|마리|놀이공원', t or ''): k = len(CHAINS) - 1
         if k is None and re.search(r'새우|초밥|튀김|위김', t or ''): k = len(CHAINS) - 3  # 초밥 계열  # 15:5x: 이야기 품목 제목이 '의 오래된'처럼 잘리면 이야기 체인 + Lv 배지로 단계
-        if k is None and y < 260 and not FLOWER.search(t or ''): k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
+        if k is None and y < 260 and not FLOWER.search(t or '') and not DOLL.search(t or ''): k = 2  # 12/16 02:3x: '크궡I ZCI'(초콜릿 푸딩)처럼 한글이 섞여 깨진 제목도 스낵 줄로  # 코디 09:2x: 스낵 줄 창은 3줄(14칸)+'상점으로 이동'이라 가장 큼(제목 띠 y≈190~215)
         if k is None and y > 450 and not re.search(r'[가-힣]{2}', t or ''): k = 1  # 코디 23:3x: 제목 못 읽은 작은 창(y≈518)은 채소 줄로 — 사탕 줄도 작은 창이라 제목 읽히면 제목 우선(23:47 체리 캔디 스틱→대파 오판)
         lt = ''
         for dy in (386, 376, 396, 366, 406):  # 제목 띠 위치 추정이 10px 안팎 어긋남(큰 창)
@@ -1881,6 +1882,10 @@ def item_lv(n):  # 12/17 20:35: LVL 은 재시작하면 비고 이름은 저장�
     return LVL.get(n) or next((ch.index(canon(n)) + 1 for ch in CHAINS if canon(n) in ch), 0)
 
 
+def gem_latch(n, bar):  # 보라(젬) 버튼이 보일 때 판매를 통째로 끌지(어느 쪽이든 누르지는 않음). 12/18 00:37: 옆 칸 생산기가 선택된 채 그 보석 버튼을 당근 것으로 보고 판매가 꺼져 2시간 뒤 판이 꽉 참 → 정보줄이 다른 물건으로 분명히 읽히면 그 칸만 건너뜀
+    b = re.split(r'\(', bar or '')[0].strip(); return not re.search(r'[가-힣]{2}', b) or canon(b) == canon(n) or edist(jamo(b), jamo(n)) < 0.5 * max(len(jamo(b)), len(jamo(n)))
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
@@ -1909,7 +1914,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     if not m or pur or BAD.search(t):
         SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); coin_sell.fails = getattr(coin_sell, 'fails', 0) + 1
         if coin_sell.fails >= 3: coin_sell.off = time.time() + 1200; coin_sell.fails = 0; log('coin sell: 3 fails in a row -> off 20min')  # 코디 02:1x: 무료 $ 없는 칸을 계속 눌러 루프 소모
-        if pur: open(T + 'mc_sell.hold', 'w').write('gem')
+        if pur and gem_latch(n, ocr(im, 700, 1725, 450, 45)): open(T + 'mc_sell.hold', 'w').write('gem')
         return False
     if int(m.group(1)) >= 5 and not maxed(n): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
     nm2_ = re.split(r'\(', ocr(im, 700, 1725, 450, 45) or '')[0].strip()

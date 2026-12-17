@@ -13,4 +13,7 @@ assert [m.item_lv(x) for x in ('프레첼', '연', '초콜렛 푸팅', '모르�
 m.LVL['연'] = 4; assert m.item_lv('연') == 4
 m.GNAME.update({(3, 1): '장난감 상자', (4, 0): '장난감 상자', (2, 6): '스낵 바구니'}); m.GENOK.add((3, 1))
 assert [m.excl_s(k) for k in ((3, 1), (4, 0), (2, 6))] == [300, 3600, 300]
+assert not m.gem_latch('당근', '과일 채소 바구니(Lv.9)') and not m.gem_latch('당근', '마리의 수역상자(Lv.1)')
+assert m.gem_latch('당근', '당근(Lv.2)') and m.gem_latch('당근', '') and m.gem_latch('당근', '당곤(Lv.2)')
+assert all(m.DOLL.search(x) for x in ('랜색 드레스 인6(', '드레스 인6(', '흰색 드레스 인형')) and not any(m.DOLL.search(x) for ch in m.CHAINS for x in ch)
 print('ok')
