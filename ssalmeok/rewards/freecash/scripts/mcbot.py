@@ -1083,7 +1083,7 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
     if '동가리' in n: return '물고기'
     if '주판' in n: return '주판 장난감'
     if '전투기' in n: return '오래된 전투기'
-    if re.search(r'[엘헬]리콥', n): return '장난감 헬리콥터'
+    if re.search(r'[엘헬]리', n): return '장난감 헬리콥터'
     if re.search(r'스[택탭] *퍼|퍼[즐를줄질]$', n): return '링 스택 퍼즐'  # '랑 스택 퍼를'
     if re.search(r'로[봇붓봊]', n): return '장난감 로봇'
     if '알파벳' in n: return '알파벳 블록'
