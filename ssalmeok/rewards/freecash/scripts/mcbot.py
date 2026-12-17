@@ -2341,6 +2341,7 @@ def main(dur):
             sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); log('bring MC front', '' if alive else '(앱이 메모리에서 내려가 있었음 -> 새로 시작)'); main.front_at = time.time(); time.sleep(6); continue
         im = shot()
         if im is None: time.sleep(5); continue
+        if not on_board(im) and ad_front(): main.offb = 0; ad_wait(im); continue  # 12/17 23:00: 손가락 안내·섬 지도 분기가 광고 사이에 끼어 30초 넘게 비면 광고 시간이 0 부터 다시 세어져 ×·3분 홈 왕복까지 못 감 → 광고면 다른 분기보다 먼저 광고 처리만
         if getattr(main, 'front_at', 0):  # 코디 00:5x: 복귀 뒤 판 화면까지 걸린 시간, 2분 넘으면 다시 am start
             if on_board(im): log('MC board after %ds' % (time.time() - main.front_at)); main.front_at = 0
             elif time.time() - main.front_at > 120: log('MC not on board 2min after front -> am start again'); sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); main.front_at = time.time()
