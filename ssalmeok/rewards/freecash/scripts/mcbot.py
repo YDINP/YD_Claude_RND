@@ -442,7 +442,7 @@ def probe(k):
         if ch and int(lv.group(1)) <= len(ch) and ch[int(lv.group(1)) - 1][:2] == cn[:2]: LVL[ch[int(lv.group(1)) - 1]] = int(lv.group(1))
     if m and lv and k in PENDING:
         ci_, want = PENDING.pop(k); lvn = int(lv.group(1)); nm = m.group(1).strip()
-        if lvn == want and lvn <= len(CHAINS[ci_]) and re.fullmatch(r'(스낵|캔디|꽃|토이)\d+', CHAINS[ci_][lvn - 1]) and not any(canon(nm) in ch for ch in CHAINS) and re.search(r'[가-힣]{2}', nm):
+        if lvn == want and lvn <= len(CHAINS[ci_]) and re.fullmatch(r'(스낵|캔디|꽃|토이|비행기)\d+', CHAINS[ci_][lvn - 1]) and not any(canon(nm) in ch for ch in CHAINS) and re.search(r'[가-힣]{2}', nm):
             old_ = CHAINS[ci_][lvn - 1]; CHAINS[ci_][lvn - 1] = nm; log('chain learned', old_, '->', nm)
             try: L_ = json.load(open(T + 'mc_chains.json', encoding='utf-8'))
             except Exception: L_ = []
@@ -1038,6 +1038,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지', '아보카도'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 CHAINS.append(['씨앗', '새싹', '민들레', '코스모스 꽃', '튤립', '양지꽃', '꽃7', '수국', '꽃9'])  # 12/17 18:50: 꽃 줄(생산지 나무, 의뢰 창에서 확인) — 공구 상자 카드(레몬+양지꽃 +260)를 못 노리던 것
 CHAINS.append(['토이1', '링 스택 퍼즐', '연', '주판 장난감', '알파벳 블록', '장난감 로봇', '나무 열차', '토이8'])  # 장난감 줄(생산지 장난감 상자) — 로봇 카드 +180·상자인데 재료 주판을 3코인에 팔았음
+CHAINS.append(['비행기1', '비행기2', '오래된 전투기', '장난감 헬리콥터', '비행기5', '비행기6'])  # 12/17 20:20: 장난감 둘째 줄(생산지 장난감 상자, 의뢰 창 6칸) — 전투기를 마리의 오래된 사진, 헬리콥터를 초콜릿 볼로 읽어 +280 카드를 '모자람 없음' 으로 봄
 CHAINS.append(['랍스터 초밥', '초밥2', '새우 튀김', '새우 초밥', '연어 초밥', '연어 알 초밥', '초밥7', '초밥8', '초밥9'])  # 코디 22:5x: 초밥 계열(생산지 랍스터 생산기, OCR '람스터') — 3단계 새우 튀김
 CHAINS.append(['물고기', '해마', '오징어', '게', '랍스터'])  # 코디 22:3x: 바다 체인(생산지 산호초) — 제목 '게' 한 글자를 OCR 이 못 읽어 게×2 카드가 통째로 빠짐
 CHAINS.append(['마리의 머리핀', '마리의 팔찌', '마리의 오래된 사진', '마리의 영화 표', '마리의 오래된 틴케이스', '마리의 추억6', '마리의 놀이공원', '마리의 추억8', '마리의 추억9', '마리의 추억10'])  # 코디 15:5x: 이야기 체인(정보 창 확인 Lv1 머리핀·Lv2 팔찌·Lv3 사진·Lv5 틴케이스), 생산지 '마리의 추억상자'
@@ -1081,6 +1082,8 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
     if n[:1] in ('쮭', '긶'): return '레몬'  # 12/16 19:06 '긶된' 도 초콜릿 도넛으로 붙어 스낵에 에너지 2 헛씀  # 22:5x: 의뢰 창 제목 '레몬' 이 '쮭``은' 으로 읽혀 초콜릿 도넛으로 붙음
     if '동가리' in n: return '물고기'
     if '주판' in n: return '주판 장난감'
+    if '전투기' in n: return '오래된 전투기'
+    if re.search(r'[엘헬]리콥', n): return '장난감 헬리콥터'
     if re.search(r'스[택탭] *퍼|퍼[즐를줄질]$', n): return '링 스택 퍼즐'  # '랑 스택 퍼를'
     if re.search(r'로[봇붓봊]', n): return '장난감 로봇'
     if '알파벳' in n: return '알파벳 블록'
@@ -1703,7 +1706,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
                     n_ = CHAINS[2][int(lvm.group(1)) - 1]; sh('input tap 1842 162'); time.sleep(1.2); log('big info window -> snack chain Lv', lvm.group(1), n_)
                     cards.setdefault(ci, []); n_ in cards[ci] or cards[ci].append(n_); n_ in names or names.append(n_); nonord[ci] = 9; continue
             if im is not None:
-                if re.search(r'마리|오래|리의', it_):  # 15:5x: 이야기 카드는 품목 정보 창이 열림 — 제목·Lv 가 곧 의뢰 품목(아래 유료 배너는 안 누름) → X
+                if re.search(r'마리|오래|리의', it_) and '전투기' not in it_:  # 15:5x: 이야기 카드는 품목 정보 창이 열림 — 제목·Lv 가 곧 의뢰 품목(아래 유료 배너는 안 누름) → X
                     lvm = re.search(r'(\d+)', (ocr(im, 1472, 691, 160, 45) or '').replace('S', '5').replace('u', '4')); n_ = canon(it_)
                     if lvm and 1 <= int(lvm.group(1)) <= 10: n_ = CHAINS[-1][int(lvm.group(1)) - 1]
                     sh('input tap 1842 304'); time.sleep(1.2); log('story item info', repr(it_), '->', n_)
@@ -1722,8 +1725,8 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         t = title_ocr(im)
         n = canon(t)  # 코디 22:5x: 이름은 계열(제목 근사 또는 계열 첫 칸 그림) + 그림 아래 'Lv.N' 으로 확정 — '초콜리보'가 '초콜릿'(Lv9)로 붙던 것 방지
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
-        if k is not None and k not in (4, 5) and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
-        k = k if k in (4, 5) or '꽃' in (t or '') else chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k  # 꽃·장난감 줄은 첫 칸이 '?' 로 바뀔 수 있어 제목만 믿음
+        if k is not None and k not in (4, 5, 6) and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
+        k = k if k in (4, 5, 6) or '꽃' in (t or '') else chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k  # 꽃·장난감 줄은 첫 칸이 '?' 로 바뀔 수 있어 제목만 믿음
         if k is None and not re.search(r'[가-힣]{2}', t or ''):  # 제목 못 읽음 + 생산지 아이콘이 보라 산호면 바다 체인
             ci_ = cv2.inRange(cv2.cvtColor(im[1127:1207, 1502:1582], cv2.COLOR_BGR2HSV), (125, 60, 80), (165, 255, 255))
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
@@ -1792,7 +1795,7 @@ def gen_for(order):  # 의뢰 품목 → 그걸 내는 생산기 이름 쪽(스�
     if re.search(r'초밥|튀김|위김|새우|김밥|주먹밥', order or ''): return '람스터'  # 초밥 계열은 랍스터 생산기
     if re.search(r'오징어|게$|해마|랍스터|람스터|조개|불가사리|문어|물고기|해초|산호', order or ''): return '산호초'  # 코디 21:5x: 바다 품목은 산호초 생산기(오징어 → None 이라 배정 안 됨)
     if canon(order) in CHAINS[4]: return None  # 꽃은 나무가 저절로 냄(에너지 생산기 없음)
-    if canon(order) in CHAINS[5]: return '장난감'
+    if canon(order) in CHAINS[5] + CHAINS[6]: return '장난감'
     if canon(order) in CHAINS[2] + CHAINS[3] or SNACK.search(order or ''): return '스낵'
     return '과일' if any(canon(order) in ch for ch in CHAINS[:2]) else None  # 코디 23:2x: 못 읽은 이름이 과일 쪽 생산으로 새던 것
 
