@@ -623,11 +623,25 @@ def bright_spot(im):  # 02:4x: 어두운 안내 화면에서 밝게 남은 곳(�
     return max(out)[1:] if out else None
 
 
+def story_button(im):  # 12/17 11:08: 이야기 마지막 대사는 말풍선을 눌러도 안 넘어가고 '건너뛰기'(오른쪽 위)나 초록 '선물하기'(아래)를 눌러야 함. 값·보석·광고 표시가 있으면 None
+    if re.search(r'너\s*[뛰뛴띄튀].?기|건너', ocr(im, 2800, 180, 110, 40) or ''): return 'skip', 2800, 180
+    g = cv2.inRange(cv2.cvtColor(im[1560:1800, 1000:1950], cv2.COLOR_BGR2HSV), (36, 145, 130), (48, 255, 255))
+    for c in cv2.findContours(cv2.morphologyEx(cv2.morphologyEx(g, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c); x += 1000; y += 1560
+        if not (280 < w < 560 and 80 < h < 170 and cv2.contourArea(c) > 0.8 * w * h) or abs(x + w // 2 - 1472) > 60: continue
+        t = ocr(im, x + w // 2, y + h // 2, w // 2, h // 2) or ''; hv = cv2.cvtColor(im[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+        gem = cv2.inRange(hv, (125, 70, 90), (172, 255, 255)).mean() / 255; white = (im[y:y + h, x:x + w // 4].min(axis=2) > 225).mean()  # 보석 그림·영상 아이콘(왼쪽 흰 네모)
+        if re.search(r'[가-힣]{2}', t) and not re.search(r'\d|보석|젬', t) and not BAD.search(t) and not GEM_BAD.search(t) and gem < 0.01 and white < 0.12: return t.strip(), x + w // 2, y + h // 2
+    return None
+
+
 def story(im):  # 00:1x: 자정 새 이벤트 만화·대사는 BACK 으로 안 닫힘 → 말풍선(크림색 넓은 덩어리)을 탭. 생일(개인 정보) 창은 X 로만
     t = ocr(im, 1470, 920, 520, 700) or ''
     if re.search(r'생일|생년월일|태어난', t): log('birthday window -> X only'); red_x(im) or sh('input keyevent 4'); time.sleep(2); return True
     if re.search(r'₩|\d *원|KRW|\$|구매|결제|패키지|광고|보석|젬|영상', t): return False  # '뭔지' 를 '원지' 로 읽어 GEM_BAD 의 '원' 에 걸림
     if red_x(im): log('story: red X', t[:30]); time.sleep(2); return True
+    k_ = re.sub(r'[^가-힣]', '', t)[:10]; story.rep = getattr(story, 'rep', 0) + 1 if k_ and k_ == getattr(story, 'key', '') else 1; story.key = k_
+    if story.rep >= 3 and (b_ := story_button(im)): story.rep = 0; sh(f'input tap {b_[1]} {b_[2]}'); log('story same line x3 -> button', *b_); time.sleep(2.5); return True
     if getattr(story, 'n', 0) >= 2 and time.time() - getattr(story, 'at', 0) < 90:  # 말풍선을 두 번 눌러도 그대로면 '여기를 눌러봐' 안내 → 밝은 곳
         b_ = bright_spot(im)
         if b_: story.n = 0; sh(f'input tap {b_[0]} {b_[1]}'); log('guide bright spot tap', *b_); time.sleep(2); return True
