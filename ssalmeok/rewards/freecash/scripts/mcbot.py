@@ -1081,6 +1081,7 @@ def canon(n):  # 코디 22:5x: OCR 깨진 이름을 계열 이름표의 가장 �
     if n.strip() == '파': return '대파'
     if n[:1] in ('쮭', '긶'): return '레몬'  # 12/16 19:06 '긶된' 도 초콜릿 도넛으로 붙어 스낵에 에너지 2 헛씀  # 22:5x: 의뢰 창 제목 '레몬' 이 '쮭``은' 으로 읽혀 초콜릿 도넛으로 붙음
     if '동가리' in n: return '물고기'
+    if n.strip() == 'Z': return '연'  # 정보줄 '연(Lv.3)' 을 'Z(Lv.3)' 로 읽음
     if '주판' in n: return '주판 장난감'
     if re.search(r'전[투무두부]기|기 *비행기', n): return '오래된 전투기'
     if re.search(r'[엘헬]리', n): return '장난감 헬리콥터'
@@ -1137,6 +1138,13 @@ def olv(n):  # 의뢰 품목 레벨: 과일 계열은 계열 순번, 그 밖은 
     for ch in CHAINS:
         if canon(n) in ch: return ch.index(canon(n)) + 1
     return LVL.get(n, 9)
+
+
+SRCTOY = cv2.imdecode(np.fromfile(os.path.join(REFD, 'mc_src_toy.png'), np.uint8), 1)
+
+
+def src_toy(im):  # 의뢰 창 아래 '생산지' 그림이 장난감 상자인가 — 한 글자 제목 '연' 은 OCR 이 빈칸(12/17 21:08, 연×3 +325 카드를 못 읽어 연을 주판으로 합쳐 3코인에 팖)
+    return float(cv2.matchTemplate(im[700:1500, 1440:1660], SRCTOY, cv2.TM_CCOEFF_NORMED).max()) > 0.9
 
 
 def chain_icon(im, y):  # 의뢰 창 계열 줄 첫 칸 그림(제목 띠 아래 +550, x 1184)
@@ -1600,7 +1608,7 @@ CARDP = []  # 한 번만 읽은 카드 (폭, 그림, 품목, 읽은 시각: 15�
 
 
 def card_learn(im, a, b, items):  # 12/16: 한 번의 오독(푸딩×3, 레몬→도넛)이 저장돼 집중이 계속 틀림 → 두 번 같은 이름일 때만 저장
-    if not items or not any(any(n_ in ch for ch in CHAINS) for n_ in items) or not all(re.fullmatch(r'[가-힣0-9 ]{2,14}', n_) for n_ in items) or any(list(e_[2]) == list(items) and time.time() - e_[3] < 900 for e_ in CARDP) or (card_known(im, a, b) is not None) or card_tiles(im, a, b) != len(items) or b - a > 430: return False
+    if not items or not any(any(n_ in ch for ch in CHAINS) for n_ in items) or not all(re.fullmatch(r'[가-힣0-9 ]{2,14}', n_) or n_ in ('연', '게') for n_ in items) or any(list(e_[2]) == list(items) and time.time() - e_[3] < 900 for e_ in CARDP) or (card_known(im, a, b) is not None) or card_tiles(im, a, b) != len(items) or b - a > 430: return False
     pic_ = card_pic(im, a, b); same_ = next((e_ for e_ in CARDP if abs(e_[0] - (b - a)) < 16 and e_[1].shape == pic_.shape and float(np.abs(card_flat(e_[1]) - card_flat(pic_)).mean()) < 12), None)
     if same_ is None or same_[2] != list(items):
         if same_ is not None: CARDP[:] = [e_ for e_ in CARDP if e_ is not same_]
@@ -1727,6 +1735,7 @@ def read_order():  # 코디 18:5x: 의뢰 카드 탭 → 창 제목이 의뢰 �
         k = next((i for i, ch in enumerate(CHAINS) if n in ch), None)
         if k is not None and k not in (4, 5, 6) and n == t.strip(): chain_learn(im, y, n)  # 그림 기준은 제목이 정확히 읽힌 창에서만
         k = k if k in (4, 5, 6) or '꽃' in (t or '') else chain_by_icon(im, y) if chain_by_icon(im, y) is not None else k  # 꽃·장난감 줄은 첫 칸이 '?' 로 바뀔 수 있어 제목만 믿음
+        if k is None and not (t or '').strip() and src_toy(im): k = 5  # 장난감 줄(비행기 줄은 제목이 길어 읽힘)
         if k is None and not re.search(r'[가-힣]{2}', t or ''):  # 제목 못 읽음 + 생산지 아이콘이 보라 산호면 바다 체인
             ci_ = cv2.inRange(cv2.cvtColor(im[1127:1207, 1502:1582], cv2.COLOR_BGR2HSV), (125, 60, 80), (165, 255, 255))
             if (ci_ > 0).mean() > 0.5: k = len(CHAINS) - 2
