@@ -1,7 +1,7 @@
-# 무인 홀딩 감시(12/16 밤 사용자 지시): 세션 없이 독립 프로세스로 돎. 1분마다 아래만 하고, 화면은 누르지 않음(홈 키와 MC 앞으로 부르기만).
+# 무인 홀딩 감시(12/16 밤 사용자 지시): 세션 없이 독립 프로세스로 돎. 1분마다 아래만 하고, 화면은 누르지 않음(홈 키, MC 앞으로 부르기, 30분 넘게 막힌 광고에만 MC am kill 1번).
 #  ① adb 끊기면 다시 연결 ② mcbot·페코 일정·하루 한 번 플레이가 죽었으면 다시 켬 ③ MC 광고가 7분 넘게 안 닫히면 MC 만 세우고 페코·SA 는 계속 ④ 남은 잠금 파일 정리
 # 켜기: hold_start.ps1 / 끄기: D:/Temp/freecash-work/t1/hold.stop 파일 만들기. 알림은 hold_alert.log 에만.
-import glob, os, re, subprocess, sys, time
+import glob, json, os, re, subprocess, sys, time
 W = 'D:/Temp/freecash-work/'; T = W + 't1/'; S = os.path.dirname(os.path.abspath(__file__)); DEV = '100.84.16.7:45045'
 os.environ.update(ANDROID_SERIAL=DEV, PYTHONUTF8='1'); os.chdir(S); sys.path.insert(0, S)
 NW = subprocess.CREATE_NO_WINDOW; _run = subprocess.run; subprocess.run = lambda *a, **k: _run(*a, **{'creationflags': NW, 'stdin': subprocess.DEVNULL, **k})
@@ -35,8 +35,49 @@ def revive(name, why, start):  # 1시간에 4번까지
 revive.h = {}; revive.full = {}
 
 
+MC = 'puzzle.merge.camp.high'
+def mc_act():  # MC 화면 맨 위 액티비티. 스토어·결제가 화면 어디든 보이면 'PAY'
+    t = adb('shell', 'am stack list')
+    if any('visible=true' in l and re.search(r'vending|[Bb]illing|[Pp]urchase|[Pp]ayment', l) for l in t.splitlines()): return 'PAY'
+    m = re.search(r'taskId=\d+: ' + re.escape(MC) + r'/.*?visible=(\w+).*?topActivity=ComponentInfo\{([^}]+)\}', t)
+    if not m: return ''
+    return 'PAY' if re.search(r'vending|[Bb]illing|[Pp]urchase|[Pp]ayment', m.group(2)) else m.group(2) if m.group(1) == 'true' else ''
+
+
+def kills():  # 오늘 am kill 한 시각들
+    try: d = json.load(open(T + 'hold_kill.json'))
+    except (OSError, ValueError): d = {}
+    return d.get('at', []) if d.get('day') == time.strftime('%Y-%m-%d') else []
+
+
+def kill_ok(ad0, now, n_today, used, act):  # 사용자 승인 12/17: 같은 광고 30분 넘을 때만, 광고 하나당 1번, 하루 3번까지, 결제·스토어 화면이면 안 함
+    return now - ad0 > 1800 and not used and n_today < 3 and act.startswith(MC + '/') and not act.endswith('.SingularUnityActivity')
+
+
+def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시각 이미죽였나(0/1) 마지막 확인 시각'
+    try: ad0, used, chk = [float(x) for x in open(T + 'mc_stuck.on').read().split()]
+    except ValueError: ad0, used, chk = os.path.getmtime(T + 'mc_stuck.on'), 0, 0
+    now = time.time(); keep = lambda a, u: open(T + 'mc_stuck.on', 'w').write(f'{a:.0f} {u:.0f} {time.time():.0f}')
+    if now - ad0 <= 1800 or now - chk < 1800 and chk > ad0 + 1800: return  # 첫 확인은 30분 지난 바로 뒤, 그다음은 30분마다
+    adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(40); act = mc_act()
+    if act.endswith('.SingularUnityActivity'): rm('mc_stuck.on', 'mc.manual'); alert('MC 광고 사라짐 → MC 다시 시작'); return
+    k = kills(); hand = not ex('mc.manual') or open(T + 'mc.manual').read() != 'hold stuck'  # 사람이 잡고 있으면 안 함
+    if hand or not kill_ok(ad0, now, len(k), used, act):
+        adb('shell', 'input keyevent 3'); keep(ad0, used)
+        alert('⚠ MC 광고 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else '이 광고에 이미 1번 함' if used else '오늘 3번 다 씀 → 사람이 봐야 함' if len(k) >= 3 else f'화면 확인 못 함({act[:60]})')); return
+    pid = adb('shell', f'pidof {MC}')
+    json.dump({'day': time.strftime('%Y-%m-%d'), 'at': k + [time.strftime('%H:%M')]}, open(T + 'hold_kill.json', 'w')); keep(ad0, 1)  # 먼저 적어 두 번 하지 않게
+    adb('shell', 'input keyevent 3'); time.sleep(4); adb('shell', f'am kill {MC}'); time.sleep(4); p2 = adb('shell', f'pidof {MC}')
+    adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(60); act2 = mc_act()
+    msg = f'MC 광고 {(now - ad0) / 60:.0f}분 막힘 → am kill 1번(오늘 {len(k) + 1}번째), 프로세스 {pid or "-"}→{p2 or "없음"}'
+    if act2.endswith('.SingularUnityActivity'): rm('mc_stuck.on', 'mc.manual'); alert(msg + ' → 풀림, MC 다시 시작')
+    else:
+        adb('shell', 'input keyevent 3'); fresh = bool(pid) and p2 != pid and act2 not in ('', 'PAY'); keep(time.time() if fresh else ad0, 0 if fresh else 1)
+        alert('⚠ ' + msg + (' → 새 광고가 또 막음, 30분 다시 기다림' if fresh else ' → 안 풀림'))
+
+
 def main():
-    off = adn = 0; miss = {}; chk = stat = 0
+    off = adn = 0; miss = {}; stat = ad0 = 0
     while not ex('hold.stop'):
         if adb('get-state') != 'device':
             off = off or time.time(); r = adb('connect', DEV)
@@ -56,11 +97,9 @@ def main():
         busy = ex('extra.busy') or 'pkbot.py' in p
         if not ex('mc_stuck.on'):
             adn = adn + 1 if adcheck.front(only='puzzle.merge.camp') else 0
-            if adn >= 8: adn = 0; open(T + 'mc_stuck.on', 'w').close(); open(T + 'mc.manual', 'w').write('hold stuck'); chk = time.time(); adb('shell', 'input keyevent 3'); alert('⚠ MC 광고가 7분 넘게 안 닫힘 → MC 는 세우고 페코·SA 만 계속, 30분마다 확인(종료·탭 안 함)')
-        elif time.time() - chk > 1800 and not busy:  # 30분마다 MC 를 앞으로 불러 광고가 사라졌는지만 봄
-            chk = time.time(); adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(40)
-            if adcheck.front(only='puzzle.merge.camp'): adb('shell', 'input keyevent 3')
-            elif 'merge.camp' in adb('shell', 'dumpsys activity activities | grep -m1 topResumedActivity'): rm('mc_stuck.on', 'mc.manual'); alert('MC 광고 사라짐 → MC 다시 시작')
+            if adn == 1: ad0 = time.time()
+            if adn >= 8 and not (ex('mc.manual') and not busy): adn = 0; open(T + 'mc_stuck.on', 'w').write(f'{ad0:.0f} 0 0'); open(T + 'mc.manual', 'w').write('hold stuck'); adb('shell', 'input keyevent 3'); alert('⚠ MC 광고가 7분 넘게 안 닫힘 → MC 는 세우고 페코·SA 만 계속, 30분 넘으면 am kill 1번(탭 안 함)')
+        elif not busy: stuck_step()
         if time.time() - stat > 1800:
             stat = time.time(); rd = lambda f: open(T + f, encoding='utf-8', errors='ignore').read().strip()[:40] if ex(f) else '?'
             out('hold_status.log', f"MC Lv {rd('mc_lv.txt')} 에너지 {rd('mc_energy.txt')} 보석 {rd('mc_gems.txt')} · SA 완료일 {rd('extra_sa.txt')} Disney {rd('extra_disney.txt')} · 막힘 {ex('mc_stuck.on')} 손 {ex('mc.manual')} · {os.path.basename(lg) if p else '?'}")
