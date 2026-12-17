@@ -2,8 +2,9 @@
 #  ① adb 끊기면 다시 연결 ② mcbot·페코 일정·하루 한 번 플레이가 죽었으면 다시 켬 ③ MC 광고가 7분 넘게 안 닫히면 MC 만 세우고 페코·SA 는 계속 ④ 남은 잠금 파일 정리
 # 켜기: hold_start.ps1 / 끄기: D:/Temp/freecash-work/t1/hold.stop 파일 만들기. 알림은 hold_alert.log 에만.
 import glob, json, os, re, subprocess, sys, time
-W = 'D:/Temp/freecash-work/'; T = W + 't1/'; S = os.path.dirname(os.path.abspath(__file__)); DEV = '100.84.16.7:45045'
-os.environ.update(ANDROID_SERIAL=DEV, PYTHONUTF8='1'); os.chdir(S); sys.path.insert(0, S)
+W = 'D:/Temp/freecash-work/'; T = W + 't1/'; S = os.path.dirname(os.path.abspath(__file__)); os.chdir(S); sys.path.insert(0, S)
+import serial1
+os.environ.update(ANDROID_SERIAL=serial1.load(), PYTHONUTF8='1')
 NW = subprocess.CREATE_NO_WINDOW; _run = subprocess.run; subprocess.run = lambda *a, **k: _run(*a, **{'creationflags': NW, 'stdin': subprocess.DEVNULL, **k})
 import adcheck, botlock
 PY = os.path.join(os.path.dirname(sys.executable), 'python.exe'); BASH = 'C:/Program Files/Git/bin/bash.exe'
@@ -20,8 +21,8 @@ def rm(*fs):
 def adb(*a, t=40):
     try: return subprocess.run(['adb', *a], capture_output=True, text=True, errors='ignore', timeout=t).stdout.strip()
     except subprocess.TimeoutExpired: return ''
-def procs(): return subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='python.exe' OR Name='bash.exe'\" | % CommandLine"], capture_output=True, text=True, errors='ignore', timeout=60).stdout
-PAT = {'mcbot.py': r'python\.exe"?\s+mcbot\.py \d+\s*$', 'pk_sched2.sh': r'bash\.exe"?\s+\S*pk_sched2\.sh\s*$', 'extra_daily.py': r'python\.exe"?\s+extra_daily\.py 09:10\s*$'}
+def procs(): return subprocess.run(['powershell', '-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='python.exe' OR Name='bash.exe'\" | % CommandLine"], capture_output=True, text=True, errors='ignore', timeout=180).stdout
+PAT = {'mcbot.py': r'python\.exe"?\s+\S*\bmcbot\.py \d+\s*$', 'pk_sched2.sh': r'bash\.exe"?\s+\S*pk_sched2\.sh\s*$', 'extra_daily.py': r'python\.exe"?\s+\S*\bextra_daily\.py 09:10\s*$'}
 def on(name, p): return bool(re.search(PAT[name], p, re.M))  # 다른 세션 명령줄에 이름만 들어간 것은 제외
 def bg(cmd, log): subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=open(log, 'a'), stderr=subprocess.STDOUT, cwd=S, creationflags=NW)
 
@@ -80,7 +81,9 @@ def main():
     off = adn = 0; miss = {}; stat = ad0 = 0
     while not ex('hold.stop'):
         if adb('get-state') != 'device':
-            off = off or time.time(); r = adb('connect', DEV)
+            off = off or time.time()
+            if serial1.follow(): alert('adb 포트가 바뀜 → ' + os.environ['ANDROID_SERIAL']); continue
+            r = adb('connect', os.environ['ANDROID_SERIAL'])
             if 0 < time.time() - off - 300 < 70: alert(f'⚠ adb 5분째 끊김: {r[:60]}')
             time.sleep(30); continue
         if off and time.time() - off > 90: alert(f'adb 다시 붙음({(time.time() - off) / 60:.0f}분 끊김)')

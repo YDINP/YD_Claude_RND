@@ -97,6 +97,8 @@ def adb_ok():  # 코디 12:0x: 태블릿 adb 끊기면 'bring MC front' 헛반�
     try: st = subprocess.run([ADB, 'get-state'], capture_output=True, text=True, timeout=15).stdout.strip()
     except subprocess.TimeoutExpired: st = ''
     if st == 'device': adb_ok.bad = 0; return True
+    import serial1
+    if serial1.follow(): log('adb port changed ->', os.environ['ANDROID_SERIAL']); adb_ok.bad = 0; return True
     adb_ok.bad = getattr(adb_ok, 'bad', 0) or time.time()
     if time.time() - adb_ok.bad > 120: self_restart()  # 코디 19:0x: 2분 넘게 끊기면 스스로 재기동(10분에 1번까지)
     if time.time() - getattr(adb_ok, 'at', 0) > 30:

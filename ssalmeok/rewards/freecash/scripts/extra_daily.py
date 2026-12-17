@@ -2,7 +2,7 @@
 # Freecash 날짜는 한국 시각 09:00 에 바뀜. 조건: MC 에너지 5 이하 + 페코 턴 아님. 여유 2GB 미만이면 중단. SA 가 1.4GB 를 써서 MC 는 내렸다가 끝나면 다시 켬.
 # 사용: python extra_daily.py <시작 HH:MM>  / 지금 한 번: python extra_daily.py now disney|sa
 import os, re, subprocess, sys, time
-import adcheck, botlock
+import adcheck, botlock, serial1
 T = 'D:/Temp/freecash-work/t1/'; W = 'D:/Temp/freecash-work/'; S = os.path.dirname(os.path.abspath(__file__))
 MC = 'puzzle.merge.camp.high'; MCACT = MC + '/com.singular.unitybridge.SingularUnityActivity'
 JOBS = {'sa': ('com.potatoplay.supermarketaffairs', 'com.potatoplay.unitysdk.MainActivity', 'sabot.py', 280), 'disney': ('com.superplaystudios.disneysolitairedreams', None, 'dbot.py', 300)}
@@ -80,6 +80,7 @@ if __name__ == '__main__':
     if sys.argv[1] == 'now': turn(sys.argv[2]); sys.exit()
     botlock.only('extra_daily'); start = sys.argv[1]; warned = {}; low = {}
     while not os.path.exists(T + 'extra.stop'):
+        os.environ['ANDROID_SERIAL'] = serial1.load()
         for j in JOBS:
             if done(j): low.pop(j, None); continue
             if low.get(j, (0, ''))[1] != day(): low.pop(j, None)

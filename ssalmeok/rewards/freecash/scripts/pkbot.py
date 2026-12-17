@@ -11,7 +11,8 @@ X0, Y0, X1, Y1 = 1901, 184, 2810, 1656
 CX = [int(116 + 112.6 * i) for i in range(7)]
 CY = {j: int(593 + 112.5 * j) for j in range(-2, 6)}
 NEUTRAL = (454, 1290)  # 판 아래 빈 안내 줄
-ENV = dict(os.environ, ANDROID_SERIAL='100.84.16.7:45045')
+import serial1
+ENV = dict(os.environ, ANDROID_SERIAL=serial1.load())
 
 
 def log(*a):
