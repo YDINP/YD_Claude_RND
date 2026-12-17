@@ -6,6 +6,7 @@ async function bal(ctx) { const p = await ctx.newPage(); await p.goto('https://n
 async function claim(pg) {
   await pg.waitForLoadState('domcontentloaded').catch(()=>{}); await pg.waitForTimeout(3000);
   const t0 = (await pg.evaluate(() => document.body.innerText).catch(()=>'')).replace(/\s+/g,' ').slice(0, 45);
+  if (/보험|손보/.test(t0)) return 'skip-ins ' + t0;
   const b = pg.getByText('포인트 받기').first();
   if (await b.count().catch(()=>0)) { const pp = pg.context().waitForEvent('page', { timeout: 8000 }).catch(() => null); await b.click({ timeout: 5000 }).catch(()=>{}); const p2 = await pp; await pg.waitForTimeout(8000); if (p2) await p2.close().catch(()=>{}); return 'btn ' + t0; }
   await pg.waitForTimeout(5000); return 'visit ' + t0.slice(0, 35);
@@ -101,7 +102,6 @@ export default async (ctx) => {
   saveSeen(seen);
   out.push('after links ' + await bal(ctx));
   await clickAll(ctx, 'https://mycar.naver.com/?from=push1', /클릭.*\?원|\?원.*클릭/, out, 'mycar', 6);
-  await clickAll(ctx, 'https://insurance.pay.naver.com/?inflow=point_category', /\?원/, out, 'ins', 3);
   await clickAll(ctx, 'https://point.pay.naver.com/main?category=quickreward', /N 클릭/, out, 'quick', 20);
   await clickAll(ctx, B+'dataType=module&rank=7&pageKey=pensionmission&rankType=RANDOM_DAILY&sortCompletedAdToLast=false&mssCode=pensionmission', /자산운용.*확인하기|확인하기.*자산운용/, out, 'pension', 3);
   for (const k of ['dataType=placement&rank=5&pageKey=benefit_group_wts&rankType=RANDOM_DAILY&sortCompletedAdToLast=false&mssCode=stock','dataType=category&rank=9&pageKey=car&rankType=DESC&sortCompletedAdToLast=false&mssCode=cartest','dataType=placement&rank=15&pageKey=benefit_group_pp10&rankType=RANDOM&sortCompletedAdToLast=false&mssCode=pp10','dataType=module&rank=10&pageKey=carmission&rankType=DESC&sortCompletedAdToLast=false&mssCode=carmission','dataType=category&rank=11&pageKey=life&rankType=DESC&sortCompletedAdToLast=false&mssCode=life','dataType=category&rank=25&pageKey=all&rankType=DESC&sortCompletedAdToLast=false&mssCode=all'])
