@@ -597,6 +597,10 @@ def on_map(im):  # 섬 화면 = 왼쪽 아래 청록 메뉴 단추 + 오른쪽 �
     return bool(76 <= a[0] <= 96 and a[1] > 95 and a[2] > 150 and 7 <= b[0] <= 18 and b[1] > 95)
 
 
+def map_story(im):  # 12/18 03:00: 섬 손님 대화창의 '건너뛰기' 를 압축 화면에서 못 읽어 바다색만 보고 섬 지도로 처리, 10분 헛탭 → 섬 단추가 없으면 원본 화면으로 이야기 단추부터
+    return None if im is None or on_map(im) or on_board(im) else story_button(im)
+
+
 def start_popup(im):  # 12/17 12:26: 새 이벤트 안내 창(노란 '시작하기' 하나, X 없음)이 섬을 5분 막음 → 값·보석·광고 글자가 없을 때만 그 단추
     m_ = cv2.morphologyEx(cv2.inRange(cv2.cvtColor(im[1050:1500, 1150:1800], cv2.COLOR_BGR2HSV), (18, 150, 200), (32, 255, 255)), cv2.MORPH_CLOSE, np.ones((35, 35), np.uint8))
     for c in cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
@@ -1035,7 +1039,7 @@ def recycle(named):  # 코디 18:4x 승인: 판 꽉 참+에너지≥95 일 때 L
 
 
 
-CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지', '아보카도'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
+CHAINS = [['딸기', '블루베리', '사과', '바나나', '포도', '키위', '라임', '레몬', '오렌지', '아보카도'], ['파프리카', '당근', '대파', '가지', '옥수수'], ['초콜릿 사탕', '초콜릿 쿠키', '초콜릿 칩 쿠키', '초콜릿 볼', '초콜릿 푸딩', '프레첼', '와플', '초콜릿 도넛', '초콜릿', '화이트 초콜릿', '식빵', '바게트'], ['마카롱', '소다 캔디 스틱', '체리 캔디 스틱', '나사 사탕', '롤리팝 사탕']]  # 코디 09:2x: 의뢰 창에서 확인(프레첼 Lv6·와플 Lv7·나사 사탕 Lv4·롤리팝 사탕 Lv5)  # 23:4x 사탕 줄(소다 캔디 스틱 의뢰 창, 생산지 스낵 바구니)  # 코디 22:5x: 스낵 줄(의뢰 창 계열 줄 14칸: 볼 Lv4·푸딩 Lv5 확인, 6·7 은 아직 ?)  # 채소 줄(21:0x 가지 의뢰 창)  # 의뢰 창 한 줄 계열: 포도 Lv5 다음 키위 Lv6·라임 Lv7(정보줄 '라임(Lv.7)')  # 의뢰 창 계열(12/13 18:5x 포도 의뢰 창에서 확인)
 CHAINS.append(['씨앗', '새싹', '민들레', '코스모스 꽃', '튤립', '양지꽃', '꽃7', '수국', '꽃9'])  # 12/17 18:50: 꽃 줄(생산지 나무, 의뢰 창에서 확인) — 공구 상자 카드(레몬+양지꽃 +260)를 못 노리던 것
 CHAINS.append(['토이1', '링 스택 퍼즐', '연', '주판 장난감', '알파벳 블록', '장난감 로봇', '나무 열차', '토이8'])  # 장난감 줄(생산지 장난감 상자) — 로봇 카드 +180·상자인데 재료 주판을 3코인에 팔았음
 CHAINS.append(['비행기1', '장난감 복엽기', '오래된 전투기', '장난감 헬리콥터', '비행기5', '비행기6'])  # 12/17 20:20: 장난감 둘째 줄(생산지 장난감 상자, 의뢰 창 6칸) — 전투기를 마리의 오래된 사진, 헬리콥터를 초콜릿 볼로 읽어 +280 카드를 '모자람 없음' 으로 봄
@@ -1960,6 +1964,22 @@ SOLO = set()  # 묶음 합치기에서 안 된 짝 → 하나씩 다시
 
 
 
+def tree_move(tree, free, flowers):  # 나무 옆 칸이 2개 넘게 비도록 옮길 (꽃 칸, 빈칸). 옮길 게 없거나 다른 빈칸이 3개 미만이면 None
+    nb = {(tree[0] + a, tree[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} - {tree}; out = [k for k in free if k not in nb]
+    src = sorted(k for k in flowers if k in nb)
+    if not src or len(out) < 3 or len(nb & set(free)) >= 2: return None
+    return src[0], max(out, key=lambda k: (abs(k[0] - tree[0]) + abs(k[1] - tree[1]), k))
+
+
+def tree_turn(named, cs):  # 12/18 03:20: 씨앗은 나무에 맞닿은 칸에만 저절로 떨어지는데 그 세 칸을 꽃이 다 차지해 21시부터 새 씨앗 0 → 양지꽃 카드(+260·공구 상자)가 6시간 멈춤
+    if time.time() < getattr(tree_turn, 'next', 0) or len(named.get('나무', [])) != 1: return False
+    mv = tree_move(named['나무'][0][0], [k for k, v in cs.items() if v[0] == 'open' and not v[1]], [k for n, l_ in named.items() if FLOWER.search(n) for k, _ in l_])
+    if not mv: return False
+    drag(*mv); im = shot(fresh=True); ok = im is not None and on_board(im) and bool(cells(im)[mv[1]][1])  # 비운 칸엔 새 씨앗이 곧바로 떨어져 목적지 칸으로 판정
+    for k in mv: NAMES.pop(k, None); PROBED.pop(k, None)
+    tree_turn.next = time.time() + (20 if ok else 600); log('tree room: flower', mv[0], '->', mv[1], 'ok' if ok else 'no'); return True
+
+
 def qtotal():  # 코디 19:2x: 재시작마다 0 이 되던 카운터 대신 mc_quests.log 의 납품 줄 누계(판매·건설 줄 제외)
     try: return sum(1 for l in open(T + 'mc_quests.log', encoding='utf-8') if l.strip() and not re.search(r'판매|건설|의뢰완료시간|레벨업|생산기|무료 에너지|섬 생산|거짓', l))
     except Exception: return 0
@@ -1980,6 +2000,17 @@ COINS = []
 
 try: COINS[:] = [tuple(x) for x in json.load(open(T + 'mc_coins.json')) if time.time() - x[0] < 6 * 3600]
 except Exception: pass
+
+
+def coin_ocr(im):  # 12/18 02:39: '1490' 을 '1바9으' 로 읽어 첫 숫자 1 만 씀 → 코인 1 로 알고 벌이·L21 예상이 틀어짐. 숫자만 읽힌 게 아니면 키워서 다시
+    t = ocr(im, 1680, 56, 70, 24) or ''
+    if re.fullmatch(r'\s*\d+\s*', t): return [t.strip()]
+    v = num_ocr(im, 1620, 34, 1745, 80) if t.strip() else None
+    return [str(v)] if v is not None else []
+
+
+def coin_cut(v, prev):  # 앞자리만 남은 오독인가(460→46·45, 1489→1)
+    return 0 <= prev // 10 - v <= 1 or len(str(v)) < len(str(prev)) and str(prev).startswith(str(v))
 
 
 def coin_now():  # 코디 18:5x: 코인 판독이 370 을 270 으로 자주 읽음(3→2) → 최근 5분 판독 최댓값
@@ -2036,14 +2067,14 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if os.path.exists(T + 'pk.win') and os.path.exists(T + 'pk.busy') and time.time() - os.path.getmtime(T + 'pk.busy') < 20: return False  # 12/16 10:55: 페코 차례와 겹쳐 재료를 '목재 3' 으로 오독, 다 모인 우물을 못 지음
     if time.time() - BUILD['at'] < 40: return False  # 판독 전에 간격부터(원본 screencap 비용)
     imc = shot(None)  # 코디 19:1x: 스트림 JPEG 프레임은 370 을 270 으로 읽음(원본 screencap 은 370 정상)
-    c = re.findall(r'\d+', ocr(imc if imc is not None else im, 1680, 56, 70, 24))
+    c = coin_ocr(imc if imc is not None else im)
     if not c and imc is not None: c = ['5'] if one_digit(imc[34:80, 1625:1745]) else []  # 12/16 13:42: 건설 뒤 코인 '5'(한 자리)를 못 읽어 옛값 605 를 들고 있었음
     if c:  # 코디 13:2x: 377 을 3771 로(끝자리 노이즈) → 직전 값 대비 +600 넘게 뛰면 끝자리 떼서 범위 맞으면 채택, 아니면 버림(5분 최댓값 오염 방지)
         v_ = int(c[0]); pv_ = (COINS[-1][1] if COINS else None) or (BUILD.get('need') or 0)
         if pv_ and v_ > pv_ + 600:
             v2_ = v_ // 10; log('coin read jump', v_, 'prev', pv_, '->', v2_ if v2_ <= pv_ + 600 else 'drop'); v_ = v2_ if v2_ <= pv_ + 600 else None
         if v_ is not None and COINS and v_ < 0.3 * COINS[-1][1]:  # 코디 20:4x: 458 → '45' 오독이 이력에 들어가 coin/h 545. 건설 탭 때는 COINS 를 비우므로, 이력이 있는데 70% 넘게 줄면 오독(같은 값이 6번 이어질 때만 인정)
-            cut_ = 0 <= COINS[-1][1] // 10 - v_ <= 1  # 06:13: 460 의 끝자리가 빠진 45 를 3번 읽고 받아들임 → 자릿수만 준 꼴은 건설 직후가 아니면 거부
+            cut_ = coin_cut(v_, COINS[-1][1])  # 06:13: 460 의 끝자리가 빠진 45 를 3번 읽고 받아들임 → 자릿수만 준 꼴은 건설 직후가 아니면 거부
             build_check.low = (build_check.low + [v_])[-3:] if hasattr(build_check, 'low') else [v_]
             if build_check.low != [v_] * 3 or (cut_ and not BUILD.get('built')): log('coin read drop ignored', v_, 'prev', COINS[-1][1]); v_ = None
         else: build_check.low = []
@@ -2368,6 +2399,7 @@ def main(dur):
         if not calm and not on_board(im) and not ad_front() and (xd_ := start_popup(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('event intro -> 시작하기'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
         if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120) and not ad_front():  # 12/17 22:02: 파란 광고 화면을 섬 지도로 보고 7분 동안 닫기 절차(뒤로·×·홈 왕복)에 못 들어감 → 광고면 아래 popup 으로  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
+            if not on_map(im) and (b_ := map_story(shot(None))): sh(f'input tap {b_[1]} {b_[2]}'); log('story on island -> button', *b_); time.sleep(3); continue
             if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
             main.mapn = getattr(main, 'mapn', 0) + 1 if time.time() - getattr(main, 'mapt', 0) < 30 else 1; main.mapt = time.time()
             if main.mapn > 5: main.mapn = 0; sh('input keyevent 4'); log('island map tap x5 no effect -> BACK'); time.sleep(3); continue  # 무언가 덮여 있음
@@ -2495,6 +2527,7 @@ def main(dur):
             if n and '바구니' not in n: named.setdefault(n, []).append((k, v))
         if done: continue
         named = by_pic(named)
+        if on_board(im) and tree_turn(named, cs): continue
         if time.time() - getattr(main, 'onb_at', 0) > 300: main.onb_at = time.time(); log('onboard map', {o: [(n, [k for k, _ in named[n]]) for n in named if canon(n) == o] for o in ORDER.get('all') or []})  # 코디 22:0x: 판에 없는 가지·키위를 '있음'으로 본 원인 추적
         side_ = (getattr(main, 'en_last', 0) or 0) < (60 if getattr(main, 'side_off', False) else 80); main.side_off = not side_  # 코디 22:3x: 에너지 80 이상이면 생산·합치기 먼저, 60 아래로 내려가면 다시 허용
         if side_ and on_board(im) and box_turn(named, sum(1 for k_, v_ in cs.items() if v_[0] == 'open' and not v_[1])): continue

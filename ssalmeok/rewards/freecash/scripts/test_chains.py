@@ -16,4 +16,12 @@ assert [m.excl_s(k) for k in ((3, 1), (4, 0), (2, 6))] == [300, 3600, 300]
 assert not m.gem_latch('당근', '과일 채소 바구니(Lv.9)') and not m.gem_latch('당근', '마리의 수역상자(Lv.1)')
 assert m.gem_latch('당근', '당근(Lv.2)') and m.gem_latch('당근', '') and m.gem_latch('당근', '당곤(Lv.2)')
 assert all(m.DOLL.search(x) for x in ('랜색 드레스 인6(', '드레스 인6(', '흰색 드레스 인형')) and not any(m.DOLL.search(x) for ch in m.CHAINS for x in ch)
+assert m.olv('바게트') == 12 and m.gen_for('바게트') == '스낵' and R(['바게트'], {'프레첼': 1}) > 400 and C('화이트 초콜릿') == '화이트 초콜릿'
+T = m.tree_move; fr = [(0, 1), (1, 3), (5, 2), (4, 6), (1, 8)]; fl = [(5, 0), (5, 1), (6, 1), (4, 4)]
+assert T((6, 0), fr, fl) == ((5, 0), (1, 8)) and T((6, 0), [(5, 0)] + fr, fl[1:]) == ((5, 1), (1, 8))
+assert T((6, 0), [(5, 0), (5, 1)] + fr, fl[2:]) is None and T((6, 0), fr[:2], fl) is None and T((6, 0), fr, [(4, 4)]) is None
+import cv2, numpy as np
+im = np.zeros((1840, 2944, 3), np.uint8); im[10:120, 1100:1800] = cv2.imread('ref/test_coin_1490.png')
+assert m.coin_ocr(im) == ['1490'], m.coin_ocr(im)
+assert m.coin_cut(1, 1489) and m.coin_cut(45, 460) and not m.coin_cut(253, 1033)
 print('ok')
