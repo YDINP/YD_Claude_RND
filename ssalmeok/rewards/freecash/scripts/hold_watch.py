@@ -107,7 +107,7 @@ def main():
 
 
 if __name__ == '__main__':
-    botlock.only('hold_watch'); rm('hold.stop')
+    botlock.only('hold_watch'); rm('hold.stop'); alert(f'감시 시작(pid {os.getpid()})')
     while True:
         try: main(); break
         except Exception as e: alert(f'⚠ 감시 오류 {e!r}'); time.sleep(60)
