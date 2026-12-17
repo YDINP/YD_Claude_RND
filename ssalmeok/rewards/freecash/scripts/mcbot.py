@@ -1861,13 +1861,17 @@ def sell_btn(im):  # 정보줄 오른쪽 작은 청록 '$' 버튼 가운데 x (�
     return 2150 + int(xs.mean()) if 60 <= len(xs) <= 160 and xs[-1] - xs[0] < 170 else None
 
 
+def item_lv(n):  # 12/17 20:35: LVL 은 재시작하면 비고 이름은 저장된 그림으로 붙어, 팔 물건이 모두 '레벨 모름(0)' 으로 빠져 판이 꽉 찬 채 멈춤 → 단계표 순번으로
+    return LVL.get(n) or next((ch.index(canon(n)) + 1 for ch in CHAINS if canon(n) in ch), 0)
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) < 5 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
         fruit = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))
         fruit -= {n_ for ch in CHAINS[:2] if ORDER.get('name') not in ch for n_ in ch[:4] if n_ not in (ORDER.get('all') or [])}  # 12/16 12:51 빈칸 2 로 생산 정지: 집중 카드가 과일·채소가 아니면 그 줄 1~4단계는 팔아 칸 확보
-    cand = [(LVL.get(n, 0), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL and re.match(r'[가-힣]{2}', n)]  # 12/16 13:54: '게' 를 'Tfl' 로 읽어 손님이 원한 게를 팔았음 → 한글 두 글자 이상으로 읽힌 이름만  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(item_lv(n), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL and re.match(r'[가-힣]{2}', n)]  # 12/16 13:54: '게' 를 'Tfl' 로 읽어 손님이 원한 게를 팔았음 → 한글 두 글자 이상으로 읽힌 이름만  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand: return False
     if not space:  # 코디 20:2x: 코인 목적 판매는 높은 레벨부터, Lv3 미만은 안 팖(합쳐서 비싸게)
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매

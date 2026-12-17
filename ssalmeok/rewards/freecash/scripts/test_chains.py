@@ -9,4 +9,6 @@ assert R(['장난감 로봇'], {}) == 32 and R(['장난감 로봇'], {'주판 �
 assert R(['튤립'], {'씨앗': 2, '새싹': 2, '민들레': 1, '코스모스 꽃': 1}) == 1 and R(['양지꽃'], {'민들레': 2}) == 256   # 판 꽃만으로 튤립은 됨, 양지꽃은 아직
 assert not m.MATR.search('나무 열차') and m.MATR.search('나무판자') and m.MATR.search('큰 목재 더미')
 assert m.CHAINS[-1][0].startswith('마리') and m.CHAINS[-2][0] == '물고기' and m.CHAINS[-3][0] == '랍스터 초밥'
+assert [m.item_lv(x) for x in ('프레첼', '연', '초콜렛 푸팅', '모르는 물건')] == [6, 3, 5, 0]
+m.LVL['연'] = 4; assert m.item_lv('연') == 4
 print('ok')
