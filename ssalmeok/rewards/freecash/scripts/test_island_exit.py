@@ -13,4 +13,7 @@ assert not m.on_map(board) and m.on_board(board) and m.exit_dialog(board) is Non
 for n in ('story_gift_1217', 'gift_pick_1217'): im = rd(n); assert not m.on_map(im) and m.exit_dialog(im) is None, n
 seq = [isle, isle, board]; m.shot = lambda *a, **k: seq.pop(0); taps.clear(); m.to_board()
 assert taps == ['input tap 2840 1724'] * 2 and not seq, taps                              # 첫 탭이 안 먹으면 다시, 판이면 그만
+pop = rd('start_popup'); r = m.start_popup(pop); assert r and abs(r[0] - 1472) < 20 and abs(r[1] - 1258) < 30, r
+assert not m.on_map(pop) and not any(m.on_map(rd(n)) for n in ('exit_1124', 'exit_1131', 'exit_1142'))   # 창에 덮여 어두우면 섬으로 안 봄
+assert all(m.start_popup(rd(n)) is None for n in ('isle_pan', 'board', 'exit_1124', 'story_gift_1217', 'gift_pick_1217'))
 print('ok')

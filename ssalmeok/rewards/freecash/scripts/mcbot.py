@@ -592,7 +592,17 @@ def island_gifts():  # 12/16 18:4x: 섬 왼쪽 아이콘에 빨간 점이 있을
 
 def on_map(im):  # 섬 화면 = 왼쪽 아래 청록 메뉴 단추 + 오른쪽 아래 갈색 단추. 12/17 11:22: 화면이 건설 자리로 옮겨지면 왼쪽 아래가 바다가 아니라서 바다 색 판정이 빗나감
     h = cv2.cvtColor(im[1672:1800], cv2.COLOR_BGR2HSV); a = np.median(h[:, 24:40].reshape(-1, 3), 0); b = np.median(h[:, 2766:2778].reshape(-1, 3), 0)
-    return bool(76 <= a[0] <= 96 and a[1] > 95 and a[2] > 85 and 7 <= b[0] <= 18 and b[1] > 95)
+    return bool(76 <= a[0] <= 96 and a[1] > 95 and a[2] > 150 and 7 <= b[0] <= 18 and b[1] > 95)
+
+
+def start_popup(im):  # 12/17 12:26: 새 이벤트 안내 창(노란 '시작하기' 하나, X 없음)이 섬을 5분 막음 → 값·보석·광고 글자가 없을 때만 그 단추
+    m_ = cv2.morphologyEx(cv2.inRange(cv2.cvtColor(im[1050:1500, 1150:1800], cv2.COLOR_BGR2HSV), (18, 150, 200), (32, 255, 255)), cv2.MORPH_CLOSE, np.ones((35, 35), np.uint8))
+    for c in cv2.findContours(m_, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, w, h = cv2.boundingRect(c); cx, cy = 1150 + x + w // 2, 1050 + y + h // 2
+        if not (260 < w < 480 and 80 < h < 170) or abs(cx - 1472) > 40: continue
+        t = ocr(im, cx, cy, w // 2, h // 2) or ''; a_ = ocr(im, 1472, 900, 440, 480) or ''
+        if re.search(r'시작', t) and not any(p_.search(t + a_) for p_ in (BAD, GEM_BAD, re.compile(r'보석|젬'))): return cx, cy
+    return None
 
 
 def exit_dialog(im):  # '게임을 종료하시겠습니까?' 창이면 왼쪽 초록 '더 머물래요!' 가운데. 오른쪽 '종료' 자리는 절대 돌려주지 않음
@@ -2313,9 +2323,12 @@ def main(dur):
         if not calm and re.search(r'건너|너.{0,2}기|스킵|Skip', ocr(im, 2798, 176, 130, 45)):  # 18:5x 레벨업 뒤 마을 스토리 장면 — 오른쪽 위 '건너뛰기'
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         if not calm and not on_board(im) and (xd_ := exit_dialog(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('exit dialog -> 더 머물래요'); time.sleep(2); continue
+        if not calm and not on_board(im) and not ad_front() and (xd_ := start_popup(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('event intro -> 시작하기'); time.sleep(3); continue
         sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
         if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120):  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
             if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
+            main.mapn = getattr(main, 'mapn', 0) + 1 if time.time() - getattr(main, 'mapt', 0) < 30 else 1; main.mapt = time.time()
+            if main.mapn > 5: main.mapn = 0; sh('input keyevent 4'); log('island map tap x5 no effect -> BACK'); time.sleep(3); continue  # 무언가 덮여 있음
             sh('input tap 2840 1724'); log('island map -> board'); time.sleep(4); continue
         bt = '' if calm else ocr(im, 1470, 1570, 220, 45)
         gb = im[1550:1590, 1100:1840].reshape(-1, 3).mean(0)
