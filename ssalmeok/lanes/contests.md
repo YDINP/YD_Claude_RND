@@ -13,7 +13,7 @@
 - `reports/공모전/CURRENT_STATUS.md` (오늘 표 — 자기 줄만), 제출 후 `제출완료목록.md`·`_목록/entries.json`
 
 ## 게이트
-- 제출·발송은 응모안 요지(제목 3줄·후보 채점)를 `ask` 로 보내고 승인 뒤에만. 폼은 `tools/events/gform_fill.mjs`·`nform_fill.mjs` 로 마지막 쪽 직전까지 채워 둔다 — 이 둘은 iframe·getByRole 을 써서 아직 ego 판이 없으므로 9301 크롬(`node tools/agent-browser/cdp-run.mjs 9301 …`)으로 돌린다.
+- 제출·발송은 응모안 요지(제목 3줄·후보 채점)를 `ask` 로 보내고 승인 뒤에만. 폼은 `URL=… SPEC=<json> EGO_PASS=SPEC,SHOT bash tools/agent-browser/ego-run.sh tools/events/gform_fill.mjs`(네이버폼은 `nform_fill.mjs`, `EGO_PASS=SPEC,SHOT,THIRD,ADDR,PEEK`) 로 마지막 쪽 직전까지 채워 둔다(GO 없이 돌리면 제출 버튼 앞에서 READY 로 멈춤, 12/18 ego 판).
 - 서명·실명·주소가 필요한 서류, 접수 비밀번호 설정은 사용자.
 - 슬로건·이름 응모는 같은 문구가 이미 쓰이는지 검색 확인 후 보고.
 
@@ -28,7 +28,7 @@
 - 지원서 제출은 게이트(사용자).
 
 ## 12/16 사용자 결정 (위 내용과 다르면 이것이 우선)
-- **브라우저는 ego lite 만**(9301 크롬 쓰지 않음). 폼은 `tools/events/private/google_fill.mjs`·`naver_fill_template.mjs` 방식.
+- **브라우저는 ego lite 만**(9301 크롬 쓰지 않음 — 12/18 꺼졌고 다시 띄우는 것도 훅이 막음). 범용 폼은 위 `gform_fill`·`nform_fill`, 문항마다 답을 박아 두는 일회성 폼은 `tools/events/private/google_fill.mjs`·`naver_fill_template.mjs` 방식.
 - **영상 공모는 하지 않음**(제작비·시간). 글·이름·표어·로고 1장·아이디어 제안서 위주. AI 금지·«직접 창작만» 공모는 제외하고 문구를 적는다.
 - 같은 날 두 번째 실행이면 `신규후보_{DATE}.md` 를 덮지 말고 끝에 「오후 추가」 절로 붙인다. 오전에 본 출처는 건너뛰고 **새 출처**를 본다: X 검색(공모전 12월·네이밍·슬로건·아이디어)과 `@AventusXcom` 공모전 모음 글, 지자체·공공기관 누리집 공지 검색(«명칭 공모»·«슬로건 공모»·«아이디어 공모» 2026년 12월), 소통24, 기업 사내 이름 공모, 해외 무료 응모(영문 이름·태그라인·짧은 글, 참가비 없음).
 - 제출은 게이트 그대로(응모안 요지를 코디에게 `ask`). 참가자 전원·다수 추첨 상품이 있는 글·이름 공모를 우선한다.

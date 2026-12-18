@@ -5,7 +5,7 @@
 1. 이벤트하우스 목록 수집: `bash tools/agent-browser/ego-run.sh tools/events/eh_list.mjs` → 상세 `IDS=fnum,… bash tools/agent-browser/ego-run.sh tools/events/eh_detail.mjs` (ego lite, 12/13~). 상세가 「잘못된 접근입니다」면 9301 에서도 같음(12/13 확인) — 목록 문구로 판단. 로봇 확인 화면이면 **즉시 멈추고** 게이트로 보고(사용자 통과 대기). 이벤트하우스가 막혀도 아래 추가 수집처는 계속 본다.
    - 추가 수집처(2026-12-08 딥리서치 06): 씽유 이벤트 게시판 `thinkyou.co.kr/eventMain`, 위비티 이벤트 `wevity.com/?c=event` (둘 다 로그인 없이 목록), 공공기관 웹진·뉴스레터 독자 퀴즈(국민권익위 웹진 등 — SNS 인증 없는 정답 응모형만). 후보 파일에 출처별 건수를 적는다.
 2. 어제 `reports/공모전/이벤트후보_*.md` 와 같은 형식으로 `reports/공모전/이벤트후보_{DATE}.md` 작성: 마감·경품·응모 방법·조건(동의·가입·SNS)·응모 가능 여부.
-3. 조건 없는 응모(퀴즈·폼·투표)는 폼을 마지막 쪽 직전까지 채운다 — 시험 실행도 마지막 버튼 앞에서 멈춤. 폼 채우기(`gform_fill`·`nform_fill`·`kyci_*`)는 iframe 을 써서 아직 9301 크롬(`cdp-run.mjs 9301`)으로 돌린다.
+3. 조건 없는 응모(퀴즈·폼·투표)는 폼을 마지막 쪽 직전까지 채운다 — 시험 실행도 마지막 버튼 앞에서 멈춤. 폼 채우기는 `URL=… SPEC=<json> EGO_PASS=SPEC,SHOT bash tools/agent-browser/ego-run.sh tools/events/gform_fill.mjs`(네이버폼은 `nform_fill.mjs`, `EGO_PASS=SPEC,SHOT,THIRD,ADDR,PEEK`)(12/18 ego 판). `kyci_*` 는 끝난 청소년상담복지개발원 토너먼트 전용이라 옮기지 않았다(iframe 이벤트가 또 오면 ego 판으로 새로 쓴다).
 
 ## 쓰는 파일
 - `reports/공모전/이벤트후보_{DATE}.md`
