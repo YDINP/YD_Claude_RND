@@ -222,6 +222,11 @@
 - Magnific(구 Freepik): 12/15 11:36 «신청서 접수» 메일 확인, 심사 며칠.
 - Merch on Demand: 승인·거절 메일 없음(12/14 주소·은행 정보 변경 확인 메일 1통). LINE Creators: 결과 메일 없음. Apify: 등록 안내·홍보 메일뿐.
 
+### 9-11. 심사 확인 (12/18 11:50)
+- Adobe: 승인 **23** · 거절 **27** · 심사 중 20(총 70), 다운로드·수익 0. 12/16 승인 4, 12/17 승인 4·거절 6 메일. 통과율 46%로 기준(≥50%) 미달 → 워커에 거절 사유 정리·다음 묶음 기준 제안 지시(업로드 보류). 확인한 사유: «SIMILAR CONTENT IN OUR COLLECTION»(예: d2_dancheong_lotus).
+- **Amazon Merch on Demand: 가입 거절**(12/18 08:11 메일, 사유 안내 없음). 티셔츠 단계는 접음.
+- LINE Creators·Magnific: 결과 메일 없음. Apify: 홍보 메일뿐.
+
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.
