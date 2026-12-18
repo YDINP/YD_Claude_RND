@@ -60,7 +60,7 @@ def ad_x(im):  # 12/16 18:53: 뒤로 키·홈 왕복으로 안 닫힌 광고가 
 def sh(c):
     if c.startswith('input'): pk_edge(); pk_wait()
     if c == 'input keyevent 4' and not locked():
-        top_ = subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout
+        top_ = subprocess.run([ADB, 'shell', 'dumpsys window | grep -m1 mCurrentFocus'], capture_output=True, text=True, timeout=30).stdout  # 12/19 00:3x: 작은 창(슬라임)이 topResumed 첫 줄에 남아 MC 가 포커스인데도 BACK 을 계속 건너뜀 → 실제 포커스 창으로 판정
         if 'mergepeko' in top_ and ad_front(): log('skip BACK (ad behind peko)'); return
         if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_SH} || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
         elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
@@ -2400,7 +2400,7 @@ def main(dur):
             sh('input tap 2798 176'); log('story skip'); time.sleep(3); continue
         if not calm and not on_board(im) and (xd_ := exit_dialog(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('exit dialog -> 더 머물래요'); time.sleep(2); continue
         if not calm and not on_board(im) and not ad_front() and (xd_ := start_popup(im)): sh(f'input tap {xd_[0]} {xd_[1]}'); log('event intro -> 시작하기'); time.sleep(3); continue
-        sea = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
+        sea = im[1500:1560, 460:600].reshape(-1, 3).mean(0)  # 12/19 00:4x: 왼쪽 아래 슬라임 작은 창(5~406,1180~1830)이 60~200 자리를 가려 섬을 못 알아봄 → 창 오른쪽 바다
         if not on_board(im) and (on_map(im) or sea[0] > 170 and sea[1] < 170 and sea[2] < 120 and im[1700:1760, 2800:2880, 2].mean() > 120) and not ad_front():  # 12/17 22:02: 파란 광고 화면을 섬 지도로 보고 7분 동안 닫기 절차(뒤로·×·홈 왕복)에 못 들어감 → 광고면 아래 popup 으로  # 19:5x 섬 지도(바다 배경) → 오른쪽 아래 버튼으로 판 복귀
             if not on_map(im) and (b_ := map_story(shot(None))): sh(f'input tap {b_[1]} {b_[2]}'); log('story on island -> button', *b_); time.sleep(3); continue
             if hand_tap(im): time.sleep(2.5); continue  # 22:0x 섬에서 손가락 안내(집 '생산 완료' 에너지 받기)가 있으면 먼저
