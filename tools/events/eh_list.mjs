@@ -1,6 +1,6 @@
 // 이벤트하우스 목록 1~3쪽에서 fnum 과 카드 문구를 뽑는다. env URL(기본 giftnum=5)
 export default async (ctx) => {
-  const U = process.env.URL || 'https://www.eventhouse.kr/site/index.php?giftnum=5';
+  const U = process.env.URL || 'https://www.eventhouse.kr/sites/index.php?giftnum=5';
   const p = await ctx.newPage(); const out = [];
   for (const pg of [1, 2, 3]) {
     await p.goto(U + '&page=' + pg, { waitUntil: 'domcontentloaded', timeout: 45000 }); await p.waitForTimeout(3000);
