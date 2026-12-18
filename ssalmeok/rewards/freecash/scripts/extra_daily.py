@@ -31,9 +31,13 @@ def pk_on(): return 'pkbot.py' in subprocess.run(['powershell', '-NoProfile', '-
 def ad_front(): return adcheck.front()
 
 
+def hold_mc():  # 12/18 09:41: 감시가 적은 'hold stuck' 을 빈 파일로 덮어 감시가 '사람이 잡음' 으로 보고 am kill 을 안 함 → 이미 있으면 그대로 둠
+    if not os.path.exists(T + 'mc.manual'): open(T + 'mc.manual', 'w').close()
+
+
 def turn(j):
     pkg, act, bot, secs = JOBS[j]
-    open(T + 'extra.busy', 'w').close(); open(T + 'mc.manual', 'w').close()
+    open(T + 'extra.busy', 'w').close(); hold_mc()
     try:
         t = time.time()
         while pk_on() and time.time() - t < 400: time.sleep(5)
