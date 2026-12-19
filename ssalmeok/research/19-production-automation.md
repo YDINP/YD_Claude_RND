@@ -252,3 +252,8 @@
 ## 부록: 이번에 뺀 것
 - **Etsy 프린터블:** 사용자가 이전에 해 봤다가 실패(12/15 코디 전달). 참고로 2026-10 규정 개정으로 AI 생성 도안·레시피·설명서는 금지, 나머지 AI 상품은 표기·미리보기 필수다([digitalcommerce360](https://digitalcommerce360.com/2026/10/26/etsy-ai-policy)).
 - AI 금지 판매처(Shutterstock 생성물, Pond5, Canva, 카카오, Envato, TPT), 자체 트래픽이 약한 단독몰(Gumroad·Payhip·Notion), 회사 업무와 겹치는 게임 3D 에셋, piaino와 겹치는 BGM.
+
+### 9-13. 심사 확인 (12/19 11:4x)
+
+- **Adobe Stock**: 승인 23(그대로)·거절 30→**36**·심사 17→**11**. 새로 나온 6건 모두 거절, 최신 거절도 «SIMILAR CONTENT IN OUR COLLECTION»(한옥 꽃살 창). 통과율 23/59 = **39%**(12/18 43%에서 하락) → 50% 미만이라 2차 업로드 보류 유지, 9-12 기준(문양당 1장·장면형 위주·거절 문양 재제출 금지)으로만 다음 묶음.
+- **Gmail**: Merch 는 12/18 거절 메일 뒤 새 메일 없음, LINE Creators·Apify 새 메일 없음.
