@@ -76,3 +76,5 @@
 | 2026-12-18 | freecash | Doomsday 성 8 ₩336(03:11) → 잔액 ₩15,913→₩16,249, 첫 출금까지 ₩8,751 | 336 | 적립 | T2 03:13 |
 | 2026-12-18 | freecash | 스트릭 상자 09:53 열 상자 없음(NO_STREAK), 잔액 ₩16,249 그대로 | 0 | — | fc-streak-claim |
 | 2026-12-18 | platforms | TimeBucks $1.110→$0.943(−$0.167, Rewards·Bonus 감소, 사유 미표시)·연속 출석 0일 초기화, PrizeRebel 15pt·Ipsos 0P·Mindrift $0 그대로 | ≈−230 | 감소(원인 미확인) | 063e1c6f |
+| 2026-12-19 | freecash | 스트릭 상자 09:54 수령(CLAIMED, 금액 표시 없음), 잔액 ₩16,249 그대로 | 0 | 적립 대기 | fc-streak-claim |
+| 2026-12-19 | platforms | TimeBucks $1.110 확인(12/18 의 $0.943 은 잘못 읽은 값, 변동 없음)·PrizeRebel 15pt·Ipsos 0P·Mindrift $0 그대로 | 0 | 정정 | 56b8311c |
