@@ -716,6 +716,12 @@ def x_ready(hits, age):  # hits = 10초 간격 × 자리 목록(못 찾으면 No
     return h[-1]
 
 
+def thanks_sell(im):  # 12/21 01:0x: '특별한 보답' 판매 창 — 왼쪽 'X1 팔기'(기본 보상, 무료, 노란 버튼)만, 'X2 팔기'(광고) 금지. 전엔 광고 글자로 닫기→다시 팔기 무한 반복
+    if re.search(r'보[답담]', ocr(im, 1472, 458, 320, 60) or '') and re.search(r'기본\s*보상', (x1_ := ocr(im, 1471, 1100, 520, 420) or '')) and (lambda c: c[0] < 150 and c[1] > 180 and c[2] > 220)(im[1290:1360, 1100:1160].reshape(-1, 3).mean(0)) and not re.search(r'₩', x1_):
+        sh('input tap 1270 1324'); log('special thanks -> X1 sell (no ad)', x1_[:30]); time.sleep(2); return True
+    return False
+
+
 def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가격·광고 글자 있으면 X/뒤로
     tg_ = ocr(im, 1470, 760, 420, 80) or ''
     if re.search(r'보석 *사용 *확인|확인버튼을', tg_) and not getattr(main, 'gem_ok', False): sh('input tap 1268 1234'); time.sleep(2); log('popup: unexpected gem confirm -> 취소'); open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 예상 밖 보석 사용 확인 창 → 취소(보석 안 씀)\n'); return True  # 코디 18:3x
@@ -755,6 +761,7 @@ def popup(im):  # 가운데 큰 창의 무료 버튼(받기·확인 등) — 가
         open(T + 'mc_free_guide.at', 'w').close(); cv2.imwrite(T + time.strftime('mc_free_guide_%m%d_%H%M.jpg'), cv2.resize(im, (1472, 920))); sh('input tap 1471 1478'); log('free guide button (once)', fg_); time.sleep(4); return True
     if re.search(r'생산\s*보상', ocr(im, 1470, 566, 200, 40)):  # 22:0x 집 '생산 보상' 창: 왼쪽 '받기'(무료)만, 오른쪽 '두 배 받기'는 광고 영상이라 금지
         sh('input tap 1270 1120'); log('production reward -> 받기 (no ad)'); time.sleep(2); return True
+    if thanks_sell(im): return True
     t = ocr(im, 1471, 1100, 520, 420)
     if not t or len(t) < 4: return False
     if BAD.search(t) and (im[1200, 300, 1] <= 140 or not on_board(im)):  # 19:46 밝은 판 위 OCR 잡글('6원')로 BACK → 섬 지도로 빠짐. 진짜 팝업은 판을 어둡게 덮음
@@ -2385,6 +2392,7 @@ def main(dur):
             if on_board(im): log('MC board after %ds' % (time.time() - main.front_at)); main.front_at = 0
             elif time.time() - main.front_at > 120: log('MC not on board 2min after front -> am start again'); sh(f'am start --windowingMode 1 -n {ACT} >/dev/null 2>&1'); main.front_at = time.time()
         sea0 = im[1500:1560, 60:200].reshape(-1, 3).mean(0)
+        if thanks_sell(im): continue
         if order_open(im) and not (sea0[0] > 170 and sea0[1] < 170 and sea0[2] < 120) and time.time() > getattr(main, 'stray_off', 0):
             main.stray = [t_ for t_ in getattr(main, 'stray', []) if time.time() - t_ < 60] + [time.time()]
             if len(main.stray) > 3: main.stray = []; main.stray_off = time.time() + 120; sh('input keyevent 4'); log('stray order X x3 in 60s -> BACK, skip check 2min'); time.sleep(1.5); continue  # 코디 12:4x: 같은 동작 3회 넘으면 끊기
