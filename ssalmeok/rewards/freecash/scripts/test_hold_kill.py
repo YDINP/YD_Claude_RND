@@ -22,15 +22,16 @@ def begin(act=AD, **k):
 def run(m):  # m 분 동안 1분마다
     for _ in range(m): NOW[0] += 60; h.ex('mc_stuck.on') and h.stuck_step()
 K = lambda: sum(c.startswith('am kill') for c in CMD)
-begin(); run(29); assert K() == 0 and not CMD, '29분엔 아무것도 안 함'
-run(2); assert K() == 1 and not h.ex('mc_stuck.on') and not h.ex('mc.manual'), '31분엔 1번, 풀리면 표시 지움'
+begin(); run(14); assert K() == 0 and not CMD, '14분엔 아무것도 안 함'
+run(2); assert K() == 1 and not h.ex('mc_stuck.on') and not h.ex('mc.manual'), '16분엔 1번, 풀리면 표시 지움'
 for kw in ({'act': 'com.android.vending/com.google.android.finsky.Billing'}, {'act': 'puzzle.merge.camp.high/com.android.billingclient.api.ProxyBillingActivity'}, {'store': True}): begin(**kw); run(95); assert K() == 0 and h.ex('mc_stuck.on'), kw
 begin(); open(T + 'mc.manual', 'w').write('human'); run(95); assert K() == 0, '사람이 잡고 있으면 안 함'
 begin(dies=False); run(200); assert K() == 1, '안 죽으면 같은 광고에 다시 안 함'
-begin(after=AD); run(31); assert K() == 1; run(28); assert K() == 1 and h.ex('mc_stuck.on'), '새 광고면 30분 다시 기다림'
-assert len(h.kills()) == 3; run(95); assert K() == 1, '하루 3번까지'
-NOW[0] += 86400; assert h.kills() == []; begin(); run(31); assert K() == 1, '다음 날은 다시 가능'
-begin(act=OK); run(31); assert K() == 0 and not h.ex('mc_stuck.on'), '광고가 스스로 사라졌으면 죽이지 않음'
+begin(after=AD); run(16); assert K() == 1; run(13); assert K() == 1 and h.ex('mc_stuck.on'), '새 광고면 15분 다시 기다림'
+for _ in range(3): begin(); run(16)
+assert len(h.kills()) == 6; begin(); run(95); assert K() == 0, '하루 6번까지'
+NOW[0] += 86400; assert h.kills() == []; begin(); run(16); assert K() == 1, '다음 날은 다시 가능'
+begin(act=OK); run(16); assert K() == 0 and not h.ex('mc_stuck.on'), '광고가 스스로 사라졌으면 죽이지 않음'
 assert all('force-stop' not in c and 'input tap' not in c for c in CMD) and all(c == f'am kill {h.MC}' for c in CMD if 'am kill' in c)
 assert SENT and set(SENT) == {'kill3'}
 lg = T + 'mc_r1.log'; W = lambda t: open(lg, 'w').write(t)

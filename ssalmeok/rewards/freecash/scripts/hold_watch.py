@@ -65,22 +65,25 @@ def kills():  # 오늘 am kill 한 시각들
     return d.get('at', []) if d.get('day') == time.strftime('%Y-%m-%d') else []
 
 
-def kill_ok(ad0, now, n_today, used, act):  # 사용자 승인 12/17: 같은 광고 30분 넘을 때만, 광고 하나당 1번, 하루 3번까지, 결제·스토어 화면이면 안 함
-    return now - ad0 > 1800 and not used and n_today < 3 and act.startswith(MC + '/') and not act.endswith('.SingularUnityActivity')
+WAIT, MAXK = 900, 6  # 12/20 코디 지시: 15분·하루 6번(전 12/17: 30분·3번)
+
+
+def kill_ok(ad0, now, n_today, used, act):  # 같은 광고 WAIT 넘을 때만, 광고 하나당 1번, 하루 MAXK 번까지, 결제·스토어 화면이면 안 함
+    return now - ad0 > WAIT and not used and n_today < MAXK and act.startswith(MC + '/') and not act.endswith('.SingularUnityActivity')
 
 
 def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시각 이미죽였나(0/1) 마지막 확인 시각'
     try: ad0, used, chk = [float(x) for x in open(T + 'mc_stuck.on').read().split()]
     except ValueError: ad0, used, chk = os.path.getmtime(T + 'mc_stuck.on'), 0, 0
     now = time.time(); keep = lambda a, u: open(T + 'mc_stuck.on', 'w').write(f'{a:.0f} {u:.0f} {time.time():.0f}')
-    if now - ad0 <= 1800 or now - chk < 1800 and chk > ad0 + 1800: return  # 첫 확인은 30분 지난 바로 뒤, 그다음은 30분마다
+    if now - ad0 <= WAIT or now - chk < WAIT and chk > ad0 + WAIT: return  # 첫 확인은 WAIT 지난 바로 뒤, 그다음은 WAIT 마다
     adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(40); act = mc_act()
     if act.endswith('.SingularUnityActivity'): rm('mc_stuck.on', 'mc.manual'); alert('MC 광고 사라짐 → MC 다시 시작'); return
     k = kills(); hand = not ex('mc.manual') or open(T + 'mc.manual').read() != 'hold stuck'  # 사람이 잡고 있으면 안 함
     if hand or not kill_ok(ad0, now, len(k), used, act):
         adb('shell', 'input keyevent 3'); keep(ad0, used)
-        if len(k) >= 3: tell('kill3', 'MC 광고가 또 막혔고 오늘 am kill 3번을 다 씀')
-        alert('⚠ MC 광고 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else '이 광고에 이미 1번 함' if used else '오늘 3번 다 씀 → 사람이 봐야 함' if len(k) >= 3 else f'화면 확인 못 함({act[:60]})')); return
+        if len(k) >= MAXK: tell('kill3', f'MC 광고가 또 막혔고 오늘 am kill {MAXK}번을 다 씀')
+        alert('⚠ MC 광고 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else '이 광고에 이미 1번 함' if used else f'오늘 {MAXK}번 다 씀 → 사람이 봐야 함' if len(k) >= MAXK else f'화면 확인 못 함({act[:60]})')); return
     pid = adb('shell', f'pidof {MC}')
     json.dump({'day': time.strftime('%Y-%m-%d'), 'at': k + [time.strftime('%H:%M')]}, open(T + 'hold_kill.json', 'w')); keep(ad0, 1)  # 먼저 적어 두 번 하지 않게
     adb('shell', 'input keyevent 3'); time.sleep(4); adb('shell', f'am kill {MC}'); time.sleep(4); p2 = adb('shell', f'pidof {MC}')
@@ -89,7 +92,7 @@ def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시�
     if act2.endswith('.SingularUnityActivity'): rm('mc_stuck.on', 'mc.manual'); alert(msg + ' → 풀림, MC 다시 시작')
     else:
         adb('shell', 'input keyevent 3'); fresh = bool(pid) and p2 != pid and act2 not in ('', 'PAY'); keep(time.time() if fresh else ad0, 0 if fresh else 1)
-        alert('⚠ ' + msg + (' → 새 광고가 또 막음, 30분 다시 기다림' if fresh else ' → 안 풀림'))
+        alert('⚠ ' + msg + (f' → 새 광고가 또 막음, {WAIT // 60}분 다시 기다림' if fresh else ' → 안 풀림'))
 
 
 def main():
