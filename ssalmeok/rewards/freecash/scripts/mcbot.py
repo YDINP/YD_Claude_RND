@@ -1897,6 +1897,17 @@ def gem_latch(n, bar):  # 보라(젬) 버튼이 보일 때 판매를 통째로 �
     b = re.split(r'\(', bar or '')[0].strip(); return not re.search(r'[가-힣]{2}', b) or canon(b) == canon(n) or edist(jamo(b), jamo(n)) < 0.5 * max(len(jamo(b)), len(jamo(n)))
 
 
+def lob_sell(gens, free):  # 12/21 02:1x: 게+게 경로로 랍스터 Lv5 생산기가 12개 쌓여 빈칸 3~5 → 에너지 90 남음. 4개 넘으면 남는 것을 '$ +4'(코인)로 팔아 칸 확보
+    lob = [k for k in gens if '스터' in (GNAME.get(k) or '') and GLV.get(k) == '5']
+    if free >= 8 or len(lob) <= 4 or time.time() < getattr(lob_sell, 'off', 0): return False
+    k = lob[-1]; sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(None)
+    nm = ocr(im, 700, 1725, 450, 45) if im is not None else ''
+    if not re.search(r'[랍람]스터\s*\(L.{0,3}5', nm or '') or (im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1790, 2100:2420], cv2.COLOR_BGR2HSV), (130, 120, 120), (160, 255, 255)) > 0).mean() > 0.02):
+        lob_sell.off = time.time() + 600; log('lobster sell: name/gem check failed', k, (nm or '')[:20]); return False
+    sh(f'input tap {sell_x(im)} 1724'); time.sleep(1.5); GENS.discard(k); GNAME.pop(k, None); PROBED.pop(k, None)
+    open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'남는 랍스터 Lv5 생산기 판매 {k} (+4 코인, {len(lob) - 1}개 남음)' + chr(10)); log('lobster gen sold', k, len(lob) - 1, 'left'); return True
+
+
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
@@ -2717,6 +2728,7 @@ def main(dur):
         if not clear: main.clear_logged = False
         if time.time() - getattr(main, 'dbg_at', 0) > 30: main.dbg_at = time.time(); log('dbg free', free, 'gens', gens, {k: GNAME.get(k) for k in gens}, 'en', en[:1], 'miss', miss, 'cool', {k: int(v - time.time()) for k, v in COOL.items() if v > time.time()}, 'badg', [k for k, v in BADG.items() if v > time.time()], 'skip', skip_merge)  # 코디 23:5x: 스낵 생산 0 원인 추적
         if (free <= 4 or (BUILD.get('mat_short') and free < 6) or clear or (BUILD.get('short') and (not ORDER.get('all') or time.time() - getattr(main, 'cs_at', 0) > (20 if 0 < (BUILD.get('need') or 0) - coin_now() <= 30 else 180)))) and (setattr(main, 'cs_at', time.time()) or coin_sell(named, space=free <= 4 or clear)): continue  # 코디 16:4x: 건설 코인 모자라면 3분마다 의뢰 밖 잉여 1개 무료 판매  # 21:5x: 카드 없고 건설 코인 모자라면 판매로 코인 채우기  # 21:3x: ≤2 → ≤3
+        if lob_sell(gens, free): continue
         if gens and free <= 4 and recycle(named): continue  # 코디 14:2x: 빈칸 4 이하면(에너지 무관) 의뢰 체인 밖 Lv1 짝 없는 아이템 무료 재활용으로 칸 확보  # 재활용 뒤 다음 루프에서 바로 생산
         if gens and free > 0 and free <= 4 and getattr(main, 'nomerge', 0) < 2: stall += 1; time.sleep(1); continue  # 코디 07:5x: 빈칸 ≤4 면 생산 멈추고 합치기만(짝 못 찾은 루프 2번이면 생산 허용 — 교착 방지)
         en_now = int(en[0]) if en else getattr(main, 'en_last', None)
