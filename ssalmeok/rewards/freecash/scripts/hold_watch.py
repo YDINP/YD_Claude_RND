@@ -65,7 +65,7 @@ def kills():  # 오늘 am kill 한 시각들
     return d.get('at', []) if d.get('day') == time.strftime('%Y-%m-%d') else []
 
 
-WAIT, MAXK = 900, 10  # 12/20 코디 지시: 15분·하루 10번(6번 → 10번 12/20 17시, 전 12/17: 30분·3번)
+WAIT, MAXK = 300, 20  # 12/21 06시 코디 결정(12/25 마감 우선): 5분·하루 20번(전 12/20: 15분·10번, 12/17: 30분·3번)
 
 
 def kill_ok(ad0, now, n_today, used, act):  # 같은 광고 WAIT 넘을 때만, 광고 하나당 1번, 하루 MAXK 번까지, 결제·스토어 화면이면 안 함
@@ -154,7 +154,7 @@ def main():
         if not ex('mc_stuck.on'):
             adn = adn + 1 if adcheck.front(only='puzzle.merge.camp') else 0
             if adn == 1: ad0 = time.time()
-            if adn >= 8 and not (ex('mc.manual') and not busy): adn = 0; open(T + 'mc_stuck.on', 'w').write(f'{ad0:.0f} 0 0'); open(T + 'mc.manual', 'w').write('hold stuck'); adb('shell', 'input keyevent 3'); alert('⚠ MC 광고가 7분 넘게 안 닫힘 → MC 는 세우고 페코·SA 만 계속, 30분 넘으면 am kill 1번(탭 안 함)')
+            if adn >= 5 and not (ex('mc.manual') and not busy): adn = 0; open(T + 'mc_stuck.on', 'w').write(f'{ad0:.0f} 0 0'); open(T + 'mc.manual', 'w').write('hold stuck'); adb('shell', 'input keyevent 3'); alert('⚠ MC 광고가 4분 넘게 안 닫힘 → MC 는 세우고 페코·SA 만 계속, 5분 넘으면 am kill 1번(탭 안 함)')
         elif not busy: stuck_step()
         if p and not busy and not ex('mc_stuck.on'): rest_step(lg)
         if time.time() - stat > 1800:
