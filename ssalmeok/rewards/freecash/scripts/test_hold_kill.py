@@ -28,8 +28,8 @@ for kw in ({'act': 'com.android.vending/com.google.android.finsky.Billing'}, {'a
 begin(); open(T + 'mc.manual', 'w').write('human'); run(95); assert K() == 0, '사람이 잡고 있으면 안 함'
 begin(dies=False); run(200); assert K() == 1, '안 죽으면 같은 광고에 다시 안 함'
 begin(after=AD); run(16); assert K() == 1; run(13); assert K() == 1 and h.ex('mc_stuck.on'), '새 광고면 15분 다시 기다림'
-for _ in range(3): begin(); run(16)
-assert len(h.kills()) == 6; begin(); run(95); assert K() == 0, '하루 6번까지'
+for _ in range(7): begin(); run(16)
+assert len(h.kills()) == 10; begin(); run(95); assert K() == 0, '하루 10번까지'
 NOW[0] += 86400; assert h.kills() == []; begin(); run(16); assert K() == 1, '다음 날은 다시 가능'
 begin(act=OK); run(16); assert K() == 0 and not h.ex('mc_stuck.on'), '광고가 스스로 사라졌으면 죽이지 않음'
 assert all('force-stop' not in c and 'input tap' not in c for c in CMD) and all(c == f'am kill {h.MC}' for c in CMD if 'am kill' in c)

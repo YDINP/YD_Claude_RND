@@ -65,7 +65,7 @@ def kills():  # 오늘 am kill 한 시각들
     return d.get('at', []) if d.get('day') == time.strftime('%Y-%m-%d') else []
 
 
-WAIT, MAXK = 900, 6  # 12/20 코디 지시: 15분·하루 6번(전 12/17: 30분·3번)
+WAIT, MAXK = 900, 10  # 12/20 코디 지시: 15분·하루 10번(6번 → 10번 12/20 17시, 전 12/17: 30분·3번)
 
 
 def kill_ok(ad0, now, n_today, used, act):  # 같은 광고 WAIT 넘을 때만, 광고 하나당 1번, 하루 MAXK 번까지, 결제·스토어 화면이면 안 함
