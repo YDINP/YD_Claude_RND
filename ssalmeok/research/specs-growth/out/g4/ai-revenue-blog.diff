@@ -1,0 +1,120 @@
+diff --git a/api/_threads-bot.js b/api/_threads-bot.js
+index 234fb3a..0040247 100644
+--- a/api/_threads-bot.js
++++ b/api/_threads-bot.js
+@@ -325,7 +325,7 @@ export function nextGoldenSlotUtc() {
+   const KST = 9 * 3600 * 1000;
+   const kstNow = new Date(now + KST);
+   const y = kstNow.getUTCFullYear(), mo = kstNow.getUTCMonth(), d = kstNow.getUTCDate();
+-  const slots = [8, 23];
++  const slots = [7, 12, 21]; // KST. 12/20 시험안: 출근·점심·저녁, 2주 뒤 조회수로 다시 고른다
+   for (let addDay = 0; addDay < 2; addDay++) {
+     for (const h of slots) {
+       const kstMs = Date.UTC(y, mo, d + addDay, h, 0, 0);
+@@ -353,7 +353,7 @@ export async function nextFreeGoldenSlotUtc(accountId) {
+   const KST = 9 * 3600 * 1000;
+   const kstNow = new Date(now + KST);
+   const y = kstNow.getUTCFullYear(), mo = kstNow.getUTCMonth(), d = kstNow.getUTCDate();
+-  const slots = [8, 23];
++  const slots = [7, 12, 21]; // KST. 12/20 시험안: 출근·점심·저녁, 2주 뒤 조회수로 다시 고른다
+   for (let addDay = 0; addDay < 30; addDay++) {
+     for (const h of slots) {
+       const utcMs = Date.UTC(y, mo, d + addDay, h, 0, 0) - KST;
+diff --git a/api/_threads.js b/api/_threads.js
+index b3790ab..8aee3fe 100644
+--- a/api/_threads.js
++++ b/api/_threads.js
+@@ -159,12 +159,14 @@ async function finalizePublish(token, creationId) {
+ }
+ 
+ // ── 발행 (2단계: 컨테이너 생성 → 게시) ──
+-export async function publish(account, { text, imageUrl }) {
++export async function publish(account, { text, imageUrl, topicTag }) {
+   const token = account.access_token;
+   const create = new URL(`${GRAPH_V}/${UID}/threads`);
+   create.searchParams.set('media_type', imageUrl ? 'IMAGE' : 'TEXT');
+   if (text) create.searchParams.set('text', text);
+   if (imageUrl) create.searchParams.set('image_url', imageUrl);
++  // 주제 태그는 글당 1개. 팔로워 밖 사람에게 글의 주제를 알려 주는 값이다(Meta Threads API topic_tag).
++  if (topicTag) create.searchParams.set('topic_tag', topicTag);
+   create.searchParams.set('access_token', token);
+   const cRes = await fetch(create, { method: 'POST' });
+   const cJson = await cRes.json();
+@@ -256,6 +258,23 @@ export function withUtm(raw, queueId) {
+   }
+ }
+ 
++// 링크 슬러그의 카테고리 → 주제 태그. 못 가르면 태그 없이 올린다.
++// (태그 금지 문자 . & 는 쓰지 않는다)
++const TAG_BY_CAT = { finance: '재테크', education: '자격증', lifestyle: '생활꿀팁', health: '건강', travel: '여행', ai: 'AI', dev: '개발', review: '리뷰', game: '게임' };
++export function topicTagFor(linkUrl) {
++  if (/hi5games\.top/i.test(linkUrl || '')) return '게임';
++  const m = String(linkUrl || '').match(/\/\d{4}-\d{2}-\d{2}-([a-z]+)-/);
++  return (m && TAG_BY_CAT[m[1]]) || null;
++}
++
++// 발행 전 선점 — 크론이 겹쳐 돌아도 같은 글이 두 번 나가지 않게, status 가 그대로일 때만 'publishing' 으로 바꾼다.
++export async function claimQueue(id, fromStatus) {
++  const r = await sb(`threads_queue?id=eq.${id}&status=eq.${fromStatus}`, {
++    method: 'PATCH', body: { status: 'publishing' }, prefer: 'return=representation',
++  });
++  return Array.isArray(r) && r.length === 1;
++}
++
+ // 큐 항목 발행 오케스트레이션 — 타래면 체인 발행, 아니면 단일 글.
+ // (본문 → 링크는 첫 댓글 자답 → 기록)
+ export async function publishDraft(account, item) {
+@@ -267,7 +286,7 @@ export async function publishDraft(account, item) {
+       imageUrl: item.image_url,
+     });
+   } else {
+-    mediaId = await publish(account, { text: item.text, imageUrl: item.image_url });
++    mediaId = await publish(account, { text: item.text, imageUrl: item.image_url, topicTag: topicTagFor(item.link_url) });
+     if (linkUrl) {
+       try {
+         await publishReply(account, { text: linkReplyText(linkUrl), replyToId: mediaId });
+diff --git a/api/threads-cron.js b/api/threads-cron.js
+index 264d8d6..c686cb0 100644
+--- a/api/threads-cron.js
++++ b/api/threads-cron.js
+@@ -7,7 +7,7 @@
+ // Hobby 서버리스 함수 12/12 만석이라 답글 전용 엔드포인트를 새로 못 만든다 → 쿼리 파라미터로 분기.
+ import { sendToAdminThreads as sendToAdmin, tgThreads as tg, escapeHtml } from './_shared.js';
+ import {
+-  sb, getAccounts, publishDraft, refreshLongLived, updateAccount,
++  sb, getAccounts, publishDraft, claimQueue, refreshLongLived, updateAccount,
+   getInsights, publishedCount24h,
+   getReplies, insertReply, replyExists, draftReply, getMyRecentMedia,
+   autoRepliesSent24h, pendingRepliesForRoot, getMyUsername, myAnsweredCommentIds,
+@@ -71,6 +71,7 @@ export default async function handler(req, res) {
+     for (const row of due) {
+       const acct = (await sb(`threads_accounts?id=eq.${row.account_id}&limit=1`))[0];
+       if (!acct?.access_token) continue;
++      if (!(await claimQueue(row.id, 'scheduled'))) continue;
+       try { await publishDraft(acct, row); log.scheduled++; note(row); }
+       catch (e) { await sb(`threads_queue?id=eq.${row.id}`, { method: 'PATCH', body: { status: 'failed', error: e.message } }); log.errors.push(`sched#${row.id}:${e.message}`); }
+     }
+@@ -83,6 +84,7 @@ export default async function handler(req, res) {
+       if ((await publishedCount24h(a.id)) >= AUTO_DAILY_CAP) continue;
+       const drafts = await sb(`threads_queue?status=eq.draft&account_id=eq.${a.id}&select=*&order=id&limit=1`);
+       if (!drafts.length) continue;
++      if (!(await claimQueue(drafts[0].id, 'draft'))) continue;
+       try { await publishDraft(a, drafts[0]); log.auto++; note(drafts[0]); }
+       catch (e) { await sb(`threads_queue?id=eq.${drafts[0].id}`, { method: 'PATCH', body: { status: 'failed', error: e.message } }); log.errors.push(`auto#${drafts[0].id}:${e.message}`); }
+     }
+diff --git a/scripts/generate-threads.mjs b/scripts/generate-threads.mjs
+index d138e70..0c24e7d 100644
+--- a/scripts/generate-threads.mjs
++++ b/scripts/generate-threads.mjs
+@@ -32,8 +32,9 @@ const coupangUrl = (kw) => {
+ };
+ 
+ const HOOK_RULES = `너는 Threads(메타 스레드) 바이럴 카피라이터다. 아래 규칙을 반드시 지켜라.
+-- 첫 줄(훅)이 90%다. 첫 줄은 10단어 이하, 스크롤을 멈추게 하라.
+-- 훅 공식(택1~2): 반직관 진실 / 구체적 숫자 / 손실회피 / 빌린 권위 / 정면 질문 / 비밀·폭로 / before→after / 오류 지적.
++- 첫 줄(훅)이 90%다. 첫 줄은 10단어 이하, 검색어가 되는 주제어(제도·시험·상품 이름)를 맨 앞에 둔다.
++- 훅 틀(택1): "{주제어}, 순서 잘못 잡으면 {잃는 것}만 날려" / "{주제어}, 다들 {값} 정확히 알아?" / "{주제어}, {흔한 대처}만 하면 끝일까?" / "{주제어}, 다 같은 {날짜·조건}인 게 아니야"
++- 원고에 여러 이름(시험·제도·상품군)이 있으면 한 줄에 나열하되, 고르는 법·답은 링크 안에 남긴다.
+ - 말투: 완전 반말 + '스친 커뮤니티체'. 독자를 '스친들/다들'로 부른다. 관찰형(~하더라/~던데) + 질문. 존댓말(~요/~죠) 금지, 건조체(~함/~있음) 금지.
+ - 구조: 훅 1줄 → 전개 2~4줄(한 줄 한 호흡, 줄바꿈 여백) → 마지막 줄은 반드시 '댓글 유도 CTA'(질문/의견 요청).
+ - 본문에 URL·링크 절대 넣지 마라(링크는 시스템이 첫 댓글에 따로 붙인다).
