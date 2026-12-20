@@ -86,13 +86,43 @@ def stuck_step():  # mc_stuck.on 동안 1분마다. 내용 = '광고 시작 시�
         alert('⚠ MC 광고 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else '이 광고에 이미 1번 함' if used else f'오늘 {MAXK}번 다 씀 → 사람이 봐야 함' if len(k) >= MAXK else f'화면 확인 못 함({act[:60]})')); return
     pid = adb('shell', f'pidof {MC}')
     json.dump({'day': time.strftime('%Y-%m-%d'), 'at': k + [time.strftime('%H:%M')]}, open(T + 'hold_kill.json', 'w')); keep(ad0, 1)  # 먼저 적어 두 번 하지 않게
-    adb('shell', 'input keyevent 3'); time.sleep(4); adb('shell', f'am kill {MC}'); time.sleep(4); p2 = adb('shell', f'pidof {MC}')
+    adb('shell', 'input keyevent 3'); time.sleep(10); adb('shell', f'am kill {MC}'); time.sleep(4); p2 = adb('shell', f'pidof {MC}')
     adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(60); act2 = mc_act()
     msg = f'MC 광고 {(now - ad0) / 60:.0f}분 막힘 → am kill 1번(오늘 {len(k) + 1}번째), 프로세스 {pid or "-"}→{p2 or "없음"}'
     if act2.endswith('.SingularUnityActivity'): rm('mc_stuck.on', 'mc.manual'); alert(msg + ' → 풀림, MC 다시 시작')
     else:
         adb('shell', 'input keyevent 3'); fresh = bool(pid) and p2 != pid and act2 not in ('', 'PAY'); keep(time.time() if fresh else ad0, 0 if fresh else 1)
         alert('⚠ ' + msg + (f' → 새 광고가 또 막음, {WAIT // 60}분 다시 기다림' if fresh else ' → 안 풀림'))
+
+
+REST = re.compile(r'[휴후]식 시간')
+def tail(lg, n=4000):
+    with open(lg, 'rb') as f: f.seek(max(0, os.path.getsize(lg) - n)); return f.read().decode('utf-8', 'ignore')
+
+
+def rest_ok(r0, now, n_today, act, moved):  # 12/20 코디·사용자: «휴식 시간» 창(×2, 광고 직전)이 WAIT 넘게 그대로고 합치기 진행 없으면 MC 만 am kill, 하루 MAXK 공유
+    return r0 and now - r0 > WAIT and not moved and n_today < MAXK and act == MCACT
+
+
+def rest_step(lg):  # 1분마다. 봇 기록 끝에 «휴식 시간» 이 계속 보이면 시각을 세고, WAIT 넘으면 MC 만 am kill 1번(×2·광고 버튼은 안 누름)
+    t = tail(lg); hit = bool(REST.search(t[-1500:])); n = len(re.findall(r' (?:merge .* ok|produce .* ok|sell )', t))
+    if not hit: rest_step.r0 = 0; return
+    now = time.time()
+    if not rest_step.r0 or n > rest_step.n: rest_step.r0, rest_step.n = now, n; return  # 처음 보거나 합치기가 진행됐으면 다시 셈
+    if now - rest_step.r0 <= WAIT: return
+    hand = ex('mc.manual') and open(T + 'mc.manual').read() != 'hold stuck'
+    k = kills(); act = mc_act()
+    if hand or not rest_ok(rest_step.r0, now, len(k), act, n > rest_step.n):
+        if len(k) >= MAXK: tell('kill3', f'MC «휴식 시간» 창에 막혔고 오늘 am kill {MAXK}번을 다 씀')
+        if now - rest_step.warn > 1800: rest_step.warn = now; alert('⚠ MC «휴식 시간» 그대로, am kill 안 함: ' + ('사람이 잡고 있음' if hand else '결제·스토어 화면' if act == 'PAY' else f'오늘 {MAXK}번 다 씀' if len(k) >= MAXK else f'MC 가 앞이 아님({act[:60]})'))
+        return
+    pid = adb('shell', f'pidof {MC}')
+    json.dump({'day': time.strftime('%Y-%m-%d'), 'at': k + [time.strftime('%H:%M')]}, open(T + 'hold_kill.json', 'w'))
+    adb('shell', 'input keyevent 3'); time.sleep(10); adb('shell', f'am kill {MC}'); time.sleep(4); p2 = adb('shell', f'pidof {MC}')
+    adb('shell', f'am start --windowingMode 1 -n {MCACT}'); time.sleep(60)
+    alert(f'MC «휴식 시간» {(now - rest_step.r0) / 60:.0f}분 막힘 → am kill 1번(오늘 {len(k) + 1}번째), 프로세스 {pid or "-"}→{p2 or "없음"}, MC 다시 시작')
+    rest_step.r0 = 0
+rest_step.r0 = rest_step.n = rest_step.warn = 0
 
 
 def main():
@@ -126,6 +156,7 @@ def main():
             if adn == 1: ad0 = time.time()
             if adn >= 8 and not (ex('mc.manual') and not busy): adn = 0; open(T + 'mc_stuck.on', 'w').write(f'{ad0:.0f} 0 0'); open(T + 'mc.manual', 'w').write('hold stuck'); adb('shell', 'input keyevent 3'); alert('⚠ MC 광고가 7분 넘게 안 닫힘 → MC 는 세우고 페코·SA 만 계속, 30분 넘으면 am kill 1번(탭 안 함)')
         elif not busy: stuck_step()
+        if p and not busy and not ex('mc_stuck.on'): rest_step(lg)
         if time.time() - stat > 1800:
             stat = time.time(); rd = lambda f: open(T + f, encoding='utf-8', errors='ignore').read().strip()[:40] if ex(f) else '?'
             out('hold_status.log', f"MC Lv {rd('mc_lv.txt')} 에너지 {rd('mc_energy.txt')} 보석 {rd('mc_gems.txt')} · SA 완료일 {rd('extra_sa.txt')} Disney {rd('extra_disney.txt')} · 막힘 {ex('mc_stuck.on')} 손 {ex('mc.manual')} · {os.path.basename(lg) if p else '?'}")
