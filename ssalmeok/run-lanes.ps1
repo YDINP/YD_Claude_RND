@@ -9,6 +9,7 @@
 # -Group "<tab title>": put every worker in ONE tab as split panes (claude only).
 #   Panes are not closed by Orca when a worker settles: after every worker_done,
 #   close the tab with: orca terminal close --environment local --terminal <group handle> --tab
+# Per-lane model (Group mode): put <!-- model: opus|sonnet|haiku --> in the spec (fable is not allowed).
 param(
   [Parameter(Mandatory = $true, Position = 0)][string[]]$Lanes,
   [string]$Mode = 'morning',
@@ -42,11 +43,12 @@ $specs = @(foreach ($lane in $Lanes) {
   if (-not (Test-Path $file)) { throw "unknown spec: $file" }
   $raw = [System.IO.File]::ReadAllText($file, $utf8)
   $tab = if ($raw -match '<!--\s*tab:\s*(.+?)\s*-->') { $Matches[1] } else { "ssalmeok $lane" }
+  $model = if ($raw -match '<!--\s*model:\s*(opus|sonnet|haiku)\s*-->') { $Matches[1] } else { $null }
   $text = $raw + "`n`n---`n`n" + $rules
   foreach ($k in $vars.Keys) { $text = $text.Replace($k, $vars[$k]); $tab = $tab.Replace($k, $vars[$k]) }
   $spec = Join-Path $out "$lane.md"
   [System.IO.File]::WriteAllText($spec, $text, $utf8)
-  [pscustomobject]@{ Lane = $lane; Spec = $spec; Tab = $tab }
+  [pscustomobject]@{ Lane = $lane; Spec = $spec; Tab = $tab; Model = $model }
 })
 
 if ($DryRun) {
@@ -62,11 +64,12 @@ if ($Group) {
   foreach ($k in $vars.Keys) { $Group = $Group.Replace($k, $vars[$k]) }
   $first = $null; $prev = $null; $n = 0
   foreach ($s in $specs) {
+    $paneCmd = if ($s.Model) { "claude --model $($s.Model) --plugin-dir $plugin --dangerously-skip-permissions" } else { $cmd }
     if (-not $first) {
-      $raw = & $orca terminal create --environment local --worktree current --title $Group --command $cmd --json | Out-String
+      $raw = & $orca terminal create --environment local --worktree current --title $Group --command $paneCmd --json | Out-String
     } else {
       $dir = if ($n % 2) { 'vertical' } else { 'horizontal' }
-      $raw = & $orca terminal split --environment local --terminal $prev --direction $dir --command $cmd --json | Out-String
+      $raw = & $orca terminal split --environment local --terminal $prev --direction $dir --command $paneCmd --json | Out-String
     }
     if ($raw -notmatch '"handle":\s*"(term_[^"]+)"') { "$($s.Lane) pane: FAILED`n$raw"; break }
     $h = $Matches[1]
@@ -75,7 +78,8 @@ if ($Group) {
     & $orca terminal wait --environment local --terminal $h --for tui-idle --timeout-ms 90000 --json | Out-Null
     $rec = & $orca orchestration worker-start --environment local --spec-file $s.Spec --terminal $h --task-title "ssalmeok $($s.Lane) $($vars['{MD}'])" 2>&1 | Out-String
     [System.IO.File]::WriteAllText((Join-Path $out "$($s.Lane).out"), $rec, $utf8)
-    & $orca terminal set-pane-title --environment local --terminal $h --title $s.Tab | Out-Null
+    $paneTitle = if ($s.Model) { "$($s.Tab) ($($s.Model))" } else { $s.Tab }
+    & $orca terminal set-pane-title --environment local --terminal $h --title $paneTitle | Out-Null
     "== $($s.Lane) [$($s.Tab)]"; $rec.Trim()
   }
   "group tab: $first"
