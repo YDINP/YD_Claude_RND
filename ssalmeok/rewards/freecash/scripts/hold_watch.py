@@ -56,7 +56,7 @@ def mc_act():  # MC 화면 맨 위 액티비티. 스토어·결제가 화면 어
     if any('visible=true' in l and re.search(r'vending|[Bb]illing|[Pp]urchase|[Pp]ayment', l) for l in t.splitlines()): return 'PAY'
     m = re.search(r'taskId=\d+: ' + re.escape(MC) + r'/.*?visible=(\w+).*?topActivity=ComponentInfo\{([^}]+)\}', t)
     if not m: return ''
-    return 'PAY' if re.search(r'vending|[Bb]illing|[Pp]urchase|[Pp]ayment', m.group(2)) else m.group(2) if m.group(1) == 'true' else ''
+    return 'PAY' if re.search(r'vending|[Bb]illing|[Pp]urchase|[Pp]ayment', m.group(2)) else m.group(2)  # 12/20 21시: 봇의 홈 왕복 뒤 MC 가 안 보여도(런처가 앞) 맨 위 액티비티로 판단 — 전엔 ''라 am kill 이 30분까지 밀림
 
 
 def kills():  # 오늘 am kill 한 시각들
