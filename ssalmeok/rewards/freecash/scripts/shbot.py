@@ -109,6 +109,16 @@ def green(px):
     b, g, r = (int(v) for v in px)
     return g > 170 and g - r > 80 and g - b > 80
 
+def mc_first():  # MC 에너지 10 이상이고 막힘·손 표시 없고 상태가 10분 안이면 SH 는 쉼
+    t1 = 'D:/Temp/freecash-work/t1/'
+    if any(os.path.exists(t1 + f) for f in ('mc_stuck.on', 'mc.manual')): return False
+    try:
+        if time.time() - os.path.getmtime(t1 + 'mc_state.txt') > 600: return False
+        m = re.search(r' energy (\d+)', open(t1 + 'mc_state.txt', encoding='utf-8').read())
+    except OSError: return False
+    return bool(m) and int(m.group(1)) >= 10
+
+
 def main(dur):
     end = time.time() + dur; since = None; n = 0; idle = 0
     try:  # 재시작해도 최근 실패 기억(sh_fail.log 의 오늘 시각)
@@ -123,6 +133,7 @@ def main(dur):
     except OSError: pass
     while time.time() < end:
         if os.path.exists(PAUSE): since = None; time.sleep(10); continue
+        if mc_first(): since = None; time.sleep(30); continue  # 12/20 18:5x 사용자: MC L21 최우선 — MC 에너지 대기 중에만 SH
         if os.path.exists('D:/Temp/freecash-work/t1/sh_slime_first'):  # 코디 18:1x: 슬라임 공격 해제(체력 1500)까지 SH 회복·전투 중지, 30분마다 무료 보상만, 포커스는 전부 슬라임
             if time.time() > getattr(main, 'sf_next', 0):
                 main.sf_next = time.time() + 1800; open(FOCUS, 'w').write(str(time.time()))
