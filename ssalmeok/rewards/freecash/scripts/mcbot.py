@@ -63,7 +63,7 @@ def sh(c):
         top_ = subprocess.run([ADB, 'shell', 'dumpsys window | grep -m1 mCurrentFocus'], capture_output=True, text=True, timeout=30).stdout  # 12/19 00:3x: 작은 창(슬라임)이 topResumed 첫 줄에 남아 MC 가 포커스인데도 BACK 을 계속 건너뜀 → 실제 포커스 창으로 판정
         if 'mergepeko' in top_ and ad_front(): log('skip BACK (ad behind peko)'); return
         if 'mergepeko' in top_: subprocess.run([ADB, 'shell', f"{AD_SH} || {{ input tap 300 1100; sleep 0.4; }}"], timeout=30)  # 00:4x: 옆 작은 창(페코)이 포커스를 가진 동안 BACK 을 못 눌러 상점에서 2분 멈춤 → MC 왼쪽 빈 풀밭을 눌러 포커스를 되찾고 BACK
-        elif PKG not in top_: log('skip', c[:25], '(MC not front / hunterW busy)'); return
+        elif PKG not in top_ and not ('=null' in top_ and PKG in subprocess.run([ADB, 'shell', 'dumpsys activity activities | grep -m1 topResumedActivity'], capture_output=True, text=True, timeout=30).stdout): log('skip', c[:25], '(MC not front / hunterW busy)'); return  # 12/22 00:2x: mCurrentFocus=null 인데 MC 가 topResumed → BACK 을 50분 건너뛰어 돌림판 창에 막힘
     tp_ = re.match(r'input (?:tap|swipe) (\d+) (\d+)', c)
     if tp_ and PKW[0] <= int(tp_.group(1)) < PKW[2] and PKW[1] <= int(tp_.group(2)) < PKW[3] and os.path.exists(T + 'pk.win'): log('skip tap inside side window', c[:24]); return
     if c.startswith('input') and locked():
