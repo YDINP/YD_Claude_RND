@@ -1915,6 +1915,7 @@ def lob_sell(gens, free):  # 12/21 02:1x: 게+게 경로로 랍스터 Lv5 생산
     open(T + 'mc_quests.log', 'a', encoding='utf-8').write(time.strftime('%m/%d %H:%M ') + f'남는 랍스터 Lv5 생산기 판매 {k} (+4 코인, {len(lob) - 1}개 남음)' + chr(10)); log('lobster gen sold', k, len(lob) - 1, 'left'); return True
 
 
+SOLDN = {}
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
     if time.time() - getattr(coin_sell, 'dbg_at', 0) > 120: coin_sell.dbg_at = time.time(); log('coin sell enter space', space, 'free', getattr(main, 'free_last', None), 'off', int(getattr(coin_sell, 'off', 0) - time.time()), 'full', int(time.time() - (getattr(main, 'full_since', 0) or time.time())))
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
@@ -1951,7 +1952,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     if not m and not pur and im is not None and (cv2.inRange(cv2.cvtColor(im[1670:1780, 1900:2600], cv2.COLOR_BGR2HSV), (80, 100, 150), (100, 255, 255)) > 0).mean() > 0.3:  # 17:1x: '$' 대신 청록 휴지통 버튼 = 판매 불가 품목 → 기억하고 실패로 안 셈
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: not sellable (trash only)', k, n); return False
     if not m or pur or BAD.search(t):
-        SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); coin_sell.fails = getattr(coin_sell, 'fails', 0) + 1
+        SOLDX[k] = time.time() + 1800; log('coin sell: no free $ button', k, n, t[:15], 'gem' if pur else ''); coin_sell.fails = getattr(coin_sell, 'fails', 0) + (0 if relax and not pur else 1); (NOSELL.add(n), json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False)) if relax and not pur and SOLDN.setdefault(n, 0) >= 1 else None; SOLDN[n] = SOLDN.get(n, 0) + 1  # 12/21 23:1x: 노래하는 피리(무료 $ 없음)를 30분마다 눌러 실패가 쌓여 판 가득 찬 채 판매 20분 꺼짐 → 완화 중엔 실패로 안 세고 2번째면 판매 불가 목록
         if coin_sell.fails >= 3: coin_sell.off = time.time() + 1200; coin_sell.fails = 0; log('coin sell: 3 fails in a row -> off 20min')  # 코디 02:1x: 무료 $ 없는 칸을 계속 눌러 루프 소모
         if pur and gem_latch(n, ocr(im, 700, 1725, 450, 45)): open(T + 'mc_sell.hold', 'w').write('gem')
         return False
@@ -1962,7 +1963,7 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
     sx_ = sell_x(im); sh(f'input tap {sx_} 1724'); time.sleep(1.5)
     if rare_dialog(shot(fresh=True)):
         NOSELL.add(n); json.dump(sorted(NOSELL), open(T + 'mc_nosell.json', 'w', encoding='utf-8'), ensure_ascii=False); log('coin sell: rare item -> nosell', k, n); return False
-    open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'판매 {n} Lv{lv} +{m.group(1)}\n'); log('coin sell', k, n, '+' + m.group(1)); return True
+    open(T + 'mc_quests.log', 'a').write(time.strftime('%m/%d %H:%M ') + f'판매 {n} Lv{lv} +{m.group(1)}\n'); log('coin sell', k, n, '+' + m.group(1)); coin_sell.fails = 0; return True
 
 
 SOLDX = {}
