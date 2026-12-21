@@ -1,0 +1,18 @@
+{"w":1920,"h":1080,"fps":30,"xfade":0.6,"out":"out/storyleague_final.mp4",
+ "cuts":[{"src":"vid/c1.mp4","in":0,"dur":10},{"src":"vid/c2.mp4","in":0.5,"dur":8},{"src":"vid/black.mp4","in":0,"dur":2.5},{"src":"vid/c3.mp4","in":0,"dur":12},{"src":"vid/c4.mp4","in":0,"dur":11},{"src":"vid/c5.mp4","in":0.5,"dur":8},{"src":"vid/c6.mp4","in":1.5,"dur":8},{"src":"vid/c7.mp4","in":0,"dur":10},{"src":"vid/c8.mp4","in":0,"dur":9}],
+ "narration":[{"src":"aud/n1.mp3","at":4.0},{"src":"aud/n2.mp3","at":11.5},{"src":"aud/n3.mp3","at":23.0},{"src":"aud/n4.mp3","at":33.5},{"src":"aud/n5.mp3","at":39.6},{"src":"aud/n6.mp3","at":45.0},{"src":"aud/n7.mp3","at":53.5},{"src":"aud/n8.mp3","at":62.0}],
+ "bgm":{"src":"aud/bgm.mp3","in":0,"gain":0.32},
+ "overlays":[
+  {"text":"세탁소를 삼십 년 하면요, 옷만 봐도 사람이 보입니다.","size":40,"y":-60,"start":3.9,"end":7.9},
+  {"text":"주머니에서 나온 건, 하나도 빠짐없이 돌려드렸죠.","size":40,"y":-60,"start":11.4,"end":15.0},
+  {"text":"단 한 벌만 빼고.","size":64,"y":500,"start":18.4,"end":20.6,"box":false,"weight":"Medium","fade":0.4},
+  {"text":"삼 년째 아무도 찾으러 오지 않은 코트. 그 안주머니에, 쪽지가 있었습니다.","size":40,"y":-60,"start":22.9,"end":28.5},
+  {"text":"이 코트를 찾으러 오지 않으면,\n저를 찾아 주세요.","size":50,"x":"right","margin":110,"y":110,"start":28.9,"end":32.3,"color":[45,35,25],"bg":[238,228,205,235],"weight":"Medium","fade":0.5},
+  {"text":"버스표 한 장, 말린 꽃, 그리고 짝이 안 맞는 단추 하나.","size":40,"y":-60,"start":33.4,"end":37.7},
+  {"text":"그 단추는, 제가 달아 준 단추였습니다.","size":40,"y":-60,"start":39.5,"end":42.6},
+  {"text":"가게 문을 닫은 건, 삼십 년 만에 처음이었습니다.","size":40,"y":-60,"start":44.9,"end":48.6},
+  {"text":"옷은, 주인을 기억합니다.","size":40,"y":-60,"start":53.4,"end":55.6},
+  {"text":"그런데 왜, 저는 그 사람을 기억하지 못할까요.","size":40,"y":-60,"start":61.9,"end":65.5},
+  {"text":"찾아가지 않은 옷","size":110,"y":800,"start":71.0,"box":false,"fade":0.8},
+  {"text":"주머니 속에 남겨진 이야기","size":42,"y":950,"start":72.2,"box":false,"weight":"Medium","fade":0.8}
+ ]}
