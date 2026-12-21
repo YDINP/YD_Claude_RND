@@ -80,3 +80,4 @@
 | 2026-12-19 | platforms | TimeBucks $1.110 확인(12/18 의 $0.943 은 잘못 읽은 값, 변동 없음)·PrizeRebel 15pt·Ipsos 0P·Mindrift $0 그대로 | 0 | 정정 | 56b8311c |
 | 2026-12-20 | freecash | 스트릭 상자 09:53 열 상자 없음(NO_STREAK), 잔액 ₩16,249 그대로(성 10 ₩672 적립 대기) | 0 | — | fc-streak-claim |
 | 2026-12-21 | freecash | 스트릭 상자 09:53 열 상자 없음(NO_STREAK), 잔액 ₩16,249 그대로(성 10 ₩672·황무지 2-6 ₩506 적립 대기) | 0 | — | fc-streak-claim |
+| 2026-12-21 | platforms | PrizeRebel 15pt·Ipsos 0P·Mindrift $0 그대로, TimeBucks 로그아웃으로 잔액 미확인 | 0 | — | 770a441f |
