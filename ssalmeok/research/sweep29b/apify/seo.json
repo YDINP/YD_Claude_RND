@@ -1,0 +1,26 @@
+{
+ "why": "공개 5종 seoTitle·seoDescription 이 비어 있음(actor.json). 12월 상세 방문 113(12/16 기록 11), 입력 화면 12, 실행 5. 스토어 검색엔 안 나오므로 구글 검색용 문구만 채운다. 제목 60자·설명 160자 이하.",
+ "actors": {
+  "korea-tourism-api": {
+   "seoTitle": "Korea Festivals & Hotels API - VisitKorea Data Export",
+   "seoDescription": "Export South Korea festivals, events, attractions, restaurants and hotels from the official VisitKorea TourAPI. 9 languages, GPS and photos. JSON, CSV, Excel."
+  },
+  "korea-medical-tourism": {
+   "seoTitle": "Korea Medical Tourism Clinics List - Seoul Hospitals Data",
+   "seoDescription": "Download Korean hospitals and clinics that treat foreign patients: plastic surgery, dermatology, K-beauty. Languages spoken, contacts and GPS. CSV or JSON."
+  },
+  "korea-tourism-visitor-stats": {
+   "seoTitle": "South Korea Tourist Statistics by Region - Daily & Monthly",
+   "seoDescription": "Daily and monthly visitor counts for every Korean province and city, split into local, domestic and foreign tourists. Official KTO data as CSV or JSON."
+  },
+  "korea-wellness-tourism": {
+   "seoTitle": "Korea Spa, Jjimjilbang & Hot Springs List - Wellness Data",
+   "seoDescription": "List of Korean hot springs, jjimjilbang, K-beauty spas, temple stays and forest therapy with hours, fees, photos and GPS in 9 languages. Export CSV or JSON."
+  },
+  "korea-public-holidays": {
+   "seoTitle": "South Korea Public Holidays API 2026-2027 - Holiday Calendar",
+   "seoDescription": "Official Korean public holidays, substitute holidays, election days and 24 solar terms for any year, with English names and weekdays. Export JSON or CSV."
+  }
+ },
+ "how": "액터 > Publication > Display information 의 SEO title·SEO description 칸(콘솔), 또는 actor.json 의 seoTitle·seoDescription 후 apify push. 공개 페이지 문구 변경이라 사용자 승인 뒤."
+}
