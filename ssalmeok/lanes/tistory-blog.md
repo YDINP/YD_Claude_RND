@@ -1,0 +1,65 @@
+# 티스토리 «PC 해결 노트» 자동 글쓰기 (2026-12-21 레인 t3)
+
+- 블로그: https://creator26748.tistory.com (카카오 로그인은 사용자가 ego 에서 해 둠, 자동화는 그 세션을 씀)
+- 장르·근거: `ssalmeok/research/48-tistory-genre.md`(PC·기기·오피스 문제 해결), 편집기·위험: `49-tistory-automation.md`
+- 코드: `D:/Projects/Ben_Claude/automation/tistory/` (Ben_Claude 커밋 a8c004c8, 푸시 안 함)
+
+## 상태 (12/21)
+- 카테고리 3개 만들고 저장함: «윈도우·PC 오류», «스마트폰·기기», «엑셀·한글·AI 도구» (홈주제 연결은 안 함)
+- **비공개 시험 1편 저장**: «윈도우 검은 화면, 윈도우11 부팅 후 안 나올 때 해결 순서» https://creator26748.tistory.com/1
+  - 로그인 안 한 상태로 열면 403 = 비공개 맞음
+  - 화면 확인: 표·번호 단계·공식 문서 링크·끝줄 정상, 깨짐 없음. 스크린샷 `D:/Temp/tistory-1221/t3/2026-12-21-t005-post.png`, 발행 창 `…-layer.png`, 예약 시험(취소) `reserve-dry/…-layer.png`
+  - 본문 2,018자, 사실 확인 pass, AI 티 점수 100
+- 공개 발행은 하지 않았다. 예약 작업도 등록하지 않았다.
+
+## 흐름
+1. 주제: `topics.json`(48번 제목 풀 중 공식 문서로 확인될 만한 70개). 이미 쓴 것(`.tistory-state.json`)·네이버가 쓴 키워드(`.naver-state.json` keyword)·건너뛴 것 제외, 글이 적은 카테고리부터.
+2. 공식 문서: 주제별 허용 도메인(support.microsoft.com·learn.microsoft.com·support.google.com·support.apple.com·samsung.com·hancom.com·help.openai.com 등)에서 검색(web-search.mjs, 네이버 **검색 API**) → 실제로 열어 키워드가 문서에 있어야 채택. 없으면 그 주제는 `skipped` 에 기록하고 다음 주제.
+   - 12/21 첫 실행에서 t001~t004(업데이트 오류 코드 3개·0% 멈춤)는 MS 문서에서 키워드를 못 찾아 건너뜀. 다시 쓰려면 `.tistory-state.json` 의 `skipped` 에서 지우거나 `--topic t001`.
+3. 글 생성: 로컬 claude CLI(`llm-cli.mjs` — llm.mjs 와 같은 구독 로그인 경로, 프롬프트를 stdin 으로 넘기고 중립 폴더 `D:/Temp/tistory-llm` 에서 실행), 모델 sonnet(`TISTORY_MODEL` 로 변경).
+   규칙: 첫 문단에 바로 답, 단계 번호 4~7개, 표 정확히 1개, 스크린샷 대신 메뉴 경로 글, 과장·광고·쿠팡·이미지 금지.
+4. 점검(코드): 본문 1,500~2,500자, 표 1개, `<ol>` 단계 3개 이상, 공식 문서 링크, 금지어. 통과 못 하면 고쳐 쓰기(최대 3회).
+5. 사실 확인(claude CLI): 문서 발췌와 초안 비교 → fail 이면 고쳐 쓰기. 3회 안에 못 넘으면 발행 안 함.
+6. 끝에 «확인한 공식 문서: …(날짜 확인) / 이 글은 AI의 도움을 받아 작성했고 공식 문서로 확인함.» 자동으로 붙임. 표에는 테두리 인라인 스타일.
+7. 발행(`tistory-publish.mjs`, ego space `tistory-bot`): 새 글 → 자동저장 이어쓰기 창은 «취소» → 카테고리 → 제목 타이핑 → «기본모드 > HTML» 전환(확인 창 수락) → CodeMirror 에 HTML 입력 후 그대로 들어갔는지 대조 → 태그 → «완료» → 공개 범위 → (공개면) 예약 달력·시·분 → 버튼 글자 확인(비공개면 «비공개 저장» 아니면 멈춤) → 저장 → 글 주소·전체 화면 스크린샷 → 기록.
+   - 하루 상한: 공개 1편(발행 예정일 기준), 비공개 3편.
+   - 로그인이 풀려 있으면 `handOff` 하고 exit 3(사용자 몫).
+
+## 실행
+```
+cd /d D:\Projects\Ben_Claude
+set CLAUDE_CONFIG_DIR=C:\Users\parkk\AppData\Roaming\orca\claude-profiles\3916818f-b4ad-431a-a42d-44ec239c4efa\home
+node automation\tistory\tistory-run.mjs                         # 비공개 저장(기본)
+node automation\tistory\tistory-run.mjs --no-publish            # 초안만 (drafts\날짜-id.json/.html)
+node automation\tistory\tistory-run.mjs --visibility public --at next   # 공개, 다음 날 13:30~14:10 예약
+node automation\tistory\tistory-publish.mjs <초안.json> --dry   # 발행 창까지 채우고 취소
+```
+- 로그: `D:/Projects/Ben_Claude/.logs/tistory-daily.log` (예약 작업 등록 뒤), 끝줄 «=== 완료: N편 ===»
+- 기록: `automation/tistory/.tistory-state.json` (posted·history·skipped, git 제외), 초안 `automation/tistory/drafts/` (git 제외)
+
+## 예약 작업 (초안, 미등록)
+- 파일: `D:/park/YD_Claude_RND/tools/hidden-tasks/tistory-daily.cmd` — 실행 14:20, 글은 다음 날 13:30~14:10 공개 예약.
+  기존 시각(네이버 실행 10:00·발행 08:00/19:00, 스레드 07:01/12:01/18:00/21:01, 답글 16:30)과 겹치지 않음.
+- 코디가 공개 전환할 때 등록 명령(네이버와 같은 숨김 실행 방식):
+```
+schtasks /Create /TN "BenClaude-TistoryDaily" /SC DAILY /ST 14:20 /F /TR "wscript.exe //nologo \"D:\Projects\Ben_Claude\scripts\run-hidden.vbs\" cmd.exe /c D:\park\YD_Claude_RND\tools\hidden-tasks\tistory-daily.cmd"
+```
+  (BenClaude-NaverDaily 동작과 같은 형식: `wscript.exe //nologo "D:\Projects\Ben_Claude\scripts\run-hidden.vbs" cmd.exe /c …naver-daily.cmd`)
+- 첫 2~4주는 하루 1편 유지(49번 권고). 공개 전환 전에 비공개 글 1번(`/1`)을 공개로 바꿀지 지울지 정해야 함.
+
+## 블로그 설정 — 바꾸지 않았고, 바꿀 점만 (코디 결정)
+1. **비공개 글의 태그가 공개 사이드바 «Tag» 구름에 보인다**(로그인 안 한 홈 HTML 에서 확인). 시험 글 태그 8개가 지금 노출 중. 비공개 시험을 더 하려면 태그 없이 저장하거나 시험 글 삭제.
+2. 사이드바에 Facebook·Twitter 링크 자리(빈 링크), «공지사항» 빈 칸 — 스킨 사이드바에서 빼면 깔끔.
+3. 서치콘솔·네이버 서치어드바이저 메타 태그 미등록(스킨 편집 head). 공개 전환과 함께.
+4. 애드센스 미연결(정책: 수동 본문 광고, 자동광고면 앵커·사이드레일·전면 끄기 — 48번 문서). 광고·쿠팡은 승인 뒤 코디가 결정.
+5. 대표 이미지 없음(글마다 없음). 공유 미리보기가 빈 이미지로 나옴 — 필요하면 글자 썸네일(thumb-text.mjs) 붙이기 검토.
+6. 카테고리 «홈주제» 연결 안 함(IT 인터넷 등). 티스토리 홈 노출은 기대치 낮음.
+
+## 사용자 몫
+- 카카오 세션이 풀리면 ego 에서 다시 로그인.
+- 애드센스·서치콘솔 로그인과 신청.
+
+## 위험·주의
+- 화면 선택자(2026-12-21 실측): `textarea.textarea_tit`, 카테고리 combobox, 메뉴 «HTML», `.cm-s-tistory-html`, `input[name=tagText]`, 발행 창 `.editor_layer`·`#open0/#open20`·`.btn_reserve`·`#dateHour/#dateMinute`. 편집기 개편 때 깨짐 → 실패 시 exit 1 과 로그로 알 수 있음.
+- 예약 모드에서도 버튼 글자는 «공개 발행» 이다(예약 시각이 들어간 채로 누르면 예약 발행).
+- 공식 문서 검색은 네이버 검색 **API**(키 있음, web-search.mjs) — 네이버 검색 페이지 수집 아님.
