@@ -64,3 +64,24 @@ schtasks /Create /TN "BenClaude-TistoryDaily" /SC DAILY /ST 14:20 /F /TR "wscrip
 - 화면 선택자(2026-12-21 실측): `textarea.textarea_tit`, 카테고리 combobox, 메뉴 «HTML», `.cm-s-tistory-html`, `input[name=tagText]`, 발행 창 `.editor_layer`·`#open0/#open20`·`.btn_reserve`·`#dateHour/#dateMinute`. 편집기 개편 때 깨짐 → 실패 시 exit 1 과 로그로 알 수 있음.
 - 예약 모드에서도 버튼 글자는 «공개 발행» 이다(예약 시각이 들어간 채로 누르면 예약 발행).
 - 공식 문서 검색은 네이버 검색 **API**(키 있음, web-search.mjs) — 네이버 검색 페이지 수집 아님.
+
+## 디자인(12/21) — 레인 t4
+스킨은 그대로 **Odyssey**(가볍고 글 읽기 좋음), HTML 은 안 고치고 CSS 끝에 손질 블록만 붙임. 원본 백업·되돌리기: `D:/Backups/tistory-skin-1221/`(README.md).
+- **글 머리**: 400px 회색 띠 → 본문 칸 위 제목(32px, 모바일 25px). 첫 화면에 제목+답 문단+단축키 그림이 바로 보임.
+- **본문**: Pretendard 17px·줄 간격 1.8·단어 단위 줄바꿈(전엔 글자 중간에서 끊김), 소제목 위 가는 선, 첫 문단 «답» 상자, 해결 순서는 번호 원 단계, 단축키는 키 모양(`kbd`), 표는 테두리 상자 + 좁은 화면 가로 스크롤, 끝 «확인한 공식 문서» 상자, 링크 밑줄 간격. 밝은 화면 하나로 통일.
+- **광고 자리**: 아직 없음. 본문 광고(`.revenue_unit_wrap`, `ins.adsbygoogle`)가 들어오면 위아래 36px·넘침 방지만 걸어 둠. 앵커·전면·사이드레일 없음.
+- **사이드바**: 프로필·카테고리·최근글만 남김(태그 구름·최근댓글·공지·Facebook/Twitter·글 보관함·달력·방문자수 뺌) → 위 «바꿀 점» 1·2번 해결.
+- **푸터**: 소개 `/pages/about` · 개인정보처리방침 `/pages/privacy` · 문의(방명록) `/guestbook`, 문구 «© 2026 PC 해결 노트», 빈 «관련사이트» 숨김.
+- **페이지 2개 공개 발행**(t5 초안 고침): 문의는 메일 대신 방명록(비밀글), 개인정보처리방침의 광고 단락은 «게재 예정(12/21 현재 광고 없음)»으로. **애드센스 연결하는 날 그 문장을 «게재합니다»+날짜로 바꿀 것.** contact.html 은 방명록이 대신해 발행 안 함.
+- **블로그 이미지·아이콘·파비콘**: 남색 바탕 흰 «PC»(코드로 그림, `automation/tistory/skin/brand/make-icons.mjs`).
+- **글 그림**(사용자 추가 요청): `tistory-figs.mjs` — 썸네일 1200x630(카테고리 색·제목 가운데, 목록의 정사각 자르기에도 제목이 보이게) + 예시 그림 최대 2장(본문의 단축키 조합 키캡 / 메뉴 경로 단계 상자, 폭 800, «예시 그림» 표시, alt·캡션 필수). 윈도우 화면 흉내 없음, 비용 0.
+- **글 /1**: 글자는 그대로, 표시 클래스·예시 그림 2장·대표 이미지 붙여 다시 저장(공개 유지). 사이에 1분쯤 그림이 덜 붙은 상태로 저장됐다가 바로 고침.
+- 커밋(Ben_Claude): 33f78357(스킨·그림·발행기), 09022b5a(페이지 문구).
+- 확인: 전후 스크린샷 `D:/Temp/tistory-1221/t4/before|after/`(post·home × 1280·390). impeccable detect 0건.
+
+### 자동 발행기와 맞물림 (Ben_Claude)
+- `tistory-markup.mjs` `skinMarkup()`: `pn-answer`·`pn-steps`·`pn-table`(가로 스크롤 감싸기)·`kbd`(+ `pn-plus`)·`pn-source`. 두 번 돌려도 같음.
+- `tistory-run.mjs`(t5 커밋 937ca55b 에 함께 들어감): `skinMarkup(finalizeHtml(…))` 한 줄 + 초안 저장 전 `makeFigures()` → 초안 JSON 에 `thumb`·`figures`, 본문에 `<!--pn-fig:N-->` 자리.
+- `tistory-publish.mjs`: 기본 모드에서 «첨부 > 사진»으로 예시 그림 업로드 → HTML 모드에서 `[##_Image|…_##]` 표시를 파일 이름으로 찾아 `"alt"`·`"caption"` 넣어 자리 바꿈 → 발행 창 `.box_thumb` 에 썸네일 업로드. HTML 입력은 CodeMirror 에 직접 포커스(마우스 클릭은 그림 줄에서 빗나감, `setValue` 는 저장본에 안 들어감 — 둘 다 12/21 실측).
+- t5 의 광고 자리 주석(`<!-- ad-slot:mid-1/2 -->`)은 티스토리 저장 뒤에도 남음(글 /1 로 확인).
+- 남은 시험: 새 글 1편을 `tistory-run.mjs`(비공개)로 끝까지 돌려 그림 업로드·대표 이미지 경로 확인 — 이번엔 글 /1 수정으로만 확인함.
