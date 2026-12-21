@@ -1917,10 +1917,11 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         fruit -= {n_ for ch in CHAINS[:2] if ORDER.get('name') not in ch for n_ in ch[:4] if n_ not in (ORDER.get('all') or [])}  # 12/16 12:51 빈칸 2 로 생산 정지: 집중 카드가 과일·채소가 아니면 그 줄 1~4단계는 팔아 칸 확보
     if space and getattr(main, 'free_last', 9) <= 1: fruit = {canon(o) for o in ORDER.get('all') or []}  # 12/18 11:27~12:2x: 카드 4장이 과일·채소·스낵·꽃 줄을 다 써서 팔 것이 0 → 빈칸 0~1 로 합치기·판매 0 이 50분. 빈칸 1 이하면 카드 품목 이름만 지킴
     relax = space and getattr(main, 'full_since', 0) and time.time() - main.full_since > 600  # 코디 12/21 21:1x 승인: 빈칸 ≤2 가 10분 넘으면 의뢰 품목만 지키고 최대 레벨·짝 없는 아이템 판매(19:44~21:0x 판 가득 참으로 생산 0, 에너지 77 남음)
+    ochain_r = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], [])) if relax else set()
     if relax:
         fruit = {canon(o) for o in ORDER.get('all') or []}
         if time.time() - getattr(coin_sell, 'relax_at', 0) > 300: coin_sell.relax_at = time.time(); log('coin sell: board full', int(time.time() - main.full_since), 's -> relax (order items only kept)')
-    cand = [(item_lv(n), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL and re.match(r'[가-힣]{2}', n)]  # 12/16 13:54: '게' 를 'Tfl' 로 읽어 손님이 원한 게를 팔았음 → 한글 두 글자 이상으로 읽힌 이름만  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
+    cand = [(item_lv(n), lst[0][0], n) for n, lst in named.items() if (len(lst) == 1 or any(canon(n) == x[-1] for x in CHAINS) or (relax and canon(n) not in ochain_r)) and not MATR.search(n) and canon(n) not in fruit and canon(n) != ORDER['name'] and SOLDX.get(lst[0][0], 0) < time.time() and not rocky(lst[0][1][2]) and not alike_order(n) and not held(n) and not re.search(r'골드|코인|^드$|마리|상자|블록|방울', n) and not (FLOWER.search(n) and getattr(main, 'free_last', 9) >= 5) and n not in NOSELL and re.match(r'[가-힣]{2}', n)]  # 12/16 13:54: '게' 를 'Tfl' 로 읽어 손님이 원한 게를 팔았음 → 한글 두 글자 이상으로 읽힌 이름만  # 17:1x: 이야기(마리) 품목·판매 버튼 없는 품목(게·해마 등) 제외  # 14:5x: 돌 위 잠긴 아이템(회색)·골드 동전은 판매 버튼 없음 — 3연속 실패로 20분 꺼짐
     if not cand:
         if space and time.time() - getattr(coin_sell, 'none_at', 0) > 300: coin_sell.none_at = time.time(); log('coin sell: nothing sellable, free', getattr(main, 'free_last', None))
         return False
@@ -1947,7 +1948,8 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         if coin_sell.fails >= 3: coin_sell.off = time.time() + 1200; coin_sell.fails = 0; log('coin sell: 3 fails in a row -> off 20min')  # 코디 02:1x: 무료 $ 없는 칸을 계속 눌러 루프 소모
         if pur and gem_latch(n, ocr(im, 700, 1725, 450, 45)): open(T + 'mc_sell.hold', 'w').write('gem')
         return False
-    if int(m.group(1)) >= 5 and not maxed(n): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
+    ochain_ = set(sum([ch for ch in CHAINS if any(o in ch for o in ORDER.get('all') or [])], []))  # 12/21 21:3x 코디: 의뢰 품목 줄(다음 의뢰 재료)
+    if int(m.group(1)) >= 5 and not maxed(n) and not (relax and canon(n) not in ochain_ and not alike_order(n)): SOLDX[k] = time.time() + 3600; log('coin sell: price', m.group(1), 'too high for', n, 'lv', lv, '-> misread, keep'); return False  # 판매가 실측 Lv4=3·Lv7=6·Lv8=7 → 5 이상이면 높은 레벨을 잘못 읽은 것
     nm2_ = re.split(r'\(', ocr(im, 700, 1725, 450, 45) or '')[0].strip()
     if canon(nm2_) != canon(n) or any(canon(nm2_) == canon(o) for o in ORDER.get('all') or []): SOLDX[k] = time.time() + 900; log('coin sell: name check failed -> keep', k, n, nm2_[:12]); return False  # 누르기 직전 정보줄 이름이 같고 지금 카드 품목이 아닐 때만
     sx_ = sell_x(im); sh(f'input tap {sx_} 1724'); time.sleep(1.5)
@@ -2721,7 +2723,7 @@ def main(dur):
         main.nomerge = getattr(main, 'nomerge', 0) + (0 if skip_merge else 1)  # 합칠 짝을 못 찾은 루프 수
         free = sum(1 for k, v in cs.items() if v[0] == 'open' and not v[1])
         main.free_last = free
-        main.full_since = (getattr(main, 'full_since', 0) or time.time()) if free <= 2 else 0  # 코디 12/21 21:1x 승인: 빈칸 ≤2 지속 시간
+        main.full_since = (getattr(main, 'full_since', 0) or time.time()) if free < 6 else 0  # 코디 12/21 21:1x 승인: 빈칸 ≤2 지속 시간 → 21:3x 코디: 빈칸 6+ 유지(6 미만 10분이면 완화)
         unk = [k for k, v in bright if PROBED.get(k, 0) < time.time()]
         if unk and not GENS & {k for k, v in bright}: probe(unk[0]); continue
         gens = [k for k, v in bright if gen_badge(v[2], k)]
