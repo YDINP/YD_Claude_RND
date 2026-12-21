@@ -1909,6 +1909,7 @@ def lob_sell(gens, free):  # 12/21 02:1x: 게+게 경로로 랍스터 Lv5 생산
 
 
 def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 과일 줄·의뢰 품목 외, 짝 없는 아이템을 높은 레벨부터 '$ +N'(게임 코인)으로 판매. 젬·가격 글자면 중단
+    if time.time() - getattr(coin_sell, 'dbg_at', 0) > 120: coin_sell.dbg_at = time.time(); log('coin sell enter space', space, 'free', getattr(main, 'free_last', None), 'off', int(getattr(coin_sell, 'off', 0) - time.time()), 'full', int(time.time() - (getattr(main, 'full_since', 0) or time.time())))
     if os.path.exists(T + 'mc_sell.hold') or time.time() < getattr(coin_sell, 'off', 0): return False
     fruit = set(sum(CHAINS, []))  # 과일·채소 줄 전부 판매 금지(합치기만)
     if space and (getattr(main, 'free_last', 9) < 5 or (BUILD.get('mat_short') and getattr(main, 'free_last', 9) < 6)):  # 코디 18:1x: 재료 모드면 빈칸 6 유지  # 코디 15:5x: 판 가득 참 → 지금 카드 계열이 아닌 줄의 Lv1~2 는 판매 허용(빈칸 확보)
@@ -1927,7 +1928,8 @@ def coin_sell(named, space=True):  # 코디 19:0x 승인: 빈칸 ≤2 일 때 �
         if not (0 < (BUILD.get('need') or 0) - coin_now() <= 10): cand = [c_ for c_ in cand if c_[0] >= 3]  # 코디 20:4x: 건설까지 10 이하면 Lv1~2 잉여도 판매
         if not cand: return False
     maxed = lambda n_: any(canon(n_) == x[-1] for x in CHAINS)
-    cand = [c_ for c_ in cand if 1 <= c_[0] <= 5 or maxed(c_[2])]  # 코디 21:3x: 레벨을 모르거나(0) Lv6 이상이면 안 팖(합치는 데 든 에너지가 판매가보다 훨씬 큼)
+    lv0_ = [c_ for c_ in cand if c_[0] == 0 and not maxed(c_[2])]
+    cand = [c_ for c_ in cand if 1 <= c_[0] <= 5 or maxed(c_[2])] or (lv0_ if relax else [])  # 12/21 21:2x: 판 가득 참 완화 중엔 레벨을 못 읽은(0) 짝 없는 아이템도 후보(판매가 ≥5 면 아래 가격 검사가 지킴) — 19:44~ 후보가 전부 Lv0 이라 조용히 빠짐  # 코디 21:3x: 레벨을 모르거나(0) Lv6 이상이면 안 팖(합치는 데 든 에너지가 판매가보다 훨씬 큼)
     if not cand: return False
     lv, k, n = min(cand) if space else max(cand)  # 21:3x: 칸 비우기는 낮은 레벨부터
     sh(f'input tap {XS[k[0]]} {YS[k[1]]}'); time.sleep(1.2); im = shot(fresh=True)
