@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-22T01:47:09.080Z",
+ "books": {
+  "B0HBWD17BX": {
+   "name": "sudoku-adults (TEST $6.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,335"
+  },
+  "B0HBY697PK": {
+   "name": "ws-bible (TEST $7.49)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 10,003"
+  },
+  "B0HBW8YFGS": {
+   "name": "sudoku-seniors (ctrl $9.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,342"
+  },
+  "B0HBYR6C3V": {
+   "name": "ws-nostalgia (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,677"
+  },
+  "B0HBXWW4ZV": {
+   "name": "ws-christmas (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,677"
+  },
+  "B0HW3213G7": {
+   "name": "p1vp2 couples ($8.99, 12/14 new)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 12,006"
+  }
+ },
+ "queries": {
+  "Clear Print Puzzles": {
+   "organic_seen": 32,
+   "ours": {
+    "B0HBWD17BX": 6,
+    "B0HBW8YFGS": 8,
+    "B0HBY697PK": 11,
+    "B0HBXWW4ZV": 13,
+    "B0HBYR6C3V": 14
+   }
+  },
+  "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print sudoku for adults": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print bible word search": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "large print sudoku for seniors": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "1950s word search for seniors": {
+   "organic_seen": 32,
+   "ours": {}
+  }
+ },
+ "zg": {
+  "puzzles-games": {
+   "seen": 60,
+   "plain_puzzle": 4,
+   "plain_titles": [
+    "New York Times Games Deviously Difficult Crosswords Volume 1: 50 Friday and Saturday Puzzles",
+    "Sudoku 2027 - A Whole Year of Puzzle Fun: The Daily Sudoku Puzzle Book for Adults with One Sudoku a Day from Easy to Hard",
+    "THE MYSTERIES OF FROZEN VALLEY: 60 cozy mysteries to solve with word search puzzles - Whodunit cozy cases for adults and teens - Activities for relaxation and stress relief. (COZY VALLEY)",
+    "3-IN-1 Large Print Puzzle Book for Adults & Seniors - Word Search, Crosswords & Sudoku: Large Print Collection to Sharpen Focus, Boost Memory & Relax"
+   ]
+  },
+  "aging": {
+   "seen": 60,
+   "plain_puzzle": 0,
+   "plain_titles": []
+  },
+  "memory": {
+   "seen": 60,
+   "plain_puzzle": 3,
+   "plain_titles": [
+    "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "America's Military Word Search: Large Print (America's Word Search)",
+    "Daily Memory Activities: 100 Large-Print Activities: Word Search, Sudoku, Mazes & Memory Lane Journal Prompts for Adults & Seniors"
+   ]
+  }
+ }
+}
