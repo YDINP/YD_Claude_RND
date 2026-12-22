@@ -277,7 +277,7 @@ def build_blogs(now):
     a(f"<header><div><h1>블로그 통계</h1><div class='stamp'>마지막 수집 {stamp} · 1시간마다 (07~24시)"
       + (" · <span class='down'>오늘 수집 전</span>" if blogs and not fresh else "")
       + (f" · <span class='down'>실패 {esc(', '.join(b['name'] for b in failed))}</span>" if failed else "")
-      + "</div></div><span class='nav'><a class='theme' href='index.html'>현황판으로</a> "
+      + "</div></div><span class='nav'><a class='theme' href='index.html'>현황판으로</a> <a class='theme' href='sales.html'>판매</a> "
         "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header>")
 
     val = lambda b, k: b.get(k) if fresh else None
@@ -338,8 +338,118 @@ def build_blogs(now):
     os.replace(path + ".tmp", path)
 
 
+SALES_CSS = """
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.sums .v{font-size:36px}
+.blog .money{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.blog .money .big{font-size:30px}
+.blog .gauge{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0}
+.blog .gauge i{display:block;height:100%;background:var(--ink2)}
+@media (max-width:980px){.sums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+"""
+
+
+def build_sales(now):
+    data = json.loads(read(os.path.join(ROOT, "sales-stats.json")) or "{}")
+    plats = data.get("platforms", [])
+    today = now.strftime("%Y-%m-%d")
+    fresh = data.get("date") == today
+    esc = lambda v: html.escape(str(v))
+    num = lambda v: "—" if v is None else f"{v:,}"
+    krw = lambda v: "—" if v is None else f"{v:,}원"
+    stamp = datetime.fromisoformat(data["updated"].replace("Z", "+00:00")).astimezone().strftime("%m월 %d일 %H:%M") if data.get("updated") else "없음"
+    login = [p["name"] for p in plats if p.get("status") == "login"]
+    failed = [p["name"] for p in plats if p.get("status") == "error"]
+
+    def money(v, cur):
+        if v is None:
+            return "미확정"
+        return f"{v:,.0f}원" if cur == "KRW" else f"{'¥' if cur == 'JPY' else '$'}{v:,.2f}"
+
+    def total(key):
+        vals = [p.get(key) for p in plats if p.get(key) is not None]
+        return sum(vals) if vals else None
+
+    h = []
+    a = h.append
+    a("<!DOCTYPE html><html lang='ko' data-theme='dark'><head><meta charset='utf-8'><meta http-equiv='refresh' content='60'>"
+      "<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark light'>"
+      f"<title>판매처</title><style>{CSS}{BLOG_CSS}{SALES_CSS}</style>{THEME_JS}</head><body><main>")
+    a(f"<header><div><h1>판매처</h1><div class='stamp'>마지막 수집 {stamp} · 하루 3번 (09·15·21시)"
+      + (" · <span class='down'>오늘 수집 전</span>" if plats and not fresh else "")
+      + (f" · <span class='down'>로그인 필요 {esc(', '.join(login))}</span>" if login else "")
+      + (f" · <span class='down'>실패 {esc(', '.join(failed))}</span>" if failed else "")
+      + "</div></div><span class='nav'><a class='theme' href='index.html'>현황판으로</a> <a class='theme' href='blogs.html'>블로그 통계</a> "
+        "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header>")
+
+    month_n = sum(p.get("monthCount") or 0 for p in plats)
+    today_n = sum(p.get("todayCount") or 0 for p in plats) if fresh else None
+    unknown = [p["name"] for p in plats if p.get("monthCount") and p.get("monthKrw") is None]
+    wait = total("review")
+    a("<div class='sums'>")
+    for label, value, sub in (
+            ("이번 달 판매", krw(total("monthKrw")), f"{month_n}건" + (f" · {esc(', '.join(unknown))} 금액 미확정" if unknown else "")),
+            ("오늘 판매", "—" if today_n is None else f"{today_n}건", krw(total("todayKrw")) if fresh else "수집 전"),
+            ("출금 가능", krw(total("balanceKrw")), "읽을 수 있는 판매처 합계"),
+            ("심사 대기", "—" if wait is None else f"{wait}건", "승인 " + num(total("approved")) + " · 거절 " + num(total("rejected")))):
+        a(f"<div class='panel total'><div class='d'>{label}</div><div class='v'>{value}</div><div class='d'>{sub}</div></div>")
+    a("</div>")
+
+    a("<h2>판매처별</h2><div class='blogs'>")
+    for p in plats:
+        status = p.get("status")
+        cur = p.get("currency", "KRW")
+        a(f"<article class='blog{' fail' if status != 'ok' else ''}'><div class='top'><a class='name' href='{esc(p['url'])}' target='_blank' rel='noopener'>{esc(p['name'])}</a>"
+          f"<span class='kind'>{ {'ok': '수집됨', 'login': '로그인 필요', 'error': '수집 실패'}.get(status, '') }</span></div>")
+        a(f"<div class='nums'><span class='big'>{num(p.get('products'))}</span><span class='sub'>상품 · 승인 {num(p.get('approved'))} · 심사 {num(p.get('review'))} · 거절 {num(p.get('rejected'))}"
+          + (f" · 올릴 것 {p['todo']}" if p.get("todo") else "") + "</span></div>")
+        a("<div class='money'>")
+        for label, n, v, w in (("오늘", p.get("todayCount") if fresh else None, p.get("todayRev") if fresh else None, p.get("todayKrw") if fresh else None),
+                               ("이번 달", p.get("monthCount"), p.get("monthRev"), p.get("monthKrw"))):
+            if n is None and v is None:
+                main, sub = "—", "&nbsp;"
+            else:
+                main = krw(w) if w is not None else "미확정"
+                sub = (f"{n}건" if n is not None else "") + (f" · {money(v, cur)}" if v and cur != "KRW" else "")
+            a(f"<div><div class='sub'>{label}</div><div class='big'>{main}</div><div class='sub'>{sub}</div></div>")
+        a("</div>")
+        bal, low = p.get("balance"), p.get("min")
+        pct = min(100, (bal or 0) / low * 100) if low else 0
+        a(f"<div class='sub'>출금 가능 {'—' if bal is None else money(bal, cur)} · 출금선 {esc(p.get('minText', ''))}</div>")
+        if low:
+            a(f"<div class='gauge'><i style='width:{pct:.0f}%'></i></div>")
+        last = p.get("last")
+        a("<div class='sub'>최근 판매 " + (f"{esc(last['date'][5:].replace('-', '/'))} {esc(last['title'])}" if last else "없음" if p.get("monthCount") == 0 else "—") + "</div>")
+        a(f"<h3>다음 할 일</h3><div class='sub'>{esc(p.get('next', ''))}</div>")
+        if p.get("note"):
+            a(f"<div class='note'>{esc(p['note'])}</div>")
+        if p.get("error"):
+            a(f"<div class='err'>수집 실패: {esc(p['error'])}</div>")
+        a("</article>")
+    if not plats:
+        a("<div class='blog'>수집 기록 없음 · node ssalmeok/dashboard/sales-stats.mjs</div>")
+    a("</div>")
+
+    a("<h2>14일 추이 <small>판매 건수 · — 는 기록 없음</small></h2><div class='panel' style='overflow-x:auto'><table class='trend'><tr><th>날짜</th>"
+      + "".join(f"<th>{esc(p['name'])}</th>" for p in plats) + "<th>합계(원)</th></tr>")
+    for i in range(14):
+        d = (now - timedelta(days=i)).strftime("%Y-%m-%d")
+        rows = [p.get("history", {}).get(d, {}) for p in plats]
+        won_ = [r["krw"] for r in rows if r.get("krw") is not None]
+        a(f"<tr><td>{'오늘' if d == today else d[5:].replace('-', '/')}</td>" + "".join(f"<td>{num(r.get('count'))}</td>" for r in rows)
+          + f"<td><b>{num(sum(won_) if won_ else None)}</b></td></tr>")
+    a("</table></div></main></body></html>")
+    path = os.path.join(ROOT, "sales.html")
+    with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:
+        f.write("".join(h))
+    os.replace(path + ".tmp", path)
+
+
 def build():
     now = datetime.now()
+    try:
+        build_sales(now)
+    except Exception as e:
+        print("sales.html error", e, flush=True)
     try:
         build_blogs(now)
     except Exception as e:
@@ -398,7 +508,7 @@ def build():
       f"<title>쌀먹 현황판</title><style>{CSS}</style>{THEME_JS}</head><body><main>")
 
     a(f"<header><div><h1>쌀먹 현황판</h1><div class='stamp'>{now:%m월 %d일 %H:%M} 기준 · 1분마다 새로고침 · 수치 {html.escape(t.get('updated', ''))} 확인</div></div>"
-      "<span class='nav'><a class='theme' href='blogs.html'>블로그 통계</a> "
+      "<span class='nav'><a class='theme' href='sales.html'>판매</a> <a class='theme' href='blogs.html'>블로그 통계</a> "
       "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header>")
 
     # KPI strip

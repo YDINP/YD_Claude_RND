@@ -1,0 +1,299 @@
+{
+ "updated": "2026-12-22T11:36:30.841Z",
+ "date": "2026-12-22",
+ "rate": {
+  "USD": 1333.076404,
+  "JPY": 8.244834135907194,
+  "KRW": 1
+ },
+ "platforms": [
+  {
+   "products": 6,
+   "approved": 6,
+   "review": 0,
+   "rejected": 0,
+   "todayCount": 0,
+   "todayRev": 0,
+   "monthCount": 1,
+   "monthRev": null,
+   "currency": "USD",
+   "balance": null,
+   "last": {
+    "date": "2026-12-20",
+    "title": "Player 1 vs Player 2"
+   },
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "kdp",
+   "name": "KDP 책",
+   "url": "https://kdpreports.amazon.com/dashboard",
+   "min": null,
+   "minText": "최소 금액 없음(계좌 이체) · 판매한 달 말일 약 60일 뒤 지급",
+   "status": "ok",
+   "todayKrw": 0,
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {
+    "2026-12-22": {
+     "count": 0,
+     "krw": 0,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "12/28 판단: 점잇기·봄 워드서치 낼지"
+  },
+  {
+   "todayCount": null,
+   "todayRev": null,
+   "todayKrw": null,
+   "id": "line",
+   "name": "LINE 스티커",
+   "url": "https://creator.line.me/my/",
+   "min": 1000,
+   "currency": "JPY",
+   "minText": "¥1,000 부터",
+   "status": "login",
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {},
+   "next": "LINE 로그인(ego lite) 하면 판매·심사 숫자 수집 가능"
+  },
+  {
+   "products": 12,
+   "approved": 0,
+   "review": 12,
+   "rejected": null,
+   "totalCount": 0,
+   "totalRev": 0,
+   "currency": "KRW",
+   "balance": 0,
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "ogq",
+   "name": "OGQ 마켓",
+   "url": "https://creators.ogq.me/dashboard",
+   "min": 30000,
+   "minText": "30,000원부터",
+   "status": "ok",
+   "todayCount": 0,
+   "todayRev": 0,
+   "monthRev": 0,
+   "monthCount": 0,
+   "todayKrw": 0,
+   "monthKrw": 0,
+   "balanceKrw": 0,
+   "history": {
+    "2026-12-22": {
+     "count": 0,
+     "krw": 0,
+     "totalCount": 0,
+     "totalRev": 0
+    }
+   },
+   "next": "심사 12건 결과 대기(영업일 최대 15일)"
+  },
+  {
+   "products": 28,
+   "approved": 0,
+   "review": 20,
+   "rejected": 0,
+   "todo": 8,
+   "fix": 0,
+   "monthCount": 0,
+   "monthRev": 0,
+   "todayRev": 0,
+   "currency": "KRW",
+   "balance": 0,
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "miricanvas",
+   "name": "미리캔버스 디자인허브",
+   "url": "https://designhub.miricanvas.com/ko/element/manage",
+   "min": null,
+   "minText": "최소 US$100 (조사 값, 원화 지급)",
+   "status": "ok",
+   "todayKrw": 0,
+   "monthKrw": 0,
+   "balanceKrw": 0,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": 0,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "남은 업로드 8장 제출 · 하루 8개까지"
+  },
+  {
+   "products": 31,
+   "approved": 23,
+   "review": 8,
+   "rejected": 39,
+   "monthCount": 0,
+   "monthRev": 0,
+   "totalCount": 0,
+   "totalRev": 0,
+   "currency": "USD",
+   "balance": 0,
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "adobe",
+   "name": "Adobe Stock",
+   "url": "https://contributor.stock.adobe.com/en/portfolio",
+   "min": 25,
+   "minText": "$25 부터",
+   "status": "ok",
+   "todayCount": 0,
+   "todayRev": 0,
+   "todayKrw": 0,
+   "monthKrw": 0,
+   "balanceKrw": 0,
+   "history": {
+    "2026-12-22": {
+     "count": 0,
+     "krw": 0,
+     "totalCount": 0,
+     "totalRev": 0
+    }
+   },
+   "next": "심사 8건 대기 · 통과율 낮아 2차 업로드 보류"
+  },
+  {
+   "products": 8,
+   "approved": 5,
+   "review": null,
+   "rejected": null,
+   "hidden": 3,
+   "todayRev": 0,
+   "monthRev": 0,
+   "currency": "USD",
+   "balance": 0,
+   "note": "공개 5개 · 30일 사용자 0명 · 누적 실행 8회",
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "apify",
+   "name": "Apify 액터",
+   "url": "https://console.apify.com/actors/insights/monetization",
+   "min": 20,
+   "minText": "$20 부터(PayPal)",
+   "status": "ok",
+   "todayKrw": 0,
+   "monthKrw": 0,
+   "balanceKrw": 0,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": 0,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "결제 정보·가격 설정 전이라 수익 없음"
+  },
+  {
+   "products": 0,
+   "approved": null,
+   "review": null,
+   "rejected": null,
+   "note": "기여자 신청 심사 중",
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "magnific",
+   "name": "Magnific(Freepik)",
+   "url": "https://contributor.magnific.com/",
+   "min": null,
+   "minText": "승인 전",
+   "currency": "KRW",
+   "status": "ok",
+   "todayKrw": null,
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": null,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "신청 결과 메일 대기"
+  },
+  {
+   "products": 10,
+   "approved": 0,
+   "review": 0,
+   "rejected": 0,
+   "todo": 10,
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "vecteezy",
+   "name": "Vecteezy",
+   "url": "https://contributors.vecteezy.com/portfolio/upload",
+   "min": null,
+   "minText": "승인 전",
+   "currency": "KRW",
+   "status": "ok",
+   "todayKrw": null,
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": null,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "AI 그림 정책 때문에 제출 보류(12/19)"
+  },
+  {
+   "products": 0,
+   "approved": null,
+   "review": null,
+   "rejected": null,
+   "note": "가입 신청 심사 중",
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "merch",
+   "name": "Merch 티셔츠",
+   "url": "https://merch.amazon.com/dashboard",
+   "min": null,
+   "minText": "승인 전",
+   "currency": "KRW",
+   "status": "ok",
+   "todayKrw": null,
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": null,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "승인되면 티셔츠 10장 등록"
+  },
+  {
+   "products": 0,
+   "approved": null,
+   "review": null,
+   "rejected": null,
+   "note": "채널 없음 (원고 4화는 준비됨)",
+   "at": "2026-12-22T11:36:30.841Z",
+   "id": "postype",
+   "name": "포스타입",
+   "url": "https://www.postype.com/",
+   "min": null,
+   "minText": "판매 시작 전",
+   "currency": "KRW",
+   "status": "ok",
+   "todayKrw": null,
+   "monthKrw": null,
+   "balanceKrw": null,
+   "history": {
+    "2026-12-22": {
+     "count": null,
+     "krw": null,
+     "totalCount": null,
+     "totalRev": null
+    }
+   },
+   "next": "문의문 보내고 채널 만들기(사용자)"
+  }
+ ]
+}
