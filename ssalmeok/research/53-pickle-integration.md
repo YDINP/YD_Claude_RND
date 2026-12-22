@@ -143,3 +143,6 @@ A0이 나은 이유: 피클의 **아침 브리핑은 한도를 쓰지 않고**, 
 - 한국인센터, 「네이버, 통신3사와 대리상담 제한한 데 이어 로그인 연동도 막아」 — https://www.koreancenter.or.kr/news/articleView.html?idxno=1449208
 - 뉴시스 2026-12-03(쿠팡 외부 AI 제한) — https://newsis.com/view/NISX20261203_0003895018
 - GitHub DeclanJeon/pickle-bridge(README·Code.gs·prompt.txt·client.py를 raw로 읽기만, 2026-12-22) — https://github.com/DeclanJeon/pickle-bridge
+
+## 12/22 시험 결과
+태블릿2 피클 앱(사용자 문자 인증) → 들불축제 접수 확인 전화 성공(1:28, 관광진흥과 담당자 확인·메일 회신 예정). 전화 대행은 쓸 만함 → 공모 «접수 확인 전화»·문의 전화는 T2 가 피클로 처리(통화 전 코디 확인).
