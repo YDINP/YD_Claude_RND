@@ -81,3 +81,6 @@
 | 2026-12-20 | freecash | 스트릭 상자 09:53 열 상자 없음(NO_STREAK), 잔액 ₩16,249 그대로(성 10 ₩672 적립 대기) | 0 | — | fc-streak-claim |
 | 2026-12-21 | freecash | 스트릭 상자 09:53 열 상자 없음(NO_STREAK), 잔액 ₩16,249 그대로(성 10 ₩672·황무지 2-6 ₩506 적립 대기) | 0 | — | fc-streak-claim |
 | 2026-12-21 | platforms | PrizeRebel 15pt·Ipsos 0P·Mindrift $0 그대로, TimeBucks 로그아웃으로 잔액 미확인 | 0 | — | 770a441f |
+| 2026-12-22 | freecash | 수령 대기 «받기»: 황무지 2-6 야영장 ₩506 + 일일 리워드 ₩360 + 일일 ₩40, 15일 연속 상자(금액 표시 없음) → 잔액 ₩16,249→₩17,156. 둠스데이 성 10 ₩672 누락 신고 시도: 오퍼 제공사 AdGate 지원 페이지가 «A click was not found»로 접수 불가 | 906 | 적립(출금 전) | T2 02:2x |
+| 2026-12-22 | freecash | 둠스데이 성 10 ₩672 Freecash 고객지원 채팅 문의 보냄(스샷 첨부) → AI 상담봇 답: 제휴사(AdGate) 오퍼라 Freecash 티켓 불가, AdGate Reward Status → Contact 로 접수하라. AdGate 양식은 실명·이메일·게임 ID 필수라 멈춤(AdGate 기록상 성 8까지 적립, 성 10 미적립) | 0 | 신고 대기(사용자 결정) | T2 02:4x |
+| 2026-12-22 | freecash | 스트릭 상자 09:54 수령(CLAIMED, 금액 표시 없음), 잔액 ₩17,156 그대로 | 0 | 적립 대기 | fc-streak-claim |
