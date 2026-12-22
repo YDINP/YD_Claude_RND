@@ -76,8 +76,41 @@ await read('kdp', async () => {
 });
 
 await read('line', async () => {
-  await open('https://creator.line.me/my/', /Sticker|스티커|スタンプ/);
-  return { note: '로그인됨 — 화면 읽기는 아직 안 만듦' };
+  const r = await open('https://creator.line.me/my/', /Manage Items|Sticker|스티커|スタンプ/);
+  const m = r.url.match(/creator\\.line\\.me(\\/my\\/[^/?]+)/);
+  if (!m) throw new Error('화면 형식이 바뀜: ' + r.url.slice(0, 80));
+  const base = m[1];
+  // LINE 내부 JSON 은 앞에 )]}', 가 붙어 온다
+  const api = async (u) => {
+    const res = await page.fetch(base + u, { timeout: 15000 });
+    if (res.status === 401 || res.status === 403) throw new Error(LOGIN);
+    try { return typeof res.body === 'string' ? JSON.parse(res.body.replace(/^\\)\\]\\}',?\\s*/, '')) : res.body; }
+    catch { throw new Error('응답 형식 바뀜 (HTTP ' + res.status + ')'); }
+  };
+  const items = [];
+  for (let n = 1, max = 1; n <= max; n++) {
+    const l = await api('/api/v2/sticker?page=' + n);
+    items.push(...l.items); max = l.pager.maxPage;
+  }
+  const by = (re) => items.filter((i) => re.test(i.confirmationStatus)).length;
+  const updating = items.filter((i) => /review/.test(i.updateRequestStatus || '')).length;
+  const q = '?granularity=daily&month=' + Number(T.slice(5, 7)) + '&year=' + T.slice(0, 4);
+  const vol = await api('/api/stats/timeseries/volume' + q);
+  const days = vol.timestamps.map((t, i) => ({ date: t.from, n: vol.series.reduce((a, x) => a + (x.data[i] || 0), 0) }));
+  const count = days.reduce((a, d) => a + d.n, 0);
+  const sold = days.filter((d) => d.n > 0).pop();
+  const month = await api('/api/stats/current_month');
+  let total = 0;
+  for (let n = 1, more = true; more && n <= 20; n++) {
+    const list = (await api('/api/stats/sticker?page=' + n + '&sortBy=release_date.desc')).products;
+    total += list.reduce((a, x) => a + (x.sales || 0), 0);
+    more = list.length >= 20;
+  }
+  const pay = (await open('https://creator.line.me' + base + '/payment_request/', /No Data|Payment history|Balance/i)).text;
+  return { products: items.length, approved: by(/ready_for_sale|on_sale|approved|sales_stopped/), review: by(/review/), rejected: by(/reject/),
+    monthCount: count, monthRev: month.sales, totalCount: count, totalRev: total, currency: 'JPY',
+    balance: /No Data/.test(pay) ? 0 : null, last: sold ? { date: sold.date, title: sold.n + '개' } : undefined,
+    note: (updating ? updating + '개는 판매 중 수정 심사 중 · ' : '') + '판매 통계 ' + month.updateDatetime.slice(5, 10).replace('-', '/') + ' 0시 기준' };
 });
 
 await read('ogq', async () => {
@@ -164,7 +197,7 @@ const SITES = [
   { id: 'kdp', name: 'KDP 책', url: 'https://kdpreports.amazon.com/dashboard', min: null, minText: '최소 금액 없음(계좌 이체) · 판매한 달 말일 약 60일 뒤 지급',
     next: () => '12/28 판단: 점잇기·봄 워드서치 낼지' },
   { id: 'line', name: 'LINE 스티커', url: 'https://creator.line.me/my/', min: 1000, currency: 'JPY', minText: '¥1,000 부터',
-    next: () => 'LINE 로그인(ego lite) 하면 판매·심사 숫자 수집 가능' },
+    next: (p) => (p.status === 'login' ? 'ego lite 에서 LINE Creators 로그인' : '새 세트 판매 지켜보기 · 태그 심사 결과 확인') },
   { id: 'ogq', name: 'OGQ 마켓', url: 'https://creators.ogq.me/dashboard', min: 30000, currency: 'KRW', minText: '30,000원부터',
     next: (p) => (p.review ? `심사 ${p.review}건 결과 대기(영업일 최대 15일)` : '심사 끝 — 결과 확인') },
   { id: 'miricanvas', name: '미리캔버스 디자인허브', url: 'https://designhub.miricanvas.com/ko/element/manage', min: null, minText: '최소 US$100 (조사 값, 원화 지급)',
@@ -220,7 +253,7 @@ async function main() {
     if (ok) {
       // 누적 값만 주는 곳은 어제까지의 마지막 누적과의 차이가 오늘 판매
       const base = Object.entries(history).filter(([d]) => d < today).sort().pop()?.[1];
-      if (p.todayCount === undefined && p.totalCount != null) p.todayCount = base?.totalCount != null ? p.totalCount - base.totalCount : p.totalCount ? null : 0;
+      if (p.todayCount === undefined && p.totalCount != null) p.todayCount = base?.totalCount != null ? p.totalCount - base.totalCount + (p.totalCount < base.totalCount ? base.totalCount : 0) : p.totalCount ? null : 0; // 달이 바뀌면 누적이 0 부터
       if (p.todayRev === undefined && p.totalRev != null) p.todayRev = base?.totalRev != null ? p.totalRev - base.totalRev : p.totalRev ? null : 0;
       if (p.monthRev === undefined && p.totalRev === 0) { p.monthRev = 0; p.monthCount = p.totalCount; }
     }
@@ -228,6 +261,7 @@ async function main() {
     p.todayKrw = krw(p.todayRev);
     p.monthKrw = krw(p.monthRev);
     p.balanceKrw = krw(p.balance);
+    if (!p.last && was.last) p.last = was.last;
     if (ok && p.todayCount > 0 && !p.last) p.last = { date: today, title: `${p.todayCount}건` };
     if (ok) history[today] = { count: p.todayCount ?? null, krw: p.todayKrw, totalCount: p.totalCount ?? null, totalRev: p.totalRev ?? null };
     p.history = Object.fromEntries(Object.entries(history).filter(([d]) => d > kst(Date.now() - KEEP * 86400e3)).sort());
