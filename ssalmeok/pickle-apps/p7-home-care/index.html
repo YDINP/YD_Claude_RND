@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>교체 달력, 집 소모품 바꿀 날 챙기기</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#edf2f0;--card:#fff;--ink:#1d2421;--sub:#59635e;--line:#d3ddd9;--main:#1f6b52;--main-soft:#e3efe9;--late:#b23a22;--late-soft:#f9e7e2;--soon:#8a5a00;--soon-soft:#f8eed6}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px}
+h2{font-size:17px;margin:24px 0 8px}
+.sub{color:var(--sub)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.summary div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.summary b{display:block;font-size:26px;line-height:1.2}
+.summary .late b{color:var(--late)}
+.summary .soon b{color:var(--soon)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-size:18px;font-weight:700}
+.badge{flex:none;border-radius:999px;padding:2px 10px;font-weight:700;background:var(--main-soft);color:var(--main)}
+.badge.late{background:var(--late-soft);color:var(--late)}
+.badge.soon{background:var(--soon-soft);color:var(--soon)}
+.badge.none{background:#e5ebe9;color:var(--sub)}
+.meta{color:var(--sub);margin-top:2px}
+.row{display:flex;gap:8px;margin-top:10px}
+button,.filebtn{font:inherit;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+button.danger{color:var(--late)}
+.row .main{flex:1}
+.wide{width:100%;margin-top:8px}
+input,select,textarea{font:inherit;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px}
+label{display:block;font-weight:700;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet{position:fixed;inset:0;background:rgba(20,25,22,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet[hidden],.toast[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 28px}
+.panel header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.toast{position:fixed;left:12px;right:12px;bottom:14px;max-width:496px;margin:0 auto;background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:6}
+.toast button{flex:none;min-height:44px}
+.warn{background:var(--late-soft);color:var(--late);border-radius:10px;padding:10px 12px;margin-top:12px}
+.filebtn{display:flex;align-items:center;justify-content:center;font-weight:400}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+footer{margin-top:28px;font-size:14px;color:var(--sub)}
+ul{list-style:none}
+li{padding:4px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>교체 달력</h1>
+  <p class="sub" id="today"></p>
+  <p class="warn" id="warn" hidden></p>
+  <div class="summary">
+    <div class="late"><b id="cLate">0</b>밀림</div>
+    <div class="soon"><b id="cSoon">0</b>곧 할 것</div>
+    <div><b id="cNone">0</b>기록 필요</div>
+  </div>
+  <main id="list"></main>
+  <button class="main wide" id="addBtn">품목 추가</button>
+  <button class="wide" id="sumBtn">요약 글 복사 (피클에게 붙여 넣기)</button>
+  <button class="wide" id="backupBtn">내보내기 · 가져오기</button>
+  <footer>
+    참고용입니다. 기본 주기는 흔히 안내되는 교체·세척 주기를 바탕으로 2026년에 정한 값이며 공식 기준이 아닙니다.
+    제품 설명서나 관리 업체 안내가 있으면 그 주기로 바꿔 주세요. 기록은 이 기기에만 저장됩니다.
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <header><h2 id="sheetTitle" style="margin:0"></h2><button id="closeBtn">닫기</button></header>
+  <div id="sheetBody"></div>
+</div></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="undoBtn">되돌리기</button></div>
+
+<script>
+"use strict";
+const KEY = "pickle-home-care-v1";
+// [이름, 주기 숫자, 단위(d=일, m=개월), 도움말, 처음부터 보이기]
+const PRESETS = [
+  ["정수기 필터", 6, "m", "필터 종류마다 달라요. 관리 안내를 확인하세요.", true],
+  ["에어컨 필터 청소", 2, "w", "에어컨을 자주 켜는 철 기준이에요.", true],
+  ["보일러 점검", 12, "m", "추워지기 전 가을에 한 번이 좋아요.", true],
+  ["가습기 세척", 1, "w", "꼼꼼 세척 기준이에요. 물은 매일 갈아 주세요.", true],
+  ["칫솔 교체", 3, "m", "솔이 벌어지면 더 일찍 바꾸세요.", true],
+  ["베갯잇·이불 커버 세탁", 2, "w", "", true],
+  ["이불 세탁", 3, "m", "세탁 표시를 확인하세요.", false],
+  ["공기청정기 필터", 12, "m", "모델마다 차이가 커요.", false],
+  ["세탁기 통세척", 1, "m", "", false],
+  ["주방 수세미", 1, "m", "", false],
+  ["샤워기 필터", 2, "m", "색이 변하면 더 일찍 바꾸세요.", false],
+  ["주방 후드 필터 청소", 1, "m", "", false]
+];
+const UNIT = { d: "일", w: "주", m: "개월" };
+const MAX = { d: 999, w: 104, m: 60 };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const toUTC = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const fromUTC = t => new Date(t).toISOString().slice(0, 10);
+const validDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && fromUTC(toUTC(s)) === s;
+const daysBetween = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 86400000);
+const nice = s => { const d = new Date(toUTC(s)); const y = s.slice(0, 4) === todayStr().slice(0, 4) ? "" : s.slice(0, 4) + "년 "; return y + (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() + "일 (" + "일월화수목금토"[d.getUTCDay()] + ")"; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function nextDate(item) {
+  if (!item.log.length) return null;
+  const last = item.log[0];
+  if (item.unit !== "m") return fromUTC(toUTC(last) + item.every * (item.unit === "w" ? 7 : 1) * 86400000);
+  const [y, m, d] = last.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1 + item.every + 1, 0)).getUTCDate();
+  return fromUTC(Date.UTC(y, m - 1 + item.every, Math.min(d, end)));
+}
+function status(item) {
+  const next = nextDate(item);
+  if (!next) return { kind: "none", order: 0, badge: "기록 필요" };
+  const left = daysBetween(todayStr(), next);
+  const span = daysBetween(item.log[0], next);
+  const near = Math.min(7, Math.ceil(span / 4));
+  if (left < 0) return { kind: "late", next, order: left, badge: -left + "일 밀림" };
+  if (left <= near) return { kind: "soon", next, order: left, badge: left ? left + "일 남음" : "오늘" };
+  return { kind: "ok", next, order: left, badge: left + "일 남음" };
+}
+
+const fromPreset = p => ({ id: newId(), name: p[0], every: p[1], unit: p[2], note: p[3], log: [] });
+function clean(data) {
+  if (!data || !Array.isArray(data.items)) throw new Error("형식이 달라요");
+  const seen = new Set();
+  return { v: 1, items: data.items.slice(0, 200).map(x => {
+    if (!x || typeof x.name !== "string" || !x.name.trim() || !UNIT[x.unit]) throw new Error("품목 정보가 잘못됐어요");
+    const every = Math.floor(Number(x.every));
+    if (!(every >= 1 && every <= MAX[x.unit])) throw new Error("주기가 잘못됐어요");
+    let id = typeof x.id === "string" && /^[a-z0-9]{1,30}$/.test(x.id) ? x.id : newId();
+    if (seen.has(id)) id = newId();
+    seen.add(id);
+    const log = [...new Set((Array.isArray(x.log) ? x.log : []).filter(d => validDate(d) && d <= todayStr()))].sort().reverse().slice(0, 24);
+    return { id, name: x.name.trim().slice(0, 30), every, unit: x.unit, note: String(x.note || "").slice(0, 80), log };
+  }) };
+}
+
+let state, canStore = true;
+function warn(msg) { $("warn").textContent = msg; $("warn").hidden = false; }
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch (e) { canStore = false; warn("이 화면에서는 저장이 안 돼요. 닫기 전에 내보내기를 해 주세요."); }
+  if (raw !== null) {
+    try { return clean(JSON.parse(raw)); }
+    catch (e) {
+      try { localStorage.setItem(KEY + "-broken", raw); } catch (_) {}
+      warn("저장된 기록을 읽지 못해 새로 시작했어요. 원본은 따로 남겨 두었어요.");
+    }
+  }
+  return { v: 1, items: PRESETS.filter(p => p[4]).map(fromPreset) };
+}
+function save() {
+  if (canStore) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { warn("저장하지 못했어요. 내보내기로 기록을 옮겨 두세요."); }
+  }
+  render();
+}
+const cycleText = it => it.every + UNIT[it.unit] + "마다";
+
+function render() {
+  const t = todayStr();
+  $("today").textContent = "오늘은 " + nice(t);
+  const rows = state.items.map(it => ({ it, s: status(it) })).sort((a, b) => a.s.order - b.s.order);
+  const groups = [["late", "밀린 것"], ["soon", "곧 할 것"], ["none", "마지막 날짜를 알려 주세요"], ["ok", "아직 괜찮아요"]];
+  $("list").innerHTML = groups.map(([k, title]) => {
+    const list = rows.filter(r => r.s.kind === k);
+    if (!list.length) return "";
+    return "<h2>" + title + "</h2>" + list.map(({ it, s }) => {
+      const done = it.log[0] === t;
+      return '<article class="card" data-id="' + it.id + '"><div class="top"><span class="name">' + esc(it.name) +
+        '</span><span class="badge ' + s.kind + '">' + s.badge + '</span></div><p class="meta">' + cycleText(it) +
+        (s.next ? " · 다음 " + nice(s.next) : "") + '</p><div class="row"><button class="main" data-act="done"' +
+        (done ? " disabled style=\"opacity:.55\"" : "") + ">" + (done ? "오늘 했어요 ✓" : "오늘 교체함") +
+        '</button><button data-act="edit">날짜·주기</button></div></article>';
+    }).join("");
+  }).join("") || '<p class="sub" style="margin:24px 0">품목이 없어요. 아래에서 추가해 주세요.</p>';
+  $("cLate").textContent = rows.filter(r => r.s.kind === "late").length;
+  $("cSoon").textContent = rows.filter(r => r.s.kind === "soon").length;
+  $("cNone").textContent = rows.filter(r => r.s.kind === "none").length;
+}
+
+let undo = null, timer;
+function toast(msg, undoFn) {
+  undo = undoFn || null;
+  $("toastMsg").textContent = msg;
+  $("undoBtn").hidden = !undoFn;
+  $("toast").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $("toast").hidden = true; }, 6000);
+}
+$("undoBtn").onclick = () => { if (undo) undo(); $("toast").hidden = true; };
+
+function openSheet(title, html) { $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("sheet").hidden = false; $("closeBtn").focus(); }
+function closeSheet() { $("sheet").hidden = true; }
+$("closeBtn").onclick = closeSheet;
+$("sheet").onclick = e => { if (e.target === $("sheet")) closeSheet(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+// 두 번 눌러야 실행 (미니앱 안에서는 확인 창이 막힐 수 있어요)
+function twice(btn, label, fn) {
+  btn.onclick = () => { if (btn.dataset.armed) return fn(); btn.dataset.armed = "1"; btn.textContent = label; };
+}
+
+function formHTML(it) {
+  return '<label for="fName">품목 이름</label><input id="fName" maxlength="30" value="' + esc(it.name) + '">' +
+    '<label for="fEvery">교체 주기</label><div class="two"><input id="fEvery" type="number" inputmode="numeric" min="1" value="' + it.every + '">' +
+    '<select id="fUnit" aria-label="주기 단위">' + Object.keys(UNIT).map(u => '<option value="' + u + '"' + (u === it.unit ? " selected" : "") + ">" + UNIT[u] + "마다</option>").join("") + "</select></div>" +
+    '<label for="fLast">마지막으로 한 날</label><input id="fLast" type="date" max="' + todayStr() + '" value="' + (it.log[0] || "") + '">' +
+    '<p class="sub">기억이 안 나면 비워 두세요.</p><p class="warn" id="fErr" hidden></p>';
+}
+function readForm() {
+  const name = $("fName").value.trim(), every = Number($("fEvery").value), unit = $("fUnit").value, last = $("fLast").value;
+  const err = !name ? "품목 이름을 적어 주세요."
+    : !(Number.isInteger(every) && every >= 1 && every <= MAX[unit]) ? "주기는 1에서 " + MAX[unit] + " 사이로 적어 주세요."
+    : last && (!validDate(last) || last > todayStr()) ? "마지막 날짜는 오늘까지만 고를 수 있어요." : "";
+  if (err) { $("fErr").textContent = err; $("fErr").hidden = false; return null; }
+  return { name, every, unit, last };
+}
+
+function editSheet(it) {
+  openSheet(it.name, (it.note ? '<p class="sub">' + esc(it.note) + "</p>" : "") + formHTML(it) +
+    '<button class="main wide" id="fSave">저장</button>' +
+    "<h2>지난 기록</h2>" + (it.log.length ? "<ul>" + it.log.slice(0, 8).map(d => "<li>" + nice(d) + "</li>").join("") + "</ul>" : '<p class="sub">아직 없어요.</p>') +
+    '<button class="wide danger" id="fDel">이 품목 지우기</button>');
+  $("fSave").onclick = () => {
+    const f = readForm(); if (!f) return;
+    // 날짜 칸은 «가장 최근 기록»을 고치는 칸
+    const rest = it.log.slice(1);
+    const log = f.last === (it.log[0] || "") ? it.log
+      : f.last > (it.log[0] || "") ? [f.last, ...it.log]
+      : f.last ? [f.last, ...rest.filter(d => d < f.last)] : rest;
+    Object.assign(it, { name: f.name, every: f.every, unit: f.unit, log: log.slice(0, 24) });
+    closeSheet(); save(); toast("저장했어요");
+  };
+  twice($("fDel"), "한 번 더 누르면 지워져요", () => {
+    const at = state.items.indexOf(it);
+    state.items.splice(at, 1); closeSheet(); save();
+    toast(it.name + " 지움", () => { state.items.splice(at, 0, it); save(); });
+  });
+}
+
+function addSheet() {
+  const have = new Set(state.items.map(i => i.name));
+  const left = PRESETS.filter(p => !have.has(p[0]));
+  openSheet("품목 추가", (left.length ? '<div class="chips">' + left.map(p => '<button data-preset="' + PRESETS.indexOf(p) + '">+ ' + esc(p[0]) + "</button>").join("") + "</div>" : "") +
+    "<h2>직접 만들기</h2>" + formHTML({ name: "", every: 1, unit: "m", log: [] }) + '<button class="main wide" id="fSave">추가</button>');
+  $("sheetBody").querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+    const it = fromPreset(PRESETS[b.dataset.preset]);
+    state.items.push(it); save(); editSheet(it);
+  });
+  $("fSave").onclick = () => {
+    const f = readForm(); if (!f) return;
+    state.items.push({ id: newId(), name: f.name, every: f.every, unit: f.unit, note: "", log: f.last ? [f.last] : [] });
+    closeSheet(); save(); toast(f.name + " 추가했어요");
+  };
+}
+
+function summaryText() {
+  const lines = state.items.map(it => ({ it, s: status(it) })).sort((a, b) => a.s.order - b.s.order)
+    .map(({ it, s }) => "- " + it.name + " (" + cycleText(it) + "): " + (s.next ? "마지막 " + it.log[0] + ", 다음 " + s.next + ", " + s.badge : "기록 없음"));
+  return "집 소모품 교체 현황 (" + todayStr() + " 기준)\n" + lines.join("\n");
+}
+async function copy(text, box) {
+  try { await navigator.clipboard.writeText(text); toast("복사했어요"); }
+  catch (e) { box.focus(); box.select(); toast("글을 길게 눌러 복사해 주세요"); }
+}
+function summarySheet() {
+  openSheet("요약 글", '<textarea id="sText" readonly style="min-height:240px"></textarea><button class="main wide" id="sCopy">복사하기</button>');
+  $("sText").value = summaryText();
+  $("sCopy").onclick = () => copy($("sText").value, $("sText"));
+}
+
+function backupSheet() {
+  openSheet("내보내기 · 가져오기",
+    '<label for="oText">내보내기 (JSON)</label><textarea id="oText" readonly></textarea>' +
+    '<div class="two"><button class="wide" id="oCopy">복사</button><button class="wide" id="oFile">파일로 저장</button></div>' +
+    '<label for="iText">가져오기</label><textarea id="iText" placeholder="내보낸 글을 여기에 붙여 넣으세요"></textarea>' +
+    '<label class="filebtn">파일에서 불러오기<input id="iFile" type="file" accept=".json,application/json"></label>' +
+    '<p class="warn" id="iErr" hidden></p><button class="main wide" id="iGo">가져오기</button>');
+  $("oText").value = JSON.stringify(state);
+  $("oCopy").onclick = () => copy($("oText").value, $("oText"));
+  $("oFile").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([$("oText").value], { type: "application/json" }));
+    a.download = "교체달력-" + todayStr() + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const reset = () => { delete $("iGo").dataset.armed; $("iGo").textContent = "가져오기"; $("iErr").hidden = true; };
+  $("iText").oninput = reset;
+  $("iFile").onchange = async () => { const f = $("iFile").files[0]; if (f) { $("iText").value = await f.text(); reset(); } };
+  $("iGo").onclick = () => {
+    let data;
+    try { data = clean(JSON.parse($("iText").value)); }
+    catch (e) { $("iErr").textContent = "읽을 수 없는 글이에요. 내보낸 내용 전체를 붙여 넣어 주세요."; $("iErr").hidden = false; return; }
+    if (!$("iGo").dataset.armed) { $("iGo").dataset.armed = "1"; $("iGo").textContent = "지금 기록을 바꿔요. 한 번 더 누르기"; return; }
+    const before = state;
+    state = data; closeSheet(); save();
+    toast("가져왔어요", () => { state = before; save(); });
+  };
+}
+
+$("list").onclick = e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const it = state.items.find(i => i.id === btn.closest("[data-id]").dataset.id);
+  if (btn.dataset.act === "edit") return editSheet(it);
+  const before = it.log;
+  it.log = [todayStr(), ...before.filter(d => d !== todayStr())].slice(0, 24);
+  save();
+  toast(it.name + " · 다음 " + nice(nextDate(it)), () => { it.log = before; save(); });
+};
+$("addBtn").onclick = addSheet;
+$("sumBtn").onclick = summarySheet;
+$("backupBtn").onclick = backupSheet;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+
+state = load();
+render();
+</script>
+</body>
+</html>

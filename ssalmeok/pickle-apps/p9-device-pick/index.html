@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>충분 사양표, 노트북·태블릿 고르기 문답</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2321;--sub:#59625e;--line:#dcdad3;--accent:#12664f;--soft:#e6f0ec;--warn:#8a4b08;--warnbg:#fbf0dd;--bad:#a3271c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:520px;margin:0 auto;padding:16px 16px 92px}
+h1{font-size:22px;margin:4px 0 2px}
+h2{font-size:18px;margin:22px 0 8px}
+p{margin:6px 0}
+.sub{color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+button,select,textarea,.filebtn{font:inherit;color:inherit}
+button,.filebtn{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt small{display:block;font-size:16px;color:var(--sub)}
+.opt[aria-pressed=true]{border:2px solid var(--accent);background:var(--soft)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+dl{margin:0}
+.spec{padding:10px 0;border-bottom:1px solid var(--line)}
+.spec:last-child{border-bottom:0}
+.spec dt{color:var(--sub)}
+.spec dd{margin:0;font-weight:700}
+.spec dd span{display:block;font-weight:400;color:var(--sub)}
+.warn{background:var(--warnbg);border-color:#e8d3a8;color:var(--warn)}
+.check{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--accent)}
+label.f{display:block;margin:10px 0 0;color:var(--sub)}
+select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px}
+textarea{min-height:120px}
+.ok{color:var(--accent);font-weight:700}
+.no{color:var(--bad);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center}
+nav button{flex:1;max-width:130px;border:0;border-radius:0;min-height:60px;padding:6px 2px;color:var(--sub)}
+nav button[aria-current=page]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+footer{color:var(--sub);margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+.filebtn{display:block;text-align:center}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+</head>
+<body>
+<main>
+<div id="view"></div>
+<footer>
+<p>참고용. 2026년 12월 기준으로 정리한 일반 권장치이며, 실제 성능은 제품마다 다릅니다.</p>
+<p>공식 기준 참고: Microsoft Windows 11 최소 사양(RAM 4GB·저장장치 64GB), Copilot+ PC 요건(RAM 16GB·저장장치 256GB·NPU 40 TOPS 이상), Windows 10 지원 종료일(2025-10-14). 나머지 권장치는 용도별 어림 기준입니다.</p>
+</footer>
+</main>
+<nav>
+<button data-tab="quiz">문답</button>
+<button data-tab="result">사양표</button>
+<button data-tab="cand">후보 점검</button>
+<button data-tab="trap">함정 확인</button>
+</nav>
+<script>
+const KEY='pickle.devicepick.v1';
+const Q=[
+{id:'use',t:'가장 무거운 작업은 무엇인가요?',o:[['light','인터넷·문서·영상 보기'],['study','강의·필기·과제'],['photo','사진 보정·디자인'],['dev','코딩·데이터 작업'],['video','영상 편집'],['game','3D 작업·고사양 게임']]},
+{id:'os',t:'꼭 써야 하는 프로그램이 있나요?',o:[['win','윈도우 전용이 있다','회사·학교·관공서 전용 프로그램'],['mac','맥을 쓰고 싶다'],['any','웹과 앱이면 된다'],['unk','잘 모르겠다']]},
+{id:'input',t:'주로 어떻게 쓰나요?',o:[['type','타자를 많이 친다'],['pen','펜으로 필기·그림'],['watch','주로 보고 넘긴다'],['both','타자도 필기도']]},
+{id:'carry',t:'얼마나 들고 다니나요?',o:[['daily','거의 매일'],['some','일주일에 한두 번'],['desk','거의 책상에 둔다']]},
+{id:'screen',t:'원하는 화면 크기는?',o:[['s','작고 가벼운 게 좋다'],['m','중간이면 된다'],['l','창 여러 개, 큰 화면'],['unk','잘 모르겠다']]},
+{id:'batt',t:'콘센트 없이 얼마나 써야 하나요?',o:[['long','하루 종일'],['half','반나절'],['plug','대부분 꽂아 쓴다']]},
+{id:'files',t:'기기에 저장할 파일은 얼마나 되나요?',o:[['few','거의 클라우드에 둔다'],['mid','사진·자료가 꽤 있다'],['many','영상·게임 등 아주 많다']]},
+{id:'budget',t:'예산은 어느 정도인가요?',o:[['b1','60만 원 이하'],['b2','60만 ~ 120만 원'],['b3','120만 ~ 200만 원'],['b4','200만 원 넘어도 된다']]}
+];
+const RAM=[8,16,32,64],SSD=[128,256,512,1024,2048];
+const CPU=['보급형','중급','상급'];
+const F=[
+{id:'cpu',t:'CPU 등급',o:CPU.map((n,i)=>[i,n])},
+{id:'ram',t:'RAM',o:[4,6,8,12,16,24,32,64].map(n=>[n,n+'GB'])},
+{id:'ssd',t:'저장장치',o:[64,128,256,512,1024,2048].map(n=>[n,gb(n)])},
+{id:'kg',t:'본체 무게',o:[[0.6,'0.6kg 이하'],[1,'0.6 ~ 1.0kg'],[1.3,'1.0 ~ 1.3kg'],[1.6,'1.3 ~ 1.6kg'],[2,'1.6 ~ 2.0kg'],[3,'2.0kg 넘음']]},
+{id:'nit',t:'화면 밝기',o:[[250,'250니트'],[300,'300니트'],[400,'400니트'],[500,'500니트 이상']]}
+];
+const TRAPS=[
+['RAM은 나중에 못 늘리는 기기가 많다','온보드·통합 메모리인지 확인. 태블릿은 모두 늘릴 수 없습니다.'],
+['저장장치 표기 용량을 다 쓸 수 없다','운영체제와 기본 앱이 상당 부분을 차지합니다.'],
+['eMMC 저장장치는 느리다','노트북이라면 «SSD(NVMe)»라고 적힌 것을 고르세요.'],
+['CPU 이름만 보고 고르지 않기','같은 «5·7» 등급도 세대와 저전력/고성능 구분에 따라 차이가 큽니다.'],
+['FHD 미만·250니트 화면','해상도 1920×1080 이상, 밝기 300니트 이상인지 확인하세요.'],
+['운영체제 미포함(FreeDOS) 모델','윈도우를 따로 사서 설치해야 합니다.'],
+['윈도우 10 중고 제품','2025년 10월에 지원이 끝났습니다. 윈도우 11 지원 여부를 확인하세요.'],
+['ARM 칩 윈도우 노트북','일부 보안·은행·주변기기 프로그램이 안 돌 수 있습니다.'],
+['USB-C 모양만 같고 기능이 다르다','충전(PD)과 화면 출력을 지원하는지 확인하세요.'],
+['태블릿 펜·키보드는 별매인 경우가 많다','본체와 부속품을 합친 금액으로 예산을 잡으세요.'],
+['배터리 «최대 시간»은 실사용보다 길다','영상 반복 재생 기준인 경우가 많으니 더 짧게 잡으세요.'],
+['행사 모델의 낮은 사양','같은 이름이라도 RAM·화면이 다른 판이 있습니다. 상세 사양표를 대조하세요.']
+];
+const LETTERS=['A','B','C'];
+
+function gb(n){return n>=1024?(n/1024)+'TB':n+'GB'}
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k.startsWith('on'))e[k]=attrs[k];else if(k in e&&k!=='list')e[k]=attrs[k];else e.setAttribute(k,attrs[k])}e.append(...kids.filter(x=>x!=null&&x!==false));return e}
+
+function clean(d){
+  const s={v:1,answers:{},traps:[],cands:[],tab:'quiz',step:0};
+  if(!d||typeof d!=='object')return s;
+  for(const q of Q){const a=d.answers&&d.answers[q.id];if(q.o.some(o=>o[0]===a))s.answers[q.id]=a}
+  if(Array.isArray(d.traps))s.traps=[...new Set(d.traps)].filter(i=>Number.isInteger(i)&&i>=0&&i<TRAPS.length);
+  if(Array.isArray(d.cands))s.cands=d.cands.slice(0,3).map(c=>{const r={};for(const f of F){const v=c&&c[f.id];r[f.id]=f.o.some(o=>o[0]===v)?v:null}return r});
+  if(['quiz','result','cand','trap'].includes(d.tab))s.tab=d.tab;
+  if(Number.isInteger(d.step)&&d.step>=0&&d.step<Q.length)s.step=d.step;
+  return s;
+}
+let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch{S=clean()}
+let saveFailed=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch{saveFailed=true}}
+const done=()=>Q.every(q=>S.answers[q.id]);
+
+function recommend(a){
+  const heavy=a.use==='video'||a.use==='game';
+  const mid=a.use==='photo'||a.use==='dev';
+  let dev='laptop';
+  if(!heavy&&!mid&&a.os!=='win'){
+    if(a.input==='watch'||a.input==='pen')dev='tablet';
+  }
+  const pen=a.input==='pen'||a.input==='both';
+  if(dev==='laptop'&&pen&&a.os!=='mac'&&!heavy)dev='twoin1';
+  const tab=dev==='tablet';
+  const why=[],warn=[];
+  const cpu=heavy?2:mid?1:(tab||a.use==='study'||a.budget!=='b1')?1:0;
+  let ram=tab?(a.use==='study'?8:6):16;
+  if(!tab&&heavy)ram=32;
+  if(!tab&&a.use==='dev'&&(a.budget==='b3'||a.budget==='b4'))ram=32;
+  let ssd=tab?128:256;
+  if(a.files==='mid')ssd=tab?256:512;
+  if(a.files==='many')ssd=tab?512:1024;
+  if(!tab&&(mid||heavy))ssd=Math.max(ssd,512);
+  if(!tab&&a.use==='video')ssd=Math.max(ssd,1024);
+
+  let size,kg;
+  if(tab){size=a.screen==='s'?'8 ~ 9인치':a.screen==='l'?'12.4 ~ 13인치':'10 ~ 11인치';kg=a.screen==='l'?1:0.6}
+  else{size=a.screen==='s'?'13인치대':a.screen==='l'?'15 ~ 16인치':'14인치';
+    kg=a.carry==='daily'?1.3:a.carry==='some'?1.6:3;
+    if(a.screen==='l'&&a.carry==='daily')kg=1.6;
+    if(heavy)kg=a.carry==='daily'?2:3}
+  const nit=(a.use==='photo'||a.use==='video'||(tab&&a.carry==='daily'))?400:300;
+  const res=tab?'가로 1920 이상 급':'1920×1200 이상 권장, 최소 1920×1080';
+  const color=(a.use==='photo'||a.use==='video')?', 색 영역 sRGB 100% 이상':'';
+  const gpu=tab?null:heavy?'별도(외장) 그래픽 권장':'내장 그래픽이면 충분';
+  const batt=a.batt==='long'?(tab?'영상 재생 표기 10시간 이상':'배터리 60Wh 이상 또는 실사용 후기 10시간 이상'):a.batt==='half'?(tab?'영상 재생 표기 8시간 이상':'배터리 50Wh 이상'):'배터리는 우선순위 낮음';
+  const cpuEx=tab?['입문형 태블릿 칩','중급 이상 태블릿 칩','최상위 태블릿 칩']:
+    ['Core 3 · Ryzen 3급','Core Ultra 5 · Ryzen 5(AI 5) · 맥 기본형 M칩급','Core Ultra 7·9 H/HX · Ryzen 7·9 · 맥 Pro급 M칩'];
+  const os=tab?'태블릿 운영체제(필요한 앱 지원 확인)':a.os==='win'?'윈도우 11 (x86: 인텔·AMD 칩이 안전)':a.os==='mac'?'macOS':'윈도우 11 또는 macOS';
+
+  if(dev==='tablet')why.push('보기·필기 위주이고 전용 프로그램이 없어 태블릿으로 충분합니다.');
+  if(dev==='twoin1')why.push('펜을 쓰면서 노트북도 필요해 펜이 되는 2-in-1이 맞습니다.');
+  if(dev==='laptop')why.push(heavy||mid?'작업이 무거워 노트북이 맞습니다.':'타자나 전용 프로그램 때문에 노트북이 편합니다.');
+  if(!tab)why.push(ram===32?'무거운 작업은 RAM이 모자라면 바로 느려집니다.':'2026년에는 16GB가 무난한 시작점입니다.');
+
+  if(heavy&&(a.budget==='b1'||a.budget==='b2'))warn.push('이 예산으로는 영상 편집·3D 작업 사양이 빠듯합니다. 예산을 올리거나 작업 규모를 줄이는 쪽을 먼저 정하세요.');
+  if(mid&&a.budget==='b1')warn.push('60만 원 이하에서는 권장 사양을 새 제품으로 맞추기 어려울 수 있습니다. 중고·전시품은 보증을 확인하세요.');
+  if(heavy&&a.batt==='long')warn.push('고성능 작업과 긴 배터리는 함께 얻기 어렵습니다. 무거운 작업은 전원을 꽂고 한다고 생각하세요.');
+  if(heavy&&a.carry==='daily')warn.push('고성능 노트북은 충전기까지 합치면 꽤 무겁습니다.');
+  if(a.os==='mac'&&a.use==='game')warn.push('맥에서 안 돌아가는 게임·3D 도구가 있습니다. 쓸 프로그램의 지원 여부를 먼저 확인하세요.');
+  if(a.os==='win'&&a.input==='watch'&&!heavy&&!mid)warn.push('보기만 한다면 태블릿이 편하지만, 윈도우 전용 프로그램 때문에 노트북을 골랐습니다.');
+  if(a.os==='unk')warn.push('학교·회사에서 요구하는 프로그램이 있는지 사기 전에 확인하세요.');
+  if(a.os==='mac'&&dev==='laptop'&&(a.input==='pen'||a.input==='both'))warn.push('맥 노트북은 화면에 펜을 쓸 수 없습니다. 필기가 중요하면 태블릿을 함께 생각하세요.');
+
+  if(dev==='laptop'&&pen&&heavy&&a.os!=='mac')warn.push('고성능 노트북 중에는 화면에 펜을 쓰는 모델이 드뭅니다. 필기가 중요하면 태블릿을 함께 생각하세요.');
+
+  const rows=[
+    ['기기 종류',{laptop:'노트북',tablet:'태블릿',twoin1:'펜 지원 2-in-1 노트북'}[dev]],
+    ['CPU 등급',CPU[cpu]+' 이상',cpuEx[cpu]],
+    ['RAM',ram+'GB 이상',tab?'나중에 늘릴 수 없습니다':ram===16&&a.budget!=='b1'?'오래 쓸 거면 24 ~ 32GB도 좋습니다':''],
+    ['저장장치',gb(ssd)+' 이상',tab?'':'SSD(NVMe)'],
+    ['화면',size,res+', '+nit+'니트 이상'+color],
+    ['무게',kg>=3?'제한 없음':kg+'kg 이하',tab?'본체만. 키보드·펜은 따로':'충전기 무게는 따로 확인'],
+    ['배터리',batt],
+    gpu&&['그래픽',gpu],
+    ['운영체제',os],
+    ['단자·기타',tab?'USB-C, 펜 지원 여부':'USB-C 충전·화면 출력, USB-A 1개 이상이면 편함, Wi-Fi 6 이상']
+  ].filter(Boolean);
+  return {dev,cpu,ram,ssd,kg,nit,rows,why,warn};
+}
+
+function check(c,r){
+  const t=[['cpu',v=>v>=r.cpu],['ram',v=>v>=r.ram],['ssd',v=>v>=r.ssd],['kg',v=>r.kg>=3||v<=r.kg],['nit',v=>v>=r.nit]];
+  const bad=[],blank=[];
+  for(const [id,ok] of t){const name=F.find(f=>f.id===id).t;if(c[id]===null)blank.push(name);else if(!ok(c[id]))bad.push(name)}
+  return {bad,blank};
+}
+
+function go(tab){S.tab=tab;save();render();scrollTo(0,0)}
+function needQuiz(){return el('div',{className:'card'},el('p',{},'문답 8개를 먼저 끝내면 볼 수 있습니다.'),el('button',{className:'primary',onclick:()=>go('quiz')},'문답 하러 가기'))}
+
+const VIEWS={
+quiz(v){
+  const q=Q[S.step],cur=S.answers[q.id];
+  v.append(el('h1',{},'충분 사양표'),el('p',{className:'sub'},'문답 8개로 «이 정도면 충분»한 사양을 알려드려요.'),
+    el('div',{className:'bar'},el('i',{style:'width:'+((S.step+1)/Q.length*100)+'%'})),
+    el('h2',{},(S.step+1)+' / '+Q.length+'. '+q.t),
+    ...q.o.map(([val,label,hint])=>el('button',{className:'opt',ariaPressed:String(cur===val),onclick:()=>{
+      S.answers[q.id]=val;
+      if(S.step<Q.length-1)S.step++;else if(done())S.tab='result';else S.step=Q.findIndex(x=>!S.answers[x.id]);
+      save();render();scrollTo(0,0)}},label,hint&&el('small',{},hint))),
+    el('div',{className:'row'},
+      el('button',{disabled:S.step===0,onclick:()=>{S.step--;save();render()}},'이전'),
+      el('button',{disabled:!cur||S.step===Q.length-1,onclick:()=>{S.step++;save();render()}},'다음')));
+},
+result(v){
+  v.append(el('h1',{},'내 충분 사양표'));
+  if(!done()){v.append(needQuiz());return}
+  const r=recommend(S.answers);
+  v.append(el('div',{className:'card'},el('dl',{},...r.rows.map(([k,val,note])=>el('div',{className:'spec'},el('dt',{},k),el('dd',{},val,note&&el('span',{},note)))))),
+    ...(r.warn.length?[el('h2',{},'미리 알아둘 점'),...r.warn.map(w=>el('div',{className:'card warn'},w))]:[]),
+    el('h2',{},'이렇게 고른 까닭'),el('div',{className:'card'},...r.why.map(w=>el('p',{},w))),
+    el('div',{className:'row'},el('button',{className:'primary',onclick:()=>go('cand')},'후보 점검하기'),el('button',{onclick:()=>{S.step=0;go('quiz')}},'답 고치기')));
+  const box=el('textarea',{readOnly:true,hidden:true});
+  box.setAttribute('aria-label','사양표 글');
+  const msg=el('p',{className:'sub',role:'status'});
+  v.append(el('div',{className:'row',style:'margin-top:8px'},el('button',{onclick:async()=>{
+    box.value='[충분 사양표]\n'+r.rows.map(([k,val])=>k+': '+val).join('\n');
+    try{await navigator.clipboard.writeText(box.value);msg.textContent='복사했습니다.'}catch{box.hidden=false;box.select();msg.textContent='아래 글을 길게 눌러 복사하세요.'}
+  }},'사양표 글로 복사')),msg,box);
+},
+cand(v){
+  v.append(el('h1',{},'후보 점검'),el('p',{className:'sub'},'상품 설명에 적힌 사양을 골라 넣으면 내 기준과 비교합니다. 3개까지.'));
+  if(!done()){v.append(needQuiz());return}
+  const r=recommend(S.answers);
+  S.cands.forEach((c,i)=>{
+    const {bad,blank}=check(c,r);
+    const verdict=bad.length?el('p',{className:'no'},'기준 미달: '+bad.join(', ')):blank.length?el('p',{className:'sub'},'아직 안 고른 항목: '+blank.join(', ')):el('p',{className:'ok'},'다섯 항목 모두 기준 충족');
+    v.append(el('div',{className:'card'},el('h2',{style:'margin-top:0'},'후보 '+LETTERS[i]),
+      ...F.map(f=>{
+        const s=el('select',{id:f.id+i,onchange:e=>{c[f.id]=e.target.value===''?null:Number(e.target.value);save();render()}},el('option',{value:''},'고르기'),...f.o.map(([val,label])=>el('option',{value:String(val)},label)));
+        s.value=c[f.id]===null?'':String(c[f.id]);
+        return el('div',{},el('label',{className:'f',htmlFor:f.id+i},f.t),s)}),
+      el('p',{className:'sub'},'CPU 등급은 사양표의 예시 이름을 보고 고르세요.'),
+      verdict,
+      el('button',{onclick:()=>{S.cands.splice(i,1);save();render()}},'후보 '+LETTERS[i]+' 지우기')));
+  });
+  v.append(el('button',{className:'primary opt',disabled:S.cands.length>=3,onclick:()=>{S.cands.push({cpu:null,ram:null,ssd:null,kg:null,nit:null});save();render()}},S.cands.length>=3?'후보는 3개까지입니다':'후보 추가'));
+},
+trap(v){
+  v.append(el('h1',{},'사기 전 함정 확인'),el('p',{className:'sub'},'확인한 것 '+S.traps.length+' / '+TRAPS.length),
+    el('div',{className:'card'},...TRAPS.map(([t,d],i)=>el('label',{className:'check'},
+      el('input',{type:'checkbox',checked:S.traps.includes(i),onchange:e=>{S.traps=e.target.checked?[...S.traps,i]:S.traps.filter(x=>x!==i);save();render()}}),
+      el('span',{},el('strong',{},t),el('br'),el('span',{className:'sub'},d))))));
+  backup(v);
+}};
+
+function backup(v){
+  const box=el('textarea',{placeholder:'내보낸 JSON이 여기에 나옵니다. 가져올 때는 여기에 붙여 넣으세요.'});
+  box.setAttribute('aria-label','백업 JSON');
+  const msg=el('p',{role:'status',className:'sub'});
+  const load=text=>{
+    let d;try{d=JSON.parse(text)}catch{d=null}
+    if(!d||d.v!==1){msg.textContent='이 앱에서 내보낸 JSON이 아닙니다.';return}
+    S=clean(d);S.tab='result';save();render();scrollTo(0,0)};
+  let armed=false;
+  v.append(el('h2',{},'내보내기·가져오기'),el('div',{className:'card'},
+    el('div',{className:'row'},
+      el('button',{onclick:()=>{
+        box.value=JSON.stringify(S);
+        const a=el('a',{href:URL.createObjectURL(new Blob([box.value],{type:'application/json'})),download:'device-pick.json'});
+        document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+        msg.textContent='파일로 저장합니다. 파일이 안 생기면 아래 글을 복사해 두세요.'}},'내보내기'),
+      el('button',{onclick:()=>load(box.value)},'가져오기')),
+    el('label',{className:'filebtn',style:'margin:8px 0'},'JSON 파일에서 가져오기',el('input',{type:'file',accept:'.json,application/json',onchange:async e=>{const f=e.target.files[0];if(f)load(await f.text())}})),
+    box,msg,
+    el('button',{className:'opt',onclick:e=>{if(!armed){armed=true;e.target.textContent='한 번 더 누르면 모두 지웁니다';return}S=clean();save();render();scrollTo(0,0)}},'처음부터 다시')));
+}
+
+function render(){
+  const v=document.getElementById('view');v.replaceChildren();
+  VIEWS[S.tab](v);
+  if(saveFailed)v.prepend(el('div',{className:'card warn'},'이 화면에서는 저장이 안 됩니다. 내보내기로 보관하세요.'));
+  for(const b of document.querySelectorAll('nav button'))b.ariaCurrent=b.dataset.tab===S.tab?'page':null;
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>go(b.dataset.tab);
+render();
+</script>
+</body>
+</html>

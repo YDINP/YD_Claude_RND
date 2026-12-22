@@ -40,6 +40,7 @@ h1{font-size:22px;letter-spacing:-.02em;margin:0;font-weight:760}
 .stamp{color:var(--ink3);font-size:13px;margin-top:2px}
 .theme{font:inherit;font-size:13px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
 .theme:hover{color:var(--ink);border-color:var(--ink3)}
+a.theme{text-decoration:none;display:inline-block}
 h2{font-size:15px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
 h2 small{font-weight:500;color:var(--ink3);font-size:13px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -221,8 +222,128 @@ def parse_timeline(now):
     return out
 
 
+BLOG_CSS = """
+.blogs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.blog{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;min-width:0}
+.blog.fail{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.blog .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.blog .name{font-weight:700;font-size:16px;color:var(--ink);text-decoration:none}.blog .name:hover{text-decoration:underline}
+.blog .kind{font-size:12px;color:var(--ink3);white-space:nowrap}
+.blog .nums{display:flex;align-items:baseline;gap:12px;margin:8px 0 2px;flex-wrap:wrap}
+.blog .big{font-size:42px;font-weight:760;letter-spacing:-.03em;line-height:1.1}
+.blog .sub{font-size:13px;color:var(--ink2)}
+.blog .days{height:74px;padding:10px 0 0;gap:5px}.blog .day .amt{font-size:11px;margin-bottom:2px}.blog .day .bar{max-width:28px}
+.blog .daylabels{gap:5px;padding:4px 0 8px}.blog .daylabels span{font-size:11px}
+.blog h3{font-size:12.5px;color:var(--ink3);font-weight:600;margin:8px 0 2px}
+.blog ol{list-style:none;margin:0;padding:0}
+.blog li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.blog li a{color:var(--ink);text-decoration:none}.blog li a:hover{text-decoration:underline}
+.blog li b{white-space:nowrap}
+.blog .err{font-size:12.5px;color:var(--bad);margin-top:8px}
+.blog .note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.total{padding:18px 22px}.total .v{font-size:52px;font-weight:760;letter-spacing:-.03em;line-height:1.15}
+.total .d{font-size:13.5px;color:var(--ink2)}
+.trend th,.trend td{text-align:right;white-space:nowrap}.trend th:first-child,.trend td:first-child{text-align:left}
+@media (max-width:980px){.blogs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.blogs{grid-template-columns:minmax(0,1fr)}}
+"""
+
+
+def arrow(cur, prev):
+    if cur is None or prev is None:
+        return "<span class='flat'>비교 없음</span>"
+    d = cur - prev
+    if not d:
+        return "<span class='flat'>어제와 같음</span>"
+    return f"<span class='{'up' if d > 0 else 'down'}'>{'↑' if d > 0 else '↓'}{abs(d):,}</span>"
+
+
+def build_blogs(now):
+    data = json.loads(read(os.path.join(ROOT, "blog-stats.json")) or "{}")
+    blogs = data.get("blogs", [])
+    today = now.strftime("%Y-%m-%d")
+    fresh = data.get("date") == today
+    esc = lambda v: html.escape(str(v))
+    num = lambda v: "—" if v is None else f"{v:,}"
+    stamp = datetime.fromisoformat(data["updated"].replace("Z", "+00:00")).astimezone().strftime("%m월 %d일 %H:%M") if data.get("updated") else "없음"
+    days = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13, -1, -1)]
+    failed = [b for b in blogs if b.get("error")]
+
+    h = []
+    a = h.append
+    a("<!DOCTYPE html><html lang='ko' data-theme='dark'><head><meta charset='utf-8'><meta http-equiv='refresh' content='60'>"
+      "<meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark light'>"
+      f"<title>블로그 통계</title><style>{CSS}{BLOG_CSS}</style>{THEME_JS}</head><body><main>")
+    a(f"<header><div><h1>블로그 통계</h1><div class='stamp'>마지막 수집 {stamp} · 1시간마다 (07~24시)"
+      + (" · <span class='down'>오늘 수집 전</span>" if blogs and not fresh else "")
+      + (f" · <span class='down'>실패 {esc(', '.join(b['name'] for b in failed))}</span>" if failed else "")
+      + "</div></div><span class='nav'><a class='theme' href='index.html'>현황판으로</a> "
+        "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header>")
+
+    val = lambda b, k: b.get(k) if fresh else None
+    total = sum(val(b, "today") or 0 for b in blogs)
+    # 오늘 값이 덜 모인 블로그(뭉게)는 증감 비교에서 뺀다
+    cmp_ = [b for b in blogs if not b.get("partial") and val(b, "today") is not None and val(b, "yesterday") is not None]
+    partial = [b["name"] for b in blogs if b.get("partial")]
+    note = f" · 증감 비교에서 제외(오늘 값 집계 중): {', '.join(partial)}" if partial else ""
+    ytotal = sum(b["history"].get(days[-2]) or 0 for b in blogs)
+    a(f"<div class='panel total'><div class='d'>오늘 전체 방문자</div><div class='v'>{total:,}<span style='font-size:18px'> 명</span></div>"
+      f"<div class='d'>어제 대비 {arrow(sum(b['today'] for b in cmp_), sum(b['yesterday'] for b in cmp_)) if cmp_ else arrow(None, None)}"
+      f" · 어제 하루 합계 {ytotal:,}명{esc(note)}</div></div>")
+
+    a("<h2>블로그별</h2><div class='blogs'>")
+    for b in blogs:
+        t, y = val(b, "today"), b["history"].get(days[-2])
+        cum = f" · 누적 {b['total']:,}" if b.get("total") is not None else ""
+        views = f" · 오늘 조회 {b['views']:,}" if fresh and b.get("views") is not None else ""
+        a(f"<article class='blog{' fail' if b.get('error') else ''}'><div class='top'><a class='name' href='{esc(b['url'])}' target='_blank' rel='noopener'>{esc(b['name'])}</a>"
+          f"<span class='kind'>{esc(b['kind'])}</span></div>"
+          f"<div class='nums'><span class='big'>{num(t)}</span><span class='sub'>오늘 방문자 · "
+          + ("집계 중" if b.get("partial") else arrow(t, y)) + f"</span></div><div class='sub'>어제 {num(y)}{views}{cum}</div>")
+        week = days[-7:]
+        mx = max([b["history"].get(d) or 0 for d in week] + [1])
+        a("<div class='days'>")
+        for d in week:
+            v = b["history"].get(d)
+            a(f"<div class='day{' today' if d == today else ''}'><div class='amt'>{num(v)}</div><div class='bar' style='height:{max(3, (v or 0) / mx * 70):.0f}%'></div></div>")
+        a("</div><div class='daylabels'>" + "".join(f"<span class='{'today' if d == today else ''}'>{'오늘' if d == today else int(d[8:])}</span>" for d in week) + "</div>")
+        top = b.get("top") or []
+        label = "오늘" if b.get("topDay") == "today" and fresh else ("어제" if fresh else "지난")
+        a(f"<h3>{label} 조회수 상위 글</h3>")
+        if top:
+            a("<ol>" + "".join(f"<li><a href='{esc(p['url'])}' target='_blank' rel='noopener'>{i}. {esc(p['title'])}</a><b>{p['views']:,}회</b></li>"
+                               for i, p in enumerate(top, 1)) + "</ol>")
+        else:
+            a("<div class='sub'>아직 조회된 글 없음</div>")
+        if b.get("note"):
+            a(f"<div class='note'>{esc(b['note'])}</div>")
+        if b.get("error"):
+            a(f"<div class='err'>수집 실패: {esc(b['error'])}</div>")
+        a("</article>")
+    if not blogs:
+        a("<div class='blog'>수집 기록 없음 · node ssalmeok/dashboard/blog-stats.mjs</div>")
+    a("</div>")
+
+    a("<h2>14일 추이 <small>방문자 · — 는 기록 없음</small></h2><div class='panel' style='overflow-x:auto'><table class='trend'><tr><th>날짜</th>"
+      + "".join(f"<th>{esc(b['name'])}</th>" for b in blogs) + "<th>합계</th></tr>")
+    for d in reversed(days):
+        vals = [b["history"].get(d) for b in blogs]
+        known = [v for v in vals if v is not None]
+        a(f"<tr><td>{'오늘' if d == today else d[5:].replace('-', '/')}</td>" + "".join(f"<td>{num(v)}</td>" for v in vals)
+          + f"<td><b>{num(sum(known) if known else None)}</b></td></tr>")
+    a("</table></div></main></body></html>")
+    path = os.path.join(ROOT, "blogs.html")
+    with open(path + ".tmp", "w", encoding="utf-8", newline="") as f:
+        f.write("".join(h))
+    os.replace(path + ".tmp", path)
+
+
 def build():
     now = datetime.now()
+    try:
+        build_blogs(now)
+    except Exception as e:
+        print("blogs.html error", e, flush=True)
     today = now.strftime("%Y-%m-%d")
     yest = (now - timedelta(days=1)).strftime("%Y-%m-%d")
     t = json.loads(read(os.path.join(ROOT, "targets.json")) or "{}")
@@ -277,7 +398,8 @@ def build():
       f"<title>쌀먹 현황판</title><style>{CSS}</style>{THEME_JS}</head><body><main>")
 
     a(f"<header><div><h1>쌀먹 현황판</h1><div class='stamp'>{now:%m월 %d일 %H:%M} 기준 · 1분마다 새로고침 · 수치 {html.escape(t.get('updated', ''))} 확인</div></div>"
-      "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></header>")
+      "<span class='nav'><a class='theme' href='blogs.html'>블로그 통계</a> "
+      "<button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header>")
 
     # KPI strip
     a("<section class='kpis' aria-label='핵심 숫자'>")

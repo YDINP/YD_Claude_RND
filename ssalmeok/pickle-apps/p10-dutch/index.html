@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>모임 정산기</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#1d2420;--sub:#66706a;--line:#e1e5e2;--accent:#17694a;--soft:#e8f2ed;--warn:#b3401f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif;padding-bottom:88px}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+header{padding:18px 2px 10px}
+h1{font-size:22px}
+h2{font-size:17px;margin-bottom:10px}
+.sub{color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:48px;border:1px solid #cbd2cd;border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:120px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{min-height:46px;min-width:44px;border:1px solid #cbd2cd;background:#fff;border-radius:10px;padding:0 14px;cursor:pointer}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.full{width:100%}
+.danger{color:var(--warn)}
+label{display:block;margin:10px 0 4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.chip[aria-pressed="false"]{color:var(--sub);text-decoration:line-through}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.fix{flex:0 0 auto}
+ul{list-style:none}
+li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li>div{min-width:0;overflow-wrap:anywhere}
+.money{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.plus{color:var(--accent)}.minus{color:var(--warn)}
+.send{font-size:18px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.total b{font-size:24px;font-variant-numeric:tabular-nums}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+nav button{flex:1;border:0;min-height:52px;color:var(--sub)}
+nav button[aria-selected="true"]{background:var(--soft);color:var(--accent);font-weight:700}
+footer{color:var(--sub);font-size:16px;padding:4px 2px 12px}
+#toast{position:fixed;left:14px;right:14px;bottom:86px;max-width:492px;margin:auto;background:#1d2420;color:#fff;border-radius:10px;padding:12px 14px;display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>모임 정산기</h1><p class="sub" id="meta"></p></header>
+
+<main id="v-spend">
+  <section class="card">
+    <h2>함께한 사람</h2>
+    <div class="chips" id="members"></div>
+    <p class="sub" style="margin-top:8px">눌러서 별명을 바꾸거나 뺄 수 있어요. 실명 대신 별명을 써 주세요.</p>
+    <div id="memberEdit" hidden>
+      <label for="nick">별명 (6글자까지)</label>
+      <input id="nick" maxlength="6" autocomplete="off">
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="nickSave">바꾸기</button>
+        <button class="danger" id="memberDel">빼기</button>
+        <button id="nickCancel">닫기</button>
+      </div>
+    </div>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <h2 id="formTitle">지출 추가</h2>
+    <label for="what">어디에 썼나요</label>
+    <input id="what" maxlength="20" placeholder="예: 저녁 고기" autocomplete="off">
+    <label for="amount">금액 (원)</label>
+    <input id="amount" inputmode="numeric" placeholder="0" autocomplete="off">
+    <label for="payer">낸 사람</label>
+    <select id="payer"></select>
+    <label>같이 나눌 사람 <span class="sub">(빠진 사람은 눌러서 빼기)</span></label>
+    <div class="chips" id="parts"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" type="submit" id="submit">추가하기</button>
+      <button class="fix" type="button" id="editCancel" hidden>취소</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>지출 내역</h2>
+    <ul id="items"></ul>
+    <button class="full" id="sample" hidden>예시로 먼저 보기</button>
+  </section>
+</main>
+
+<main id="v-result" hidden>
+  <section class="card">
+    <div class="total"><span>모두 쓴 돈</span><b id="total"></b></div>
+  </section>
+  <section class="card">
+    <h2 id="sendTitle">보낼 돈</h2>
+    <ul id="transfers"></ul>
+    <label for="unit">송금 단위</label>
+    <select id="unit">
+      <option value="1">1원 단위</option><option value="10">10원 단위</option>
+      <option value="100">100원 단위</option><option value="1000">1,000원 단위</option>
+    </select>
+    <p class="sub" id="unitNote" style="margin-top:6px"></p>
+    <button class="primary full" id="copy" style="margin-top:12px">정산 결과 복사</button>
+    <textarea id="copyBox" readonly hidden style="margin-top:8px" aria-label="정산 결과 글"></textarea>
+  </section>
+  <section class="card">
+    <h2>사람별 계산</h2>
+    <ul id="balances"></ul>
+  </section>
+</main>
+
+<main id="v-manage" hidden>
+  <section class="card">
+    <h2>모임</h2>
+    <label for="pick">보고 있는 모임</label>
+    <select id="pick"></select>
+    <label for="title">모임 제목</label>
+    <input id="title" maxlength="20" autocomplete="off">
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="newMeet">새 모임</button>
+      <button class="danger" id="delMeet">이 모임 지우기</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>백업</h2>
+    <p class="sub">기록은 이 기기에만 저장돼요. 옮기거나 보관하려면 내보내세요.</p>
+    <div class="row" style="margin-top:10px">
+      <button id="export">내보내기</button>
+      <button id="importBtn">가져오기</button>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <textarea id="json" hidden style="margin-top:8px" aria-label="백업 JSON"></textarea>
+    <button class="full" id="paste" hidden style="margin-top:8px">붙여 넣은 내용 가져오기</button>
+  </section>
+</main>
+
+<footer>참고용 계산이에요. 보내기 전에 금액을 한 번 더 확인하세요.</footer>
+</div>
+<div id="toast" role="status"></div>
+<nav>
+  <button data-tab="spend" aria-selected="true">지출 적기</button>
+  <button data-tab="result" aria-selected="false">정산 결과</button>
+  <button data-tab="manage" aria-selected="false">모임 관리</button>
+</nav>
+
+<script>
+"use strict";
+const KEY="moim-settle-v1", MAX_PEOPLE=16, MAX_AMOUNT=1e9;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=n=>n.toLocaleString("ko-KR")+"원";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const newMeet=()=>({id:uid(),title:"새 모임",unit:1,people:[{id:uid(),nick:"나"},{id:uid(),nick:"친구A"}],items:[]});
+
+function clean(data){
+  if(!data||!Array.isArray(data.meets)||!data.meets.length) throw new Error("bad");
+  const meets=data.meets.map(m=>{
+    const people=m.people.slice(0,MAX_PEOPLE).map(p=>({id:String(p.id),nick:String(p.nick).slice(0,6)}));
+    const ids=new Set(people.map(p=>p.id));
+    const items=m.items.map(i=>({id:String(i.id),what:String(i.what).slice(0,20),amount:Math.floor(Number(i.amount)),payer:String(i.payer),parts:[...new Set(i.parts.map(String))].filter(x=>ids.has(x))}))
+      .filter(i=>i.amount>0&&i.amount<=MAX_AMOUNT&&ids.has(i.payer)&&i.parts.length);
+    return {id:String(m.id),title:String(m.title).slice(0,20),unit:[1,10,100,1000].includes(m.unit)?m.unit:1,people,items};
+  });
+  return {meets,current:meets.some(m=>m.id===data.current)?data.current:meets[0].id};
+}
+let state, canStore=true;
+try{const raw=localStorage.getItem(KEY); if(raw) state=clean(JSON.parse(raw));}catch(e){canStore=false;}
+if(!state){const m=newMeet(); state={meets:[m],current:m.id};}
+const meet=()=>state.meets.find(m=>m.id===state.current);
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state)); canStore=true;}
+  catch(e){canStore=false; toast("저장이 안 돼요. 내보내기로 보관해 주세요.");}
+}
+
+/* 계산: 낸 돈 - 쓴 몫. 나머지 1원은 항목마다 돌아가며 나눈다. */
+function balances(m){
+  const paid={},owed={};
+  m.people.forEach(p=>{paid[p.id]=0;owed[p.id]=0;});
+  let turn=0;
+  m.items.forEach(it=>{
+    paid[it.payer]+=it.amount;
+    const n=it.parts.length, base=Math.floor(it.amount/n), rest=it.amount-base*n;
+    it.parts.forEach((id,i)=>{owed[id]+=base+(((i-turn%n+n)%n)<rest?1:0);});
+    turn+=rest;
+  });
+  return m.people.map(p=>({p,paid:paid[p.id],owed:owed[p.id],net:paid[p.id]-owed[p.id]}));
+}
+/* 송금 단위에 맞춰 반올림하되 합계는 0으로 유지 */
+function roundNets(nets,u){
+  const r=nets.map(v=>Math.floor(v/u));
+  let need=-r.reduce((a,b)=>a+b,0);
+  nets.map((v,i)=>[v/u-r[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(need>0){r[i]++;need--;}});
+  return r.map(v=>v*u);
+}
+/* 최소 송금: 합이 0인 무리를 최대한 많이 나누면 송금 횟수 = 사람 수 - 무리 수 */
+function transfers(nets){
+  const idx=nets.map((v,i)=>i).filter(i=>nets[i]!==0), n=idx.length, size=1<<n;
+  const sum=new Array(size).fill(0), best=new Array(size).fill(0);
+  for(let s=1;s<size;s++){
+    const low=31-Math.clz32(s&-s);
+    sum[s]=sum[s&(s-1)]+nets[idx[low]];
+    for(let b=0;b<n;b++) if(s>>b&1) best[s]=Math.max(best[s],best[s^(1<<b)]);
+    if(sum[s]===0) best[s]++;
+  }
+  const groups=[]; let s=size-1, group=[];
+  while(s){
+    const gain=sum[s]===0?1:0;
+    let b=0; while(!(s>>b&1)||best[s^(1<<b)]!==best[s]-gain) b++;
+    if(gain&&group.length){groups.push(group);group=[];}
+    group.push(idx[b]); s^=1<<b;
+  }
+  if(group.length) groups.push(group);
+  const out=[];
+  groups.forEach(g=>{
+    const debt=g.filter(i=>nets[i]<0).map(i=>({i,v:-nets[i]})).sort((a,b)=>b.v-a.v);
+    const cred=g.filter(i=>nets[i]>0).map(i=>({i,v:nets[i]})).sort((a,b)=>b.v-a.v);
+    let d=0,c=0;
+    while(d<debt.length&&c<cred.length){
+      const v=Math.min(debt[d].v,cred[c].v);
+      out.push({from:debt[d].i,to:cred[c].i,v});
+      debt[d].v-=v; cred[c].v-=v;
+      if(!debt[d].v) d++;
+      if(!cred[c].v) c++;
+    }
+  });
+  return out;
+}
+function settle(){
+  const m=meet(), rows=balances(m), nets=roundNets(rows.map(r=>r.net),m.unit);
+  return {m,rows,nets,list:transfers(nets),total:m.items.reduce((a,i)=>a+i.amount,0)};
+}
+function resultText(){
+  const {m,list,total}=settle(), nick=i=>m.people[i].nick;
+  return ["["+m.title+"] 정산","총 "+won(total)+" ("+m.people.length+"명)",""]
+    .concat(m.items.map(i=>"· "+i.what+" "+won(i.amount)+" ("+m.people.find(p=>p.id===i.payer).nick+" 결제, "+i.parts.length+"명)"))
+    .concat([""], list.length?list.map(t=>nick(t.from)+" → "+nick(t.to)+" "+won(t.v)):["주고받을 돈이 없어요."]).join("\n");
+}
+
+let editing=null, picked=null, selected=null, armed=null, toastTimer;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display="none",2500);
+}
+/* 되돌릴 수 없는 버튼은 두 번 눌러야 실행 */
+function twice(btn,run){
+  if(armed===btn){armed=null; btn.textContent=btn.dataset.label; run(); return;}
+  if(armed) armed.textContent=armed.dataset.label;
+  armed=btn; btn.dataset.label=btn.textContent; btn.textContent="한 번 더 누르면 실행";
+  setTimeout(()=>{if(armed===btn){btn.textContent=btn.dataset.label;armed=null;}},3000);
+}
+function resetForm(){
+  editing=null; picked=null; $("what").value=""; $("amount").value="";
+}
+function renderParts(){
+  const m=meet();
+  if(!picked) picked=new Set(m.people.map(p=>p.id));
+  $("parts").innerHTML=m.people.map(p=>`<button type="button" class="chip" data-id="${esc(p.id)}" aria-pressed="${picked.has(p.id)}">${esc(p.nick)}</button>`).join("");
+}
+function render(){
+  const {m,rows,nets,list,total}=settle();
+  const name=id=>esc(m.people.find(p=>p.id===id).nick);
+  $("meta").textContent=m.title+" · "+m.people.length+"명 · "+won(total);
+  $("members").innerHTML=m.people.map(p=>`<button type="button" class="chip" data-id="${esc(p.id)}">${esc(p.nick)}</button>`).join("")
+    +(m.people.length<MAX_PEOPLE?'<button type="button" class="chip" id="addMember">+ 추가</button>':"");
+  const payer=$("payer").value;
+  $("payer").innerHTML=m.people.map(p=>`<option value="${esc(p.id)}">${esc(p.nick)}</option>`).join("");
+  if(m.people.some(p=>p.id===payer)) $("payer").value=payer;
+  renderParts();
+  $("formTitle").textContent=editing?"지출 고치기":"지출 추가";
+  $("submit").textContent=editing?"고친 내용 저장":"추가하기";
+  $("editCancel").hidden=!editing;
+  $("items").innerHTML=m.items.map(i=>{
+    const out=m.people.filter(p=>!i.parts.includes(p.id)).map(p=>esc(p.nick));
+    return `<li><div><b>${esc(i.what)}</b><br><span class="money">${won(i.amount)}</span><br><span class="sub">${name(i.payer)} 결제 · ${i.parts.length}명${out.length?" · 빠짐: "+out.join(", "):""}</span></div>
+      <div class="row"><button data-edit="${esc(i.id)}">고치기</button><button class="danger" data-del="${esc(i.id)}">삭제</button></div></li>`;
+  }).join("")||'<li class="sub">아직 적은 지출이 없어요.</li>';
+  $("sample").hidden=!!m.items.length;
+  $("total").textContent=won(total);
+  $("sendTitle").textContent=list.length?"이렇게 "+list.length+"번 보내면 끝":"보낼 돈";
+  $("transfers").innerHTML=list.map(t=>`<li class="send"><div>${esc(m.people[t.from].nick)} → ${esc(m.people[t.to].nick)}</div><span class="money">${won(t.v)}</span></li>`).join("")
+    ||'<li class="sub">주고받을 돈이 없어요.</li>';
+  $("unit").value=String(m.unit);
+  const gap=Math.max(0,...rows.map((r,i)=>Math.abs(r.net-nets[i])));
+  $("unitNote").textContent=gap?"단위를 맞추느라 사람당 최대 "+won(gap)+" 차이가 나요.":"차이 없이 딱 맞아요.";
+  $("balances").innerHTML=rows.map(r=>`<li><div><b>${esc(r.p.nick)}</b><br><span class="sub">낸 돈 ${won(r.paid)}<br>쓴 몫 ${won(r.owed)}</span></div>
+    <span class="money ${r.net>0?"plus":r.net<0?"minus":""}">${r.net>0?"받을 ":r.net<0?"보낼 ":""}${won(Math.abs(r.net))}</span></li>`).join("");
+  $("pick").innerHTML=state.meets.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");
+  $("pick").value=state.current;
+  if(document.activeElement!==$("title")) $("title").value=m.title;
+  $("copyBox").hidden=true;
+}
+const commit=()=>{save();render();};
+
+document.querySelector("nav").onclick=e=>{
+  const tab=e.target.dataset.tab; if(!tab) return;
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b===e.target));
+  ["spend","result","manage"].forEach(t=>$("v-"+t).hidden=t!==tab);
+  window.scrollTo(0,0);
+};
+$("members").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const m=meet();
+  if(b.id==="addMember"){
+    const used=new Set(m.people.map(p=>p.nick));
+    let c=0; while(used.has("친구"+String.fromCharCode(65+c))) c++;
+    const p={id:uid(),nick:"친구"+String.fromCharCode(65+c)};
+    m.people.push(p); if(picked) picked.add(p.id); commit(); return;
+  }
+  selected=b.dataset.id; $("nick").value=m.people.find(p=>p.id===selected).nick; $("memberEdit").hidden=false;
+};
+$("nickSave").onclick=()=>{
+  const v=$("nick").value.trim(); if(!v) return toast("별명을 적어 주세요.");
+  if(meet().people.some(p=>p.id!==selected&&p.nick===v)) return toast("같은 별명이 있어요.");
+  meet().people.find(p=>p.id===selected).nick=v; $("memberEdit").hidden=true; commit();
+};
+$("nickCancel").onclick=()=>$("memberEdit").hidden=true;
+$("memberDel").onclick=()=>{
+  const m=meet();
+  if(m.people.length<=2) return toast("두 명은 있어야 해요.");
+  if(m.items.some(i=>i.payer===selected||i.parts.includes(selected))) return toast("지출에 들어 있어요. 지출을 먼저 고쳐 주세요.");
+  m.people=m.people.filter(p=>p.id!==selected); if(picked) picked.delete(selected);
+  $("memberEdit").hidden=true; commit();
+};
+$("parts").onclick=e=>{
+  const id=e.target.dataset.id; if(!id) return;
+  picked.has(id)?picked.delete(id):picked.add(id); renderParts();
+};
+$("amount").oninput=e=>{
+  const d=e.target.value.replace(/\D/g,"").slice(0,10);
+  e.target.value=d?Number(d).toLocaleString("ko-KR"):"";
+};
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const m=meet(), amount=Number($("amount").value.replace(/\D/g,""));
+  if(!amount) return toast("금액을 적어 주세요.");
+  if(amount>MAX_AMOUNT) return toast("10억 원까지 적을 수 있어요.");
+  if(!picked.size) return toast("나눌 사람을 한 명 이상 골라 주세요.");
+  const item={id:editing||uid(),what:$("what").value.trim()||"지출 "+(m.items.length+1),amount,payer:$("payer").value,parts:m.people.map(p=>p.id).filter(id=>picked.has(id))};
+  if(editing) m.items=m.items.map(i=>i.id===editing?item:i); else m.items.push(item);
+  toast(editing?"고쳤어요.":"추가했어요."); resetForm(); commit();
+};
+$("editCancel").onclick=()=>{resetForm();render();};
+$("items").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const m=meet();
+  if(b.dataset.del) return twice(b,()=>{m.items=m.items.filter(i=>i.id!==b.dataset.del); if(editing===b.dataset.del) resetForm(); commit();});
+  const it=m.items.find(i=>i.id===b.dataset.edit);
+  editing=it.id; picked=new Set(it.parts); render();
+  $("what").value=it.what; $("amount").value=it.amount.toLocaleString("ko-KR"); $("payer").value=it.payer;
+  $("form").scrollIntoView({behavior:"smooth"});
+};
+$("sample").onclick=()=>{
+  const m=meet();
+  const p=["나","친구A","친구B","친구C"].map(nick=>({id:uid(),nick})), all=p.map(x=>x.id);
+  m.title="강릉 1박 2일"; m.people=p;
+  m.items=[["숙소",160000,0,all],["저녁 고기",92000,1,all],["술",28000,1,[all[0],all[1],all[2]]],["기름값",60000,2,all]]
+    .map(([what,amount,i,parts])=>({id:uid(),what,amount,payer:all[i],parts}));
+  resetForm(); commit();
+};
+$("unit").onchange=e=>{meet().unit=Number(e.target.value);commit();};
+$("copy").onclick=async()=>{
+  if(!meet().items.length) return toast("지출을 먼저 적어 주세요.");
+  const text=resultText();
+  try{await navigator.clipboard.writeText(text); toast("복사했어요. 단톡방에 붙여 넣으세요.");}
+  catch(e){const box=$("copyBox"); box.value=text; box.hidden=false; box.select(); toast("글을 길게 눌러 복사해 주세요.");}
+};
+function switchMeet(id){
+  state.current=id; resetForm(); $("memberEdit").hidden=true; commit();
+}
+$("pick").onchange=e=>switchMeet(e.target.value);
+$("title").oninput=e=>{meet().title=e.target.value.trim()||"새 모임"; save(); render();};
+$("newMeet").onclick=()=>{const m=newMeet(); state.meets.unshift(m); switchMeet(m.id); toast("새 모임을 만들었어요.");};
+$("delMeet").onclick=e=>twice(e.target,()=>{
+  state.meets=state.meets.filter(m=>m.id!==state.current);
+  if(!state.meets.length) state.meets=[newMeet()];
+  switchMeet(state.meets[0].id);
+});
+$("export").onclick=()=>{
+  const text=JSON.stringify(state);
+  $("json").value=text; $("json").hidden=false; $("paste").hidden=true;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.download="모임정산-백업.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("파일이 안 받아지면 아래 글을 복사해 두세요.");
+};
+$("importBtn").onclick=()=>{
+  $("json").value=""; $("json").hidden=false; $("paste").hidden=false;
+  $("json").placeholder="백업 글을 여기에 붙여 넣거나, 파일을 고르세요."; $("file").click();
+};
+/* 가져온 모임은 기존 기록에 더한다. 같은 모임은 가져온 내용으로 바꾼다. */
+function restore(text){
+  try{
+    const data=clean(JSON.parse(text)), ids=new Set(data.meets.map(m=>m.id));
+    state={meets:data.meets.concat(state.meets.filter(m=>!ids.has(m.id))),current:data.current};
+    $("json").hidden=true; $("paste").hidden=true; switchMeet(state.current); toast("가져왔어요.");
+  }catch(e){toast("이 앱의 백업이 아니에요.");}
+}
+$("paste").onclick=()=>restore($("json").value);
+$("file").onchange=async e=>{const f=e.target.files[0]; if(f) restore(await f.text()); e.target.value="";};
+
+render();
+if(!canStore) toast("이 화면에서는 저장이 안 될 수 있어요.");
+</script>
+</body>
+</html>

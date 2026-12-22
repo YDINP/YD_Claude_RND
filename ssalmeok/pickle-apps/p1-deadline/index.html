@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마감 달력</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--sub:#5c636b;--line:#dcd9d0;--main:#1f5f4a;--warn:#a4471c;--warnbg:#fbeee6;--ann:#2b5c9e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:480px;margin:0 auto;padding:12px 12px 96px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:18px;margin:20px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+button.primary{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}
+button.danger{color:var(--warn)}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:88px}
+label{display:block;margin:10px 0 0;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.alert{background:var(--warnbg);border-color:var(--warn)}
+.row{display:flex;gap:10px;align-items:flex-start}
+.dday{flex:0 0 68px;font-weight:700;font-size:18px}
+.dday.soon{color:var(--warn)}
+.grow{flex:1;min-width:0}
+.title{font-weight:600}
+.sub{color:var(--sub)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.add{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(456px,calc(100% - 24px));min-height:52px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal span{text-align:center;color:var(--sub)}
+.cal button{padding:4px 0;min-height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cal button.today{border:2px solid var(--ink);font-weight:700}
+.cal button[aria-pressed=true]{background:#e4ece8;border-color:var(--main)}
+.marks{display:flex;gap:3px;height:8px}
+.dot{width:8px;height:8px;display:inline-block;background:var(--warn)}
+.dot.ann{background:var(--ann);border-radius:50%}
+.legend{display:flex;gap:16px;margin:10px 0}
+.total{font-size:28px;font-weight:700}
+dialog{width:min(456px,calc(100% - 16px));max-height:92vh;border:0;border-radius:14px;padding:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+footer{margin-top:28px;color:var(--sub);font-size:16px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>마감 달력</h1>
+  <div id="notice" class="card alert hide" role="status"></div>
+  <nav>
+    <button data-tab="list" aria-pressed="true">D-day</button>
+    <button data-tab="cal" aria-pressed="false">달력</button>
+    <button data-tab="money" aria-pressed="false">당첨금</button>
+  </nav>
+
+  <section id="list"></section>
+
+  <section id="cal" class="hide">
+    <div class="calhead">
+      <button id="prev" aria-label="이전 달">‹ 이전</button>
+      <strong id="month"></strong>
+      <button id="next" aria-label="다음 달">다음 ›</button>
+    </div>
+    <div class="cal" id="grid"></div>
+    <div class="legend"><span><i class="dot"></i> 마감일</span><span><i class="dot ann"></i> 발표일</span></div>
+    <div id="dayList"></div>
+  </section>
+
+  <section id="money" class="hide"></section>
+
+  <h2>백업</h2>
+  <div class="card">
+    <div class="sub">기록은 이 휴대폰 안에만 저장됩니다. 가끔 내보내 두세요.</div>
+    <div class="actions"><button id="export">내보내기</button><button id="import">가져오기</button></div>
+  </div>
+  <footer>참고용입니다. D-day는 이 기기의 날짜로 계산하고, 당첨 금액은 직접 적은 값을 그대로 더한 것입니다(세금 계산 안 함). 마감·발표일은 주최 측 공지를 꼭 다시 확인하세요. 앱을 열었을 때만 알려 드립니다.</footer>
+</main>
+
+<button class="primary add" id="add">새 일정 적기</button>
+
+<dialog id="edit">
+  <form id="form">
+    <h2 id="formTitle" style="margin-top:0">새 일정</h2>
+    <label for="f-title">이름</label>
+    <input id="f-title" required maxlength="80" placeholder="예: 환경 표어 공모전">
+    <label for="f-kind">종류</label>
+    <select id="f-kind"><option>공모전</option><option>이벤트</option></select>
+    <label for="f-status">상태</label>
+    <select id="f-status">
+      <option value="todo">할 예정</option><option value="applied">응모함</option>
+      <option value="won">당첨</option><option value="lost">미당첨</option><option value="skipped">안 함</option>
+    </select>
+    <label for="f-deadline">마감일</label>
+    <input id="f-deadline" type="date" required>
+    <label for="f-announce">발표일 (모르면 비워 두기)</label>
+    <input id="f-announce" type="date">
+    <label for="f-prize">상품</label>
+    <input id="f-prize" maxlength="80" placeholder="예: 대상 100만 원">
+    <div id="wonBox" class="hide">
+      <label for="f-amount">당첨 금액(원) · 물건이면 대략 값</label>
+      <input id="f-amount" type="number" inputmode="numeric" min="0" max="1000000000000" step="1">
+      <label for="f-result">당첨 확인한 날</label>
+      <input id="f-result" type="date">
+    </div>
+    <label for="f-memo">메모</label>
+    <textarea id="f-memo" maxlength="500" placeholder="제출물, 분량 같은 것"></textarea>
+    <div class="actions">
+      <button class="primary" type="submit">저장</button>
+      <button type="button" data-close>취소</button>
+      <button type="button" class="danger" id="del">삭제</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="backup">
+  <h2 id="backupTitle" style="margin-top:0"></h2>
+  <p id="backupHelp"></p>
+  <input type="file" id="file" accept=".json,application/json" aria-label="백업 파일 고르기">
+  <textarea id="json" aria-label="백업 내용" style="margin-top:8px;min-height:180px"></textarea>
+  <p id="backupMsg" role="status"></p>
+  <div class="actions">
+    <button class="primary" id="doImport">합치기</button>
+    <button class="primary" id="doSave">파일로 저장</button>
+    <button id="doCopy">복사</button>
+    <button data-close>닫기</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'deadlineCal.v1';
+const STATUS = {todo:'할 예정', applied:'응모함', won:'당첨', lost:'미당첨', skipped:'안 함'};
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const diff = s => Math.round((utc(s) - utc(today())) / 86400000);
+const dlabel = n => n === 0 ? 'D-day' : n > 0 ? 'D-' + n : 'D+' + -n;
+const md = s => { const d = new Date(utc(s)); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + '일월화수목금토'[d.getUTCDay()] + ')'; };
+const won = n => n.toLocaleString('ko-KR') + '원';
+const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(utc(s)) && new Date(utc(s)).toISOString().slice(0, 10) === s;
+
+function clean(x) {
+  if (!x || typeof x !== 'object' || typeof x.title !== 'string' || !x.title.trim() || !isDate(x.deadline)) return null;
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  return {
+    id: str(x.id, 40) || Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    title: x.title.trim().slice(0, 80),
+    kind: x.kind === '이벤트' ? '이벤트' : '공모전',
+    status: Object.hasOwn(STATUS, x.status) ? x.status : 'todo',
+    deadline: x.deadline,
+    announce: isDate(x.announce) ? x.announce : '',
+    prize: str(x.prize, 80),
+    amount: Math.min(1e12, Math.max(0, Math.round(Number(x.amount) || 0))),
+    resultDate: isDate(x.resultDate) ? x.resultDate : '',
+    memo: str(x.memo, 500)
+  };
+}
+
+function notice(t) { $('notice').textContent = t; $('notice').classList.remove('hide'); }
+
+let items = [];
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    try { items = JSON.parse(raw).items.map(clean).filter(Boolean); }
+    catch (e) {
+      localStorage.setItem(KEY + '.broken', raw);
+      notice('저장된 기록을 읽지 못해 따로 보관했습니다. 백업 파일이 있으면 가져오기를 눌러 주세요.');
+    }
+  }
+} catch (e) { notice('이 화면에서는 저장이 막혀 있습니다. 닫기 전에 내보내기를 해 주세요.'); }
+
+const payload = () => JSON.stringify({app: 'deadline-cal', version: 1, items}, null, 2);
+function save() {
+  try { localStorage.setItem(KEY, payload()); }
+  catch (e) { notice('저장하지 못했습니다. 내보내기로 백업해 주세요.'); }
+}
+
+/* 지금 챙겨야 할 날짜: 할 예정은 마감일, 응모한 것은 발표일 */
+function next(it) {
+  if (it.status === 'todo') return {date: it.deadline, what: '마감'};
+  if (it.status === 'applied') return it.announce ? {date: it.announce, what: '발표'} : null;
+  return null;
+}
+const needResult = it => it.status === 'applied' && it.announce && diff(it.announce) < 0;
+const missed = it => it.status === 'todo' && diff(it.deadline) < 0;
+
+function setStatus(it, status) {
+  if (status === 'won') { openEdit(it, 'won'); return; }
+  it.status = status; save(); render();
+}
+
+function card(it, badge, opts = {}) {
+  const c = el('div', 'card' + (opts.alert ? ' alert' : ''));
+  const row = el('div', 'row');
+  const n = next(it);
+  const left = el('div', 'dday', badge != null ? badge : n ? dlabel(diff(n.date)) : STATUS[it.status]);
+  if (badge == null && n && diff(n.date) >= 0 && diff(n.date) <= 3) left.classList.add('soon');
+  const body = el('div', 'grow');
+  body.append(el('div', 'title', it.title));
+  body.append(el('div', 'sub', it.kind + ' · ' + STATUS[it.status]));
+  body.append(el('div', 'sub', '마감 ' + md(it.deadline) + (it.announce ? ' · 발표 ' + md(it.announce) : ' · 발표일 미정')));
+  if (it.status === 'won') body.append(el('div', null, '당첨 ' + won(it.amount)));
+  else if (it.prize) body.append(el('div', null, it.prize));
+  if (opts.memo && it.memo) body.append(el('div', 'sub', it.memo));
+  row.append(left, body);
+  c.append(row);
+  const a = el('div', 'actions');
+  if (needResult(it) || (it.status === 'applied' && n && diff(n.date) === 0)) {
+    a.append(btn('당첨', 'primary', () => setStatus(it, 'won')), btn('미당첨', '', () => setStatus(it, 'lost')));
+  } else if (it.status === 'todo') {
+    a.append(btn('응모했어요', 'primary', () => setStatus(it, 'applied')));
+    if (missed(it)) a.append(btn('놓쳤어요', '', () => setStatus(it, 'skipped')));
+  }
+  a.append(btn('고치기', '', () => openEdit(it)));
+  c.append(a);
+  return c;
+}
+
+function renderList() {
+  const box = $('list'); box.replaceChildren();
+  if (!items.length) {
+    box.append(el('div', 'card', '아직 적은 일정이 없습니다. 아래 «새 일정 적기»로 마감일부터 남겨 보세요.'));
+    return;
+  }
+  const by = f => (a, b) => f(a).localeCompare(f(b));
+  const section = (title, list, opts, badge) => {
+    if (!list.length) return;
+    box.append(el('h2', null, title + ' ' + list.length + '건'));
+    list.forEach(it => box.append(card(it, badge ? badge(it) : null, opts)));
+  };
+  section('결과를 적어 주세요', items.filter(needResult).sort(by(x => x.announce)), {alert: true}, () => '발표 지남');
+  section('마감이 지났어요', items.filter(missed).sort(by(x => x.deadline)), {alert: true});
+  section('다가오는 날짜', items.filter(x => next(x) && !needResult(x) && !missed(x)).sort(by(x => next(x).date)));
+  section('발표일 기다리는 중', items.filter(x => x.status === 'applied' && !x.announce).sort(by(x => x.deadline)));
+  const done = items.filter(x => ['won', 'lost', 'skipped'].includes(x.status)).sort(by(x => x.deadline)).reverse();
+  if (done.length) {
+    const d = el('details');
+    const s = el('summary', null, '끝난 것 ' + done.length + '건');
+    s.style.cssText = 'min-height:44px;padding:10px 0;font-weight:600;cursor:pointer';
+    d.append(s, ...done.map(it => card(it)));
+    box.append(d);
+  }
+}
+
+let view = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let picked = today();
+function renderCal() {
+  const y = view.getFullYear(), m = view.getMonth();
+  $('month').textContent = y + '년 ' + (m + 1) + '월';
+  const g = $('grid'); g.replaceChildren();
+  [...'일월화수목금토'].forEach(d => g.append(el('span', null, d)));
+  for (let i = 0; i < view.getDay(); i++) g.append(el('span'));
+  const last = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= last; d++) {
+    const date = ymd(new Date(y, m, d));
+    const dl = items.filter(x => x.deadline === date && x.status !== 'skipped').length;
+    const an = items.filter(x => x.announce === date && x.status !== 'skipped').length;
+    const b = btn('', date === today() ? 'today' : '', () => { picked = date; renderCal(); });
+    b.setAttribute('aria-pressed', String(date === picked));
+    b.setAttribute('aria-label', md(date) + (dl ? ' 마감 ' + dl + '건' : '') + (an ? ' 발표 ' + an + '건' : ''));
+    const marks = el('span', 'marks');
+    if (dl) marks.append(el('i', 'dot'));
+    if (an) marks.append(el('i', 'dot ann'));
+    b.append(el('span', null, d), marks);
+    g.append(b);
+  }
+  const box = $('dayList'); box.replaceChildren(el('h2', null, md(picked)));
+  const list = items.filter(x => x.deadline === picked || x.announce === picked);
+  if (!list.length) box.append(el('div', 'card sub', '이 날은 일정이 없습니다.'));
+  list.forEach(it => box.append(card(it, [it.deadline === picked ? '마감' : '', it.announce === picked ? '발표' : ''].filter(Boolean).join('·'), {memo: true})));
+  box.append(btn('이 날을 마감일로 새로 적기', '', () => openEdit(null, null, picked)));
+}
+
+function renderMoney() {
+  const box = $('money'); box.replaceChildren();
+  const wins = items.filter(x => x.status === 'won');
+  const months = new Map();
+  wins.forEach(x => {
+    const k = (x.resultDate || x.announce || x.deadline).slice(0, 7);
+    if (!months.has(k)) months.set(k, []);
+    months.get(k).push(x);
+  });
+  const now = today().slice(0, 7);
+  const sum = l => l.reduce((s, x) => s + x.amount, 0);
+  const year = now.slice(0, 4);
+  const top = el('div', 'card');
+  top.append(el('div', 'sub', '이번 달 당첨'), el('div', 'total', won(sum(months.get(now) || []))),
+    el('div', 'sub', year + '년 합계 ' + won(sum(wins.filter(x => (x.resultDate || x.announce || x.deadline).startsWith(year))))));
+  box.append(top);
+  if (!wins.length) box.append(el('div', 'card sub', '당첨으로 표시한 일정이 생기면 월별로 모입니다.'));
+  [...months.keys()].sort().reverse().forEach(k => {
+    const l = months.get(k);
+    box.append(el('h2', null, k.slice(0, 4) + '년 ' + Number(k.slice(5)) + '월 · ' + won(sum(l))));
+    l.forEach(it => {
+      const c = el('div', 'card');
+      c.append(el('div', 'title', it.title), el('div', null, won(it.amount) + (it.prize ? ' · ' + it.prize : '')), btn('고치기', '', () => openEdit(it)));
+      box.append(c);
+    });
+  });
+}
+
+function render() { renderList(); renderCal(); renderMoney(); }
+
+let editing = null, delArmed = false;
+const toggleWon = () => {
+  const on = $('f-status').value === 'won';
+  $('wonBox').classList.toggle('hide', !on);
+  if (on && !$('f-result').value) $('f-result').value = today();
+};
+function openEdit(it, status, date) {
+  editing = it; delArmed = false;
+  $('form').reset();
+  $('formTitle').textContent = it ? '일정 고치기' : '새 일정';
+  $('del').textContent = '삭제';
+  $('del').classList.toggle('hide', !it);
+  if (it) {
+    ['title', 'kind', 'status', 'deadline', 'announce', 'prize', 'memo'].forEach(k => $('f-' + k).value = it[k]);
+    $('f-amount').value = it.amount || '';
+    $('f-result').value = it.resultDate;
+  }
+  if (status) $('f-status').value = status;
+  if (date) $('f-deadline').value = date;
+  toggleWon();
+  $('edit').showModal();
+}
+$('f-status').onchange = toggleWon;
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const data = {id: editing && editing.id};
+  ['title', 'kind', 'status', 'deadline', 'announce', 'prize', 'amount', 'memo'].forEach(k => data[k] = $('f-' + k).value);
+  data.resultDate = data.status === 'won' ? $('f-result').value : '';
+  if (data.status !== 'won') data.amount = 0;
+  const it = clean(data);
+  if (!it) { $('f-title').focus(); return; }
+  if (editing) items[items.indexOf(editing)] = it; else items.push(it);
+  save(); $('edit').close(); render();
+};
+$('del').onclick = () => {
+  if (!delArmed) { delArmed = true; $('del').textContent = '한 번 더 누르면 삭제'; return; }
+  items.splice(items.indexOf(editing), 1);
+  save(); $('edit').close(); render();
+};
+
+function openBackup(mode) {
+  const ex = mode === 'export';
+  $('backupTitle').textContent = ex ? '내보내기' : '가져오기';
+  $('backupHelp').textContent = ex ? '파일로 저장하거나, 복사해서 메모장에 붙여 두세요.' : '백업 파일을 고르거나 내용을 붙여 넣으세요. 지금 기록은 지우지 않고 합칩니다. 같은 일정은 백업 내용으로 바뀝니다.';
+  $('json').value = ex ? payload() : '';
+  $('json').readOnly = ex;
+  $('file').value = ''; $('backupMsg').textContent = '';
+  $('file').classList.toggle('hide', ex);
+  $('doImport').classList.toggle('hide', ex);
+  $('doSave').classList.toggle('hide', !ex);
+  $('doCopy').classList.toggle('hide', !ex);
+  $('backup').showModal();
+}
+$('export').onclick = () => openBackup('export');
+$('import').onclick = () => openBackup('import');
+$('file').onchange = async () => { const f = $('file').files[0]; if (f) $('json').value = await f.text(); };
+$('doImport').onclick = () => {
+  let list;
+  try { list = JSON.parse($('json').value).items.map(clean).filter(Boolean); } catch (e) { list = []; }
+  if (!list.length) { $('backupMsg').textContent = '읽을 수 있는 일정이 없습니다. 이 앱에서 내보낸 내용인지 확인해 주세요.'; return; }
+  const map = new Map(items.map(x => [x.id, x]));
+  list.forEach(x => map.set(x.id, x));
+  items = [...map.values()];
+  save(); render();
+  $('backupMsg').textContent = list.length + '건을 가져왔습니다.';
+};
+$('doSave').onclick = () => {
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([payload()], {type: 'application/json'}));
+  a.download = '마감달력-' + today() + '.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('backupMsg').textContent = '저장이 안 되면 «복사»를 눌러 주세요.';
+};
+$('doCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('json').value); $('backupMsg').textContent = '복사했습니다.'; }
+  catch (e) { $('json').select(); $('backupMsg').textContent = '길게 눌러 직접 복사해 주세요.'; }
+};
+
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  ['list', 'cal', 'money'].forEach(id => $(id).classList.toggle('hide', id !== b.dataset.tab));
+});
+$('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); };
+$('next').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); };
+$('add').onclick = () => openEdit(null);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+})();
+</script>
+</body>
+</html>

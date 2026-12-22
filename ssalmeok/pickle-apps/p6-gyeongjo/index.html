@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>경조사비 장부</title>
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#22252a;--sub:#63676e;--line:#d8e0dd;--acc:#1f6f5c;--give:#a4462b;--take:#1f5c8f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding-bottom:84px;word-break:keep-all}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin-bottom:12px}
+h2{font-size:18px;margin:20px 0 8px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+textarea{min-height:110px}
+button{font:inherit;font-weight:600;min-height:48px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;width:100%;margin-top:16px}
+button.wide{width:100%;margin-top:8px}
+button.warn{color:var(--give);border-color:var(--give)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sub{color:var(--sub)}
+.give{color:var(--give)}.take{color:var(--take)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:22px;font-weight:700}
+button.person{display:block;width:100%;text-align:left;margin-bottom:10px;padding:12px 14px;font-weight:400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.grid .card{margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;min-height:60px;color:var(--sub);padding:4px}
+nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+#toast{position:fixed;left:16px;right:16px;bottom:74px;background:var(--ink);color:#fff;border-radius:10px;padding:12px;text-align:center}
+.foot{font-size:13px;color:var(--sub);margin-top:24px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<div id="toast" role="status" hidden></div>
+<nav id="nav"></nav>
+<script>
+(function(){
+"use strict";
+var KEY="pickle.gyeongjo.v1";
+var SEOL="2027-02-07";
+var TYPES=["결혼","장례","돌잔치","명절 용돈","생일·기타"];
+var TABS=[["book","장부"],["add","기록"],["year","연도별"],["seol","설날"],["data","백업"]];
+var $view=document.getElementById("view"),$toast=document.getElementById("toast"),$nav=document.getElementById("nav");
+var db=load();
+var ui={tab:"book",who:null,q:"",form:blank(),armed:null,paste:""};
+
+function blank(){return{id:null,alias:"",type:"결혼",dir:"give",amount:"",date:today(),memo:""}}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function pad(n){return(n<10?"0":"")+n}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function won(n){return n.toLocaleString("ko-KR")+"원"}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function looksPrivate(s){return /\d(?:[\s\-.]?\d){6,}/.test(s)}
+
+function clean(raw){
+  var out={records:[],plan:[]};
+  if(!raw||typeof raw!=="object")return out;
+  (Array.isArray(raw.records)?raw.records:[]).forEach(function(r){
+    if(!r||typeof r.alias!=="string"||!r.alias.trim())return;
+    var amt=Math.round(Number(r.amount));
+    if(!(amt>0&&amt<=1e10)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date))return;
+    out.records.push({id:String(r.id||uid()),alias:r.alias.trim().slice(0,20),type:TYPES.indexOf(r.type)>=0?r.type:TYPES[4],dir:r.dir==="take"?"take":"give",amount:amt,date:r.date,memo:String(r.memo||"").slice(0,40)});
+  });
+  (Array.isArray(raw.plan)?raw.plan:[]).forEach(function(p){
+    if(!p||typeof p.alias!=="string"||!p.alias.trim())return;
+    var amt=Math.round(Number(p.amount));
+    if(!(amt>0&&amt<=1e10))return;
+    out.plan.push({id:String(p.id||uid()),alias:p.alias.trim().slice(0,20),amount:amt,recordId:p.recordId?String(p.recordId):null});
+  });
+  return out;
+}
+function load(){try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return clean(null)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){toast("저장하지 못했어요. 백업 탭에서 글자로 복사해 두세요.");return false}}
+var tt;
+function toast(m){$toast.textContent=m;$toast.hidden=false;clearTimeout(tt);tt=setTimeout(function(){$toast.hidden=true},2600)}
+
+function sorted(list){return list.slice().sort(function(a,b){return b.date.localeCompare(a.date)})}
+function sum(list,dir){return list.reduce(function(s,r){return s+(r.dir===dir?r.amount:0)},0)}
+function of(alias){return sorted(db.records.filter(function(r){return r.alias===alias}))}
+function aliases(){
+  var seen=[];sorted(db.records).forEach(function(r){if(seen.indexOf(r.alias)<0)seen.push(r.alias)});return seen;
+}
+function last(list,dir){return list.filter(function(r){return r.dir===dir})[0]}
+function lastLine(r){return r?won(r.amount)+" · "+r.type+" · "+r.date:"기록 없음"}
+
+function totals(list){
+  return '<div class="grid"><div class="card"><div class="sub">준 돈</div><div class="big num give">'+won(sum(list,"give"))+'</div></div>'+
+  '<div class="card"><div class="sub">받은 돈</div><div class="big num take">'+won(sum(list,"take"))+'</div></div></div>';
+}
+
+function vBook(){
+  if(ui.who&&of(ui.who).length)return vPerson(ui.who);
+  ui.who=null;
+  var h='<h1>경조사비 장부</h1>';
+  if(!db.records.length)return h+'<div class="card"><p>주고받은 돈을 한 번 적어 두면, 다음 행사 때 «지난번 얼마였지»를 바로 볼 수 있어요.</p><p class="sub">실명 대신 «대학 친구 A» 같은 별칭을 쓰세요.</p><button class="main" data-act="tab" data-v="add">첫 기록 남기기</button></div>';
+  h+='<input id="q" type="search" aria-label="별칭 찾기" placeholder="별칭으로 찾기" value="'+esc(ui.q)+'">';
+  h+='<div id="people" style="margin-top:12px">'+people()+'</div>';
+  return h;
+}
+function people(){
+  var list=aliases().filter(function(a){return a.indexOf(ui.q.trim())>=0});
+  if(!list.length)return '<p class="sub">찾는 별칭이 없어요.</p>';
+  return list.map(function(a){
+    var l=of(a),t=last(l,"take"),g=last(l,"give");
+    return '<button class="person" data-act="who" data-v="'+esc(a)+'"><div class="row"><b>'+esc(a)+'</b><span class="sub">'+l.length+'건</span></div>'+
+    '<div class="row"><span class="sub">지난번 받음</span><span class="num take">'+(t?won(t.amount):"없음")+'</span></div>'+
+    '<div class="row"><span class="sub">지난번 줌</span><span class="num give">'+(g?won(g.amount):"없음")+'</span></div></button>';
+  }).join("");
+}
+function item(r){
+  return '<div class="card"><div class="row"><b>'+esc(r.type)+'</b><b class="num '+r.dir+'">'+(r.dir==="give"?"줌 ":"받음 ")+won(r.amount)+'</b></div>'+
+  '<div class="sub">'+r.date+(r.memo?" · "+esc(r.memo):"")+'</div>'+
+  '<div class="acts"><button data-act="edit" data-v="'+esc(r.id)+'">고치기</button><button class="warn" data-act="del" data-v="'+esc(r.id)+'">'+(ui.armed===r.id?"한 번 더 누르면 삭제":"지우기")+'</button></div></div>';
+}
+function vPerson(a){
+  var l=of(a),diff=sum(l,"take")-sum(l,"give");
+  return '<button data-act="back">← 목록</button><h1 style="margin-top:12px">'+esc(a)+'</h1>'+
+  '<div class="card"><div class="sub">지난번 받은 돈</div><div class="big take">'+esc(lastLine(last(l,"take")))+'</div>'+
+  '<div class="sub" style="margin-top:10px">지난번 준 돈</div><div class="big give">'+esc(lastLine(last(l,"give")))+'</div></div>'+
+  totals(l)+'<p class="sub">'+(diff===0?"주고받은 합계가 같아요.":diff>0?"받은 돈이 "+won(diff)+" 더 많아요.":"준 돈이 "+won(-diff)+" 더 많아요.")+'</p>'+
+  '<button class="main" data-act="newfor" data-v="'+esc(a)+'">이 사람과 새 기록</button><h2>전체 기록</h2>'+l.map(item).join("");
+}
+
+function seg(name,opts,cur){
+  return '<div class="seg">'+opts.map(function(o){return '<button type="button" data-act="'+name+'" data-v="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>'}).join("")+'</div>';
+}
+function options(){return '<datalist id="names">'+aliases().map(function(a){return '<option value="'+esc(a)+'">'}).join("")+'</datalist>'}
+function vAdd(){
+  var f=ui.form;
+  var h='<h1>'+(f.id?"기록 고치기":"새 기록")+'</h1><form id="rec" novalidate>'+
+  seg("dir",[["give","내가 줌"],["take","내가 받음"]],f.dir)+
+  '<label for="alias">상대 별칭 (실명 말고)</label><input id="alias" list="names" maxlength="20" autocomplete="off" placeholder="예: 대학 친구 A" value="'+esc(f.alias)+'">'+options()+
+  '<div id="hint">'+hint(f.alias)+'</div>'+
+  '<label for="type">행사</label><select id="type">'+TYPES.map(function(t){return '<option'+(t===f.type?" selected":"")+'>'+t+'</option>'}).join("")+'</select>'+
+  '<label for="amount">금액(원)</label><input id="amount" inputmode="numeric" autocomplete="off" placeholder="100,000" value="'+(f.amount?Number(f.amount).toLocaleString("ko-KR"):"")+'">'+
+  '<div class="chips">'+[30000,50000,100000,200000].map(function(n){return '<button type="button" data-act="amt" data-v="'+n+'">'+(n/10000)+'만</button>'}).join("")+'</div>'+
+  '<label for="date">날짜</label><input id="date" type="date" value="'+esc(f.date)+'">'+
+  '<label for="memo">메모 (선택)</label><input id="memo" maxlength="40" autocomplete="off" placeholder="예: 식 참석함" value="'+esc(f.memo)+'">'+
+  '<button class="main" type="submit">저장</button>'+
+  (f.id?'<button type="button" class="wide" data-act="cancel">고치기 그만두기</button>':"")+'</form>';
+  return h;
+}
+function hint(a){
+  var l=of(a.trim());
+  if(!l.length)return "";
+  return '<div class="card" style="margin-top:8px"><div class="take">지난번 받음: '+esc(lastLine(last(l,"take")))+'</div><div class="give">지난번 줌: '+esc(lastLine(last(l,"give")))+'</div></div>';
+}
+
+function vYear(){
+  var h='<h1>연도별 합계</h1>';
+  if(!db.records.length)return h+'<p class="sub">아직 기록이 없어요.</p>';
+  var years={};db.records.forEach(function(r){var y=r.date.slice(0,4);(years[y]=years[y]||[]).push(r)});
+  return h+Object.keys(years).sort().reverse().map(function(y){
+    var l=years[y];
+    return '<h2>'+y+'년 ('+l.length+'건)</h2>'+totals(l)+'<div class="card">'+TYPES.map(function(t){
+      var s=l.filter(function(r){return r.type===t});
+      if(!s.length)return "";
+      return '<div style="margin-bottom:6px"><b>'+t+'</b><div class="row"><span class="num give">줌 '+won(sum(s,"give"))+'</span><span class="num take">받음 '+won(sum(s,"take"))+'</span></div></div>';
+    }).join("")+'</div>';
+  }).join("");
+}
+
+function dday(){
+  var n=Math.round((new Date(SEOL+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);
+  return n>0?"D-"+n:n===0?"D-day":"지났어요";
+}
+function done(p){return !!p.recordId&&db.records.some(function(r){return r.id===p.recordId})}
+function vSeol(){
+  var total=0,left=0;
+  db.plan.forEach(function(p){total+=p.amount;if(!done(p))left+=p.amount});
+  var h='<h1>설날 2027 용돈 계획</h1><div class="card"><div class="row"><span>2027년 2월 7일(일)</span><b class="big">'+dday()+'</b></div><div class="sub">연휴 2월 6일(토)~9일(화)</div></div>'+
+  '<div class="grid"><div class="card"><div class="sub">계획 합계</div><div class="big num">'+won(total)+'</div></div><div class="card"><div class="sub">아직 드릴 돈</div><div class="big num give">'+won(left)+'</div></div></div>'+
+  (left>=50000?'<p class="sub">5만원권 '+Math.floor(left/50000)+'장'+(left%50000?" + 나머지 "+won(left%50000):"")+' 준비</p>':"");
+  h+=db.plan.map(function(p){
+    var prev=of(p.alias).filter(function(r){return r.dir==="give"&&r.type==="명절 용돈"&&r.id!==p.recordId})[0];
+    return '<div class="card"><div class="row"><b>'+esc(p.alias)+'</b><b class="num">'+won(p.amount)+'</b></div><div class="sub">지난 명절: '+(prev?won(prev.amount)+" ("+prev.date+")":"기록 없음")+'</div><div class="acts">'+
+    (done(p)?'<button disabled>드렸어요 · 장부에 적음</button>':'<button data-act="paid" data-v="'+esc(p.id)+'">드렸어요</button>')+
+    '<button class="warn" data-act="pdel" data-v="'+esc(p.id)+'">'+(ui.armed===p.id?"한 번 더":"빼기")+'</button></div></div>';
+  }).join("");
+  h+='<h2>받을 사람 추가</h2><form id="plan" class="card" novalidate><label for="palias" style="margin-top:0">별칭</label><input id="palias" list="names" maxlength="20" autocomplete="off" placeholder="예: 큰조카">'+options()+
+  '<label for="pamount">금액(원)</label><input id="pamount" inputmode="numeric" autocomplete="off" placeholder="50,000"><button class="main" type="submit">계획에 넣기</button></form>';
+  return h+'<p class="foot">날짜 기준: 2027년 월력요항(우주항공청, 2026년 6월 발표) 보도 내용. 참고용이며 공휴일은 바뀔 수 있어요.</p>';
+}
+
+function summary(){
+  if(!db.records.length&&!db.plan.length)return "경조사비 기록이 아직 없어요.";
+  var t="[경조사비 장부 요약 · "+today()+"]\n";
+  aliases().forEach(function(a){
+    var l=of(a);
+    t+=a+": 준 합계 "+won(sum(l,"give"))+", 받은 합계 "+won(sum(l,"take"))+" / 지난번 받음 "+lastLine(last(l,"take"))+" / 지난번 줌 "+lastLine(last(l,"give"))+"\n";
+  });
+  if(db.plan.length)t+="설날 2027 계획: "+db.plan.map(function(p){return p.alias+" "+won(p.amount)+(done(p)?"(드림)":"")}).join(", ")+"\n";
+  return t;
+}
+function vData(){
+  return '<h1>백업</h1><div class="card"><p>기록은 이 휴대폰(브라우저) 안에만 저장돼요. 가끔 내보내 두세요.</p>'+
+  '<button class="wide" data-act="export">파일로 내보내기</button><button class="wide" data-act="copy">백업 글자 복사</button>'+
+  '<button class="wide" data-act="sum">피클에게 보여줄 요약 복사</button><textarea id="out" readonly hidden aria-label="복사할 내용" style="margin-top:8px"></textarea></div>'+
+  '<div class="card"><label for="file" style="margin-top:0">파일에서 가져오기</label><input id="file" type="file" accept=".json,application/json">'+
+  '<label for="paste">또는 백업 글자 붙여넣기</label><textarea id="paste">'+esc(ui.paste)+'</textarea><button class="wide" data-act="import">붙여넣은 내용 가져오기</button>'+
+  '<p class="sub">지금 기록은 지우지 않고 합쳐요. 같은 기록은 가져온 것으로 바뀝니다.</p></div>';
+}
+
+function render(keep){
+  var y=window.scrollY;
+  $view.innerHTML={book:vBook,add:vAdd,year:vYear,seol:vSeol,data:vData}[ui.tab]();
+  $nav.innerHTML=TABS.map(function(t){return '<button data-act="tab" data-v="'+t[0]+'"'+(t[0]===ui.tab?' aria-current="page"':"")+'>'+t[1]+'</button>'}).join("");
+  window.scrollTo(0,keep?y:0);
+}
+function val(id){var e=document.getElementById(id);return e?e.value:""}
+function digits(s){return Number(String(s).replace(/[^\d]/g,""))||0}
+function readForm(){
+  if(ui.tab!=="add")return;
+  var f=ui.form;f.alias=val("alias");f.type=val("type");f.amount=digits(val("amount"))||"";f.date=val("date");f.memo=val("memo");
+}
+function show(text){
+  var o=document.getElementById("out");o.hidden=false;o.value=text;o.focus();o.select();
+  var fail=function(){toast("아래 글자를 길게 눌러 복사하세요.")};
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast("복사했어요.")},fail);else fail();
+}
+function merge(text){
+  var raw;try{raw=JSON.parse(text)}catch(e){toast("백업 형식이 아니에요.");return}
+  var inc=clean(raw);
+  if(!inc.records.length&&!inc.plan.length){toast("가져올 기록이 없어요.");return}
+  ["records","plan"].forEach(function(k){
+    var m=new Map(db[k].map(function(x){return[x.id,x]}));
+    inc[k].forEach(function(x){m.set(x.id,x)});
+    db[k]=Array.from(m.values());
+  });
+  if(save()){ui.paste="";render();toast("기록 "+inc.records.length+"건, 계획 "+inc.plan.length+"건을 가져왔어요.")}
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var act=b.dataset.act,v=b.dataset.v;
+  if(act!=="del"&&act!=="pdel")ui.armed=null;
+  if(act==="tab"){readForm();ui.tab=v;if(v==="book")ui.who=null;render()}
+  else if(act==="who"){ui.who=v;render()}
+  else if(act==="back"){ui.who=null;render()}
+  else if(act==="dir"){readForm();ui.form.dir=v;render(true)}
+  else if(act==="amt"){document.getElementById("amount").value=Number(v).toLocaleString("ko-KR")}
+  else if(act==="newfor"){ui.form=blank();ui.form.alias=v;ui.tab="add";render()}
+  else if(act==="edit"){ui.form=Object.assign({},db.records.find(function(r){return r.id===v}));ui.tab="add";render()}
+  else if(act==="cancel"){ui.form=blank();ui.tab="book";render()}
+  else if(act==="del"||act==="pdel"){
+    if(ui.armed!==v){ui.armed=v;render(true);return}
+    var k=act==="del"?"records":"plan";
+    db[k]=db[k].filter(function(x){return x.id!==v});ui.armed=null;save();render(true);
+  }
+  else if(act==="paid"){
+    var p=db.plan.find(function(x){return x.id===v}),id=uid();
+    db.records.push({id:id,alias:p.alias,type:"명절 용돈",dir:"give",amount:p.amount,date:today(),memo:"설날 2027 계획"});
+    p.recordId=id;if(save())toast("장부에 오늘 날짜로 적었어요.");render(true);
+  }
+  else if(act==="export"){
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:"application/json"}));
+    a.download="경조사비_"+today()+".json";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+    toast("파일이 안 생기면 «백업 글자 복사»를 쓰세요.");
+  }
+  else if(act==="copy")show(JSON.stringify(db));
+  else if(act==="sum")show(summary());
+  else if(act==="import")merge(val("paste"));
+});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="q"){ui.q=t.value;document.getElementById("people").innerHTML=people()}
+  else if(t.id==="alias")document.getElementById("hint").innerHTML=hint(t.value);
+  else if(t.id==="amount"||t.id==="pamount"){var n=digits(t.value);t.value=n?n.toLocaleString("ko-KR"):""}
+  else if(t.id==="paste")ui.paste=t.value;
+});
+document.addEventListener("change",function(e){
+  if(e.target.id!=="file"||!e.target.files[0])return;
+  var r=new FileReader();r.onload=function(){merge(r.result)};r.readAsText(e.target.files[0]);
+});
+document.addEventListener("submit",function(e){
+  e.preventDefault();
+  var isPlan=e.target.id==="plan";
+  var alias=val(isPlan?"palias":"alias").trim(),amount=digits(val(isPlan?"pamount":"amount"));
+  if(!alias)return toast("상대 별칭을 적어 주세요.");
+  if(!(amount>0&&amount<=1e10))return toast("금액을 확인해 주세요.");
+  if(looksPrivate(alias)||looksPrivate(val("memo")))return toast("전화번호·계좌 같은 긴 숫자는 적지 마세요.");
+  if(isPlan){
+    db.plan.push({id:uid(),alias:alias,amount:amount,recordId:null});
+    if(save())toast("계획에 넣었어요.");render(true);return;
+  }
+  readForm();
+  if(!ui.form.date)return toast("날짜를 골라 주세요.");
+  var rec=Object.assign({},ui.form,{id:ui.form.id||uid(),alias:alias,amount:amount,memo:ui.form.memo.trim()});
+  var i=db.records.findIndex(function(r){return r.id===rec.id});
+  if(i>=0)db.records[i]=rec;else db.records.push(rec);
+  if(!save())return;
+  ui.form=blank();ui.tab="book";ui.who=alias;ui.q="";render();toast("저장했어요.");
+});
+render();
+})();
+</script>
+</body>
+</html>

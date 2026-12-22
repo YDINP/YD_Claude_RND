@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>전기요금 미리보기</title>
+<style>
+:root{--bg:#f5f6f3;--card:#fff;--ink:#1d2421;--sub:#5b665f;--line:#dde2dd;--main:#1f6b52;--soft:#e8f1ec;--warn:#9a5b00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif;max-width:480px;margin:0 auto;padding:0 14px 32px}
+header{padding:16px 2px 10px}
+h1{font-size:21px}
+h2{font-size:17px;margin-bottom:10px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.on,button.primary{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+textarea{min-height:110px;font-size:16px}
+label{display:block;color:var(--sub);margin:10px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--sub)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.kv.sum{border-top:1px solid var(--line);margin-top:4px;padding-top:9px;font-weight:700}
+.kv b{white-space:nowrap}
+.note{background:var(--soft);border-radius:10px;padding:12px;margin-top:10px}
+.warn{color:var(--warn)}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:12px 0 4px}
+.bar i{display:block;height:10px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i span{display:block;height:100%;background:var(--main)}
+.ticks{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;color:var(--sub);text-align:right}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item:first-child{border-top:0}
+.item .kv{padding:0}
+.actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.actions button{flex:1}
+footer{color:var(--sub);font-size:16px;margin-top:18px}
+footer summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+footer p{margin-bottom:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>전기요금 미리보기</h1>
+  <p class="sub">이번 달 얼마 나올지, 누진 구간까지 얼마 남았는지</p>
+</header>
+<nav>
+  <button data-tab="calc">요금</button>
+  <button data-tab="app">가전</button>
+  <button data-tab="log">기록</button>
+</nav>
+
+<main id="calc">
+  <section class="card">
+    <div class="row">
+      <div><label for="month">사용한 달</label><select id="month"></select></div>
+      <div><label for="volt">요금 종류</label><select id="volt"><option value="low">주택용 저압</option><option value="high">주택용 고압</option></select></div>
+    </div>
+    <label for="kwh">사용량 (kWh)</label>
+    <input id="kwh" type="number" inputmode="numeric" min="0" max="99999" step="1" placeholder="예: 320">
+    <label for="days">지금까지 지난 날 (선택)</label>
+    <input id="days" type="number" inputmode="numeric" min="1" max="31" step="1" placeholder="검침일부터 며칠째인지">
+    <p class="sub" style="margin-top:6px">지난 날을 적으면 30일치 사용량으로 늘려서 계산합니다. 비워 두면 적은 그대로 계산합니다.</p>
+  </section>
+
+  <section class="card" id="result" aria-live="polite"></section>
+  <div class="actions"><button class="primary" id="saveMonth">이번 결과 기록하기</button></div>
+  <p class="sub" id="saved" role="status"></p>
+</main>
+
+<main id="app" hidden>
+  <section class="card">
+    <h2>이 가전 하루 몇 원?</h2>
+    <label for="preset">종류 고르기</label>
+    <select id="preset"></select>
+    <label for="aname">가전 이름</label>
+    <input id="aname" maxlength="20" autocomplete="off">
+    <div class="row">
+      <div><label for="watt">소비전력 (W)</label><input id="watt" type="number" inputmode="numeric" min="1" max="20000"></div>
+      <div><label for="hours">하루 사용 (시간)</label><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="0.1"></div>
+    </div>
+    <label for="mdays">한 달에 쓰는 날</label>
+    <input id="mdays" type="number" inputmode="numeric" min="1" max="31" value="30">
+    <p class="sub" style="margin-top:6px">예시 W는 대략값입니다. 제품 뒷면이나 설명서의 «소비전력»으로 바꾸면 더 정확합니다.</p>
+    <div class="actions"><button class="primary" id="addApp">목록에 넣기</button></div>
+    <p class="warn" id="appErr" role="alert"></p>
+  </section>
+  <section class="card">
+    <h2>내 가전</h2>
+    <p class="sub" id="rateInfo"></p>
+    <div id="appList"></div>
+  </section>
+</main>
+
+<main id="log" hidden>
+  <section class="card">
+    <h2>달별 기록</h2>
+    <div id="logList"></div>
+  </section>
+  <section class="card">
+    <h2>내보내기 · 가져오기</h2>
+    <p class="sub">기록은 이 기기에만 저장됩니다. 휴대폰을 바꾸기 전에 내보내 두세요.</p>
+    <div class="actions"><button id="export">내보내기</button><button id="import">가져오기</button></div>
+    <label for="json">JSON 내용 (복사하거나 붙여 넣기)</label>
+    <textarea id="json" spellcheck="false"></textarea>
+    <label for="file">또는 파일에서 불러오기</label>
+    <input id="file" type="file" accept="application/json,.json">
+    <p id="ioMsg" role="status"></p>
+  </section>
+</main>
+
+<footer>
+  <p>참고용 계산입니다. 실제 청구서는 검침 기간, 복지·대가족 할인, 아파트 공용 전기료, TV수신료 등에 따라 다릅니다.</p>
+  <p>기준 2026년 12월 · 출처 한국전력 전기요금표</p>
+  <details>
+    <summary>계산 기준과 출처 (2026년 12월)</summary>
+    <p>기본·전력량요금: 한국전력 전기요금표(2023.11.9 시행분), 한전 사이버지점 cyber.kepco.co.kr</p>
+    <p>기후환경요금 9원/kWh, 연료비조정요금 +5원/kWh(2026년 4분기, 2027년 1분기도 동결 발표 2026.12.21)</p>
+    <p>부가가치세 10%(원 미만 반올림), 전력산업기반기금 2.7%(2025.7부터, 10원 미만 버림), 청구액 10원 미만 버림, 최저요금 1,000원</p>
+    <p>여름(7~8월)은 구간이 300·450kWh, 그 밖의 달은 200·400kWh. 7~8월·12~2월에 1,000kWh를 넘는 부분은 저압 736.2원, 고압 593.3원.</p>
+    <p>검침 기간이 두 계절에 걸칠 때의 날짜별 나눠 계산은 하지 않습니다.</p>
+  </details>
+</footer>
+
+<script>
+const KEY='elec-preview-v1';
+const RATE={low:{basic:[910,1600,7300],unit:[120.0,214.6,307.3],sup:736.2},
+            high:{basic:[730,1260,6060],unit:[105.0,174.0,242.3],sup:593.3}};
+const ENV=9,FUEL=5,VAT=0.1,FUND=0.027;
+const PRESETS=[['직접 입력','',''],['에어컨(벽걸이)',700,6],['전기히터',1500,3],['전기장판',150,8],['온수매트',300,8],['냉장고(평균)',50,24],['세탁기',500,1],['건조기',1200,1],['식기세척기',1200,1],['전기밥솥 보온',80,12],['인덕션',2000,0.5],['전자레인지',1100,0.2],['TV',120,4],['데스크톱 PC',250,5],['제습기',300,4],['헤어드라이어',1500,0.2]];
+const $=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const floor=x=>Math.floor(x+1e-6);
+
+function limits(m){return m===7||m===8?[300,450]:[200,400]}
+function isSuper(m){return [1,2,7,8,12].includes(m)}
+function bill(kwh,m,volt){
+  const r=RATE[volt],[a,b]=limits(m);
+  const tier=kwh<=a?0:kwh<=b?1:2;
+  const sup=isSuper(m)?Math.max(0,kwh-1000):0;
+  const energy=floor(Math.min(kwh,a)*r.unit[0]+Math.max(0,Math.min(kwh,b)-a)*r.unit[1]+Math.max(0,kwh-b-sup)*r.unit[2]+sup*r.sup);
+  const basic=r.basic[tier],env=floor(kwh*ENV),fuel=floor(kwh*FUEL);
+  const raw=basic+energy+env+fuel,base=Math.max(1000,raw);
+  const vat=Math.round(base*VAT),fund=floor(base*FUND/10)*10;
+  return {tier,basic,energy,env,fuel,raw,base,vat,fund,total:floor((base+vat+fund)/10)*10};
+}
+/* 지금 구간에서 1kWh 를 더 쓸 때 드는 돈(세금 포함) */
+function marginal(kwh,m,volt){
+  const r=RATE[volt],[a,b]=limits(m);
+  const p=isSuper(m)&&kwh>1000?r.sup:r.unit[kwh<=a?0:kwh<=b?1:2];
+  return (p+ENV+FUEL)*(1+VAT+FUND);
+}
+
+const num=(v,lo,hi)=>typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi;
+function clean(d){
+  if(!d||typeof d!=='object'||!Array.isArray(d.apps)||!Array.isArray(d.logs)) throw new Error('형식이 다릅니다');
+  const s=d.set||{};
+  return {v:1,
+    set:{volt:s.volt==='high'?'high':'low',month:num(s.month,1,12)?Math.trunc(s.month):new Date().getMonth()+1,
+         kwh:num(s.kwh,0,99999)?s.kwh:null,days:num(s.days,1,31)?s.days:null},
+    apps:d.apps.filter(a=>a&&typeof a.name==='string'&&num(a.watt,1,20000)&&num(a.hours,0,24)&&num(a.days,1,31))
+         .slice(0,100).map(a=>({name:a.name.slice(0,20),watt:a.watt,hours:a.hours,days:a.days})),
+    logs:d.logs.filter(l=>l&&/^\d{4}-(0[1-9]|1[0-2])$/.test(l.ym)&&num(l.kwh,0,99999)&&num(l.total,0,1e9))
+         .slice(0,600).map(l=>({ym:l.ym,kwh:l.kwh,total:l.total,volt:l.volt==='high'?'high':'low'}))};
+}
+let data;
+try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){data=clean({apps:[],logs:[]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}}
+
+function monthKwh(){
+  const {kwh,days}=data.set;
+  if(kwh===null) return null;
+  return days?Math.min(99999,Math.round(kwh/days*30)):Math.round(kwh);
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function kv(k,v,cls){const d=el('div','kv'+(cls?' '+cls:''));d.append(el('span','',k),el('b','',v));return d}
+
+function renderCalc(){
+  const box=$('result');box.replaceChildren();
+  const u=monthKwh(),{month:m,volt,days}=data.set;
+  $('saveMonth').disabled=u===null;
+  if(u===null){box.append(el('p','sub','사용량을 적으면 예상 요금이 나옵니다. 사용량은 계량기 숫자에서 지난 검침 숫자를 빼면 됩니다.'));return}
+  const r=bill(u,m,volt),[a,b]=limits(m);
+  box.append(el('p','sub',(days?'30일 예상 '+u+'kWh':u+'kWh')+' · '+m+'월 · 누진 '+(r.tier+1)+'단계'),el('div','big',won(r.total)));
+  const bar=el('div','bar'),ticks=el('div','ticks');
+  [[0,a],[a,b],[b,b+(b-a)]].forEach(([lo,hi])=>{const i=el('i'),s=el('span');s.style.width=Math.max(0,Math.min(1,(u-lo)/(hi-lo)))*100+'%';i.append(s);bar.append(i)});
+  ticks.append(el('span','',a+'kWh'),el('span','',b+'kWh'),el('span','','초과'));
+  box.append(bar,ticks);
+  const note=el('div','note');
+  if(r.tier<2){
+    const lim=[a,b][r.tier],left=lim-u,jump=bill(lim+1,m,volt).total-bill(lim,m,volt).total;
+    note.append(el('p','',(r.tier+2)+'단계까지 '+left+'kWh 남았어요.'+(days?'':' (하루 10kWh면 약 '+Math.floor(left/10)+'일치)')),
+                el('p','warn',lim+'kWh를 1이라도 넘으면 기본요금이 올라 한 번에 약 '+won(jump)+' 더 나와요.'));
+  }else{
+    note.append(el('p','','지금 가장 높은 3단계입니다. '+b+'kWh 아래로 '+(u-b)+'kWh 줄이면 2단계가 되어 '+won(r.total-bill(b,m,volt).total)+' 아낍니다.'));
+    if(isSuper(m)&&u>1000) note.append(el('p','warn','1,000kWh를 넘는 부분은 훨씬 비싼 단가가 붙어요.'));
+  }
+  box.append(note);
+  const t=el('div');t.style.marginTop='12px';
+  t.append(kv('기본요금',won(r.basic)),kv('전력량요금',won(r.energy)),kv('기후환경요금',won(r.env)),kv('연료비조정요금',won(r.fuel)));
+  if(r.base>r.raw) t.append(kv('최저요금 맞춤',won(r.base-r.raw)));
+  t.append(kv('전기요금 합계',won(r.base),'sum'),kv('부가가치세 10%',won(r.vat)),kv('전력산업기반기금 2.7%',won(r.fund)),kv('예상 청구액',won(r.total),'sum'));
+  box.append(t);
+}
+
+function renderApps(){
+  const list=$('appList');list.replaceChildren();
+  const u=monthKwh(),{month:m,volt}=data.set,rate=marginal(u||0,m,volt);
+  $('rateInfo').textContent=(u===null?'사용량을 안 적어서 1단계 단가로 계산합니다':'지금 사용량 '+u+'kWh의 단가로 계산합니다')+' (세금 포함 1kWh 약 '+won(rate)+').';
+  if(!data.apps.length){list.append(el('p','sub','아직 넣은 가전이 없습니다.'));return}
+  let sumK=0;
+  data.apps.map((a,i)=>({a,i,k:a.watt*a.hours/1000})).sort((x,y)=>y.k*y.a.days-x.k*x.a.days).forEach(({a,i,k})=>{
+    sumK+=k*a.days;
+    const d=el('div','item');
+    d.append(kv(a.name,'하루 '+won(k*rate)),
+             el('p','sub',a.watt+'W × '+a.hours+'시간 × '+a.days+'일 = 한 달 '+(k*a.days).toFixed(1)+'kWh, 약 '+won(k*a.days*rate)));
+    if(a.hours>=1) d.append(el('p','sub','하루 1시간 덜 쓰면 한 달 '+won(a.watt/1000*a.days*rate)+' 절약'));
+    const del=el('button','','지우기');del.setAttribute('aria-label',a.name+' 지우기');
+    del.onclick=()=>{data.apps.splice(i,1);save();renderApps()};
+    d.append(del);list.append(d);
+  });
+  list.append(kv('가전 합계 (한 달)',sumK.toFixed(1)+'kWh · '+won(sumK*rate),'sum'));
+}
+
+function renderLog(){
+  const list=$('logList');list.replaceChildren();
+  if(!data.logs.length){list.append(el('p','sub','«요금» 화면에서 결과를 기록하면 여기에 쌓입니다.'));return}
+  const logs=[...data.logs].sort((a,b)=>b.ym.localeCompare(a.ym));
+  logs.forEach((l,i)=>{
+    const d=el('div','item'),p=logs[i+1];
+    d.append(kv(l.ym.slice(0,4)+'년 '+Number(l.ym.slice(5))+'월',won(l.total)),
+             el('p','sub',l.kwh+'kWh'+(p?' · 앞 기록보다 '+(l.total>=p.total?'+':'−')+won(Math.abs(l.total-p.total)):'')));
+    const del=el('button','','지우기');del.setAttribute('aria-label',l.ym+' 기록 지우기');
+    del.onclick=()=>{data.logs=data.logs.filter(x=>x.ym!==l.ym);save();renderLog()};
+    d.append(del);list.append(d);
+  });
+}
+
+function renderAll(){
+  const s=data.set;
+  $('month').value=s.month;$('volt').value=s.volt;
+  $('kwh').value=s.kwh??'';$('days').value=s.days??'';
+  renderCalc();renderApps();renderLog();
+}
+function tab(id){
+  document.querySelectorAll('main').forEach(m=>m.hidden=m.id!==id);
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+for(let m=1;m<=12;m++) $('month').add(new Option(m+'월',m));
+PRESETS.forEach((p,i)=>$('preset').add(new Option(p[0],i)));
+$('preset').onchange=e=>{const [n,w,h]=PRESETS[e.target.value];$('aname').value=e.target.value==='0'?'':n;$('watt').value=w;$('hours').value=h};
+
+function readSet(){
+  const v=(id,lo,hi)=>{const x=$(id).value===''?NaN:Number($(id).value);return num(x,lo,hi)?x:null};
+  data.set={volt:$('volt').value,month:Number($('month').value),kwh:v('kwh',0,99999),days:v('days',1,31)};
+  save();$('saved').textContent='';renderCalc();renderApps();
+}
+['month','volt','kwh','days'].forEach(id=>$(id).addEventListener('input',readSet));
+
+$('saveMonth').onclick=()=>{
+  const u=monthKwh();if(u===null)return;
+  const now=new Date(),m=data.set.month;
+  const year=m>now.getMonth()+1?now.getFullYear()-1:now.getFullYear();
+  const ym=year+'-'+String(m).padStart(2,'0');
+  data.logs=data.logs.filter(l=>l.ym!==ym);
+  data.logs.push({ym,kwh:u,total:bill(u,m,data.set.volt).total,volt:data.set.volt});
+  $('saved').textContent=save()?year+'년 '+m+'월 기록을 저장했습니다.':'저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+  renderLog();
+};
+$('addApp').onclick=()=>{
+  const name=$('aname').value.trim(),watt=Number($('watt').value),h=$('hours').value,days=Number($('mdays').value);
+  if(!name||!num(watt,1,20000)||h===''||!num(Number(h),0,24)||!num(days,1,31)){$('appErr').textContent='이름, 소비전력(1~20000W), 시간(0~24), 날짜(1~31)를 확인해 주세요.';return}
+  $('appErr').textContent='';
+  data.apps.push({name,watt,hours:Number(h),days});save();renderApps();
+};
+$('export').onclick=()=>{
+  const text=JSON.stringify(data,null,1);$('json').value=text;
+  const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='전기요금기록.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('ioMsg').textContent='내보냈습니다. 파일이 안 받아지면 위 내용을 복사해 두세요.';
+};
+function load(text){
+  try{data=clean(JSON.parse(text));save();renderAll();$('ioMsg').textContent='가져왔습니다. 가전 '+data.apps.length+'개, 기록 '+data.logs.length+'개.'}
+  catch(e){$('ioMsg').textContent='가져오지 못했습니다. 내보낸 JSON 내용인지 확인해 주세요.'}
+}
+$('import').onclick=()=>{const t=$('json').value.trim();if(t)load(t);else $('ioMsg').textContent='JSON 내용을 먼저 붙여 넣어 주세요.'};
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)load(await f.text());e.target.value=''};
+
+tab('calc');renderAll();
+</script>
+</body>
+</html>

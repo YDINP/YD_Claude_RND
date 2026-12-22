@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소멸 알림장</title>
+<style>
+  :root{--bg:#f4f5f2;--card:#fff;--ink:#1c2420;--sub:#5d6862;--line:#dde1db;--main:#1f6f54;--warn:#b3401f;--warnbg:#fbeee8;--soon:#8a6100;--soonbg:#fbf3da}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+  main{max-width:480px;margin:0 auto;padding:16px 16px 32px}
+  h1{font-size:22px;margin:4px 0 12px}
+  h2{font-size:18px;margin:24px 0 8px}
+  [hidden]{display:none!important}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .total{font-size:30px;font-weight:700;margin:0}
+  .muted{color:var(--sub);margin:0}
+  .alert{margin:8px 0 0;color:var(--warn);font-weight:600}
+  button,.filebtn{min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer}
+  button.primary{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+  button.danger{color:var(--warn)}
+  .wide{width:100%}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1 1 0;min-width:90px}
+  .item{display:block;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:14px}
+  .item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .name{font-weight:700;font-size:17px}
+  .badge{flex:none;border-radius:8px;padding:1px 8px;background:var(--bg);color:var(--sub);font-weight:700;white-space:nowrap}
+  .badge.warn{background:var(--warnbg);color:var(--warn)}
+  .badge.soon{background:var(--soonbg);color:var(--soon)}
+  .item span.line{display:block;color:var(--sub)}
+  .item span.big{display:block;font-size:20px;font-weight:700;margin-top:4px}
+  .memo{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);white-space:pre-wrap}
+  label{display:block;font-weight:600;margin:14px 0 4px}
+  input,select,textarea{width:100%;min-height:48px;border:1px solid #c4cac3;border-radius:10px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:88px;resize:vertical}
+  input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--main)}
+  label.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+  .quick{margin-top:8px}
+  .err{color:var(--warn);font-weight:600;min-height:24px;margin:10px 0 4px}
+  .filebtn{display:flex;align-items:center;justify-content:center;font-weight:400;margin:0;position:relative}
+  .filebtn input{position:absolute;inset:0;opacity:0}
+  footer{color:var(--sub);margin-top:24px}
+  footer p{font-size:13px;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1>소멸 알림장</h1>
+    <div class="card">
+      <p class="muted">지금 가진 포인트를 돈으로 치면</p>
+      <p class="total" id="total">0원</p>
+      <p class="muted" id="monthSum"></p>
+      <p class="alert" id="alert" hidden></p>
+    </div>
+    <button class="primary wide" id="addBtn">+ 포인트 적기</button>
+    <h2>먼저 사라지는 순서</h2>
+    <div id="list"></div>
+
+    <h2>백업과 공유</h2>
+    <div class="row">
+      <button id="exportBtn">내보내기</button>
+      <label class="filebtn">가져오기<input type="file" id="importFile" accept=".json,application/json"></label>
+    </div>
+    <div class="row quick">
+      <button id="summaryBtn">요약 글 복사</button>
+      <button id="pasteBtn">글로 가져오기</button>
+    </div>
+    <p class="muted" id="msg" role="status"></p>
+    <div id="textBox" hidden>
+      <label for="text" id="textLabel">내용</label>
+      <textarea id="text" rows="8"></textarea>
+      <button class="wide quick" id="textApply" hidden>이 내용으로 가져오기</button>
+    </div>
+  </section>
+
+  <section id="formView" hidden>
+    <h1 id="formTitle">포인트 적기</h1>
+    <form id="form" class="card" novalidate>
+      <label for="kind">종류</label>
+      <select id="kind"></select>
+
+      <label for="name">이름</label>
+      <input id="name" maxlength="30" autocomplete="off">
+
+      <label for="balance">지금 남은 양 (숫자)</label>
+      <input id="balance" inputmode="decimal" autocomplete="off">
+
+      <label for="rate">1점(1마일)을 몇 원으로 볼까요</label>
+      <input id="rate" inputmode="decimal" autocomplete="off">
+      <label class="check"><input type="checkbox" id="counted">총액에 넣기</label>
+
+      <label for="expire">사라지는 날 (모르면 비워 두기)</label>
+      <input type="date" id="expire" max="9999-12-31">
+      <div class="row quick">
+        <button type="button" data-q="month">이번 달 말</button>
+        <button type="button" data-q="year">올해 말</button>
+        <button type="button" data-q="none">모름</button>
+      </div>
+
+      <label for="expAmt">그날 사라지는 양 (비우면 전부)</label>
+      <input id="expAmt" inputmode="decimal" autocomplete="off">
+
+      <label for="memo">현금화 방법 메모</label>
+      <textarea id="memo" maxlength="300"></textarea>
+      <p class="muted">계좌번호·비밀번호·카드번호는 적지 마세요.</p>
+
+      <p class="err" id="err" role="alert"></p>
+      <button class="primary wide">저장</button>
+      <div class="row quick">
+        <button type="button" id="cancelBtn">취소</button>
+        <button type="button" id="delBtn" class="danger" hidden>지우기</button>
+      </div>
+    </form>
+  </section>
+
+  <footer>
+    <p><b>참고용</b> · 2026년 12월 기준으로 만든 기록장입니다. 잔액·소멸일·환산값은 모두 직접 적은 값이며, 정확한 내용은 각 서비스에서 확인하세요.</p>
+    <p>어디에도 연결하거나 보내지 않고 이 기기에만 저장합니다. 푸시 알림은 없으니 가끔 열어 보세요.</p>
+  </footer>
+</main>
+<script>
+(function(){
+  var KEY = 'pointExpiry.v1';
+  // [종류, 기본 환산(원), 총액 포함, 메모 예시]
+  var KINDS = [
+    ['네이버페이 포인트', 1, true, '예: 결제할 때 쓰기 / 출금이 되는 포인트인지 앱에서 확인'],
+    ['OK캐시백', 1, true, '예: 가맹점에서 쓰기 / 현금 전환 조건 확인'],
+    ['카드 포인트', 1, true, '예: 여신금융협회 «카드포인트 통합조회»에서 계좌 입금 되는지 확인'],
+    ['항공 마일리지', '', true, '예: 보너스 항공권·좌석 승급·제휴처 사용'],
+    ['통신사 멤버십', 1, false, '예: 영화·편의점 할인 (현금은 아니라 총액에서 뺌)'],
+    ['상품권·적립금', 1, true, '예: 다음 장 볼 때 먼저 쓰기'],
+    ['기타', 1, true, '어디에서 어떻게 쓰는지']
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var items = [], editing = null, delArmed = false;
+
+  function num(v){
+    var s = String(v == null ? '' : v).replace(/[,\s]/g, '');
+    if (s === '') return null;
+    var n = Number(s);
+    return isFinite(n) && n >= 0 && n <= 1e12 ? n : NaN;
+  }
+  function iso(d){
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function validDate(s){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = s.split('-').map(Number), d = new Date(p[0], p[1]-1, p[2]);
+    return iso(d) === s;
+  }
+  function daysLeft(s){
+    if (!s) return null;
+    var p = s.split('-').map(Number), n = new Date();
+    return Math.round((Date.UTC(p[0], p[1]-1, p[2]) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+  }
+  function fmt(n){ return n.toLocaleString('ko-KR', {maximumFractionDigits: 2}); }
+  function won(n){ return Math.round(n).toLocaleString('ko-KR') + '원'; }
+
+  // 저장·가져오기 공용: 모르는 값은 버리고, 쓸 수 없는 항목은 null
+  function clean(o){
+    if (!o || typeof o !== 'object') return null;
+    var balance = num(o.balance), rate = num(o.rate), expAmt = num(o.expAmt);
+    var name = String(o.name || '').trim().slice(0, 30);
+    if (!name || balance === null || isNaN(balance)) return null;
+    return {
+      id: String(o.id || Date.now().toString(36) + Math.random().toString(36).slice(2,7)),
+      kind: KINDS.some(function(k){ return k[0] === o.kind; }) ? o.kind : '기타',
+      name: name, balance: balance,
+      rate: rate === null || isNaN(rate) ? null : rate,
+      counted: o.counted !== false,
+      expire: validDate(String(o.expire || '')) ? o.expire : '',
+      expAmt: expAmt === null || isNaN(expAmt) ? null : Math.min(expAmt, balance),
+      memo: String(o.memo || '').slice(0, 300)
+    };
+  }
+  function goneAmt(it){ return it.expAmt === null ? it.balance : it.expAmt; }
+  function value(it, amt){ return it.counted && it.rate !== null ? amt * it.rate : 0; }
+
+  function sorted(){
+    // 다가오는 날짜 → 날짜 모름 → 이미 지난 것
+    function group(d){ return d === null ? 1 : d < 0 ? 2 : 0; }
+    return items.slice().sort(function(a, b){
+      var x = daysLeft(a.expire), y = daysLeft(b.expire);
+      return group(x) - group(y) || (x || 0) - (y || 0) || a.name.localeCompare(b.name, 'ko');
+    });
+  }
+  function totals(){
+    var t = {total: 0, soon: 0, soonCount: 0, month: 0, past: 0};
+    var now = iso(new Date()).slice(0, 7);
+    items.forEach(function(it){
+      var d = daysLeft(it.expire), past = d !== null && d < 0;
+      // 날짜가 지난 몫은 사라졌다고 보고 총액에서 뺀다
+      t.total += value(it, past ? it.balance - goneAmt(it) : it.balance);
+      if (past) { t.past++; return; }
+      if (d !== null && d <= 30) { t.soon += value(it, goneAmt(it)); t.soonCount++; }
+      if (it.expire.slice(0, 7) === now) t.month += value(it, goneAmt(it));
+    });
+    return t;
+  }
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function render(){
+    var t = totals(), a = [];
+    $('total').textContent = won(t.total);
+    $('monthSum').textContent = '이번 달에 사라질 몫 ' + won(t.month);
+    if (t.soonCount) a.push('30일 안에 사라지는 것 ' + t.soonCount + '건 · ' + won(t.soon));
+    if (t.past) a.push('날짜가 지난 것 ' + t.past + '건 — 잔액 확인');
+    $('alert').hidden = !a.length;
+    $('alert').textContent = a.join(' / ');
+
+    var list = $('list');
+    list.textContent = '';
+    if (!items.length) {
+      list.appendChild(el('p', 'card muted', '아직 적은 것이 없어요. 앱마다 «소멸 예정»을 확인해서 하나씩 적어 보세요.'));
+      return;
+    }
+    sorted().forEach(function(it){
+      var d = daysLeft(it.expire);
+      var b = el('button', 'item'); b.type = 'button';
+      var top = el('span', 'top');
+      top.appendChild(el('span', 'name', it.name));
+      top.appendChild(el('span', 'badge' + (d === null ? '' : d <= 7 ? ' warn' : d <= 30 ? ' soon' : ''),
+        d === null ? '날짜 모름' : d < 0 ? '지남' : d === 0 ? '오늘까지' : 'D-' + d));
+      b.appendChild(top);
+      var worth = it.rate === null ? '환산 안 함' : '약 ' + won(it.balance * it.rate) + (it.counted ? '' : ' (총액 제외)');
+      b.appendChild(el('span', 'big', fmt(it.balance) + (it.kind === '항공 마일리지' ? ' 마일' : ' P')));
+      b.appendChild(el('span', 'line', (it.name === it.kind ? '' : it.kind + ' · ') + worth));
+      if (it.expire) b.appendChild(el('span', 'line', it.expire + '에 ' + (it.expAmt === null ? '전부' : fmt(it.expAmt)) + ' 소멸'));
+      if (it.memo) b.appendChild(el('span', 'memo', it.memo));
+      b.onclick = function(){ openForm(it); };
+      list.appendChild(b);
+    });
+  }
+
+  function save(next){
+    try { localStorage.setItem(KEY, JSON.stringify({version: 1, items: next})); }
+    catch (e) { return false; }
+    items = next;
+    render();
+    return true;
+  }
+  function load(){
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (raw && Array.isArray(raw.items)) items = raw.items.map(clean).filter(Boolean);
+    } catch (e) { $('msg').textContent = '저장된 내용을 읽지 못했어요.'; }
+    render();
+  }
+
+  function show(form){
+    $('home').hidden = form;
+    $('formView').hidden = !form;
+    window.scrollTo(0, 0);
+  }
+  function kindInfo(){ return KINDS[$('kind').selectedIndex]; }
+  function openForm(it){
+    editing = it || null;
+    delArmed = false;
+    $('form').reset();
+    $('err').textContent = '';
+    $('formTitle').textContent = it ? '고치기' : '포인트 적기';
+    $('delBtn').hidden = !it;
+    $('delBtn').textContent = '지우기';
+    $('kind').value = it ? it.kind : KINDS[0][0];
+    applyKind(!it);
+    if (it) {
+      $('name').value = it.name;
+      $('balance').value = it.balance;
+      $('rate').value = it.rate === null ? '' : it.rate;
+      $('counted').checked = it.counted;
+      $('expire').value = it.expire;
+      $('expAmt').value = it.expAmt === null ? '' : it.expAmt;
+      $('memo').value = it.memo;
+    }
+    show(true);
+  }
+  function applyKind(fill){
+    var k = kindInfo();
+    $('memo').placeholder = k[3];
+    $('name').placeholder = '비우면 «' + k[0] + '»';
+    $('rate').placeholder = k[1] === '' ? '직접 정하기 (비우면 환산 안 함)' : '';
+    if (fill) { $('rate').value = k[1]; $('counted').checked = k[2]; }
+  }
+
+  KINDS.forEach(function(k){ $('kind').appendChild(el('option', '', k[0])); });
+  $('kind').onchange = function(){ applyKind(true); };
+  $('addBtn').onclick = function(){ openForm(null); };
+  $('cancelBtn').onclick = function(){ show(false); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function(b){
+    b.onclick = function(){
+      var n = new Date(), q = b.getAttribute('data-q');
+      $('expire').value = q === 'none' ? '' : q === 'year' ? n.getFullYear() + '-12-31'
+        : iso(new Date(n.getFullYear(), n.getMonth() + 1, 0));
+    };
+  });
+  $('form').onsubmit = function(e){
+    e.preventDefault();
+    var fail = function(m){ $('err').textContent = m; };
+    var bal = num($('balance').value), rate = num($('rate').value), amt = num($('expAmt').value);
+    if (bal === null || isNaN(bal)) return fail('남은 양을 숫자로 적어 주세요.');
+    if (rate !== null && isNaN(rate)) return fail('원 환산값은 숫자로 적어 주세요.');
+    if (amt !== null && isNaN(amt)) return fail('사라지는 양은 숫자로 적어 주세요.');
+    if (amt !== null && amt > bal) return fail('사라지는 양이 남은 양보다 많아요.');
+    if ($('expire').validity.badInput) return fail('날짜를 끝까지 골라 주세요.');
+    var it = clean({
+      id: editing && editing.id, kind: $('kind').value,
+      name: $('name').value.trim() || $('kind').value,
+      balance: bal, rate: rate, counted: $('counted').checked,
+      expire: $('expire').value, expAmt: amt, memo: $('memo').value.trim()
+    });
+    var next = editing ? items.map(function(x){ return x.id === editing.id ? it : x; }) : items.concat(it);
+    if (!save(next)) return fail('저장하지 못했어요. 저장 공간을 확인해 주세요.');
+    show(false);
+  };
+  $('delBtn').onclick = function(){
+    if (!delArmed) { delArmed = true; $('delBtn').textContent = '한 번 더 누르면 지움'; return; }
+    if (!save(items.filter(function(x){ return x.id !== editing.id; }))) return;
+    show(false);
+  };
+
+  function openText(label, text, canApply){
+    $('textBox').hidden = false;
+    $('textLabel').textContent = label;
+    $('text').value = text;
+    $('textApply').hidden = !canApply;
+  }
+  function backup(){ return JSON.stringify({version: 1, items: items}, null, 2); }
+  function importText(text){
+    var data;
+    try { data = JSON.parse(text); } catch (e) { data = null; }
+    if (!data || !Array.isArray(data.items)) { $('msg').textContent = '가져올 수 없는 내용이에요. 내보낸 JSON인지 확인해 주세요.'; return; }
+    var got = data.items.map(clean).filter(Boolean);
+    if (!got.length) { $('msg').textContent = '가져올 항목이 없어요.'; return; }
+    // 같은 id는 덮어쓰고 나머지는 남긴다
+    var map = new Map(items.map(function(x){ return [x.id, x]; }));
+    got.forEach(function(x){ map.set(x.id, x); });
+    if (!save(Array.from(map.values()))) { $('msg').textContent = '저장하지 못했어요.'; return; }
+    $('textBox').hidden = true;
+    $('msg').textContent = got.length + '건을 가져왔어요.';
+  }
+  $('exportBtn').onclick = function(){
+    var json = backup();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
+    a.download = 'points-' + iso(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    openText('백업 내용 (파일이 안 받아지면 복사해 두세요)', json, false);
+    $('msg').textContent = '내보냈어요.';
+  };
+  $('importFile').onchange = function(){
+    var f = this.files[0];
+    if (f) f.text().then(importText);
+    this.value = '';
+  };
+  $('pasteBtn').onclick = function(){ openText('내보낸 내용을 붙여 넣으세요', '', true); $('text').focus(); };
+  $('textApply').onclick = function(){ importText($('text').value); };
+  $('summaryBtn').onclick = function(){
+    var t = totals();
+    var lines = ['내 포인트 요약 (' + iso(new Date()) + ')', '환산 총액 ' + won(t.total)];
+    sorted().forEach(function(it){
+      lines.push('- ' + it.name + ' ' + fmt(it.balance) + (it.expire ? ', ' + it.expire + ' ' + (it.expAmt === null ? '전부' : fmt(it.expAmt)) + ' 소멸' : ', 소멸일 모름') + (it.memo ? ' / ' + it.memo.replace(/\n/g, ' ') : ''));
+    });
+    var text = lines.join('\n');
+    openText('요약 글', text, false);
+    var done = function(ok){ $('msg').textContent = ok ? '복사했어요. 대화창에 붙여 넣으세요.' : '아래 글을 길게 눌러 복사하세요.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    else done(false);
+  };
+
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) render(); });
+  load();
+})();
+</script>
+</body>
+</html>

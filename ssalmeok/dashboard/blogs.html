@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang='ko' data-theme='dark'><head><meta charset='utf-8'><meta http-equiv='refresh' content='60'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='color-scheme' content='dark light'><title>블로그 통계</title><style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+:root{color-scheme:dark;
+--bg:#111412;--panel:#181c19;--raise:#1f241f;--line:#2a302b;--soft:#222823;
+--ink:#e6eae4;--ink2:#a8b0a5;--ink3:#868e83;
+--go:#6fd394;--go-bg:#1b3325;--wait:#e3b75a;--wait-bg:#372c14;--user:#8fb8ff;--user-bg:#1c2a44;
+--stop:#959c92;--stop-bg:#262a26;--bad:#ff8574;--bad-bg:#3d1f1b;--bar:#2e3a31;--r:10px}
+:root[data-theme=light]{color-scheme:light;
+--bg:#f3f2ee;--panel:#fff;--raise:#f8f7f3;--line:#e2dfd7;--soft:#efede6;
+--ink:#1c1e1b;--ink2:#4f544b;--ink3:#686c63;
+--go:#22663f;--go-bg:#e2f1e7;--wait:#7f560a;--wait-bg:#f8eed8;--user:#1f4f9e;--user-bg:#e3ecfb;
+--stop:#5f625b;--stop-bg:#ebeae5;--bad:#a8261e;--bad-bg:#fbe7e4;--bar:#dfe4dc}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;font:15px/1.55 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;color:var(--ink);
+font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+::selection{background:var(--go-bg);color:var(--ink)}
+:focus-visible{outline:2px solid var(--user);outline-offset:2px;border-radius:4px}
+main{max-width:1240px;margin:0 auto;padding:24px 22px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:-.02em;margin:0;font-weight:760}
+.stamp{color:var(--ink3);font-size:13px;margin-top:2px}
+.theme{font:inherit;font-size:13px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer}
+.theme:hover{color:var(--ink);border-color:var(--ink3)}
+a.theme{text-decoration:none;display:inline-block}
+h2{font-size:15px;font-weight:700;margin:30px 0 10px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+h2 small{font-weight:500;color:var(--ink3);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.kpi{padding:16px 20px;border-left:1px solid var(--line);min-width:0}.kpi:first-child{border-left:0}
+.kpi .k{font-size:13px;color:var(--ink2)}
+.kpi .v{font-size:28px;font-weight:740;letter-spacing:-.02em;line-height:1.2;margin-top:4px;white-space:nowrap}
+.kpi .d{font-size:13px;margin-top:4px;color:var(--ink3)}
+.kpi .meter{margin-top:8px}
+.up{color:var(--go)}.down{color:var(--bad)}.flat{color:var(--ink3)}
+.meter{height:6px;background:var(--bar);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--go);border-radius:3px}
+.meter.wait i{background:var(--wait)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--stop);margin-right:5px;vertical-align:1px}
+.dot.go{background:var(--go)}.dot.low{background:var(--wait)}.dot.bad{background:var(--bad)}
+.tag{display:inline-block;white-space:nowrap;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:5px;font-weight:600}
+.tag.go{background:var(--go-bg);color:var(--go)}.tag.wait,.tag.low{background:var(--wait-bg);color:var(--wait)}
+.tag.user{background:var(--user-bg);color:var(--user)}.tag.stop,.tag.hold{background:var(--stop-bg);color:var(--stop)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.todo{border-color:color-mix(in srgb,var(--user) 45%,var(--line))}
+.todo .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 16px;border-top:1px solid var(--soft)}
+.todo .row:first-child{border-top:0}
+.todo .t{font-weight:640}.todo .w{grid-column:1/2;font-size:13px;color:var(--ink2)}
+.todo .row .due{grid-row:1/3;grid-column:2;align-self:center}
+.todo .gate .t{font-weight:560;color:var(--ink2);font-size:14px}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{display:grid;grid-template-columns:64px 48px 1fr;gap:10px;align-items:baseline;padding:9px 16px;border-top:1px solid var(--soft);font-size:14px}
+.dl li:first-child{border-top:0}
+.dl .date{color:var(--ink2);font-size:13px}
+.dl .dd{font-size:12.5px;font-weight:650;color:var(--ink3);text-align:right}
+.dl .dd.hot{color:var(--bad)}.dl .dd.near{color:var(--wait)}
+.dl .who{font-size:12px;color:var(--user);margin-left:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink3);margin-left:auto;font-weight:500}
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.plat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.plat.user{border-color:color-mix(in srgb,var(--user) 40%,var(--line))}
+.plat .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.plat .name{font-weight:700;font-size:15px}.plat .kind{font-size:12px;color:var(--ink3);margin-left:6px;font-weight:500}
+.plat .amt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.plat .amt b{font-size:19px;font-weight:720;letter-spacing:-.01em}
+.plat .amt span{font-size:12.5px;color:var(--ink3)}
+.plat .now{font-size:13.5px;color:var(--ink2)}
+.plat .next{font-size:13.5px;color:var(--ink)}.plat .next::before{content:'다음 ';color:var(--ink3)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--soft);vertical-align:top;font-size:14px}
+th{background:var(--raise);font-weight:600;color:var(--ink2);font-size:12.5px;border-top:0;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.name{font-weight:640;white-space:nowrap}
+td.sub{color:var(--ink2);font-size:13px}
+.days{display:flex;align-items:flex-end;gap:10px;height:120px;padding:16px 16px 0}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.day .bar{width:100%;max-width:46px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.day.today .bar{background:var(--go)}
+.day .amt{font-size:12px;color:var(--ink2);margin-bottom:4px;white-space:nowrap}
+.daylabels{display:flex;gap:10px;padding:6px 16px 12px;border-top:1px solid var(--soft)}
+.daylabels span{flex:1;text-align:center;font-size:12px;color:var(--ink3)}
+.daylabels span.today{color:var(--ink);font-weight:650}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:92px 92px 1fr;gap:10px;padding:9px 16px;border-top:1px solid var(--soft);font-size:14px}
+.tl li:first-child{border-top:0}
+.tl .time{color:var(--ink3);font-size:12.5px;padding-top:1px;white-space:nowrap}
+.lane{align-self:start;justify-self:start;font-size:12px;padding:1px 7px;border-radius:5px;background:var(--raise);color:var(--ink2);white-space:nowrap;border:1px solid var(--line)}
+.tl li.warn .body::before{content:'주의 ';color:var(--bad);font-weight:650}
+.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+details{margin-top:10px}
+details>summary{cursor:pointer;color:var(--ink2);font-size:13.5px;padding:8px 2px;list-style-position:inside}
+details>summary:hover{color:var(--ink)}
+details.fold>summary{padding:10px 16px;border-top:1px solid var(--soft)}
+code{font-family:'Cascadia Mono',Consolas,monospace;font-size:12.5px;background:var(--raise);padding:0 4px;border-radius:4px}
+.mono{font-family:'Cascadia Mono',Consolas,monospace;font-size:12px;color:var(--ink2);word-break:break-all}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:4px 16px}
+.shelf div{padding:8px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.shelf b{font-weight:640;margin-right:8px}.shelf span{color:var(--ink2)}
+@media (max-width:980px){.plats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
+.duo{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:78px 1fr}.tl .lane{display:none}.panel{overflow-x:auto}}
+@media (max-width:560px){main{padding:16px 12px 48px}.kpi{padding:13px 14px}.kpi .v{font-size:22px}.plats{grid-template-columns:minmax(0,1fr)}
+.shelf{grid-template-columns:minmax(0,1fr)}.games .later{display:none}th,td{padding:9px 10px}}
+
+.blogs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.blog{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;min-width:0}
+.blog.fail{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.blog .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.blog .name{font-weight:700;font-size:16px;color:var(--ink);text-decoration:none}.blog .name:hover{text-decoration:underline}
+.blog .kind{font-size:12px;color:var(--ink3);white-space:nowrap}
+.blog .nums{display:flex;align-items:baseline;gap:12px;margin:8px 0 2px;flex-wrap:wrap}
+.blog .big{font-size:42px;font-weight:760;letter-spacing:-.03em;line-height:1.1}
+.blog .sub{font-size:13px;color:var(--ink2)}
+.blog .days{height:74px;padding:10px 0 0;gap:5px}.blog .day .amt{font-size:11px;margin-bottom:2px}.blog .day .bar{max-width:28px}
+.blog .daylabels{gap:5px;padding:4px 0 8px}.blog .daylabels span{font-size:11px}
+.blog h3{font-size:12.5px;color:var(--ink3);font-weight:600;margin:8px 0 2px}
+.blog ol{list-style:none;margin:0;padding:0}
+.blog li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--soft);font-size:13.5px}
+.blog li a{color:var(--ink);text-decoration:none}.blog li a:hover{text-decoration:underline}
+.blog li b{white-space:nowrap}
+.blog .err{font-size:12.5px;color:var(--bad);margin-top:8px}
+.blog .note{font-size:12.5px;color:var(--ink3);margin-top:8px}
+.total{padding:18px 22px}.total .v{font-size:52px;font-weight:760;letter-spacing:-.03em;line-height:1.15}
+.total .d{font-size:13.5px;color:var(--ink2)}
+.trend th,.trend td{text-align:right;white-space:nowrap}.trend th:first-child,.trend td:first-child{text-align:left}
+@media (max-width:980px){.blogs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.blogs{grid-template-columns:minmax(0,1fr)}}
+</style><script>
+(function(){var r=document.documentElement,k='ssalmeok-theme';var t=localStorage.getItem(k);if(t)r.dataset.theme=t;
+window.toggleTheme=function(){var n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;localStorage.setItem(k,n);
+var b=document.getElementById('themebtn');if(b)b.textContent=n==='light'?'어두운 테마':'밝은 테마'};
+document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('themebtn');if(b)b.textContent=r.dataset.theme==='light'?'어두운 테마':'밝은 테마'});
+var o=JSON.parse(sessionStorage.getItem('ssalmeok-open')||'{}');
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('details[id]').forEach(function(d){if(o[d.id])d.open=true;
+d.addEventListener('toggle',function(){o[d.id]=d.open;sessionStorage.setItem('ssalmeok-open',JSON.stringify(o))})})});
+})();</script></head><body><main><header><div><h1>블로그 통계</h1><div class='stamp'>마지막 수집 12월 22일 16:21 · 1시간마다 (07~24시)</div></div><span class='nav'><a class='theme' href='index.html'>현황판으로</a> <button class='theme' id='themebtn' type='button' onclick='toggleTheme()'>밝은 테마</button></span></header><div class='panel total'><div class='d'>오늘 전체 방문자</div><div class='v'>62<span style='font-size:18px'> 명</span></div><div class='d'>어제 대비 <span class='down'>↓27</span> · 어제 하루 합계 215명 · 증감 비교에서 제외(오늘 값 집계 중): 뭉게</div></div><h2>블로그별</h2><div class='blogs'><article class='blog'><div class='top'><a class='name' href='https://creator26748.tistory.com' target='_blank' rel='noopener'>PC 해결 노트</a><span class='kind'>티스토리</span></div><div class='nums'><span class='big'>0</span><span class='sub'>오늘 방문자 · <span class='down'>↓1</span></span></div><div class='sub'>어제 1 · 오늘 조회 0 · 누적 1</div><div class='days'><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>1</div><div class='bar' style='height:70%'></div></div><div class='day today'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div></div><div class='daylabels'><span class=''>16</span><span class=''>17</span><span class=''>18</span><span class=''>19</span><span class=''>20</span><span class=''>21</span><span class='today'>오늘</span></div><h3>어제 조회수 상위 글</h3><ol><li><a href='https://creator26748.tistory.com/1' target='_blank' rel='noopener'>1. 윈도우 검은 화면, 윈도우11 부팅 후 안 나올 때 해결 순서</a><b>2회</b></li></ol></article><article class='blog'><div class='top'><a class='name' href='https://gigi-pick-note.tistory.com' target='_blank' rel='noopener'>기기 고르는 노트</a><span class='kind'>티스토리</span></div><div class='nums'><span class='big'>0</span><span class='sub'>오늘 방문자 · <span class='flat'>어제와 같음</span></span></div><div class='sub'>어제 0 · 오늘 조회 0 · 누적 0</div><div class='days'><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day today'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div></div><div class='daylabels'><span class=''>16</span><span class=''>17</span><span class=''>18</span><span class=''>19</span><span class=''>20</span><span class=''>21</span><span class='today'>오늘</span></div><h3>어제 조회수 상위 글</h3><div class='sub'>아직 조회된 글 없음</div></article><article class='blog'><div class='top'><a class='name' href='https://warning-light-note.tistory.com' target='_blank' rel='noopener'>집과 차 경고등 사전</a><span class='kind'>티스토리</span></div><div class='nums'><span class='big'>1</span><span class='sub'>오늘 방문자 · <span class='flat'>어제와 같음</span></span></div><div class='sub'>어제 1 · 오늘 조회 2 · 누적 2</div><div class='days'><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>0</div><div class='bar' style='height:3%'></div></div><div class='day'><div class='amt'>1</div><div class='bar' style='height:70%'></div></div><div class='day today'><div class='amt'>1</div><div class='bar' style='height:70%'></div></div></div><div class='daylabels'><span class=''>16</span><span class=''>17</span><span class=''>18</span><span class=''>19</span><span class=''>20</span><span class=''>21</span><span class='today'>오늘</span></div><h3>오늘 조회수 상위 글</h3><ol><li><a href='https://warning-light-note.tistory.com/pages/about' target='_blank' rel='noopener'>1. 집과 차 경고등 사전 소개</a><b>1회</b></li><li><a href='https://warning-light-note.tistory.com/3' target='_blank' rel='noopener'>2. 삼성 세탁기 4E 에러 뜻, 급수 확인 순서</a><b>1회</b></li></ol></article><article class='blog'><div class='top'><a class='name' href='https://blog.naver.com/ydin_' target='_blank' rel='noopener'>네이버 블로그</a><span class='kind'>네이버</span></div><div class='nums'><span class='big'>37</span><span class='sub'>오늘 방문자 · <span class='down'>↓26</span></span></div><div class='sub'>어제 63</div><div class='days'><div class='day'><div class='amt'>40</div><div class='bar' style='height:31%'></div></div><div class='day'><div class='amt'>69</div><div class='bar' style='height:54%'></div></div><div class='day'><div class='amt'>89</div><div class='bar' style='height:70%'></div></div><div class='day'><div class='amt'>61</div><div class='bar' style='height:48%'></div></div><div class='day'><div class='amt'>29</div><div class='bar' style='height:23%'></div></div><div class='day'><div class='amt'>63</div><div class='bar' style='height:50%'></div></div><div class='day today'><div class='amt'>37</div><div class='bar' style='height:29%'></div></div></div><div class='daylabels'><span class=''>16</span><span class=''>17</span><span class=''>18</span><span class=''>19</span><span class=''>20</span><span class=''>21</span><span class='today'>오늘</span></div><h3>오늘 조회수 상위 글</h3><ol><li><a href='https://blog.naver.com/parkkb10/224511501562' target='_blank' rel='noopener'>1. 신용점수 몇 점이면 삼성카드 나올까? 2026 발급조건 핵심만</a><b>8회</b></li><li><a href='https://blog.naver.com/parkkb10/224512142050' target='_blank' rel='noopener'>2. NH농협카드 발급 전 체크 6가지, 연회비·혜택 확인법</a><b>6회</b></li><li><a href='https://blog.naver.com/parkkb10/224518496914' target='_blank' rel='noopener'>3. 정기예금 vs 적금, 같은 연 4%인데 이자가 절반인 이유</a><b>4회</b></li></ol></article><article class='blog'><div class='top'><a class='name' href='https://mungge.com' target='_blank' rel='noopener'>뭉게</a><span class='kind'>워드프레스</span></div><div class='nums'><span class='big'>24</span><span class='sub'>오늘 방문자 · 집계 중</span></div><div class='sub'>어제 150</div><div class='days'><div class='day'><div class='amt'>75</div><div class='bar' style='height:25%'></div></div><div class='day'><div class='amt'>43</div><div class='bar' style='height:15%'></div></div><div class='day'><div class='amt'>81</div><div class='bar' style='height:28%'></div></div><div class='day'><div class='amt'>206</div><div class='bar' style='height:70%'></div></div><div class='day'><div class='amt'>163</div><div class='bar' style='height:55%'></div></div><div class='day'><div class='amt'>150</div><div class='bar' style='height:51%'></div></div><div class='day today'><div class='amt'>24</div><div class='bar' style='height:8%'></div></div></div><div class='daylabels'><span class=''>16</span><span class=''>17</span><span class=''>18</span><span class=''>19</span><span class=''>20</span><span class=''>21</span><span class='today'>오늘</span></div><h3>오늘 조회수 상위 글</h3><ol><li><a href='https://mungge.com/2026-07-04-game-solo-game-developer-survival-guide-2026-burnout-budget/' target='_blank' rel='noopener'>1. 1인 게임 개발 생존 가이드 2026: 수익·번아웃·비용 관리의 현실</a><b>2회</b></li><li><a href='https://mungge.com/2026-07-11-review-local-llm-gpu-mini-pc-2026/' target='_blank' rel='noopener'>2. 로컬 LLM 돌리는 GPU·미니PC 추천 (2026): VRAM이 전부다</a><b>1회</b></li><li><a href='https://mungge.com/2026-07-14-ai-side-income-systems-2026-guide/' target='_blank' rel='noopener'>3. 2026 AI 부업 가이드: 월 100만원 5가지 시스템</a><b>1회</b></li></ol><div class='note'>GA4 하루 1회 집계 — 오늘 값은 08:03까지</div></article></div><h2>14일 추이 <small>방문자 · — 는 기록 없음</small></h2><div class='panel' style='overflow-x:auto'><table class='trend'><tr><th>날짜</th><th>PC 해결 노트</th><th>기기 고르는 노트</th><th>집과 차 경고등 사전</th><th>네이버 블로그</th><th>뭉게</th><th>합계</th></tr><tr><td>오늘</td><td>0</td><td>0</td><td>1</td><td>37</td><td>24</td><td><b>62</b></td></tr><tr><td>12/21</td><td>1</td><td>0</td><td>1</td><td>63</td><td>150</td><td><b>215</b></td></tr><tr><td>12/20</td><td>0</td><td>0</td><td>0</td><td>29</td><td>163</td><td><b>192</b></td></tr><tr><td>12/19</td><td>0</td><td>0</td><td>0</td><td>61</td><td>206</td><td><b>267</b></td></tr><tr><td>12/18</td><td>0</td><td>0</td><td>0</td><td>89</td><td>81</td><td><b>170</b></td></tr><tr><td>12/17</td><td>0</td><td>0</td><td>0</td><td>69</td><td>43</td><td><b>112</b></td></tr><tr><td>12/16</td><td>0</td><td>0</td><td>0</td><td>40</td><td>75</td><td><b>115</b></td></tr><tr><td>12/15</td><td>0</td><td>0</td><td>0</td><td>43</td><td>68</td><td><b>111</b></td></tr><tr><td>12/14</td><td>0</td><td>0</td><td>0</td><td>19</td><td>63</td><td><b>82</b></td></tr><tr><td>12/13</td><td>0</td><td>0</td><td>0</td><td>29</td><td>46</td><td><b>75</b></td></tr><tr><td>12/12</td><td>0</td><td>0</td><td>0</td><td>17</td><td>37</td><td><b>54</b></td></tr><tr><td>12/11</td><td>0</td><td>0</td><td>0</td><td>19</td><td>56</td><td><b>75</b></td></tr><tr><td>12/10</td><td>0</td><td>0</td><td>0</td><td>29</td><td>62</td><td><b>91</b></td></tr><tr><td>12/09</td><td>0</td><td>0</td><td>0</td><td>29</td><td>24</td><td><b>53</b></td></tr></table></div></main></body></html>

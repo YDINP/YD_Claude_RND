@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>구독료 정리판</title>
+<style>
+  :root { color-scheme: light; --bg:#f4f5f2; --card:#fff; --ink:#1d2320; --sub:#57625c; --line:#dde1dc; --accent:#14654a; --warn:#8a4b08; --warnbg:#fdf1dc; --danger:#a3271f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Malgun Gothic", sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+  main { max-width:480px; margin:0 auto; padding:16px 16px calc(96px + env(safe-area-inset-bottom)); }
+  h1 { font-size:26px; margin:4px 0 12px; }
+  h2 { font-size:18px; margin:24px 0 8px; }
+  p { margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .total { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .total .big { font-size:32px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .row { display:flex; justify-content:space-between; gap:12px; align-items:baseline; }
+  .name { font-weight:700; }
+  .money { font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .muted { color:var(--sub); }
+  .badge { display:inline-block; margin-top:6px; padding:2px 8px; border-radius:6px; background:var(--warnbg); color:var(--warn); }
+  .actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .actions > * { flex:1 1 0; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  button.danger { color:var(--danger); }
+  .fab { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); width:min(448px, calc(100% - 32px)); min-height:52px; }
+  input, select, textarea { width:100%; min-height:44px; padding:8px 10px; border:1px solid #b9c0ba; border-radius:10px; background:#fff; }
+  label, .label { display:block; margin:12px 0 4px; font-weight:700; }
+  .two { display:flex; gap:8px; }
+  .two > * { flex:1; min-width:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  dialog { width:min(440px, calc(100% - 24px)); max-height:calc(100dvh - 24px); border:0; border-radius:16px; padding:18px; color:var(--ink); }
+  dialog:modal { overscroll-behavior:contain; }
+  dialog::backdrop { background:rgb(0 0 0 / .45); overflow:hidden; overscroll-behavior:contain; }
+  dialog h1 { font-size:20px; margin:0; }
+  .error { color:var(--danger); margin-top:8px; }
+  footer { margin-top:24px; color:var(--sub); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>구독료 정리판</h1>
+  <p id="storageWarn" class="card error" hidden></p>
+
+  <section class="card total" aria-label="합계">
+    <p>한 달에 내 몫</p>
+    <p class="big" id="monthTotal">0원</p>
+    <p id="yearTotal">1년이면 0원</p>
+    <p id="fullTotal" hidden></p>
+  </section>
+
+  <section>
+    <h2>이번 주 결제 예정</h2>
+    <p class="muted" id="weekSum"></p>
+    <ul class="list" id="weekList"></ul>
+  </section>
+
+  <section>
+    <h2>해지 후보 (30일 넘게 안 씀)</h2>
+    <p class="muted" id="idleSum"></p>
+    <ul class="list" id="idleList"></ul>
+  </section>
+
+  <section>
+    <h2 id="allTitle">내 구독</h2>
+    <ul class="list" id="allList"></ul>
+  </section>
+
+  <section>
+    <h2>백업</h2>
+    <div class="actions">
+      <button type="button" id="exportBtn">내보내기</button>
+      <button type="button" id="importBtn">가져오기</button>
+    </div>
+    <p class="muted" id="notice" role="status"></p>
+  </section>
+
+  <footer>
+    <p>기록은 이 기기에만 저장돼요. 카드번호·계좌번호는 적지 마세요.</p>
+    <p>계산: 연 결제는 12로 나눠 월 합계에 넣고, 공유 계정은 인원수로 똑같이 나눠요. 직접 적은 금액 기준의 참고용 값이며, 실제 청구액은 결제 내역에서 확인하세요.</p>
+  </footer>
+  <button type="button" class="primary fab" id="addBtn">+ 구독 추가</button>
+</main>
+
+<dialog id="editDlg" aria-labelledby="editTitle">
+  <h1 id="editTitle">구독 추가</h1>
+  <form id="form" novalidate>
+    <label for="fName">서비스명</label>
+    <input id="fName" maxlength="30" autocomplete="off">
+    <div class="chips" id="chips"></div>
+
+    <label for="fAmount">한 번에 결제되는 금액(원)</label>
+    <input id="fAmount" inputmode="numeric" autocomplete="off">
+
+    <label for="fCycle">결제 주기</label>
+    <select id="fCycle"><option value="m">매달</option><option value="y">1년마다</option></select>
+
+    <div class="label">결제일</div>
+    <div class="two">
+      <select id="fMonth" aria-label="결제 월"></select>
+      <select id="fDay" aria-label="결제 일"></select>
+    </div>
+
+    <label for="fCard">결제 수단</label>
+    <select id="fCard"></select>
+
+    <label for="fShare">함께 나눠 내는 인원(나 포함)</label>
+    <select id="fShare"></select>
+
+    <label for="fUsed">마지막으로 쓴 날</label>
+    <input id="fUsed" type="date">
+
+    <p class="error" id="formError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancelBtn">취소</button>
+      <button type="submit" class="primary">저장</button>
+    </div>
+    <div class="actions"><button type="button" class="danger" id="deleteBtn">이 구독 삭제</button></div>
+  </form>
+</dialog>
+
+<dialog id="exportDlg" aria-labelledby="exportTitle">
+  <h1 id="exportTitle">내보내기</h1>
+  <label for="exportText">아래 내용을 보관하세요</label>
+  <textarea id="exportText" rows="8" readonly></textarea>
+  <div class="actions">
+    <button type="button" id="copyBtn">복사</button>
+    <button type="button" id="saveFileBtn">파일 저장</button>
+  </div>
+  <p class="muted" id="exportMsg" role="status"></p>
+  <form method="dialog" class="actions"><button>닫기</button></form>
+</dialog>
+
+<dialog id="importDlg" aria-labelledby="importTitle">
+  <h1 id="importTitle">가져오기</h1>
+  <p>가져오면 지금 목록이 백업 내용으로 바뀌어요.</p>
+  <label for="importFile">백업 파일 고르기</label>
+  <input id="importFile" type="file" accept=".json,application/json">
+  <label for="importText">또는 내용 붙여 넣기</label>
+  <textarea id="importText" rows="6"></textarea>
+  <p class="error" id="importError" role="alert"></p>
+  <div class="actions">
+    <button type="button" id="importCancel">취소</button>
+    <button type="button" class="primary" id="importOk">바꾸기</button>
+  </div>
+</dialog>
+
+<dialog id="deleteDlg" aria-labelledby="deleteTitle">
+  <h1 id="deleteTitle">삭제할까요?</h1>
+  <p id="deleteText"></p>
+  <form method="dialog" class="actions">
+    <button value="cancel" autofocus>그대로 두기</button>
+    <button value="delete" class="danger">삭제</button>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'subscription-board-v1';
+  const CARDS = ['신한카드','삼성카드','현대카드','KB국민카드','롯데카드','하나카드','우리카드','NH농협카드','BC카드','카카오뱅크','토스뱅크','간편결제','휴대폰 결제','기타'];
+  const PRESETS = ['넷플릭스','유튜브 프리미엄','쿠팡 와우','티빙','멜론','네이버플러스'];
+  const $ = id => document.getElementById(id);
+
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const parseDate = s => {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    const [y, m, d] = s.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    return iso(date) === s ? date : null;
+  };
+  const days = (from, to) => Math.round((to - from) / 86400000);
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const monthly = s => (s.cycle === 'y' ? s.amount / 12 : s.amount) / s.share;
+
+  // 31일처럼 그 달에 없는 날은 말일로 당긴다
+  const clamp = (y, m, d) => new Date(y, m, Math.min(d, new Date(y, m + 1, 0).getDate()));
+  function nextBill(s) {
+    const t = today(), y = t.getFullYear();
+    if (s.cycle === 'y') {
+      const d = clamp(y, s.month - 1, s.day);
+      return d >= t ? d : clamp(y + 1, s.month - 1, s.day);
+    }
+    const d = clamp(y, t.getMonth(), s.day);
+    return d >= t ? d : clamp(y, t.getMonth() + 1, s.day);
+  }
+  const idleDays = s => days(parseDate(s.used), today());
+
+  const intIn = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  function clean(data) {
+    if (!data || data.v !== 1 || !Array.isArray(data.subs)) return null;
+    const out = [];
+    for (const s of data.subs) {
+      if (!s || typeof s.name !== 'string' || !s.name.trim() || !intIn(s.amount, 0, 100000000) ||
+          (s.cycle !== 'm' && s.cycle !== 'y') || !intIn(s.month, 1, 12) || !intIn(s.day, 1, 31) ||
+          !intIn(s.share, 1, 10) || !CARDS.includes(s.card) || !parseDate(s.used)) return null;
+      out.push({ id: newId(), name: s.name.trim().slice(0, 30), amount: s.amount, cycle: s.cycle, month: s.month, day: s.day, card: s.card, share: s.share, used: s.used });
+    }
+    return out;
+  }
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  let subs = [];
+  let locked = false;
+  function warn(msg) { $('storageWarn').textContent = msg; $('storageWarn').hidden = false; }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw === null) return;
+      let parsed = null;
+      try { parsed = clean(JSON.parse(raw)); } catch {}
+      if (parsed) subs = parsed;
+      else { locked = true; warn('저장된 기록을 읽지 못했어요. 원래 기록은 지우지 않았고, 백업을 가져오면 다시 저장돼요.'); }
+    } catch { warn('이 화면에서는 저장이 안 돼요. 닫기 전에 내보내기를 해 두세요.'); }
+  }
+  function save() {
+    if (locked) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, subs })); }
+    catch { warn('저장하지 못했어요. 내보내기로 백업해 두세요.'); }
+  }
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function button(text, onClick) {
+    const b = el('button', '', text);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function dayLabel(d) {
+    const diff = days(today(), d);
+    const when = diff === 0 ? '오늘' : diff === 1 ? '내일' : `${diff}일 뒤`;
+    return `${d.getMonth() + 1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) · ${when}`;
+  }
+  function item(s, kind) {
+    const li = el('li', 'card');
+    const top = el('div', 'row');
+    top.append(el('span', 'name', s.name), el('span', 'money', won(s.amount) + (s.cycle === 'y' ? ' /년' : ' /월')));
+    li.append(top);
+    if (kind === 'week') {
+      li.append(el('p', 'muted', `${dayLabel(nextBill(s))} · ${s.card}`));
+    } else {
+      const when = s.cycle === 'y' ? `매년 ${s.month}월 ${s.day}일` : `매달 ${s.day}일`;
+      li.append(el('p', 'muted', `${when} · ${s.card}`));
+    }
+    if (s.share > 1) li.append(el('p', 'muted', `${s.share}명이 나눠서 1인당 ${won(s.amount / s.share)}`));
+    if (kind !== 'week') {
+      const n = idleDays(s);
+      if (n >= 30) li.append(el('span', 'badge', `${n}일째 안 씀`));
+      const actions = el('div', 'actions');
+      const used = button(n <= 0 ? '오늘 사용함' : '오늘 썼어요', () => { s.used = iso(today()); save(); render(); });
+      used.disabled = n <= 0;
+      used.setAttribute('aria-label', `${s.name} ${used.textContent}`);
+      const edit = button('수정', () => openEdit(s));
+      edit.setAttribute('aria-label', `${s.name} 수정`);
+      actions.append(used, edit);
+      li.append(actions);
+    }
+    return li;
+  }
+  function fill(id, list, kind, empty) {
+    $(id).replaceChildren(...(list.length ? list.map(s => item(s, kind)) : [el('li', 'card muted', empty)]));
+  }
+
+  function render() {
+    const month = subs.reduce((a, s) => a + monthly(s), 0);
+    const full = subs.reduce((a, s) => a + monthly(s) * s.share, 0);
+    $('monthTotal').textContent = won(month);
+    $('yearTotal').textContent = `1년이면 ${won(month * 12)}`;
+    $('fullTotal').hidden = Math.round(full) === Math.round(month);
+    $('fullTotal').textContent = `나눠 내기 전 결제액은 월 ${won(full)}`;
+
+    const t = today();
+    const byNext = [...subs].sort((a, b) => nextBill(a) - nextBill(b));
+    const week = byNext.filter(s => days(t, nextBill(s)) < 7);
+    $('weekSum').textContent = week.length ? `오늘부터 7일 동안 ${week.length}건, 결제액 ${won(week.reduce((a, s) => a + s.amount, 0))}` : '';
+    fill('weekList', week, 'week', '7일 안에 결제되는 구독이 없어요.');
+
+    const idle = subs.filter(s => idleDays(s) >= 30).sort((a, b) => monthly(b) - monthly(a));
+    const save12 = idle.reduce((a, s) => a + monthly(s) * 12, 0);
+    $('idleSum').textContent = idle.length ? `모두 해지하면 1년에 약 ${won(save12)}을 아껴요(내 몫 기준).` : '';
+    fill('idleList', idle, 'idle', '30일 넘게 안 쓴 구독이 없어요.');
+
+    $('allTitle').textContent = `내 구독 ${subs.length}개`;
+    fill('allList', byNext, 'all', '아래 «구독 추가»를 눌러 첫 구독을 적어 보세요.');
+  }
+
+  const option = (value, label) => new Option(label, value);
+  for (let m = 1; m <= 12; m++) $('fMonth').add(option(m, `${m}월`));
+  for (let d = 1; d <= 31; d++) $('fDay').add(option(d, `${d}일`));
+  for (let p = 1; p <= 10; p++) $('fShare').add(option(p, p === 1 ? '나 혼자' : `${p}명`));
+  CARDS.forEach(c => $('fCard').add(option(c, c)));
+  PRESETS.forEach(p => $('chips').append(button(p, () => { $('fName').value = p; $('fAmount').focus(); })));
+
+  let editing = null;
+  const syncCycle = () => { $('fMonth').hidden = $('fCycle').value !== 'y'; };
+  $('fCycle').addEventListener('change', syncCycle);
+  function openEdit(s) {
+    editing = s;
+    const t = today();
+    $('editTitle').textContent = s ? '구독 수정' : '구독 추가';
+    $('fName').value = s ? s.name : '';
+    $('fAmount').value = s ? s.amount.toLocaleString('ko-KR') : '';
+    $('fCycle').value = s ? s.cycle : 'm';
+    $('fMonth').value = s ? s.month : t.getMonth() + 1;
+    $('fDay').value = s ? s.day : t.getDate();
+    $('fCard').value = s ? s.card : CARDS[0];
+    $('fShare').value = s ? s.share : 1;
+    $('fUsed').value = s ? s.used : iso(t);
+    $('fUsed').max = iso(t);
+    $('formError').textContent = '';
+    $('deleteBtn').hidden = !s;
+    syncCycle();
+    $('editDlg').showModal();
+    $('editDlg').scrollTop = 0;
+  }
+  $('addBtn').addEventListener('click', () => openEdit(null));
+  $('cancelBtn').addEventListener('click', () => $('editDlg').close());
+  $('fAmount').addEventListener('input', () => {
+    const digits = $('fAmount').value.replace(/\D/g, '').slice(0, 9);
+    $('fAmount').value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+  });
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('fName').value.trim();
+    const digits = $('fAmount').value.replace(/\D/g, '');
+    const amount = Number(digits);
+    const used = $('fUsed').value;
+    const fail = (msg, id) => { $('formError').textContent = msg; $(id).focus(); };
+    if (!name) return fail('서비스명을 적어 주세요.', 'fName');
+    if (!digits || amount > 100000000) return fail('금액을 1억 원 이하 숫자로 적어 주세요.', 'fAmount');
+    if (!parseDate(used) || parseDate(used) > today()) return fail('마지막으로 쓴 날은 오늘이나 그 전 날짜로 골라 주세요.', 'fUsed');
+    const data = { id: editing ? editing.id : newId(), name, amount, cycle: $('fCycle').value, month: Number($('fMonth').value), day: Number($('fDay').value), card: $('fCard').value, share: Number($('fShare').value), used };
+    if (editing) Object.assign(editing, data); else subs.push(data);
+    save(); render(); $('editDlg').close();
+  });
+  $('deleteBtn').addEventListener('click', () => {
+    $('deleteText').textContent = `«${editing.name}» 기록을 지워요. 실제 구독이 해지되지는 않아요.`;
+    $('deleteDlg').returnValue = '';
+    $('deleteDlg').showModal();
+  });
+  $('deleteDlg').addEventListener('close', () => {
+    if ($('deleteDlg').returnValue !== 'delete') return;
+    subs = subs.filter(s => s !== editing);
+    save(); render(); $('editDlg').close();
+  });
+
+  $('exportBtn').addEventListener('click', () => {
+    $('exportText').value = JSON.stringify({ v: 1, subs }, null, 1);
+    $('exportMsg').textContent = '';
+    $('exportDlg').showModal();
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('exportText').value); $('exportMsg').textContent = '복사했어요.'; }
+    catch { $('exportText').select(); $('exportMsg').textContent = '글자를 길게 눌러 복사해 주세요.'; }
+  });
+  $('saveFileBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([$('exportText').value], { type: 'application/json' }));
+    a.download = `구독료-백업-${iso(today())}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $('exportMsg').textContent = '파일이 안 생기면 복사를 눌러 주세요.';
+  });
+
+  $('importBtn').addEventListener('click', () => {
+    $('importText').value = ''; $('importFile').value = ''; $('importError').textContent = '';
+    $('importDlg').showModal();
+  });
+  $('importCancel').addEventListener('click', () => $('importDlg').close());
+  $('importFile').addEventListener('change', async () => {
+    const f = $('importFile').files[0];
+    if (f) $('importText').value = await f.text();
+  });
+  $('importOk').addEventListener('click', () => {
+    let next = null;
+    try { next = clean(JSON.parse($('importText').value)); } catch {}
+    if (!next) { $('importError').textContent = '이 앱에서 내보낸 백업이 아니거나 내용이 잘렸어요.'; return; }
+    subs = next; locked = false;
+    $('storageWarn').hidden = true;
+    save(); render(); $('importDlg').close();
+    $('notice').textContent = `구독 ${subs.length}개를 가져왔어요.`;
+  });
+
+  // 날짜가 바뀐 뒤 다시 열면 «이번 주»와 «안 쓴 날»을 새로 계산
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
