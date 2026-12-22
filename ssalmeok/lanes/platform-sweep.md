@@ -18,3 +18,5 @@ LINE Creators(판매·통계·태그 심사), Adobe Stock(승인/심사/거절/�
 
 ## 산출물
 `ssalmeok/research/29-platform-sweep.md`: 맨 위 10줄 요약 → 점검표 → 순위표 → 승인하면 할 일. 커밋 `docs(research): 플랫폼 점검과 다음 할 일`. 푸시는 코디. worker_done 에 달라진 것, 상위 5개, 사용자에게 물을 것.
+
+> **12/22 사용자 결정: ySense·엠브레인(패널파워)·패널나우·PrizeRebel 전부 제외.** 열지도 알리지도 말 것, 현황판에서도 뺌.

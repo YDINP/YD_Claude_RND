@@ -18,3 +18,5 @@
 
 ## 산출물
 `ssalmeok/research/27-global-surveys.md` (결론 먼저, 10줄 요약). 커밋 `docs(research): 해외 설문 플랫폼 비교`. 푸시는 코디. worker_done 에 상위 5개·가입 주소·물어볼 문항 목록.
+
+> **12/22 사용자 결정: ySense·엠브레인(패널파워)·패널나우·PrizeRebel 전부 제외.** 열지도 알리지도 말 것, 현황판에서도 뺌.

@@ -363,6 +363,7 @@ const money_ = (v, u) => money(v, u);
 
 // survey-watch.mjs 가 3시간마다 읽어 둔 ySense·엠브레인 실잔액
 function extraBalanceLines() {
+  return []; // 12/22 사용자: ySense·엠브레인·패널나우 전부 제외
   let e;
   try { e = JSON.parse(fs.readFileSync(path.join(HERE, '.extra-balances.json'), 'utf8')); } catch { return []; }
   const at = (iso) => { const d = new Date(iso); return `${mmdd(d)} ${hhmm(d)}`; };
