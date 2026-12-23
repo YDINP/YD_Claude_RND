@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-23T01:47:21.065Z",
+ "books": {
+  "B0HBWD17BX": {
+   "name": "sudoku-adults (TEST $6.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,309"
+  },
+  "B0HBY697PK": {
+   "name": "ws-bible (TEST $7.49)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,975"
+  },
+  "B0HBW8YFGS": {
+   "name": "sudoku-seniors (ctrl $9.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,305"
+  },
+  "B0HBYR6C3V": {
+   "name": "ws-nostalgia (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,637"
+  },
+  "B0HBXWW4ZV": {
+   "name": "ws-christmas (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,637"
+  },
+  "B0HW3213G7": {
+   "name": "p1vp2 couples ($8.99, 12/14 new)",
+   "ok": true,
+   "bsr": 597053,
+   "reviews": 0,
+   "price_shown": "KRW 11,973"
+  }
+ },
+ "queries": {
+  "Clear Print Puzzles": {
+   "organic_seen": 32,
+   "ours": {
+    "B0HBWD17BX": 4,
+    "B0HBW8YFGS": 9,
+    "B0HBY697PK": 10,
+    "B0HBXWW4ZV": 12,
+    "B0HBYR6C3V": 14
+   }
+  },
+  "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print sudoku for adults": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print bible word search": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "large print sudoku for seniors": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "1950s word search for seniors": {
+   "organic_seen": 32,
+   "ours": {}
+  }
+ },
+ "zg": {
+  "puzzles-games": {
+   "seen": 60,
+   "plain_puzzle": 2,
+   "plain_titles": [
+    "New York Times Games Deviously Difficult Crosswords Volume 1: 50 Friday and Saturday Puzzles",
+    "THE MYSTERIES OF FROZEN VALLEY: 60 cozy mysteries to solve with word search puzzles - Whodunit cozy cases for adults and teens - Activities for relaxation and stress relief. (COZY VALLEY)"
+   ]
+  },
+  "aging": {
+   "seen": 60,
+   "plain_puzzle": 1,
+   "plain_titles": [
+    "Easy Crosswords for Seniors: 100 Large-Print Puzzles Familiar Words and Simple Clues (Mind & Memory Collection)"
+   ]
+  },
+  "memory": {
+   "seen": 60,
+   "plain_puzzle": 8,
+   "plain_titles": [
+    "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "America's Military Word Search: Large Print (America's Word Search)",
+    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
+    "Easy Jumbo Word Search for Seniors: Eye - Friendly Puzzles for Relaxation & Fun | Gentle Word Finds with 36-Point Extra Large Print, No Backward Solving and Full-Page Solutions (Easy–To–See Series)",
+    "Brain Games 3-in-1 Puzzle Book for Seniors: 100+ Extra-Large Print Word Search, Crossword & Sudoku Puzzles to Boost Memory, Focus, and Mental Sharpness",
+    "Word Search for Fun, Focus & Laughter: Book 5: Faith & Inspiration 40 Puzzles with Affirmations & Feel-Good Reflections",
+    "Daily Memory Activities: 100 Large-Print Activities: Word Search, Sudoku, Mazes & Memory Lane Journal Prompts for Adults & Seniors",
+    "America's National Treasures Word Search: 100 Large Print Puzzles of Mindful Exploration (America's Word Search)"
+   ]
+  }
+ }
+}
