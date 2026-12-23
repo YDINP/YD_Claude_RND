@@ -263,3 +263,9 @@
 - Adobe: 승인 23 그대로, 거절 36→39, 심사 중 11→8(총 70). 새 결과 3건 모두 거절, 사유는 이번에도 SIMILAR CONTENT IN OUR COLLECTION.
 - 통과율 23/62 = 37% → 50% 미만이라 2차 업로드는 계속 보류(워커 지시는 어제와 같은 «거절 사유 반영»이라 새로 보내지 않음).
 - Gmail(2일): Merch on Demand·LINE Creators·Apify 새 메일 없음.
+
+### 9-15. 심사 확인 (12/23 12:0x)
+
+- Adobe: 승인 23→**24**(첫 추가 승인 1), 거절 39→**45**, 심사 중 8→**1**(총 70). 새 결과 7건 중 승인 1·거절 6, 보이는 최신 거절 사유는 이번에도 SIMILAR CONTENT IN OUR COLLECTION.
+- 통과율 24/69 = **35%** → 50% 미만이라 2차 업로드 보류, 워커(ctx_593af7156b64)에 «비슷한 소재 피하기» 거절 사유 반영 재지시.
+- Gmail(2일): Merch on Demand·LINE Creators 새 메일 없음, Apify 는 Discord 초대뿐.
