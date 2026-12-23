@@ -1,0 +1,80 @@
+{
+ "onggi jar pattern": {
+  "vec": 15,
+  "relTop30New": 23,
+  "top": []
+ },
+ "dried persimmon pattern": {
+  "vec": 37,
+  "relTop30New": 9,
+  "top": []
+ },
+ "jeju stone wall pattern": {
+  "err": "timeout"
+ },
+ "lotus lantern pattern": {
+  "vec": 4162,
+  "relTop30New": 30,
+  "top": []
+ },
+ "korean kite pattern": {
+  "vec": 64,
+  "relTop30New": 16,
+  "top": []
+ },
+ "yut nori pattern": {
+  "vec": 38,
+  "relTop30New": 14,
+  "top": []
+ },
+ "norigae pattern": {
+  "vec": 390,
+  "relTop30New": 30,
+  "top": []
+ },
+ "constellation star map pattern": {
+  "vec": 4594,
+  "relTop30New": 30,
+  "top": []
+ },
+ "hangul letters pattern": {
+  "vec": 2077,
+  "relTop30New": 10,
+  "top": []
+ },
+ "origami crane pattern": {
+  "vec": 3047,
+  "relTop30New": 30,
+  "top": []
+ },
+ "rice terrace pattern": {
+  "vec": 4484,
+  "relTop30New": 30,
+  "top": []
+ },
+ "nautical signal flags pattern": {
+  "vec": 588,
+  "relTop30New": 30,
+  "top": []
+ },
+ "go stones pattern": {
+  "vec": 14656,
+  "relTop30New": 26,
+  "top": []
+ },
+ "abacus pattern": {
+  "vec": 2165,
+  "relTop30New": 25,
+  "top": []
+ },
+ "sea anemone pattern": {
+  "vec": 12098,
+  "relTop30New": 30,
+  "top": []
+ },
+ "fishing net floats pattern": {
+  "vec": 14965,
+  "relTop30New": 27,
+  "top": []
+ }
+}
