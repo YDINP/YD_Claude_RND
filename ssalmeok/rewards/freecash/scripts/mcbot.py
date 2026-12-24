@@ -2109,7 +2109,10 @@ def build_check(im):  # 코디 19:4x: 코인이 건설 의뢰 필요량 이상�
     if c:  # 코디 13:2x: 377 을 3771 로(끝자리 노이즈) → 직전 값 대비 +600 넘게 뛰면 끝자리 떼서 범위 맞으면 채택, 아니면 버림(5분 최댓값 오염 방지)
         v_ = int(c[0]); pv_ = COINS[-1][1] if COINS else 0  # 12/24 08:22: 8168→8769(+601)를 876 으로 잘라 받아 이후 8179 를 계속 817 로 고정 → 건설 필요량 기준 비교 빼고, 잘린 값은 직전의 70% 이상일 때만
         if pv_ and v_ > pv_ + 600:
-            v2_ = v_ // 10; ok_ = 0.7 * pv_ <= v2_ <= pv_ + 600; log('coin read jump', v_, 'prev', pv_, '->', v2_ if ok_ else 'drop'); v_ = v2_ if ok_ else None
+            build_check.jump = (getattr(build_check, 'jump', []) + [v_])[-12:]
+            if build_check.jump == [v_] * 12: log('coin read jump stable 12x, accept', v_, 'prev', pv_); build_check.jump = []  # 12/24 09:1x: 잘린 817 이 mc_coins.json 으로 재시작을 넘어 남음 → 같은 큰 값이 12번 이어지면 그 값이 진짜
+            else:
+                v2_ = v_ // 10; ok_ = 0.7 * pv_ <= v2_ <= pv_ + 600; log('coin read jump', v_, 'prev', pv_, '->', v2_ if ok_ else 'drop'); v_ = v2_ if ok_ else None
         if v_ is not None and COINS and v_ < 0.3 * COINS[-1][1]:  # 코디 20:4x: 458 → '45' 오독이 이력에 들어가 coin/h 545. 건설 탭 때는 COINS 를 비우므로, 이력이 있는데 70% 넘게 줄면 오독(같은 값이 6번 이어질 때만 인정)
             cut_ = coin_cut(v_, COINS[-1][1])  # 06:13: 460 의 끝자리가 빠진 45 를 3번 읽고 받아들임 → 자릿수만 준 꼴은 건설 직후가 아니면 거부
             build_check.low = (build_check.low + [v_])[-3:] if hasattr(build_check, 'low') else [v_]
