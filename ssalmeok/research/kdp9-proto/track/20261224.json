@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-24T01:53:35.911Z",
+ "books": {
+  "B0HBWD17BX": {
+   "name": "sudoku-adults (TEST $6.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,310"
+  },
+  "B0HBY697PK": {
+   "name": "ws-bible (TEST $7.49)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 9,976"
+  },
+  "B0HBW8YFGS": {
+   "name": "sudoku-seniors (ctrl $9.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 13,306"
+  },
+  "B0HBYR6C3V": {
+   "name": "ws-nostalgia (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,638"
+  },
+  "B0HBXWW4ZV": {
+   "name": "ws-christmas (ctrl $10.99)",
+   "ok": true,
+   "bsr": null,
+   "reviews": 0,
+   "price_shown": "KRW 14,638"
+  },
+  "B0HW3213G7": {
+   "name": "p1vp2 couples ($8.99, 12/14 new)",
+   "ok": true,
+   "bsr": 764560,
+   "reviews": 0,
+   "price_shown": "KRW 11,974"
+  }
+ },
+ "queries": {
+  "Clear Print Puzzles": {
+   "organic_seen": 32,
+   "ours": {
+    "B0HBWD17BX": 6,
+    "B0HBW8YFGS": 10,
+    "B0HBY697PK": 11,
+    "B0HBXWW4ZV": 14,
+    "B0HBYR6C3V": 15
+   }
+  },
+  "Large Print Sudoku for Adults 100 Large Print Puzzles Easy to Hard": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print sudoku for adults": {
+   "organic_seen": 32,
+   "ours": {}
+  },
+  "large print bible word search": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "large print sudoku for seniors": {
+   "organic_seen": 48,
+   "ours": {}
+  },
+  "1950s word search for seniors": {
+   "organic_seen": 32,
+   "ours": {}
+  }
+ },
+ "zg": {
+  "puzzles-games": {
+   "seen": 60,
+   "plain_puzzle": 1,
+   "plain_titles": [
+    "THE MYSTERIES OF FROZEN VALLEY: 60 cozy mysteries to solve with word search puzzles - Whodunit cozy cases for adults and teens - Activities for relaxation and stress relief. (COZY VALLEY)"
+   ]
+  },
+  "aging": {
+   "seen": 60,
+   "plain_puzzle": 0,
+   "plain_titles": []
+  },
+  "memory": {
+   "seen": 60,
+   "plain_puzzle": 5,
+   "plain_titles": [
+    "Memory Activity Workbook for Senior Men – Over 100 Fun Easy 5 Minutes a Day Puzzles And Brain Games to Keep Mind Sharp, Support Mental & Cognitive Health | Word Searches, Mazes, Sudoku – Large Print",
+    "Russian Crossword Puzzle Book for Adults: Classic Puzzles Magazine December 2026 (Medium): Large Print in Russian Language Made it Suitable for Seniors and People Learning Russian",
+    "Grandma's Off-Duty Puzzle Book: A Fun Gift of 100 Large-Print Brain Games, Word Searches, Crosswords, and More to Keep the Mind Sharp and the Feet Up",
+    "Dementia Activity Book for Seniors: Gentle Days: Large Print Word Searches, Matching, Reminiscence, Coloring, Trivia, Mazes and Patterns for Memory Care and Caregivers",
+    "Everyday Memory Puzzles for Seniors: 150 Large Print Brain Games, Word Searches, Picture Puzzles & Memory Activities | To Keep Your Mind Active"
+   ]
+  }
+ }
+}
