@@ -70,6 +70,16 @@ try {
   }
   out.naver = { uv, topDay, top };
 } catch (e) { out.naver = { error: String(e.message || e).split('\\n')[0].slice(0, 160) }; }
+try {
+  // 뭉게 GA4 는 서버 크론이 하루 1회라, 대시보드 «지금 동기화»와 같은 호출로 먼저 당긴다(열쇠는 브라우저 밖으로 안 나옴)
+  await page.goto('https://ai-revenue-blog.vercel.app/dashboard');
+  out.ga4Sync = await page.evaluate(async () => {
+    const key = localStorage.getItem('dash-admin-key');
+    if (!key) return 'no-login';
+    const r = await fetch('/api/gsc-sync?ga4=sync&days=2', { headers: { 'x-admin-key': key }, signal: AbortSignal.timeout(60000) });
+    return r.ok ? 'ok' : 'HTTP ' + r.status;
+  });
+} catch (e) { out.ga4Sync = String(e.message || e).split('\\n')[0].slice(0, 160); }
 fs.writeFileSync(${JSON.stringify(outFile)}, JSON.stringify(out));
 await task.finish({ keep: [] });
 `;
@@ -117,11 +127,13 @@ async function naver(d) {
 
 async function mungge() {
   const { loadMungge } = await import(pathToFileURL(MUNGGE).href);
-  const m = await loadMungge(kst(Date.now() - (KEEP - 1) * 86400e3), today);
+  // Supabase 는 한 번에 1,000행까지만 준다 → 긴 기간은 합계(total)만, 글별(page_all)은 이틀만 따로 읽는다
+  const long = await loadMungge(kst(Date.now() - (KEEP - 1) * 86400e3), today, { dims: ['total'] });
+  const m = await loadMungge(yesterday, today, { dims: ['total', 'page_all'] });
   const history = {};
   for (let i = KEEP - 1; i >= 0; i--) {
     const d = kst(Date.now() - i * 86400e3);
-    if (m.hasGa4(d)) history[d] = m.stats(d).users;
+    if (long.hasGa4(d)) history[d] = long.stats(d).users;
   }
   if (!Object.keys(history).length) throw new Error('GA4 집계 없음');
   const posts = (d) => m.topPages(d, 20).filter((p) => p.path !== '/' && !/^Oops/.test(p.title)).slice(0, 3)
@@ -132,7 +144,7 @@ async function mungge() {
   return {
     today: history[today] ?? null, yesterday: history[yesterday] ?? null, history, topDay, top,
     partial: true,
-    note: history[today] == null ? '오늘 GA4 집계 전' : `GA4 하루 1회 집계 — 오늘 값은 ${m.syncedLabel()}까지`,
+    note: history[today] == null ? '오늘 GA4 집계 전' : `GA4 오늘 값은 ${m.syncedLabel()} 동기화 기준`,
   };
 }
 
@@ -180,7 +192,8 @@ function telegram(blogs) {
     blogs.map((b) => `${esc(b.name)} ${b.today ?? '-'}${b.error ? '(오류)' : ''}`).join(' · '),
     best ? `1위 글${best.b.topDay === 'today' ? '' : '(어제)'}: <a href="${esc(best.url)}">${esc(best.title)}</a> ${best.views}회 · ${esc(best.b.name)}` : '1위 글 없음',
   ];
-  if (blogs.some((b) => b.id === 'mungge')) lines.push('※ 뭉게 오늘 값은 아침 집계까지만');
+  const mg = blogs.find((b) => b.id === 'mungge');
+  if (mg?.note) lines.push(`※ 뭉게 ${mg.note}`);
   fs.mkdirSync(TMP, { recursive: true });
   const file = `${TMP}/tg.html`;
   fs.writeFileSync(file, lines.join('\n'));

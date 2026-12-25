@@ -25,11 +25,17 @@ if (opened === "OK") {
     b.click(); return "SPUN";
   });
   if (result === "SPUN") {
-    await page.waitForFunction(() => /당신이 이겼어요/.test(document.body.innerText), undefined, { timeout: 20000 }).catch(() => {});
-    const won = await page.evaluate(() => document.body.innerText.match(/당신이 이겼어요\s*₩\s?[\d,]+/)?.[0] || "?");
-    await page.evaluate(() => [...document.querySelectorAll("button")].find(e => e.innerText.trim() === "받기")?.click());
-    await page.waitForFunction(() => !/당신이 이겼어요/.test(document.body.innerText), undefined, { timeout: 10000 }).catch(() => {});
-    result = "CLAIMED " + won.replace(/\s+/g, " ");
+    // 뒤에 있는 창은 돌림 연출이 느려 20초를 넘기기도 한다. 「받기」 버튼이 생길 때까지 기다린다.
+    await page.waitForFunction(() => [...document.querySelectorAll("[role=dialog] button")].some(e => e.innerText.trim() === "받기"), undefined, { timeout: 90000 }).catch(() => {});
+    const got = await page.evaluate(() => {
+      const btn = [...document.querySelectorAll("[role=dialog] button")].find(e => e.innerText.trim() === "받기");
+      if (!btn) return "";
+      const won = btn.closest("[role=dialog]").innerText.match(/당신이 이겼어요\s*₩\s?[\d,]+/)?.[0] || "?";
+      btn.click();
+      return won.replace(/\s+/g, " ");
+    });
+    result = got ? "CLAIMED " + got : "SPUN_NOT_CLAIMED";
+    if (got) await page.waitForFunction(() => !/당신이 이겼어요/.test(document.body.innerText), undefined, { timeout: 10000 }).catch(() => {});
   }
 }
 await page.goto("https://freecash.com/ko/earn");
