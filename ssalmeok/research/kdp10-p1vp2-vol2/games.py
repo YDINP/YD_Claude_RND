@@ -98,6 +98,7 @@ def speedrun(level, seed):
         q = deque()
         m0 = (1 << cidx[start]) if start in cidx else 0
         best[(start, m0)] = 0
+        prev = {(start, m0): None}
         q.append((start, m0))
         while q:
             c, m = q.popleft()
@@ -108,15 +109,20 @@ def speedrun(level, seed):
                 nm = m | (1 << cidx[nb]) if nb in cidx else m
                 if (nb, nm) not in best:
                     best[(nb, nm)] = s + 1
+                    prev[(nb, nm)] = (c, m)
                     q.append((nb, nm))
         par = max(bin(m).count("1") for (c, m), s in best.items() if c == exit_)
-        on_short = None
         # coins on (some) shortest path: minimum guaranteed by greedy players
         par_short = max(bin(m).count("1") for (c, m), s in best.items() if c == exit_ and s == shortest)
         if par < ncoin and par >= par_short + 2:
-            route = None
+            end = min((k_ for k_ in best if k_[0] == exit_ and bin(k_[1]).count("1") == par), key=lambda k_: best[k_])
+            route = []
+            while end:
+                route.append(end[0])
+                end = prev[end]
+            route.reverse()
             return {"w": w, "h": h, "open": op, "start": start, "exit": exit_, "coins": coins,
-                    "limit": limit, "par": par, "shortest": shortest, "par_short": par_short}
+                    "limit": limit, "par": par, "route": route, "shortest": shortest, "par_short": par_short}
     raise RuntimeError("no speedrun")
 
 
@@ -133,25 +139,63 @@ def dots_boxes(level, seed):
         gold.add((boxes - 1 - x, boxes - 1 - y))      # point symmetric
         if len(gold) > k * 2:
             break
-    return {"n": n, "gold": sorted(gold)}
+    # Vol. 2 twist: starter lines already drawn, point symmetric, at most one side per box
+    want = [2, 4, 4, 6, 8][level - 1]
+    used, lines = set(), set()
+
+    def sides(ln):
+        o, x, y = ln
+        bs = [(x, y - 1), (x, y)] if o == "h" else [(x - 1, y), (x, y)]
+        return {b for b in bs if 0 <= b[0] < boxes and 0 <= b[1] < boxes}
+
+    while len(lines) < want:
+        o = rnd.choice("hv")
+        x, y = (rnd.randrange(boxes), rnd.randrange(1, boxes)) if o == "h" else (rnd.randrange(1, boxes), rnd.randrange(boxes))
+        a = (o, x, y)
+        b = (o, boxes - 1 - x, boxes - y) if o == "h" else (o, boxes - x, boxes - 1 - y)
+        if a == b or a in lines or sides(a) & sides(b) or (sides(a) | sides(b)) & used:
+            continue
+        lines |= {a, b}
+        used |= sides(a) | sides(b)
+    return {"n": n, "gold": sorted(gold), "lines": sorted(lines)}
 
 
 def ultimate(level, seed):
     golds = [[], [4], [0, 8], [2, 6, 4], [1, 3, 5, 7]][level - 1]
-    return {"gold": golds}
+    # Vol. 2 twist: a few small boards have one blocked square (board, square), both 0-8
+    rnd = random.Random(seed)
+    boards = rnd.sample(range(9), [2, 3, 4, 5, 6][level - 1])
+    blocks = sorted((b, rnd.choice([0, 1, 2, 3, 5, 6, 7, 8])) for b in boards)
+    return {"gold": golds, "blocks": blocks}
 
 
 def hex_board(level, seed):
-    return {"n": [7, 8, 9, 10, 11][level - 1]}
+    # Vol. 2 twist: star hexagons count for BOTH players (so a draw stays impossible)
+    n = [7, 8, 9, 10, 11][level - 1]
+    rnd = random.Random(seed)
+    stars = set()
+    while len(stars) < [2, 2, 4, 4, 6][level - 1]:
+        # mirror images in both diagonals, so the pattern looks the same to P1 and P2
+        i, j = rnd.randrange(1, n - 1), rnd.randrange(1, n - 1)
+        orbit = {(i, j), (j, i), (n - 1 - i, n - 1 - j), (n - 1 - j, n - 1 - i)}
+        left = [2, 2, 4, 4, 6][level - 1] - len(stars)
+        both = stars | orbit
+        if len(orbit) < 2 or len(orbit) > left or (left == 6 and len(orbit) != 4) or \
+                any(abs(a - c) + abs(b - e) < 3 for a, b in both for c, e in both if (a, b) != (c, e)):
+            continue
+        stars = both
+    return {"n": n, "stars": sorted(stars)}
 
 
 def gravity(level, seed):
-    cols, rows, k = [(7, 6, 4), (7, 6, 4), (8, 7, 4), (8, 7, 4), (9, 7, 5)][level - 1]
-    return {"cols": cols, "rows": rows, "k": k}
+    cols, rows, k = [(7, 6, 4), (7, 6, 4), (8, 7, 4), (8, 7, 4), (9, 7, 4)][level - 1]
+    # Vol. 2 twist: black circles, already full, at the bottom of some columns (left-right symmetric)
+    fill = [{3: 1}, {1: 1, 5: 1}, {0: 1, 3: 1, 4: 1, 7: 1}, {2: 2, 5: 2}, {1: 1, 4: 2, 7: 1}][level - 1]
+    return {"cols": cols, "rows": rows, "k": k, "fill": fill}
 
 
 def sos(level, seed):
-    n = [5, 6, 7, 8, 9][level - 1]
+    n = [6, 7, 7, 8, 9][level - 1]
     rnd = random.Random(seed)
     stars = set()
     if level >= 3:
@@ -159,13 +203,27 @@ def sos(level, seed):
             x, y = rnd.randrange(n), rnd.randrange(n)
             stars.add((x, y))
             stars.add((n - 1 - x, n - 1 - y))
-    return {"n": n, "stars": sorted(stars)}
+    # Vol. 2 twist: letters already printed (never two in a shared line of three)
+    letters = {}
+    while len(letters) < [2, 3, 4, 5, 6][level - 1]:
+        c = (rnd.randrange(n), rnd.randrange(n))
+        if c in stars or any(max(abs(c[0] - a), abs(c[1] - b)) < 3 for a, b in letters):
+            continue
+        letters[c] = "SO"[len(letters) % 2]
+    return {"n": n, "stars": sorted(stars), "letters": letters}
 
 
 def fleet(level, seed):
     n = [8, 8, 9, 10, 10][level - 1]
     ships = [[4, 3, 2], [4, 3, 3, 2], [5, 4, 3, 2], [5, 4, 3, 3, 2], [5, 4, 3, 3, 2, 2]][level - 1]
-    return {"n": n, "ships": ships}
+    # Vol. 2 twist: islands, the same squares on every grid
+    rnd = random.Random(seed)
+    isles = set()
+    while len(isles) < [2, 3, 3, 4, 5][level - 1]:
+        c = (rnd.randrange(1, n - 1), rnd.randrange(1, n - 1))
+        if all(max(abs(c[0] - a), abs(c[1] - b)) > 1 for a, b in isles):
+            isles.add(c)
+    return {"n": n, "ships": ships, "isles": sorted(isles)}
 
 
 # ----------------------------------------------------------------- Pixel Siege (original)
@@ -201,7 +259,8 @@ def pixel_siege(level, seed):
                     seen.add(nb)
                     q.append(nb)
         if seen == open_cells and len(walls) == nwall and len(gems) == ngem:
-            return {"n": n, "walls": sorted(walls), "gems": sorted(gems), "c1": sorted(c1), "c2": sorted(c2)}
+            return {"n": n, "walls": sorted(walls), "gems": sorted(gems), "c1": sorted(c1), "c2": sorted(c2),
+                    "bonus": 3 if level == 5 else 1 if n % 2 == 0 else 2}      # keeps the grand total odd: fewer ties
     raise RuntimeError("no siege")
 
 
@@ -282,7 +341,7 @@ def raid_damage(seg, grid, crits):
     return d * 2 if set(seg) & crits else d
 
 
-def raid_best(grid, crits, blocked, turns, rnd, tries=400):
+def raid_best(grid, crits, blocked, turns, rnd, tries=3000):
     R, C = len(grid), len(grid[0])
     segs = raid_segments(R, C, blocked)
     scored = sorted(segs, key=lambda s: -raid_damage(s, grid, crits))
@@ -312,7 +371,20 @@ def boss_raid(level, seed):
     crits = set(rnd.sample(cells, [3, 3, 4, 4, 5][level - 1]))
     blocked = set(rnd.sample([c for c in cells if c not in crits], [2, 3, 4, 5, 6][level - 1]))
     best, sol = raid_best(grid, crits, blocked, turns, rnd)
-    hp = int(best * [0.88, 0.90, 0.91, 0.92, 0.93][level - 1])
+    # HP from 400 trial games by a team that picks good but not perfect strikes
+    segs, res = raid_segments(R, C, blocked), []
+    for _ in range(400):
+        used, tot = set(), 0
+        for _t in range(turns):
+            o = [s for s in segs if not set(s) & used]
+            if not o:
+                break
+            s = max(o, key=lambda q: raid_damage(q, grid, crits) + rnd.random() * 8)
+            used |= set(s)
+            tot += raid_damage(s, grid, crits)
+        res.append(tot)
+    res.sort()
+    hp = min(best, res[int(400 * [0.30, 0.40, 0.50, 0.55, 0.60][level - 1])])
     assert sum(raid_damage(s, grid, crits) for s in sol) >= hp
     assert len({c for s in sol for c in s}) == 3 * len(sol)       # disjoint
     return {"grid": grid, "crits": sorted(crits), "blocked": sorted(blocked), "turns": turns,
@@ -322,11 +394,12 @@ def boss_raid(level, seed):
 # ----------------------------------------------------------------- Grid Racer
 TRACKS = [
     # centre lines on a 30 x 21 lattice (closed loops); width in lattice units
-    ([(6, 5), (24, 5), (26, 7), (26, 14), (24, 16), (6, 16), (4, 14), (4, 7)], 4.2),
-    ([(5, 4), (25, 4), (26, 9), (18, 11), (26, 13), (25, 17), (5, 17), (4, 10)], 3.8),
-    ([(4, 4), (26, 4), (26, 10), (15, 10), (15, 17), (4, 17)], 3.6),
-    ([(4, 4), (12, 4), (12, 12), (19, 12), (19, 4), (26, 4), (26, 17), (4, 17)], 3.4),
-    ([(4, 4), (12, 4), (15, 7), (18, 4), (26, 4), (26, 17), (18, 17), (15, 14), (12, 17), (4, 17)], 3.3),
+    # Vol. 2: five new tracks (none is in Volume 1)
+    ([(5, 4), (25, 4), (26, 6), (26, 15), (24, 17), (14, 17), (12, 14), (6, 14), (4, 12), (4, 6)], 4.2),
+    ([(4, 4), (26, 4), (26, 17), (19, 17), (15, 12), (11, 17), (4, 17)], 3.6),
+    ([(26, 4), (4, 4), (4, 10), (10, 10), (10, 17), (20, 17), (20, 10), (26, 10)], 3.6),
+    ([(4, 4), (13, 4), (13, 8), (20, 8), (20, 4), (26, 4), (26, 17), (17, 17), (17, 13.5), (9, 13.5), (9, 17), (4, 17)], 3.2),
+    ([(12, 4), (4, 4), (4, 17), (9, 17), (12, 14), (18, 14), (21, 17), (26, 17), (26, 4), (20, 4), (16, 8)], 3.2),
 ]
 
 
@@ -359,7 +432,7 @@ def racer(level, seed):
                 seen.add(nb)
                 q.append(nb)
     assert seen == s, "track has disconnected pockets"
-    return {"area": area, "loop": pts, "starts": starts[:2] if len(starts) < 4 else [starts[len(starts) // 2 - 1], starts[len(starts) // 2]],
+    return {"area": area, "loop": pts, "starts": [starts[0], starts[2]] if level == 5 else (starts[:2] if len(starts) < 4 else starts[len(starts) // 2 - 1:len(starts) // 2 + 1]),
             "finish_x": round(mx), "line": line_pts, "lattice": lattice, "first_leg_dir": 1 if x1 > x0 else -1}
 
 
@@ -371,11 +444,31 @@ GENERATORS = {"dots": dots_boxes, "ultimate": ultimate, "maze": maze_race, "flee
               "sos": sos, "racer": racer, "raid": boss_raid, "speedrun": speedrun}
 
 
+# Seeds picked with find_seeds.py: simulated play on these boards is close to even for both players.
+SEEDS = {
+    ("maze", 1): 9102,
+    ("maze", 2): 9200,
+    ("maze", 3): 9329,
+    ("maze", 4): 9403,
+    ("maze", 5): 9510,
+    ("siege", 1): 8101,
+    ("siege", 2): 8210,
+    ("siege", 3): 8302,
+    ("siege", 4): 8400,
+    ("siege", 5): 8509,
+    ("loot", 1): 8107,
+    ("loot", 2): 8206,
+    ("loot", 3): 8301,
+    ("loot", 4): 8422,
+    ("loot", 5): 8514,
+}
+
+
 def all_games():
     out = []
     for lv in range(1, LEVELS + 1):
         for k, g in enumerate(GAME_ORDER):
-            out.append((lv, g, GENERATORS[g](lv, 7000 + lv * 100 + k)))
+            out.append((lv, g, GENERATORS[g](lv, SEEDS.get((g, lv), 7000 + lv * 100 + k))))
     return out
 
 

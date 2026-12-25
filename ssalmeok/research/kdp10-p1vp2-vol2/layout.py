@@ -20,10 +20,10 @@ MO = 0.6 * inch           # outside margin
 MT = 0.6 * inch
 MB = 0.6 * inch
 INK = black
-G1 = Color(0.35, 0.35, 0.35)
-G2 = Color(0.62, 0.62, 0.62)
-G3 = Color(0.86, 0.86, 0.86)
-G4 = Color(0.94, 0.94, 0.94)
+G1 = Color(0.25, 0.25, 0.25)
+G2 = Color(0.55, 0.55, 0.55)
+G3 = Color(0.76, 0.76, 0.76)
+G4 = Color(0.90, 0.90, 0.90)
 
 LEVEL_NAMES = {1: "Rematch", 2: "Plot Twist", 3: "Half-Time", 4: "Slow Burn", 5: "Grand Finale"}
 GAME_TITLES = {
@@ -201,10 +201,17 @@ def draw_dots(p, y_top, y_bot, d):
         c.setFillColor(G1)
         c.setFont("Andika-B", min(14, s * 0.32))
         c.drawCentredString(ox + (gx + 0.5) * s, oy - (gy + 0.5) * s - 4, "x3")
+    c.setStrokeColor(INK)
+    c.setLineWidth(4)
+    for o, x, y in d.get("lines", []):
+        if o == "h":
+            c.line(ox + x * s, oy - y * s, ox + (x + 1) * s, oy - y * s)
+        else:
+            c.line(ox + x * s, oy - y * s, ox + x * s, oy - (y + 1) * s)
     c.setFillColor(INK)
     for i in range(n):
         for j in range(n):
-            c.circle(ox + j * s, oy - i * s, 2.6, stroke=0, fill=1)
+            c.circle(ox + j * s, oy - i * s, 3, stroke=0, fill=1)
 
 
 def draw_ultimate(p, y_top, y_bot, d):
@@ -233,10 +240,17 @@ def draw_ultimate(p, y_top, y_bot, d):
             for k in (1, 2):
                 c.line(x0 + k * ss / 3, y0, x0 + k * ss / 3, y0 - ss)
                 c.line(x0, y0 - k * ss / 3, x0 + ss, y0 - k * ss / 3)
+    c.setFillColor(INK)
+    for b, q in d.get("blocks", []):
+        bi, bj = divmod(b, 3)
+        qi, qj = divmod(q, 3)
+        t = s * 0.76 / 3
+        x0, y0 = ox + bj * s + s * 0.12 + qj * t, oy - bi * s - s * 0.12 - qi * t
+        c.rect(x0 + 3, y0 - t + 3, t - 6, t - 6, stroke=0, fill=1)
 
 
-def maze_walls(c, ox, oy, s, w, h, open_, lw=1.5):
-    c.setStrokeColor(INK)
+def maze_walls(c, ox, oy, s, w, h, open_, lw=1.5, color=INK):
+    c.setStrokeColor(color)
     c.setLineWidth(lw)
     c.rect(ox, oy - h * s, w * s, h * s)
     for x in range(w):
@@ -270,7 +284,7 @@ def draw_maze(p, y_top, y_bot, d):
     maze_walls(c, ox, oy, s, n, n, d["open"])
     cx, cy = d["crown"]
     crown(c, ox + (cx + 0.5) * s, oy - (cy + 0.5) * s, s * 0.32)
-    c.setFont("Oswald", max(7, s * 0.42))
+    c.setFont("Oswald", max(8, s * 0.42))
     c.setFillColor(INK)
     c.drawCentredString(ox + 0.5 * s, oy - 0.65 * s, "P1")
     c.drawCentredString(ox + (n - 0.5) * s, oy - (n - 0.35) * s, "P2")
@@ -280,12 +294,27 @@ def draw_maze(p, y_top, y_bot, d):
     c.drawRightString(ox + n * s, oy - n * s - 12, "P2 starts here (bottom-right)")
 
 
+def wall_label(c, p, yc, t):
+    cx, w = (p.x0 + p.x1) / 2, sw(t, "Andika", 9) + 12
+    c.setFillColor(white)
+    c.rect(cx - w / 2, yc - 5, w, 10, stroke=0, fill=1)
+    c.setFillColor(G1)
+    c.setFont("Andika", 9)
+    c.drawCentredString(cx, yc - 3, t)
+
+
 def draw_fleet(p, y_top, y_bot, d):
     c = p.c
     n = d["n"]
-    half = (y_top - y_bot) / 2
+    isles = set(map(tuple, d.get("isles", [])))
+    gap = 0.2 * inch
+    half = (y_top - y_bot - gap) / 2
     for k, lab in enumerate(["PLAYER 1", "PLAYER 2"]):
-        yt = y_top - k * half
+        if k == 0:                       # P1 sits opposite: print the top half upside down
+            c.saveState()
+            c.translate(p.x0 + p.x1, y_top + y_top - half)
+            c.rotate(180)
+        yt = y_top - k * (half + gap)
         cell = min((half - 0.55 * inch) / (n + 1), (p.w / 2 - 0.35 * inch) / (n + 1))
         for g, gl in enumerate(["MY FLEET (hide your ships here)", "MY SHOTS (mark hits X, misses o)"]):
             gx = p.x0 + g * (p.w / 2) + (p.w / 2 - (n + 1) * cell) / 2
@@ -301,20 +330,19 @@ def draw_fleet(p, y_top, y_bot, d):
                     if i == 0 and j == 0:
                         continue
                     if i == 0 or j == 0:
-                        c.setFont("Andika-B", max(7, cell * 0.5))
+                        c.setFont("Andika-B", max(8, cell * 0.5))
                         c.drawCentredString(xx + cell / 2, yy + cell * 0.28,
                                             "ABCDEFGHIJKL"[j - 1] if i == 0 else str(i))
                     else:
-                        c.rect(xx, yy, cell, cell)
+                        c.rect(xx, yy, cell, cell, stroke=1, fill=int((j - 1, i - 1) in isles))
         if k == 0:
-            yc = y_top - half + 0.02 * inch
+            c.restoreState()
+            yc = y_top - half - gap / 2
             c.setDash(6, 4)
             c.setStrokeColor(G1)
             c.line(p.x0, yc, p.x1, yc)
             c.setDash()
-            c.setFont("Andika", 8.5)
-            c.setFillColor(G1)
-            c.drawCentredString((p.x0 + p.x1) / 2, yc - 11, "fold or cut here: each player keeps their own half hidden")
+            wall_label(c, p, yc, "stand your wall here")
 
 
 def draw_siege(p, y_top, y_bot, d):
@@ -386,7 +414,9 @@ def draw_gravity(p, y_top, y_bot, d):
     c.setLineWidth(0.8)
     for i in range(rows):
         for j in range(cols):
-            c.circle(ox + (j + 0.5) * s, oy - (i + 0.5) * s, s * 0.38, stroke=1, fill=0)
+            full = i >= rows - d.get("fill", {}).get(j, 0)
+            c.setFillColor(INK)
+            c.circle(ox + (j + 0.5) * s, oy - (i + 0.5) * s, s * 0.38, stroke=1, fill=int(full))
     c.setLineWidth(3)
     c.line(ox - 8, oy - rows * s - 4, ox + cols * s + 8, oy - rows * s - 4)
 
@@ -394,6 +424,7 @@ def draw_gravity(p, y_top, y_bot, d):
 def draw_hex(p, y_top, y_bot, d):
     c = p.c
     n = d["n"]
+    stars = set(map(tuple, d.get("stars", [])))
     avail_w, avail_h = p.w - 0.4 * inch, y_top - y_bot - 0.5 * inch
     r = min(avail_w / (math.sqrt(3) * (n + (n - 1) / 2)), avail_h / (1.5 * n + 0.5))
     hw = math.sqrt(3) * r
@@ -416,6 +447,14 @@ def draw_hex(p, y_top, y_bot, d):
             c.setFillColor(G3 if edge_tb and not edge_lr else (G4 if edge_lr and not edge_tb else white))
             c.setStrokeColor(INK)
             c.drawPath(pth, stroke=1, fill=1)
+            if (i, j) in stars:
+                st = c.beginPath()
+                for k in range(10):
+                    a, rr = math.radians(90 + 36 * k), r * (0.62 if k % 2 == 0 else 0.26)
+                    (st.moveTo if k == 0 else st.lineTo)(cx + rr * math.cos(a), cy + rr * math.sin(a))
+                st.close()
+                c.setFillColor(INK)
+                c.drawPath(st, stroke=0, fill=1)
     c.setFillColor(INK)
     c.setFont("Andika-B", 10)
     c.drawString(ox, oy + r + 6, "P1 side (top row, darker)")
@@ -464,7 +503,7 @@ def draw_loot(p, y_top, y_bot, d):
     per = 7
     rows_ = (n + per - 1) // per
     cw = (p.w - 0.2 * inch) / per
-    ch = 1.05 * inch
+    ch = 1.2 * inch
     oy = y_top - 0.15 * inch
     for k, (v, t) in enumerate(row):
         r_, q = divmod(k, per)
@@ -476,10 +515,10 @@ def draw_loot(p, y_top, y_bot, d):
         c.setFont("Oswald", 26)
         c.setFillColor(INK)
         c.drawCentredString(x + cw / 2, y + ch - 0.42 * inch, str(v))
-        loot_icon(c, x + cw / 2, y + 0.33 * inch, t, 0.13 * inch)
-        c.setFont("Andika", 8)
-        c.drawCentredString(x + cw / 2, y + 0.06 * inch, t.upper())
-        c.setFont("Andika", 7.5)
+        loot_icon(c, x + cw / 2, y + 0.4 * inch, t, 0.14 * inch)
+        c.setFont("Andika-B", 9)
+        c.drawCentredString(x + cw / 2, y + 0.08 * inch, t.upper())
+        c.setFont("Andika", 8.5)
         c.setFillColor(G1)
         c.drawString(x + 8, y + ch - 12, f"#{k + 1}")
     yb = oy - rows_ * (ch + 0.12 * inch) - 0.25 * inch
@@ -496,12 +535,13 @@ def draw_loot(p, y_top, y_bot, d):
         c.setFont("Andika-B", 10.5)
         c.drawString(x + 8, yb - 16, lab)
         c.setFont("Andika", 10)
-        lines = ["Cards taken (write the numbers):", "", "Sword: ______   Shield: ______   Potion: ______",
-                 "Sum of values: ______", "Full sets (one of each type) x5: ______", "TOTAL: ______"]
+        lines = ["Sword values: _______________________", "Shield values: _______________________",
+                 "Potion values: _______________________",
+                 "Sum of values: ______", "Full sets: ____  x 5 = ______ bonus", "TOTAL: ______"]
         yy = yb - 36
         for ln in lines:
             c.drawString(x + 8, yy, ln)
-            yy -= 0.33 * inch
+            yy -= 0.36 * inch
 
 
 def draw_sos(p, y_top, y_bot, d):
@@ -522,6 +562,10 @@ def draw_sos(p, y_top, y_bot, d):
                 c.setFont("Andika-B", s * 0.22)
                 c.drawString(ox + x * s + 3, oy - y * s - s * 0.25, "x2")
             c.rect(ox + x * s, oy - (y + 1) * s, s, s, stroke=1, fill=0)
+            if (x, y) in d.get("letters", {}):
+                c.setFillColor(INK)
+                c.setFont("Slab", s * 0.55)
+                c.drawCentredString(ox + (x + 0.5) * s, oy - (y + 0.7) * s, d["letters"][(x, y)])
 
 
 def draw_racer(p, y_top, y_bot, d):
@@ -554,9 +598,9 @@ def draw_racer(p, y_top, y_bot, d):
     # lattice dots (all, light) and in-track dots darker
     for x in range(gw + 1):
         for y in range(gh + 1):
-            inside = area.contains(Point(x, y))
-            c.setFillColor(INK if inside else G2)
-            c.circle(*P(x, y), 1.3 if inside else 0.8, stroke=0, fill=1)
+            if area.contains(Point(x, y)):
+                c.setFillColor(INK)
+                c.circle(*P(x, y), 1.4, stroke=0, fill=1)
     # start / finish line
     fx = d["finish_x"]
     ys = [y for x, y in d["line"]]
@@ -581,10 +625,10 @@ def draw_racer(p, y_top, y_bot, d):
     tag(arrow, P(fx + 1.2, y1)[0], P(fx + 1.2, y1)[1] - 12, False)
     for k, (x, y) in enumerate(d["starts"]):
         c.setFillColor(white)
-        c.circle(*P(x, y), s * 0.32, stroke=1, fill=1)
+        c.circle(*P(x, y), s * 0.46, stroke=1, fill=1)
         c.setFillColor(INK)
-        c.setFont("Andika-B", s * 0.3)
-        c.drawCentredString(P(x, y)[0], P(x, y)[1] - s * 0.1, f"P{k + 1}")
+        c.setFont("Andika-B", 10)
+        c.drawCentredString(P(x, y)[0], P(x, y)[1] - 3.5, "AB"[k])
 
 
 def draw_raid(p, y_top, y_bot, d):
@@ -620,7 +664,7 @@ def draw_raid(p, y_top, y_bot, d):
             c.setFont("Oswald", s * 0.45)
             c.drawCentredString(x + s / 2, y + s * 0.3, str(grid[i][j]))
             if (j, i) in crits:
-                c.setFont("Andika-B", s * 0.2)
+                c.setFont("Andika-B", max(8, s * 0.2))
                 c.drawString(x + 3, y + s - s * 0.22, "CRIT")
     # HP track and strike log
     yb = oy - (R + 2) * s - 0.25 * inch
@@ -644,6 +688,10 @@ def draw_speedrun(p, y_top, y_bot, d):
     w, h = d["w"], d["h"]
     half = (y_top - y_bot) / 2
     for k, lab in enumerate(["PLAYER 1", "PLAYER 2"]):
+        if k == 0:                       # P1 sits opposite: print the top copy upside down
+            c.saveState()
+            c.translate(p.x0 + p.x1, y_top + y_top - half)
+            c.rotate(180)
         yt = y_top - k * half
         s = min((p.w - 1.6 * inch) / w, (half - 0.45 * inch) / h)
         ox = p.x0 + 0.1 * inch
@@ -656,7 +704,7 @@ def draw_speedrun(p, y_top, y_bot, d):
             c.setFillColor(G2)
             c.circle(ox + (x + 0.5) * s, oy - (y + 0.5) * s, s * 0.22, stroke=0, fill=1)
         c.setFillColor(INK)
-        c.setFont("Oswald", s * 0.3)
+        c.setFont("Oswald", max(8, s * 0.3))
         c.drawCentredString(ox + 0.5 * s, oy - 0.62 * s, "GO")
         c.drawCentredString(ox + (w - 0.5) * s, oy - (h - 0.38) * s, "EXIT")
         bx = ox + w * s + 0.2 * inch
@@ -668,7 +716,8 @@ def draw_speedrun(p, y_top, y_bot, d):
         for j, t in enumerate(["Steps used: ____", "Coins: ____", "Finished: 1st / 2nd"]):
             c.drawString(bx, oy - 0.8 * inch - j * 0.27 * inch, t)
         if k == 0:
-            yc = y_top - half + 0.05 * inch
+            c.restoreState()
+            yc = y_top - half
             c.setDash(6, 4)
             c.setStrokeColor(G1)
             c.line(p.x0, yc, p.x1, yc)

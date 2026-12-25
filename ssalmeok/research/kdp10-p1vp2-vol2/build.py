@@ -16,7 +16,7 @@ from layout import G1, G2, G3, G4, INK, Page, para, sw
 
 OUT = os.path.join(L.HERE, "out")
 TITLE = "Player 1 vs Player 2 Vol. 2"
-SUBTITLE = "Volume 2: 60 More Pen-and-Paper Duels, Quizzes and Doodle Battles for Couples"
+SUBTITLE = "The Rematch: 60 More Pen-and-Paper Duels, Quizzes and Doodle Battles for Couples"
 AUTHOR = "Ben Whitaker"
 YEAR = 2026
 
@@ -52,8 +52,8 @@ def title_page(b):
     centered(c, p, L.H - 3.35 * inch, "VS", "Oswald", 34)
     centered(c, p, L.H - 4.2 * inch, "PLAYER 2", "Slab", 54)
     centered(c, p, L.H - 4.65 * inch, "VOLUME 2", "Oswald", 20)
-    centered(c, p, L.H - 5.0 * inch, "The Rematch: A Game Book for Couples", "Andika-B", 17)
-    centered(c, p, L.H - 5.4 * inch, "60 More Pen-and-Paper Duels, Quizzes and Doodle Battles", "Andika", 13)
+    centered(c, p, L.H - 5.0 * inch, "The Rematch", "Andika-B", 20)
+    centered(c, p, L.H - 5.4 * inch, "60 More Pen-and-Paper Duels, Quizzes and Doodle Battles for Couples", "Andika", 13)
     centered(c, p, L.H - 5.75 * inch, "Versus and co-op. Two pens, no prep, no screens.", "Andika", 12)
     centered(c, p, 2.0 * inch, AUTHOR, "Andika-B", 14)
     b.end(p, folio=False)
@@ -112,8 +112,9 @@ def how_to_page(b):
     y -= 0.1 * inch
     c.setFont("Oswald", 15)
     c.drawString(p.x0, y, "WHAT YOU NEED")
-    y = para(c, p.x0, y - 0.28 * inch, "Two pens or pencils (two colors help), this book, and about 10 minutes per game. "
-             "A timer on a phone helps for Speedrun and the Doodle Duels.", size=12, width=p.w) - 10
+    y = para(c, p.x0, y - 0.28 * inch, "Two pens or pencils (two colors help), this book, and 5 to 20 minutes per game. "
+             "You also need a timer (a phone is fine) for the 60-Second Showdowns and Doodle Duels, and a folder "
+             "or a spare book to use as a wall in Pixel Fleet.", size=12, width=p.w) - 10
     c.setFont("Oswald", 15)
     c.drawString(p.x0, y, "GAME TYPES")
     y -= 0.3 * inch
@@ -137,14 +138,23 @@ def contents_page(b, plan):
     c.setFont("Slab", 26)
     c.drawString(p.x0, p.top - 0.35 * inch, "Contents")
     y = p.top - 0.85 * inch
+    ROUNDS = ["How Well Do You Know Me?", "Mind Reader", "60-Second Showdown", "Doodle Duel"]
     for label, pg in plan:
         lvl = label.startswith("LEVEL")
-        c.setFont("Oswald" if lvl else "Andika", 13 if lvl else 10.5)
-        if lvl:
-            y -= 0.08 * inch
-        c.drawString(p.x0 + (0 if lvl else 0.25 * inch), y, label)
+        c.setFillColor(INK)
+        c.setFont("Oswald" if lvl else "Andika", 13 if lvl else 11)
+        c.drawString(p.x0, y, label)
         c.drawRightString(p.x1, y, str(pg))
-        y -= 0.24 * inch if lvl else 0.205 * inch
+        y -= 0.2 * inch
+        if lvl:
+            names = [L.GAME_TITLES[g] for g in G.GAME_ORDER] + ROUNDS
+            cw = p.w / 3
+            c.setFont("Andika", 9.5)
+            for k, t in enumerate(names):
+                col, row = divmod(k, 6)
+                c.drawString(p.x0 + col * cw, y - row * 0.17 * inch, t)
+                c.drawRightString(p.x0 + (col + 1) * cw - 0.25 * inch, y - row * 0.17 * inch, str(pg + 1 + k))
+            y -= 6 * 0.17 * inch + 0.17 * inch
     b.end(p)
 
 
@@ -167,7 +177,7 @@ def scoreboard_pages(b):
         xs = [p.x0, p.x0 + 0.5 * inch, p.x0 + 3.3 * inch, p.x0 + 4.4 * inch, p.x0 + 5.1 * inch, p.x0 + 5.8 * inch]
         y = p.top - 0.85 * inch
         c.setFont("Andika-B", 10)
-        for x, t in zip(xs, ["Lv", "Game", "Date", "P1 pts", "P2 pts", "Notes"]):
+        for x, t in zip(xs, ["Level", "Game", "Date", "P1 pts", "P2 pts", "Notes"]):
             c.drawString(x + 3, y, t)
         y -= 0.08 * inch
         rh = (y - p.bottom - 0.55 * inch) / rows_per
@@ -186,6 +196,8 @@ def scoreboard_pages(b):
             c.line(x, y, x, y - rows_per * rh)
         c.setFont("Andika-B", 11)
         c.drawString(p.x0, p.bottom + 0.15 * inch, "Page total:   P1 ________     P2 ________")
+        if part + rows_per >= len(lines):
+            c.drawRightString(p.x1, p.bottom + 0.15 * inch, "SEASON TOTAL:   P1 ________     P2 ________")
         b.end(p)
 
 
@@ -219,7 +231,7 @@ def level_opener(b, lv):
     c.setFont("Andika-B", 13)
     c.drawString(p.x0, y, "P1 points this level: ______        P2 points this level: ______")
     y -= 0.45 * inch
-    c.drawString(p.x0, y, "Level winner: __________________    Reward claimed: ____________________")
+    c.drawString(p.x0, y, "Level winner: __________________    Reward claimed: _________________")
     b.end(p)
 
 
@@ -228,14 +240,18 @@ def game_page(b, lv, idx, g, d):
     c = b.c
     title = "Gravity Five" if g == "gravity" and d["k"] == 5 else None
     y = L.game_header(p, lv, idx, g, title)
+    first, second = ("P1", "P2") if lv % 2 else ("P2", "P1")
+    bonus = {1: "1 point", 2: "2 points", 3: "3 points"}.get(d.get("bonus"), "")
     extra = []
     if g == "gravity":
         extra = [f"This board: {d['cols']} columns x {d['rows']} rows. Line up {d['k']} to win."]
     if g == "fleet":
-        extra = [f"Your fleet: ships of length {', '.join(map(str, d['ships']))}."]
+        extra = [f"Your fleet: ships of length {', '.join(map(str, d['ships']))}. "
+                 "NEW: black squares are islands. No ship can lie on them, so never fire at them."]
     if g == "hex":
-        extra = [f"Board: {d['n']} x {d['n']} hexagons."]
-    y = L.rules_box(p, y, K.RULES[g] + extra)
+        extra = []
+    rules = K.RULES[g] + extra
+    y = L.rules_box(p, y, [r.replace("{F}", first).replace("{S}", second).replace("{B}", bonus) for r in rules])
     coop = g == "raid"
     top_strip = L.score_strip(p, note=K.NOTES.get(g), coop=coop, points=g in L.POINT_GAMES)
     L.DRAW[g](p, y - 0.05 * inch, top_strip + 0.1 * inch, d)
@@ -278,7 +294,8 @@ def quiz_page(b, lv):
         for j, ln in enumerate(lines[:3]):
             c.setFont("Andika", 10.5)
             c.drawString(p.x0 + 4, yy + rh - 14 - j * 12, ln)
-        c.setLineWidth(0.5)
+        c.setStrokeColor(INK)
+        c.setLineWidth(0.6)
         for t, x in cols:
             c.line(x, yy + 8, x + 1.1 * inch, yy + 8)
     L.score_strip(p)
@@ -317,8 +334,8 @@ def mind_reader_page(b, lv):
             c.rect(p.x0, yy, p.w, rh, stroke=0, fill=1)
         c.setFillColor(INK)
         c.setFont("Andika", 10.5)
-        c.drawString(p.x0 + 4, yy + rh * 0.55, f"{k + 1}.  A: {a}")
-        c.drawString(p.x0 + 4 + 0.22 * inch, yy + rh * 0.18, f"B: {bb}")
+        c.drawString(p.x0 + 4, yy + rh * 0.55, f"{k + 1}.  A: {a[0].upper() + a[1:]}")
+        c.drawString(p.x0 + 4 + 0.22 * inch, yy + rh * 0.18, f"B: {bb[0].upper() + bb[1:]}")
         c.setFont("Oswald", 11)
         for t, dx in hdr:
             c.drawString(p.x0 + dx * inch + 6, yy + rh * 0.35, "A   B")
@@ -387,7 +404,7 @@ def showdown_page(b, lv):
         c.roundRect(x, yy + 0.08 * inch, cw, rh - 0.12 * inch, 6, stroke=1, fill=0)
         c.setFont("Andika-B", 10.5)
         c.drawString(x + 8, yy + rh - 0.28 * inch, cat)
-        c.setLineWidth(0.5)
+        c.setLineWidth(0.6)
         c.line(x + cw / 2, yy + 0.15 * inch, x + cw / 2, yy + rh - 0.36 * inch)
         c.setFont("Andika", 8.5)
         c.setFillColor(G1)
@@ -404,9 +421,9 @@ def answer_pages(b, raids, speeds):
     c = b.c
     c.setFont("Slab", 22)
     c.drawString(p.x0, p.top - 0.3 * inch, "Answer Key")
-    y = para(c, p.x0, p.top - 0.65 * inch, "Boss Raid: one winning set of strikes for each level (there may be others). "
+    y = para(c, p.x0, p.top - 0.65 * inch, "Boss Raid: one winning set of strikes for each level (there are others). "
              "Squares are written as column letter + row number. Speedrun: 'par' is the most coins anyone can collect "
-             "within the step limit.", size=10.5, width=p.w) - 6
+             "within the step limit; the next page shows one route for each.", size=10.5, width=p.w) - 6
     for lv, d in raids:
         c.setFont("Oswald", 13)
         c.drawString(p.x0, y, f"Level {lv} Boss Raid - HP {d['hp']}, {d['turns']} strikes")
@@ -423,6 +440,40 @@ def answer_pages(b, raids, speeds):
         c.drawString(p.x0, y, f"Level {lv} Speedrun - step limit {d['limit']}, par {d['par']} coins "
                               f"(the shortest route alone gets {d['par_short']})")
         y -= 0.3 * inch
+    b.end(p)
+
+
+def route_page(b, speeds):
+    p = b.page()
+    c = b.c
+    c.setFont("Slab", 22)
+    c.drawString(p.x0, p.top - 0.3 * inch, "Answer Key: Speedrun Routes")
+    colw, rowh = p.w / 2, 2.95 * inch
+    for k, (lv, d) in enumerate(speeds):
+        x = p.x0 + (k % 2) * colw
+        y = p.top - 0.75 * inch - (k // 2) * rowh
+        c.setFillColor(INK)
+        c.setFont("Oswald", 12)
+        c.drawString(x, y, f"Level {lv}: {d['par']} coins in {len(d['route']) - 1} steps")
+        s = min((colw - 0.25 * inch) / d["w"], (rowh - 0.55 * inch) / d["h"])
+        oy = y - 0.12 * inch
+        for cx, cy in d["coins"]:
+            c.setFillColor(G2)
+            c.circle(x + (cx + 0.5) * s, oy - (cy + 0.5) * s, s * 0.24, stroke=0, fill=1)
+        L.maze_walls(c, x, oy, s, d["w"], d["h"], d["open"], lw=1.2)
+        c.setLineWidth(1.6)
+        c.setDash(3, 2)
+        pth = c.beginPath()
+        for j, (cx, cy) in enumerate(d["route"]):
+            (pth.moveTo if j == 0 else pth.lineTo)(x + (cx + 0.5) * s, oy - (cy + 0.5) * s)
+        c.drawPath(pth, stroke=1, fill=0)
+        c.setDash()
+        c.setFillColor(INK)
+        c.circle(x + 0.5 * s, oy - 0.5 * s, 3, stroke=0, fill=1)
+    c.setFillColor(INK)
+    para(c, p.x0 + colw, p.top - 0.75 * inch - 2 * rowh, "Start at the black dot (GO). The dashed line is one route "
+         "that reaches par. Where the line doubles back, it enters those squares twice, and both entries count as steps.",
+         size=10.5, width=colw - 0.1 * inch)
     b.end(p)
 
 
@@ -454,7 +505,7 @@ def rematch_page(b, kind):
     c.drawString(p.x0, p.top - 0.3 * inch, "Rematch Boards")
     c.setFont("Andika", 10)
     c.setFillColor(G1)
-    c.drawString(p.x0, p.top - 0.55 * inch, "Spare boards for your favorite games. Use the rules on the original game pages.")
+    c.drawString(p.x0, p.top - 0.55 * inch, "Spare boards for your favorite games. Same rules, without the NEW parts. The loser of your last game goes first.")
     c.setFillColor(INK)
     half = (p.top - 0.75 * inch - p.bottom - 0.3 * inch) / 2
     if kind == 0:
@@ -477,8 +528,8 @@ def build(path):
     per_level = 1 + len(G.GAME_ORDER) + 4
     lvl_start = {lv: front + 1 + (lv - 1) * per_level for lv in range(1, 6)}
     after = front + 5 * per_level
-    extras = [("Answer Key", after + 1), ("Champion Certificate", after + 2), ("Season Scoreboard", after + 3),
-              ("Rematch Boards", after + 6)]
+    extras = [("Answer Key", after + 1), ("Champion Certificate", after + 3), ("Season Scoreboard", after + 4),
+              ("Rematch Boards", after + 7)]
     plan = [(f"LEVEL {lv} - {L.LEVEL_NAMES[lv].upper()}", lvl_start[lv]) for lv in range(1, 6)]
     b = Book(path)
     title_page(b)
@@ -503,6 +554,7 @@ def build(path):
     speeds = [(lv, d) for lv, g, d in games if g == "speedrun"]
     assert b.n == after
     answer_pages(b, raids, speeds)
+    route_page(b, speeds)
     certificate_page(b)
     scoreboard_pages(b)
     for k in range(4):

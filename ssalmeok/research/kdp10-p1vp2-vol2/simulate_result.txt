@@ -1,0 +1,60 @@
+L1 dots     random 54/46/0 | greedy 45/55/0
+L1 ultimate random 47/42/11 | greedy 44/36/20
+L1 maze     equal distance 40 | blind wander 48/49/3
+L1 fleet    random 47/43/10 | greedy 50/48/2
+L1 siege    random 45/55/0 | greedy 56/44/0
+L1 gravity  random 53/47/0 | greedy 41/29/30
+L1 hex      random 43/57/0 | smart+swap 51/49/0 | P1 wins 52% going first, 42% going second
+L1 loot     perfect play F-S=2 | random 46/51/4 | greedy 57/42/1
+L1 sos      random 41/46/13 | greedy 27/50/23
+L1 racer    best lap [21, 21] moves | careful 49/41/9 | sloppy 50/41/9
+L1 raid     HP 104, key 109 | team win%: random 2, quick 89, careful 100
+L1 speedrun route ok, par 4/5 confirmed, limit 24 (shortest 18)
+L2 dots     random 48/50/2 | greedy 49/44/7
+L2 ultimate random 51/42/7 | greedy 48/40/12
+L2 maze     equal distance 46 | blind wander 50/50/0
+L2 fleet    random 46/43/11 | greedy 47/50/3
+L2 siege    random 38/62/0 | greedy 51/49/0
+L2 gravity  random 55/44/1 | greedy 32/42/25
+L2 hex      random 43/57/0 | smart+swap 51/49/0 | P1 wins 47% going first, 50% going second
+L2 loot     perfect play F-S=1 | random 44/49/7 | greedy 42/56/2
+L2 sos      random 45/47/7 | greedy 35/46/19
+L2 racer    best lap [24, 24] moves | careful 61/32/7 | sloppy 47/49/5
+L2 raid     HP 98, key 104 | team win%: random 2, quick 64, careful 100
+L2 speedrun route ok, par 4/6 confirmed, limit 28 (shortest 20)
+L3 dots     random 51/49/0 | greedy 48/52/0
+L3 ultimate random 51/42/7 | greedy 49/42/9
+L3 maze     equal distance 46 | blind wander 50/50/0
+L3 fleet    random 41/45/14 | greedy 46/49/4
+L3 siege    random 58/42/0 | greedy 57/43/0
+L3 gravity  random 48/52/0 | greedy 44/36/20
+L3 hex      random 51/49/0 | smart+swap 53/47/0 | P1 wins 47% going first, 51% going second
+L3 loot     perfect play F-S=2 | random 55/41/4 | greedy 49/48/3
+L3 sos      random 42/53/5 | greedy 47/40/13
+L3 racer    best lap [23, 23] moves | careful 45/46/9 | sloppy 51/45/5
+L3 raid     HP 125, key 130 | team win%: random 1, quick 50, careful 97
+L3 speedrun route ok, par 4/7 confirmed, limit 23 (shortest 15)
+L4 dots     random 49/48/3 | greedy 48/51/1
+L4 ultimate random 48/42/10 | greedy 44/43/13
+L4 maze     equal distance 58 | blind wander 47/53/0
+L4 fleet    random 46/44/11 | greedy 48/48/3
+L4 siege    random 35/65/0 | greedy 45/55/0
+L4 gravity  random 54/46/0 | greedy 39/38/23
+L4 hex      random 46/54/0 | smart+swap 59/41/0 | P1 wins 60% going first, 39% going second
+L4 loot     perfect play F-S=2 | random 40/60/0 | greedy 49/51/0
+L4 sos      random 51/44/5 | greedy 47/38/15
+L4 racer    best lap [26, 26] moves | careful 57/36/7 | sloppy 44/51/5
+L4 raid     HP 135, key 141 | team win%: random 0, quick 46, careful 49
+L4 speedrun route ok, par 5/8 confirmed, limit 31 (shortest 21)
+L5 dots     random 49/51/0 | greedy 49/51/0
+L5 ultimate random 55/40/5 | greedy 45/46/9
+L5 maze     equal distance 78 | blind wander 47/52/1
+L5 fleet    random 44/43/13 | greedy 52/45/4
+L5 siege    random 43/57/0 | greedy 56/44/0
+L5 gravity  random 56/44/0 | greedy 48/40/12
+L5 hex      random 53/47/0 | smart+swap 51/49/0 | P1 wins 53% going first, 43% going second
+L5 loot     perfect play F-S=1 | random 53/46/1 | greedy 51/49/0
+L5 sos      random 44/49/7 | greedy 48/46/6
+L5 racer    best lap [24, 24] moves | careful 60/34/6 | sloppy 41/55/4
+L5 raid     HP 177, key 183 | team win%: random 0, quick 47, careful 98
+L5 speedrun route ok, par 4/8 confirmed, limit 28 (shortest 18)

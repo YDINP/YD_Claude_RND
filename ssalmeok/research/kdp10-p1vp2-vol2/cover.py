@@ -105,10 +105,10 @@ def front(c, fx, y0):
     c.drawCentredString(cx, by + 0.17 * inch, t)
     # characters: laughing red face, controller, smirking blue face
     py = by - 0.55 * inch
-    face(c, fx + SAFE + 0.45 * inch, py, 15, LAUGH, RED, NAVY)
-    pixel(c, cx - 8 * 13, py - 0.15 * inch, 13, PAD, white, {"2": NAVY})
-    face(c, fx + TW - SAFE - 0.45 * inch - 10 * 15, py, 15, SMIRK, BLUE, NAVY)
-    pixel(c, cx - 4 * 9, py - 1.55 * inch, 9, HEART, GOLD)
+    face(c, fx + SAFE + 0.45 * inch, py, 14, LAUGH, RED, NAVY)
+    pixel(c, cx - 8 * 11, py - 0.15 * inch, 11, PAD, white, {"2": NAVY})
+    face(c, fx + TW - SAFE - 0.45 * inch - 10 * 14, py, 14, SMIRK, BLUE, NAVY)
+    pixel(c, cx - 4 * 7, py - 1.62 * inch, 7, HEART, GOLD)
     # copy
     c.setFillColor(white)
     c.setFont("Andika-B", 24)
@@ -154,8 +154,7 @@ def mini_board(c, x, y, s, kind):
         import games
         rnd = random.Random(7)
         op = games.perfect_maze(6, 6, rnd)
-        L.maze_walls(c, x, y + s, s / 6, 6, 6, op, lw=2)
-        c.setStrokeColor(white)
+        L.maze_walls(c, x, y + s, s / 6, 6, 6, op, lw=2, color=white)
     elif kind == "hex":
         r = s / 7.2
         hw = math.sqrt(3) * r
@@ -189,8 +188,8 @@ def back(c, bx, y0):
     y = L.para(c, x, y, "Grab two pens and settle it face to face. Volume 2 brings 60 more head-to-head "
                "pencil games across 5 levels, from quick warm-ups to a final boss level, plus rounds built "
                "purely for laughs.", size=13.5, width=w, lead=1.4, color=white) - 10
-    items = ["Freshly drawn mazes, sieges, loot rows and raid bosses, none repeated from Volume 1",
-             "Classics re-made for two: Dots & Boxes, Ultimate Tic-Tac-Toe, Hex Bridge, Grid Racer and more",
+    items = ["New mazes, race tracks, sieges, loot rows and raid bosses, none repeated from Volume 1",
+             "New twists on the classics: star hexagons, islands, blocked squares, starter lines and printed letters",
              "All-new How Well Do You Know Me? questions, Mind Reader picks, Showdowns and Doodle Duels",
              "Rules on every page, level rewards, a season scoreboard and a Champion certificate",
              "No prep, no screens, no advice or heavy talk. Just play."]
