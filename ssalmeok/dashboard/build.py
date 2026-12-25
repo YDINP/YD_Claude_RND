@@ -530,9 +530,10 @@ def build():
         vtxt = "<span class='flat'>—</span>"
     a(f"<div class='kpi'><div class='k'>오늘 증감 · 잔액 기준</div><div class='v'>{vtxt}</div>"
       f"<div class='d'>{prev_days[-1][5:].replace('-', '/') + ' 대비 · ' if prev_days else ''}응모 오늘 {sub_today}건</div></div>")
-    chips = " · ".join(f"<span class='dot {tone(log_age[l])}'></span>{l} {ago(log_age[l])}" for l, _ in logs)
-    a(f"<div class='kpi'><div class='k'>활성 봇</div><div class='v'>{len(bots)}<span style='font-size:16px;color:var(--ink3);font-weight:600'> / {len(active)}개</span></div>"
-      f"<div class='d'>{chips}</div></div>")
+    if active:
+        chips = " · ".join(f"<span class='dot {tone(log_age[l])}'></span>{l} {ago(log_age[l])}" for l, _ in logs)
+        a(f"<div class='kpi'><div class='k'>활성 봇</div><div class='v'>{len(bots)}<span style='font-size:16px;color:var(--ink3);font-weight:600'> / {len(active)}개</span></div>"
+          f"<div class='d'>{chips}</div></div>")
     a("</section>")
 
     # user to-do + deadlines
@@ -602,14 +603,15 @@ def build():
     a("</div>")
 
     # games
-    a(f"<h2>태블릿 게임 <small>돌고 있는 {len(active)}개 · 다음 보상 기준</small></h2><div class='panel games'><table>"
-      "<tr><th>게임</th><th>상태</th><th>지금</th><th>다음 보상</th><th class='later'>그다음</th></tr>")
-    for g in sorted(active, key=lambda g: (STATE_ORDER.get(g.get("tone"), 9), g["tablet"])):
-        tn = g.get("tone", "go")
-        a(f"<tr><td class='name'>{html.escape(g['game'])}<div class='sub' style='font-weight:400;color:var(--ink3);font-size:12.5px'>{html.escape(g['tablet'])} · {html.escape(g['wall'])}</div></td>"
-          f"<td><span class='tag {tn}'>{STATE.get(tn, tn)}</span></td><td class='sub'>{html.escape(g['now'])}</td>"
-          f"<td>{html.escape(g['next'])}</td><td class='sub later'>{html.escape(g.get('later', ''))}</td></tr>")
-    a("</table></div>")
+    if active:
+        a(f"<h2>태블릿 게임 <small>돌고 있는 {len(active)}개 · 다음 보상 기준</small></h2><div class='panel games'><table>"
+          "<tr><th>게임</th><th>상태</th><th>지금</th><th>다음 보상</th><th class='later'>그다음</th></tr>")
+        for g in sorted(active, key=lambda g: (STATE_ORDER.get(g.get("tone"), 9), g["tablet"])):
+            tn = g.get("tone", "go")
+            a(f"<tr><td class='name'>{html.escape(g['game'])}<div class='sub' style='font-weight:400;color:var(--ink3);font-size:12.5px'>{html.escape(g['tablet'])} · {html.escape(g['wall'])}</div></td>"
+              f"<td><span class='tag {tn}'>{STATE.get(tn, tn)}</span></td><td class='sub'>{html.escape(g['now'])}</td>"
+              f"<td>{html.escape(g['next'])}</td><td class='sub later'>{html.escape(g.get('later', ''))}</td></tr>")
+        a("</table></div>")
 
     # timeline + daily chart
     tl = parse_timeline(now)
@@ -658,14 +660,15 @@ def build():
         a(f"<div><b>{html.escape(g['game'])}</b><span>{html.escape(g['tablet'])} · {html.escape(g['now'])}</span></div>")
     a("</div></div></details>")
 
-    a("<details id='raw'><summary>장부 최근 15줄 · 봇 원본 기록</summary><div class='panel'><table><tr><th>날짜</th><th>내용</th><th class='num'>금액</th></tr>")
+    a("<details id='raw'><summary>장부 최근 15줄</summary><div class='panel'><table><tr><th>날짜</th><th>내용</th><th class='num'>금액</th></tr>")
     for r in sorted(led, key=lambda r: r[0], reverse=True)[:15]:
         r = (r + [""] * 5)[:5]
         a(f"<tr><td style='white-space:nowrap' class='sub'>{html.escape(r[0][5:])}</td><td>{inline(r[2])}</td><td class='num'>{inline(r[3])}</td></tr>")
-    a("</table></div><div class='panel' style='margin-top:10px'><table>")
-    for label, path in [("태블릿1 진행", f"{WORK}/t1/progress.log"), ("태블릿1 판단", f"{WORK}/t1/decision.log"),
-                        ("태블릿2 진행", os.path.join(SSAL, "rewards/tablet2/progress.log")), ("태블릿2 판단", f"{WORK}/t2/decision.log")]:
-        a(f"<tr><td class='name'>{label}</td><td class='mono'>{html.escape(tail(path)[:300])}</td></tr>")
+    if active:
+        a("</table></div><div class='panel' style='margin-top:10px'><table>")
+        for label, path in [("태블릿1 진행", f"{WORK}/t1/progress.log"), ("태블릿1 판단", f"{WORK}/t1/decision.log"),
+                            ("태블릿2 진행", os.path.join(SSAL, "rewards/tablet2/progress.log")), ("태블릿2 판단", f"{WORK}/t2/decision.log")]:
+            a(f"<tr><td class='name'>{label}</td><td class='mono'>{html.escape(tail(path)[:300])}</td></tr>")
     a("</table></div></details></main></body></html>")
 
     tmp = OUT + ".tmp"
