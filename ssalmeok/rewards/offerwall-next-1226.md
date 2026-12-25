@@ -104,3 +104,7 @@
 **예비로 바꿀 때**: 5일 안에 ₩4,127 을 채우는 게 더 중요하면 메카 어셈블을 고른다. 첫날 3-5 근처까지 못 가면 접는다.
 - 메카: https://freecash.com/ko/offer/mech-assemble-ea-android-kr-n5bgz0
 - I9: https://freecash.com/ko/offer/i9--xj6qb1
+
+
+## 12/26 결정
+- 사용자: 직접 플레이 안 함. Freecash·37GAMES 약관이 매크로를 금지하므로 봇으로 새 오퍼를 시작하지 않는다 → 후보 3개 모두 보류.
