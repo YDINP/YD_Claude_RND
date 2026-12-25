@@ -2631,7 +2631,7 @@ def main(dur):
                 open(T + 'decision.log', 'a', encoding='utf-8').write(time.strftime('%H:%M ') + 'MC 집중 카드 30분 납품 0 → 1시간 뒤로 미루고 다른 카드로\n')
             alt_ = [i for i in pool if dem_.get(key_(i), 0) < time.time()]
             if alt_ and len(alt_) < len(pool): pool = alt_; best = sorted(pool, key=lambda i: (-sc_(i), len(cmiss0[i])))[:1]
-            tb_ = [i for i in (ORDER.get('tool') or []) if i in pool] if ORDER.get('spans') else []  # 04:47: 대기줄 공구 상자가 빠지면 카드가 156px 밀려 지금 화면·옛 자리로는 새우 튀김 카드를 놓치고 키위 3개로 감 → 카드 읽은 순간의 판정 사용
+            tb_ = [i for i in (ORDER.get('tool') or []) if i in pool] if ORDER.get('spans') else []; tb_ = [i for i in tb_ if i < len(cmiss0) and all(gen_for(o) for o in cmiss0[i])] or tb_  # 12/25 17:5x 사용자 «공구상자 우선»: 모자란 품목의 생산기를 모르는 공구 카드(구아바)에 집중하면 에너지가 아무 생산기로 흩어짐 → 만들 수 있는 공구 카드(전투기+초콜릿 볼)로  # 04:47: 대기줄 공구 상자가 빠지면 카드가 156px 밀려 지금 화면·옛 자리로는 새우 튀김 카드를 놓치고 키위 3개로 감 → 카드 읽은 순간의 판정 사용
             if ORDER.get('spans') and 0 < (coin_now() or 0) < (BUILD.get('need') or 0):  # 코디 07:46: 코인이 병목이면 '(코인 + 공구 상자 100 + 에너지 보상×3) ÷ 남은 재료' 하나로 순위. 공구 상자 값은 재료가 모자랄 때만
                 tv_ = set(tb_) if BUILD.get('mat_short') else set(); tb_ = []
                 val_ = lambda i: ((co2_[i] if i < len(co2_) else 0) + 3 * (en2_[i] if i < len(en2_) else 0) + (100 if i in tv_ else 0)) / ecost_(i)
