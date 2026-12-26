@@ -7,7 +7,7 @@ export default async (ctx) => {
   out.push('start ' + await bal(ctx));
   const IDS = await todayIds(ctx, out);
   const extra = await extraIds(ctx, out, new Set(IDS));
-  for (const id of extra) { const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(() => {})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); out.push(id + ' :: ' + await claim(pg)); } catch { out.push(id + ' ERR'); } await pg.close().catch(() => {}); }
+  for (const id of extra) { if (/insur/i.test(id)) { out.push('skip-ins ' + id); continue; } const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(() => {})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); out.push(id + ' :: ' + await claim(pg)); } catch { out.push(id + ' ERR'); } await pg.close().catch(() => {}); }
   out.push('end ' + await bal(ctx));
   return out.filter(x => /^(start|end|extra|post|no post)/.test(x));
 };

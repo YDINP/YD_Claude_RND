@@ -99,7 +99,7 @@ export default async (ctx) => {
   IDS.push(...await extraIds(ctx, out, new Set(IDS)));
   const seen = loadSeen(); const todo = IDS.filter((id) => !seen[id]);
   out.push('links ' + todo.length + ' (seen before ' + (IDS.length - todo.length) + ')');
-  for (const id of todo) { const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(()=>{})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); const r = await claim(pg); out.push(id + ' :: ' + r); if (r.startsWith('btn')) seen[id] = Date.now(); } catch (e) { out.push(id + ' ERR'); } await pg.close().catch(()=>{}); await new Promise(r => setTimeout(r, 5000)); }
+  for (const id of todo) { if (/insur/i.test(id)) { out.push('skip-ins ' + id); continue; } const pg = await ctx.newPage(); pg.on('dialog', d => d.accept().catch(()=>{})); try { await pg.goto('https://campaign2.naver.com/npay/v2/click-point/?eventId=' + id, { waitUntil: 'domcontentloaded' }); const r = await claim(pg); out.push(id + ' :: ' + r); if (r.startsWith('btn')) seen[id] = Date.now(); } catch (e) { out.push(id + ' ERR'); } await pg.close().catch(()=>{}); await new Promise(r => setTimeout(r, 5000)); }
   saveSeen(seen);
   out.push('after links ' + await bal(ctx));
   await clickAll(ctx, 'https://mycar.naver.com/?from=push1', /클릭.*\?원|\?원.*클릭/, out, 'mycar', 6);
